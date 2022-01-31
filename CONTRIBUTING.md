@@ -18,7 +18,7 @@ For more information about the Google CLA, see [Contributor License Agreements](
 All changes require review, including changes by project members.
 
 For detailed instructions on how to contribute changes,
-see [Contribute changes](/docs/development/source_code/contribute_changes.md).
+see [Contribute changes](https://fuchsia.dev/fuchsia-src/CONTRIBUTING).
 
 ## Community guidelines
 
@@ -26,9 +26,9 @@ This project observes the following community guidelines:
 
   * [Google's Open Source Community Guidelines](https://opensource.google/conduct/)
 
-  * [Fuchsia Code of Conduct](/docs/CODE_OF_CONDUCT.md)
+  * [Fuchsia Code of Conduct](https://fuchsia.dev/fuchsia-src/CODE_OF_CONDUCT)
 
 ## Governance
 
-Review Fuchsia's [Governance](/docs/contribute/governance/governance.md)
+Review Fuchsia's [Governance](https://fuchsia.dev/fuchsia-src/contribute/governance/governance)
 statement.
