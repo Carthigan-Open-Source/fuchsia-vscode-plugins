@@ -3,7 +3,7 @@
   "displayName": "Fuchsia",
   "description": "Fuchsia developer extension.",
   "license": "SEE LICENSE IN LICENSE",
-	"publisher": "fuchsia-authors",
+  "publisher": "fuchsia-authors",
   "version": "0.0.1",
   "engines": {
     "vscode": "^1.62.3"
@@ -11,26 +11,30 @@
   "categories": [
     "Other"
   ],
-  "activationEvents": [
-    "onCommand:vscode-fuchsia.helloFuchsia",
-    "onCommand:vscode-fuchsia.sendFeedback"
-  ],
+  "activationEvents": ["onStartupFinished"],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
         "command": "vscode-fuchsia.helloFuchsia",
-        "title": "Hello Fuchsia"
+        "title": "Hello Fuchsia",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "vscode-fuchsia.listDevices",
+        "title": "List Devices",
+        "category": "Fuchsia"
       },
       {
         "command": "vscode-fuchsia.sendFeedback",
-        "title": "Fuchsia: Send Feedback"
+        "title": "Send Feedback",
+        "category": "Fuchsia"
       }
     ],
     "configuration": {
       "title": "Fuchsia SDK",
       "properties": {
-        "cwfuchsia.sdkPath": {
+        "fuchsia.sdkPath": {
           "type": "string",
           "description": "Path to the Fuchsia SDK to use with this project."
         }
