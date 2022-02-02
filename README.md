@@ -15,6 +15,7 @@ To run the extension:
 * Open the terminal window and run `npm install vsce`
 * Click "Run". This will open another instance with the extension installed.
 
+Make sure you set the SDK path under `Settings > Extensions > Fuchsia SDK`.
 
 # Packaging the extension
 

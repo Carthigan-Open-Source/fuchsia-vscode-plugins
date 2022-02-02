@@ -11,7 +11,9 @@
   "categories": [
     "Other"
   ],
-  "activationEvents": ["onStartupFinished"],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
@@ -80,6 +82,6 @@
     "typescript": "^4.5.4"
   },
   "dependencies": {
-    "vsce": "^1.25.1"
+    "vsce": "^2.6.6"
   }
 }
