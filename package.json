@@ -65,7 +65,13 @@
           "name": "Fuchsia Devices"
         }
       ]
-    }
+    },
+    "viewsWelcome": [
+      {
+      "view" : "fuchsia-device-outline",
+      "contents": "List of target devices appears here. Run [Refresh target list](command:vscode-fuchsia.listDevices)."
+      }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",

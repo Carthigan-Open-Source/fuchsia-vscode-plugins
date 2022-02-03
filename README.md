@@ -1,6 +1,21 @@
 Fuchsia extension for VS Code
 ==============================
 
+# What does it do?
+
+The Fuchsia VS Code extension integrates the commonly needed tasks for Fuchsia development
+into VS Code.
+
+__This is a Work In Progress__ Currently supporting:
+
+* Commands for:
+  * Saying Hello
+  * Submitting Feedback to the issue tracker
+* A Fuchsia View container
+  * A Fuchsia devices view which is empty
+* Configuration parameters
+
+
 # Getting started
 
 VS Code extension development requires [Node.js](https://nodejs.org/en/).

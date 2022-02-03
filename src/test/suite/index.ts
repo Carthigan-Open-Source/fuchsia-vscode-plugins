@@ -1,3 +1,7 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
 import * as path from 'path';
 import * as Mocha from 'mocha';
 import * as glob from 'glob';
