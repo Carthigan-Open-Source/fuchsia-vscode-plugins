@@ -2,13 +2,22 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import * as vscode from 'vscode';
 import { ChildProcessWithoutNullStreams, spawn, spawnSync } from "child_process";
 import { getToolPath } from "./toolFinder";
 
-export class Ffx {
+export interface FfxDef {
+  getTargetList() : any;
+  output(args: string[]): string;
+  spawn(args: string[]): ChildProcessWithoutNullStreams | undefined;
+}
+
+export class Ffx implements FfxDef{
   private readonly _ffxPath: string | undefined;
-  constructor() {
+  private _log: vscode.OutputChannel;
+  constructor(log: vscode.OutputChannel) {
     this._ffxPath = getToolPath('ffx');
+    this._log = log;
 
     if (this._ffxPath === undefined) {
       return;
@@ -30,5 +39,23 @@ export class Ffx {
     const process = spawn(this._ffxPath, ['--machine', 'json', 'log']);
     // TODO: probably abstract this into its own stream.
     return process;
+  }
+
+  public getTargetList() : any {
+    const ffxPath = getToolPath('ffx');
+    if(ffxPath === undefined) {
+      this._log.appendLine(`The ffx path was not found`);
+      return undefined;
+    }
+
+    this._log.appendLine(`Runing: ffx target list -f json`);
+    const cmd = spawnSync(ffxPath, ['target', 'list', '-f', 'json']);
+    
+    const cmdError = cmd.error;
+    if(cmdError) {
+      this._log.appendLine(`getTargerList() Error: ${cmdError.message}`);
+      this._log.show();
+    }
+    return JSON.parse(cmd.stdout);
   }
 }

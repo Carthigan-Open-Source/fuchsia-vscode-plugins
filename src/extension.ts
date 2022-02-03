@@ -5,8 +5,8 @@
 // The module 'vscode' contains the VS Code extensibility API
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
-import { spawnSync } from 'child_process';
-import { getToolPath } from './toolFinder';
+
+import { ListDevicesDataProvider } from './listDevicesView';
 import { LoggingViewProvider } from './logging';
 import { Ffx } from './ffx';
 
@@ -18,9 +18,9 @@ export function activate(context: vscode.ExtensionContext) {
   // This line of code will only be executed once when your extension is activated
   console.log('Congratulations, your extension "Fuchsia" is now active!');
 
-  let log = vscode.window.createOutputChannel("Fuchsia_log");
-  const ffx = new Ffx();
-
+  let log = vscode.window.createOutputChannel("Fuchsia SDK");
+  log.show();
+  const ffx = new Ffx(log);
   // The command has been defined in the package.json file
   // Now provide the implementation of the command with registerCommand
   // The commandId parameter must match the command field in package.json
@@ -32,13 +32,8 @@ export function activate(context: vscode.ExtensionContext) {
     })
   );
 
-  context.subscriptions.push(
-    vscode.commands.registerCommand('vscode-fuchsia.listDevices', () => {
-      const data = ffx.output(['target', 'list']);
-      log.appendLine(`${data}`);
-      log.show();
-    })
-  );
+  let deviceListProvider = new ListDevicesDataProvider(ffx);
+  vscode.window.registerTreeDataProvider('fuchsia-device-outline', deviceListProvider);
 
   const provider = new LoggingViewProvider(context.extensionUri, ffx);
   context.subscriptions.push(
@@ -49,6 +44,9 @@ export function activate(context: vscode.ExtensionContext) {
       // The code you place here will be executed every time your command is executed
       vscode.env.openExternal(vscode.Uri.parse(
         'https://bugs.fuchsia.dev/p/fuchsia/issues/entry?template=Fuchsia+Editor+Tooling'));
+    }),
+    vscode.commands.registerCommand('vscode-fuchsia.listDevices', () => {
+      deviceListProvider.refresh();
     })
   );
 }
