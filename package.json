@@ -4,6 +4,13 @@
   "description": "Fuchsia developer extension.",
   "license": "SEE LICENSE IN LICENSE",
   "publisher": "fuchsia-authors",
+  "repository": {
+    "type": "git",
+    "url": "https://fuchsia.googlesource.com/vscode-plugins"
+  },
+  "bugs": {
+    "url": "https://bugs.fuchsia.dev/p/fuchsia/issues/entry?template=Fuchsia+Editor+Tooling"
+  },
   "version": "0.0.1",
   "engines": {
     "vscode": "^1.62.3"
@@ -82,6 +89,8 @@
     "typescript": "^4.5.4"
   },
   "dependencies": {
-    "vsce": "^2.6.6"
+    "nvm": "^0.0.4",
+    "vsce": "^2.6.6",
+    "yarn": "^1.22.17"
   }
 }
