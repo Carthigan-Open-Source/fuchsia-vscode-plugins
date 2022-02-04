@@ -13,6 +13,14 @@
         "@typescript-eslint/semi": "warn",
         "curly": "warn",
         "eqeqeq": "warn",
+        "indent": [
+            "warn",
+            2
+        ],
+        "max-len": [
+            "warn",
+            100
+        ],
         "no-throw-literal": "warn",
         "semi": "off"
     },
