@@ -56,6 +56,13 @@
           "title": "Fuchsia Explorer",
           "icon": "resources/fuchsia-explorer.png"
         }
+      ],
+      "panel": [
+        {
+          "id": "fuchsia-logging",
+          "title": "Fuchsia Logs",
+          "icon": "resources/fuchsia-explorer.png"
+        }
       ]
     },
     "views": {
@@ -63,6 +70,13 @@
         {
           "id": "fuchsia-device-outline",
           "name": "Fuchsia Devices"
+        }
+      ],
+      "fuchsia-logging": [
+        {
+					"type": "webview",
+          "id": "vscode-fuchsia.loggingView",
+          "name": "Fuchsia Logs"
         }
       ]
     },
