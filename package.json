@@ -83,7 +83,7 @@
     "viewsWelcome": [
       {
       "view" : "fuchsia-device-outline",
-      "contents": "List of target devices appears here. Run [Refresh target list](command:vscode-fuchsia.listDevices)."
+      "contents": "List of target devices appears here.\n[Refresh target list](command:vscode-fuchsia.listDevices)\n"
       }
     ]
   },
