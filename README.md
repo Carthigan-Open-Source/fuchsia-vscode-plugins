@@ -12,7 +12,7 @@ __This is a Work In Progress__ Currently supporting:
   * Saying Hello
   * Submitting Feedback to the issue tracker
 * A Fuchsia View container
-  * A Fuchsia devices view which is empty
+  * List of Fuchsia targets.
 * Configuration parameters
 
 
@@ -26,11 +26,11 @@ https://code.visualstudio.com/api/get-started/extension-anatomy.
 
 To run the extension:
 
-*  Open this directory in VS Code
+* Open this directory in VS Code
 * Open the terminal window and run `npm install vsce`
 * Click "Run". This will open another instance with the extension installed.
 
-Make sure you set the SDK path under `Settings > Extensions > Fuchsia SDK`.
+Make sure you set the FFX path under `Settings > Extensions > Fuchsia SDK`.
 
 # Packaging the extension
 

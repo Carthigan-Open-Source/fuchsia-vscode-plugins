@@ -8,7 +8,7 @@ import * as vscode from 'vscode';
 
 import { ListDevicesDataProvider } from './listDevicesView';
 import { LoggingViewProvider } from './logging';
-import { Ffx } from './ffx';
+import { ToolFinder } from './toolFinder';
 
 // this method is called when your extension is activated
 // your extension is activated the very first time the command is executed
@@ -20,7 +20,9 @@ export function activate(context: vscode.ExtensionContext) {
 
   let log = vscode.window.createOutputChannel("Fuchsia SDK");
   log.show();
-  const ffx = new Ffx(log);
+
+  let toolFinder = new ToolFinder(log);
+  let ffx = toolFinder.getFfx();
   // The command has been defined in the package.json file
   // Now provide the implementation of the command with registerCommand
   // The commandId parameter must match the command field in package.json

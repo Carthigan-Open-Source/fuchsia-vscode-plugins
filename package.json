@@ -43,9 +43,9 @@
     "configuration": {
       "title": "Fuchsia SDK",
       "properties": {
-        "fuchsia.sdkPath": {
+        "fuchsia.ffxPath": {
           "type": "string",
-          "description": "Path to the Fuchsia SDK to use with this project."
+          "description": "The path to the FFX executable to use with this project."
         }
       }
     },
@@ -74,7 +74,7 @@
       ],
       "fuchsia-logging": [
         {
-					"type": "webview",
+          "type": "webview",
           "id": "vscode-fuchsia.loggingView",
           "name": "Fuchsia Logs"
         }
@@ -82,8 +82,8 @@
     },
     "viewsWelcome": [
       {
-      "view" : "fuchsia-device-outline",
-      "contents": "List of target devices appears here.\n[Refresh target list](command:vscode-fuchsia.listDevices)\n"
+        "view": "fuchsia-device-outline",
+        "contents": "List of target devices appears here.\n[Refresh target list](command:vscode-fuchsia.listDevices)\n"
       }
     ]
   },

@@ -4,7 +4,6 @@
 
 import * as vscode from 'vscode';
 import { ChildProcessWithoutNullStreams, spawn, spawnSync } from "child_process";
-import { getToolPath } from "./toolFinder";
 
 export interface FfxDef {
   getTargetList() : any;
@@ -13,30 +12,31 @@ export interface FfxDef {
 }
 
 export class Ffx implements FfxDef{
-  private readonly _ffxPath: string | undefined;
-  private _log: vscode.OutputChannel;
-  constructor(log: vscode.OutputChannel) {
-    this._ffxPath = getToolPath('ffx');
-    this._log = log;
+  private log: vscode.OutputChannel;
+  private ffxPath: string | undefined;
 
-    if (this._ffxPath === undefined) {
-      return;
-    }
+  constructor(log: vscode.OutputChannel, ffxPath?: string) {
+    this.log = log;
+    this.ffxPath = ffxPath;
+  }
+
+  public setFfxPath(ffxPath: string | undefined) {
+    this.ffxPath = ffxPath;
   }
 
   public output(args: string[]): string {
-    if (this._ffxPath === undefined) {
+    if (this.ffxPath === undefined) {
       return "";
     }
-    const result = spawnSync(this._ffxPath, args);
+    const result = spawnSync(this.ffxPath, args);
     return result.stdout;
   }
 
   public spawn(args: string[]): ChildProcessWithoutNullStreams | undefined {
-    if (this._ffxPath === undefined) {
+    if (this.ffxPath === undefined) {
       return undefined;
     }
-    const process = spawn(this._ffxPath, args);
+    const process = spawn(this.ffxPath, args);
     // TODO(fxbug.dev/93271): log would be simplified by ensuring this returns a stream where each
     // item is a single line in the output. In particular, when calling `process.stdout.on('data')`,
     // currently we can get two lines requiring client processing to split them. There's likely no
@@ -45,19 +45,18 @@ export class Ffx implements FfxDef{
   }
 
   public getTargetList() : any {
-    const ffxPath = getToolPath('ffx');
-    if(ffxPath === undefined) {
-      this._log.appendLine(`The ffx path was not found`);
+    if(this.ffxPath === undefined) {
+      this.log.appendLine(`The ffx path was not found`);
       return undefined;
     }
 
-    this._log.appendLine(`Runing: ffx target list -f json`);
-    const cmd = spawnSync(ffxPath, ['target', 'list', '-f', 'json']);
+    this.log.appendLine(`Runing: ffx target list -f json`);
+    const cmd = spawnSync(this.ffxPath, ['target', 'list', '-f', 'json']);
 
     const cmdError = cmd.error;
     if(cmdError) {
-      this._log.appendLine(`getTargerList() Error: ${cmdError.message}`);
-      this._log.show();
+      this.log.appendLine(`getTargerList() Error: ${cmdError.message}`);
+      this.log.show();
     }
     return JSON.parse(cmd.stdout);
   }
