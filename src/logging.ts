@@ -26,8 +26,17 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     token: vscode.CancellationToken
   ): void | Thenable<void> {
     this._view = webviewView;
+    this._process?.stderr.on('data', (data) => {
+      // TODO(fxbug.dev/93316): properly display errors to the user.
+      console.log(`ERROR: ${data}`);
+    });
     this._process?.stdout.on('data', (data) => {
-      this.addLog(`${data}`);
+      // TODO(fxbug.dev/93271): this is parsing the raw stream coming from
+      // `ffx log --machine output` which may carry more than one log. This appears to be enough,
+      // but there might be cases where it isn't.
+      for (const logItem of `${data}`.trim().split('\n')) {
+        this.addLog(logItem);
+      }
     });
 
     webviewView.webview.options = {
@@ -87,6 +96,13 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
         <title>Fuchsia Logs</title>
       </head>
       <body>
+        <div id="log-control">
+          <input id="search" type="text" placeholder="Search and filter logs... (TODO)">
+          <label for="moniker">Moniker:</select>
+          <select id="moniker-filter" name="moniker">
+            <option value="*" selected>All</option>
+          </select>
+        </div>
         <div id="logs-list"></div>
         <script nonce="${nonce}" src="${scriptUri}"></script>
       </body>

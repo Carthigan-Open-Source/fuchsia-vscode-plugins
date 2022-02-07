@@ -26,9 +26,18 @@
     }
 
     /**
+     * Get all the logs currently stored in the state.
+     */
+    get visibleLogs() {
+      let state = this._stateOrDefault();
+      return state.logs.filter((log) => this._shouldShow(state, log));
+    }
+
+    /**
      * Add a log to the state.
      * @param {Object} log: Log to add
-     * @returns {number} Returns the number of logs that were removed.
+     * @returns {Object} Returns the number of logs that were removed and whether or not its the
+     * first time the moniker appears.
      */
     addLog(log) {
       let state = this._stateOrDefault();
@@ -38,8 +47,55 @@
         removed++;
       }
       state.logs.push(log);
+      const newMoniker = this._addMoniker(state, log.moniker);
       this.vscode.setState(state);
-      return removed;
+      return { removed, newMoniker };
+    }
+
+    /**
+     * Checks whether the given log should be displayed given the configured filters.
+     * @param {Object} log
+     * @returns true if the filters allow the log to be displayed.
+     */
+    shouldShow(log) {
+      let state = this._stateOrDefault();
+      return this._shouldShow(state, log);
+    }
+
+    /**
+     * Adds a filter on a given field.
+     * @param {string} field : the field to be filtered on (for example, moniker)
+     * @param {*} acceptedValue : the value to be compared for equality in the given field.
+     */
+    addFilter(field, acceptedValue) {
+      let state = this._stateOrDefault();
+      state.filters[field] = acceptedValue;
+      this.vscode.setState(state);
+    }
+
+    /**
+     * Removes all filtering on the given field.
+     * @param {string} field
+     */
+    removeFilter(field) {
+      let state = this._stateOrDefault();
+      delete state.filters[field];
+      this.vscode.setState(state);
+    }
+
+    _shouldShow(activeState, log) {
+      // TODO(fxbug.dev/93310): support other filters.
+      if (activeState.filters['moniker'] !== undefined) {
+        return activeState.filters.moniker === log.moniker;
+      }
+      return true;
+    }
+
+    _addMoniker(state, moniker) {
+      const oldSize = state.monikers.size;
+      state.monikers.add(moniker);
+      const newSize = state.monikers.size;
+      return newSize !== oldSize;
     }
 
     _empty() {
@@ -52,6 +108,7 @@
   }
 
   let state = new State();
+  const monikerSelect = document.querySelector('#moniker-filter');
   const logList = document.querySelector('#logs-list');
 
   // Handle messages sent from the extension to the webview
@@ -59,15 +116,31 @@
     const message = event.data;
     switch (message.type) {
     case 'addLog':
-      // TODO(fxbug.dev/93271): this is parsing the raw stream coming from
-      // `ffx log --machine output` which may carry more than one log. This appears to be enough,
-      // but there might be cases where it isn't.
-      for (const log of message.log.trim().split('\n')) {
-        addLog(JSON.parse(log));
-      }
+      addLog(JSON.parse(message.log));
       break;
     }
   });
+
+  monikerSelect.addEventListener('change', (event) => {
+    // @ts-ignore: value does exist under EventTarget
+    if (event.target.value === '*') {
+      state.removeFilter('moniker');
+    } else {
+      // @ts-ignore
+      state.addFilter('moniker', event.target.value);
+    }
+    rerender();
+  });
+
+  /**
+   * Re-renders the log stream.
+   */
+  function rerender() {
+    logList.innerHTML = '';
+    for (const log of state.visibleLogs) {
+      appendLogElement(log);
+    }
+  }
 
   /**
    * Appends a log to the current list of logs
@@ -77,11 +150,19 @@
     // TODO(fxbug.dev/93272): handle symbolized logs and other stuff that `ffx` might be wrapping.
     const targetLog = log['data']['TargetLog'];
     if (targetLog) {
-      const removed = state.addLog(log);
+      const { newMoniker, removed } = state.addLog(targetLog);
       for (let i = 0; i < removed; i++) {
         popLogElement();
       }
-      appendLogElement(targetLog);
+      if (state.shouldShow(targetLog)) {
+        appendLogElement(targetLog);
+      }
+      if (newMoniker) {
+        let option = document.createElement('option');
+        option.text = targetLog.moniker;
+        option.value = targetLog.moniker;
+        monikerSelect.appendChild(option);
+      }
     }
   }
 

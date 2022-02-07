@@ -1,6 +1,9 @@
 /* Copyright 2022 The Fuchsia Authors. All rights reserved.
  * Use of this source code is governed by a BSD-style license that can be
  * found in the LICENSE file. */
+:root {
+  --log-control-height: 60px;
+}
 
 body {
   background-color: transparent;
@@ -8,6 +11,7 @@ body {
 
 #logs-list {
   height: 100%;
+  margin-top: var(--log-control-height);
   overflow: scroll;
   width: 100%;
 }
@@ -18,4 +22,18 @@ body {
 
 .log-error {
   color: var(--vscode-list-errorForeground);
+}
+
+#log-control {
+  background-color: var(--vscode-editor-background);
+  margin-block-start: 0;
+  margin-block-end: 0;
+  padding-bottom: var(--input-margin-vertical);
+  position: fixed;
+  top: 0;
+  width: 100%;
+}
+
+input#search {
+  margin-bottom: var(--input-margin-vertical);
 }
