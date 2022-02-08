@@ -5,33 +5,169 @@
 import * as vscode from 'vscode';
 import { ChildProcessWithoutNullStreams, spawn, spawnSync } from "child_process";
 
-export interface FfxDef {
-  getTargetList() : any;
-  output(args: string[]): string;
-  spawn(args: string[]): ChildProcessWithoutNullStreams | undefined;
+/** 
+ * FuchsiaDevice represents the object returned from `ffx target list`.
+ */
+export class FuchsiaDevice {
+  private nodeNameData: string;
+  // Maybe rcsState should be bool?
+  private rcsStateData: string;
+  private serialNumberData: string;
+  private targetTypeData: string;
+  private targetStateData: string;
+  private addressesData: Array<string>;
+  private isDefaultData: boolean = false;
+
+  constructor(data: { [key: string]: any }) {
+    this.nodeNameData = data['nodename'] ?? '<not set>!';
+    this.rcsStateData = data['rcs_state'] ?? '?';
+    this.serialNumberData = data['serial'] ?? '';
+    this.targetTypeData = data['target_type'] ?? '';
+    this.targetStateData = data['target_state'] ?? '';
+    this.addressesData = new Array<string>();
+    data['addresses']?.forEach((addr: string) => {
+      this.addressesData.push(addr);
+    });
+  }
+
+  public get nodeName() {
+    return this.nodeNameData;
+  }
+  public get rcsState() {
+    return this.rcsStateData;
+  }
+  public get serial() {
+    return this.serialNumberData;
+  }
+  public get targetType() {
+    return this.targetTypeData;
+  }
+  public get targetState() {
+    return this.targetStateData;
+  }
+  public get addresses() {
+    return this.addressesData;
+  }
+  public isDefault() {
+    return this.isDefaultData;
+  }
+  public setDefault(flag: boolean) {
+    this.isDefaultData = flag;
+  }
 }
 
-export class Ffx implements FfxDef{
+/**
+ * Ffx encapsulates running the ffx command line to interact with
+ * devices running Fuchsia.
+ */
+export class Ffx {
   private log: vscode.OutputChannel;
   private ffxPath: string | undefined;
+  private deviceMap: { [key: string]: FuchsiaDevice };
 
   constructor(log: vscode.OutputChannel, ffxPath?: string) {
     this.log = log;
     this.ffxPath = ffxPath;
+    this.deviceMap = {};
   }
 
   public setFfxPath(ffxPath: string | undefined) {
     this.ffxPath = ffxPath;
   }
 
-  public output(args: string[]): string {
-    if (this.ffxPath === undefined) {
-      return "";
+  /**
+   *  Reboot target device.
+   * @param device the device to reboot,otherwise reboots the default device.
+   * 
+   * @returns stdout of the command, or error contains the stderr.
+   */
+  public async rebootTarget(device?: FuchsiaDevice): Promise<string> {
+    let args = [];
+    if (device) {
+      args.push('--target', device.nodeName);
     }
-    const result = spawnSync(this.ffxPath, args);
-    return result.stdout;
+    args.push('target', 'reboot');
+
+    return this.runFfx(args, 1 * 60 * 1000);
   }
 
+  /**
+   * Shows the unstructured data containing the list of properties
+   * returned by the target device.
+   * 
+   * @param device the device to use, otherwise uses the default device.
+   * 
+   * @returns stdout of the command, or error contains the stderr.
+   */
+  public async showTarget(device?: FuchsiaDevice): Promise<string> {
+    let args = [];
+    if (device) {
+      args.push('--target', device.nodeName);
+    }
+    args.push('target', 'show');
+
+    return this.runFfx(args, 1 * 60 * 1000);
+  }
+
+  /**
+   * Sets the specified device to be the default target device. This is only
+   * necessary if there are multiple devices.
+   * 
+   * @param device the device to use, otherwise uses the default device.
+   * 
+   * @returns stdout of the command, or error contains the stderr.
+   */
+  public async defaultTarget(device: FuchsiaDevice): Promise<string> {
+    let args = [];
+    if (!device) {
+      return new Promise<string>((resolve, reject) => {
+        return reject('device name not known');
+      });
+    }
+
+    args.push('target', 'default', 'set', device.nodeName);
+
+    return this.runFfx(args, 1 * 60 * 1000);
+  }
+
+  /**
+   * Gets a dictionary of target device names to FuchsiaDevice objects.
+   * 
+   * This also sets the flag indicating which device if set as the default,
+   * if any.
+   * 
+   * @returns map of string to FuchsiaDevice where the key is the device.nodeName.
+   */
+  public async getTargetList(): Promise<{ [key: string]: FuchsiaDevice }> {
+
+    let defaultDevice = await this.runFfx(['target', 'default', 'get']);
+    defaultDevice = defaultDevice.trim();
+    this.log.appendLine(`default target is ${defaultDevice}`);
+
+    let args = ['--machine', 'json', 'target', 'list'];
+    let output = await this.runFfx(args);
+
+    for (let obj of JSON.parse(output)) {
+      var device = new FuchsiaDevice(obj);
+      device.setDefault(defaultDevice === device.nodeName);
+      this.deviceMap[device.nodeName] = device;
+    }
+    let keys = Object.keys(this.deviceMap);
+    if (keys.length === 1) {
+      this.deviceMap[keys[0]].setDefault(true);
+    }
+    this.log.appendLine(JSON.stringify(this.deviceMap));
+
+    return this.deviceMap;
+  }
+
+
+  /**
+   * Spawns a new process running ffx with the given arguments.
+   *
+   * @param args command line arguments to ffx.
+   * @returns The ChildProcess is returned or undefined if there was a problem.
+   */
   public spawn(args: string[]): ChildProcessWithoutNullStreams | undefined {
     if (this.ffxPath === undefined) {
       return undefined;
@@ -44,20 +180,51 @@ export class Ffx implements FfxDef{
     return process;
   }
 
-  public getTargetList() : any {
-    if(this.ffxPath === undefined) {
-      this.log.appendLine(`The ffx path was not found`);
-      return undefined;
-    }
+  /**
+   * Runs ffx returning the stdout of the command. There is an optional timeout
+   * in milliseconds to set the maximum running time of ffx. This is used to avoid
+   * waiting too long when there is a communication error.
+   * @param args command line arguments to ffx
+   * @param timeoutMillis timeout in ms indicating max time to allow ffx to run.
+   * @returns stdout of the command, or Error containing stderr.
+   */
+  async runFfx(args: string[], timeoutMillis?: number): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      if (!this.ffxPath) {
+        this.log.appendLine(`The ffx path was not found`);
+        return reject('ffx command not found');
+      }
 
-    this.log.appendLine(`Runing: ffx target list -f json`);
-    const cmd = spawnSync(this.ffxPath, ['target', 'list', '-f', 'json']);
+      this.log.append(`Runing: ${this.ffxPath} ${args}`);
 
-    const cmdError = cmd.error;
-    if(cmdError) {
-      this.log.appendLine(`getTargerList() Error: ${cmdError.message}`);
-      this.log.show();
-    }
-    return JSON.parse(cmd.stdout);
+      const cmd = spawn(this.ffxPath, args);
+
+      if (timeoutMillis) {
+        this.log.appendLine(` with timeout = ${timeoutMillis}ms`);
+        setTimeout(() => { cmd.kill(); }, timeoutMillis);
+      } else {
+        this.log.appendLine('');
+      }
+
+      let output = "";
+      cmd.stdout.on('data', (data) => { output += data; });
+
+      let errorOutput = "";
+      cmd.stderr.on('data', (data) => { errorOutput += data; });
+
+      cmd.on('error', err => {
+        this.log.appendLine(`exit: ${err}`);
+        return reject(`Error: ${err}`);
+      });
+
+      cmd.on('exit', (code, signal) => {
+        this.log.appendLine(`exit: ${code}: ${signal}`);
+        if (code === 0) {
+          return resolve(output);
+        } else {
+          return reject(`Error ${code}: ${errorOutput}`);
+        }
+      });
+    });
   }
 }

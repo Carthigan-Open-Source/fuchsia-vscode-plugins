@@ -2,10 +2,11 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
-import { Ffx, FfxDef } from './ffx';
+import { Ffx } from './ffx';
 
 const CONFIG_ROOT_NAME = "fuchsia";
 
@@ -17,7 +18,7 @@ export class ToolFinder {
   private env: NodeJS.ProcessEnv;
   private existsSync: (path: fs.PathLike) => boolean;
 
-  findAbsolutePath(inputPath: string): string {    
+  findAbsolutePath(inputPath: string): string {
     let toolPath = inputPath;
     if (inputPath.includes("$")) {
       toolPath = inputPath.replace(/\$([A-Z_]+[A-Z0-9_]*)|\${([A-Z_]+[A-Z0-9_]*)}/ig,
@@ -33,7 +34,7 @@ export class ToolFinder {
         throw new Error(`The ffx path is not valid. path = "${toolPath}".`);
       }
     }
-  
+
     if (toolPath.startsWith("~")) {
       if(!this.env.HOME){
         throw new Error(`Could not evaluate the home path for ffx. path = "${toolPath}".`);
@@ -50,26 +51,26 @@ export class ToolFinder {
       return path.join(workspacePath, toolPath) as string;
     }
   }
-  
+
   findFfxPath(): string {
     const rawPath = this.getConfiguration(CONFIG_ROOT_NAME).get('ffxPath');
-  
+
     if(typeof rawPath !== 'string') {
       throw new Error(`Could not get the ffxPath configuration.`);
     }
-  
+
     if (rawPath.length === 0) {
       // TODO(fxbug.dev/93165): Try to guess the ffx path.
       throw new Error(`The path for the ffx executable could not be found.\n` +
       `Please set this path in 'Settings > Extensions > Fuchsia SDK'.`);
     }
-  
+
     const ffxPath = this.findAbsolutePath(rawPath);
-  
+
     if(!this.existsSync(ffxPath)) {
       throw new Error(`The path for the ffx executable was not found. path = "${ffxPath}".`);
     }
-  
+
     return ffxPath;
   }
 
@@ -82,7 +83,7 @@ export class ToolFinder {
         this.ffxPath = undefined;
       }
     }
-    
+
     this.ffx.setFfxPath(this.ffxPath);
     if (this.ffxPath) {
       this.log.appendLine(`FFX path set to '${this.ffxPath}'`);
@@ -103,7 +104,7 @@ export class ToolFinder {
     this.workspaceFolders = workspaceFolders || (vscode.workspace.workspaceFolders?
       [...vscode.workspace.workspaceFolders] : undefined);
     this.getConfiguration = getConfiguration || vscode.workspace.getConfiguration;
-    this.onDidChangeConfiguration = onDidChangeConfiguration || 
+    this.onDidChangeConfiguration = onDidChangeConfiguration ||
       vscode.workspace.onDidChangeConfiguration;
     this.env = env || process.env;
     this.existsSync = existsSync || fs.existsSync;

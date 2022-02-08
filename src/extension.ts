@@ -6,7 +6,7 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 
-import { ListDevicesDataProvider } from './listDevicesView';
+import { DeviceTreeItem, ListDevicesDataProvider } from './listDevicesView';
 import { LoggingViewProvider } from './logging';
 import { ToolFinder } from './toolFinder';
 
@@ -50,6 +50,55 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand('vscode-fuchsia.listDevices', () => {
       deviceListProvider.refresh();
     })
+  );
+
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand("vscode-fuchsia.target_reboot",
+      async (deviceKey?: DeviceTreeItem) => {
+        try {
+          let output = await ffx.rebootTarget(deviceKey?.device);
+
+          log.appendLine(output);
+        } catch (err: any) {
+          vscode.window.showErrorMessage(err);
+        }
+      })
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand("vscode-fuchsia.target_show",
+      async (deviceKey?: DeviceTreeItem) => {
+        try {
+          let output = await ffx.showTarget(deviceKey?.device);
+          log.appendLine(output);
+        } catch (err: any) {
+          vscode.window.showErrorMessage(err);
+        }
+      }));
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand("vscode-fuchsia.target_snapshot",
+      (deviceKey?: DeviceTreeItem) => {
+        vscode.window.showWarningMessage("snapshot not implemented...yet");
+      })
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand("vscode-fuchsia.target_set_default",
+      async (deviceKey?: DeviceTreeItem) => {
+        if (!deviceKey) {
+          vscode.window.showErrorMessage("A device must be selected to set as the default target.");
+          return;
+        }
+
+        try {
+          let output = await ffx.defaultTarget(deviceKey?.device);
+          log.appendLine(output);
+        } catch (err: any) {
+          vscode.window.showErrorMessage(err);
+        }
+      })
   );
 }
 
