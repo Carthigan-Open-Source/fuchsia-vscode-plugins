@@ -6,7 +6,16 @@ body {
   background-color: transparent;
 }
 
-.logs-list {
-  list-style: none;
-  padding: 0;
+#logs-list {
+  height: 100%;
+  overflow: scroll;
+  width: 100%;
+}
+
+.log-warn {
+  color: var(--vscode-list-warningForeground);
+}
+
+.log-error {
+  color: var(--vscode-list-errorForeground);
 }

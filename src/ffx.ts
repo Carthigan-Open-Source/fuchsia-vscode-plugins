@@ -36,8 +36,11 @@ export class Ffx implements FfxDef{
     if (this._ffxPath === undefined) {
       return undefined;
     }
-    const process = spawn(this._ffxPath, ['--machine', 'json', 'log']);
-    // TODO: probably abstract this into its own stream.
+    const process = spawn(this._ffxPath, args);
+    // TODO(fxbug.dev/93271): log would be simplified by ensuring this returns a stream where each
+    // item is a single line in the output. In particular, when calling `process.stdout.on('data')`,
+    // currently we can get two lines requiring client processing to split them. There's likely no
+    // guarantee either that those lines will be complete.
     return process;
   }
 
@@ -50,7 +53,7 @@ export class Ffx implements FfxDef{
 
     this._log.appendLine(`Runing: ffx target list -f json`);
     const cmd = spawnSync(ffxPath, ['target', 'list', '-f', 'json']);
-    
+
     const cmdError = cmd.error;
     if(cmdError) {
       this._log.appendLine(`getTargerList() Error: ${cmdError.message}`);

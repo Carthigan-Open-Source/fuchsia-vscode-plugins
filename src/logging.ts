@@ -17,7 +17,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     private readonly _extensionUri: vscode.Uri,
     ffx: Ffx,
   ) {
-    this._process = ffx.spawn(['log']);
+    this._process = ffx.spawn(['--machine', 'json', 'log']);
   }
 
   public resolveWebviewView(
@@ -87,8 +87,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
         <title>Fuchsia Logs</title>
       </head>
       <body>
-        <ul class="logs-list">
-        </ul>
+        <div id="logs-list"></div>
         <script nonce="${nonce}" src="${scriptUri}"></script>
       </body>
       </html>`;
