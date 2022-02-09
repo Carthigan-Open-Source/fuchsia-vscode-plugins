@@ -10,106 +10,132 @@
   const NANOS_IN_SECOND = 1_000_000_000;
   // TODO(fxbug.dev/93276): make this configurable.
   const MAX_LOGS = 10_000;
+  const SELECT_ALL_ID = '-1';
+  const SELECT_ALL_TEXT = 'All';
+
+  class Filter {
+    constructor(values, id) {
+      this.selectedId = id;
+      this.values = values;
+    }
+  }
 
   /**
-   * Wrapper around the VSCode state encapsulating common operations.
+   * Wrapper around the state encapsulating common operations.
+   *
+   * Anything stored through `vscode.setState` will be persisted across editor restarts.
+   * At the moment, we only persist the moniker that a user selected for filtering.
    */
   class State {
     /**
-     * Create a new state object.
+     * Create a new state object. This will load the previously set filters from storage.
      */
     constructor() {
       // eslint-disable-next-line max-len
       /** @ts-ignore @type {{getState: function():any, setState: function(any):void, postMessage: function(any):void }} */
       this.vscode = acquireVsCodeApi();
-      this.vscode.setState(this._empty());
-    }
-
-    /**
-     * Get all the logs currently stored in the state.
-     */
-    get visibleLogs() {
-      let state = this._stateOrDefault();
-      return state.logs.filter((log) => this._shouldShow(state, log));
-    }
-
-    /**
-     * Add a log to the state.
-     * @param {Object} log: Log to add
-     * @returns {Object} Returns the number of logs that were removed and whether or not its the
-     * first time the moniker appears.
-     */
-    addLog(log) {
-      let state = this._stateOrDefault();
-      let removed = 0;
-      while (state.logs.length >= MAX_LOGS) {
-        state.shift();
-        removed++;
+      const currentState = this._currentPersistentState();
+      if (currentState.selectedFilters.moniker !== null) {
+        this.filters = {
+          moniker: new Filter([currentState.selectedFilters.moniker], '0'),
+        };
+      } else {
+        this.filters = {
+          moniker: new Filter([], SELECT_ALL_ID),
+        };
       }
-      state.logs.push(log);
-      const newMoniker = this._addMoniker(state, log.moniker);
-      this.vscode.setState(state);
-      return { removed, newMoniker };
     }
 
     /**
-     * Checks whether the given log should be displayed given the configured filters.
+     *
      * @param {Object} log
-     * @returns true if the filters allow the log to be displayed.
+     * @return {{monikerId: string, isNew: boolean}}
      */
-    shouldShow(log) {
-      let state = this._stateOrDefault();
-      return this._shouldShow(state, log);
-    }
-
-    /**
-     * Adds a filter on a given field.
-     * @param {string} field : the field to be filtered on (for example, moniker)
-     * @param {*} acceptedValue : the value to be compared for equality in the given field.
-     */
-    addFilter(field, acceptedValue) {
-      let state = this._stateOrDefault();
-      state.filters[field] = acceptedValue;
-      this.vscode.setState(state);
-    }
-
-    /**
-     * Removes all filtering on the given field.
-     * @param {string} field
-     */
-    removeFilter(field) {
-      let state = this._stateOrDefault();
-      delete state.filters[field];
-      this.vscode.setState(state);
-    }
-
-    _shouldShow(activeState, log) {
-      // TODO(fxbug.dev/93310): support other filters.
-      if (activeState.filters['moniker'] !== undefined) {
-        return activeState.filters.moniker === log.moniker;
+    trackLogMoniker(log) {
+      const monikerId = this.filters.moniker.values.findIndex((element) => element === log.moniker);
+      if (monikerId === -1) {
+        this.filters.moniker.values.push(log.moniker);
+        return {
+          monikerId: `${state.filters.moniker.values.length - 1}`,
+          isNew: true,
+        };
       }
-      return true;
+      return {
+        monikerId: `${monikerId}`,
+        isNew: false,
+      };
     }
 
-    _addMoniker(state, moniker) {
-      const oldSize = state.monikers.size;
-      state.monikers.add(moniker);
-      const newSize = state.monikers.size;
-      return newSize !== oldSize;
+    /**
+     * Checks whether an id in a category of filters is selected.
+     *
+     * @param {string} filterCategory the category of filters to check.
+     * @param {string} id  the id of the filter value to check
+     * @returns true if the id is selected for that category of filters.
+     */
+    shouldShow(filterCategory, id) {
+      const filter = this.filters[filterCategory];
+      return filter?.selectedId === SELECT_ALL_ID || filter?.selectedId === id;
     }
 
-    _empty() {
-      return { logs: [], monikers: new Set(), filters: {} };
+    /**
+     * Stores the selected moniker in the persistent state.
+     * @param {string} id
+     */
+    setSelectedMonikerId(id) {
+      const selectedIndex = parseInt(id);
+      if (id === SELECT_ALL_ID) {
+        this.filters.moniker.selectedId = SELECT_ALL_ID;
+        this._recordSelectedMoniker(null);
+      } else if (selectedIndex < this.filters.moniker.values.length) {
+        const moniker = this.filters.moniker.values[selectedIndex];
+        this.filters.moniker.selectedId = id;
+        this._recordSelectedMoniker(moniker);
+      }
     }
 
-    _stateOrDefault() {
-      return this.vscode.getState() || this._empty();
+    /**
+     * Gets the filter category data.
+     * @param {string} category  the filter category from which to fetch data
+     */
+    getSelectedInfo(category) {
+      if (this.filters[category].selectedId === SELECT_ALL_ID) {
+        return {id: SELECT_ALL_ID, value: SELECT_ALL_TEXT};
+      }
+      const selectedIndex = parseInt(this.filters[category].selectedId);
+      return {
+        id: this.filters[category].selectedId,
+        value: this.filters[category].values[selectedIndex],
+      };
+    }
+
+    /**
+     * Updates persistent storage with the given moniker as selected.
+     * @param {string|null} moniker
+     */
+    _recordSelectedMoniker(moniker) {
+      let state = this._currentPersistentState();
+      state.selectedFilters.moniker = moniker;
+      this.vscode.setState(state);
+    }
+
+    /**
+     * @return {{selectedFilters: {moniker: string}}}
+     */
+    _currentPersistentState() {
+      return this.vscode.getState() || {
+        selectedFilters: { moniker: null },
+      };
     }
   }
 
   let state = new State();
   const monikerSelect = document.querySelector('#moniker-filter');
   const logList = document.querySelector('#logs-list');
+
+  // Initialize moniker dropdown with current state.
+  const {id: selectedMonikerId, value: selectedMoniker} = state.getSelectedInfo('moniker');
+  initializeDropdown(monikerSelect, selectedMoniker, selectedMonikerId);
 
   // Handle messages sent from the extension to the webview
   window.addEventListener('message', event => {
@@ -123,24 +149,23 @@
 
   monikerSelect.addEventListener('change', (event) => {
     // @ts-ignore: value does exist under EventTarget
-    if (event.target.value === '*') {
-      state.removeFilter('moniker');
+    const selectedValue = event.target.value;
+    if (selectedValue === SELECT_ALL_ID) {
+      state.setSelectedMonikerId(SELECT_ALL_ID);
+      for (const element of logList.children) {
+        element.removeAttribute('hidden');
+      }
     } else {
-      // @ts-ignore
-      state.addFilter('moniker', event.target.value);
+      state.setSelectedMonikerId(selectedValue);
+      for (const element of logList.children) {
+        if (element.getAttribute('data-moniker-id') === selectedValue) {
+          element.removeAttribute('hidden');
+        } else {
+          element.setAttribute('hidden', '');
+        }
+      }
     }
-    rerender();
   });
-
-  /**
-   * Re-renders the log stream.
-   */
-  function rerender() {
-    logList.innerHTML = '';
-    for (const log of state.visibleLogs) {
-      appendLogElement(log);
-    }
-  }
 
   /**
    * Appends a log to the current list of logs
@@ -150,34 +175,58 @@
     // TODO(fxbug.dev/93272): handle symbolized logs and other stuff that `ffx` might be wrapping.
     const targetLog = log['data']['TargetLog'];
     if (targetLog) {
-      const { newMoniker, removed } = state.addLog(targetLog);
-      for (let i = 0; i < removed; i++) {
+      const { monikerId, isNew: isNewMoniker } = state.trackLogMoniker(targetLog);
+      const logsToDrop = logList.children.length - MAX_LOGS;
+      for (let i = 0; i < logsToDrop; i++) {
         popLogElement();
       }
-      if (state.shouldShow(targetLog)) {
-        appendLogElement(targetLog);
+      appendLogElement(targetLog, monikerId, state.shouldShow('moniker', monikerId));
+      if (isNewMoniker) {
+        appendOption(monikerSelect, targetLog.moniker, monikerId, false);
       }
-      if (newMoniker) {
-        let option = document.createElement('option');
-        option.text = targetLog.moniker;
-        option.value = targetLog.moniker;
-        monikerSelect.appendChild(option);
-      }
+      // TODO(fxbug.dev/93812): do not scroll if the user is viewing the logs.
+      window.scrollTo(0, document.body.scrollHeight);
     }
+  }
+
+  function initializeDropdown(select, text, value) {
+    appendOption(select, SELECT_ALL_TEXT, SELECT_ALL_ID, value === SELECT_ALL_ID);
+    if (value !== SELECT_ALL_ID) {
+      appendOption(select, text, value, true);
+    }
+  }
+
+  /**
+   * Appends a new option to a <select>.
+   *
+   * @param {Element} select the select to which the new option will be appended.
+   * @param {string} text the text that will be displayed
+   * @param {string} value the value for the option
+   * @param {boolean} selected whether or not the option should be selected.
+   */
+  function appendOption(select, text, value, selected) {
+    let option = document.createElement('option');
+    option.text = text;
+    option.value = value;
+    option.selected = selected;
+    select.appendChild(option);
   }
 
   /**
    * Displays a new log in the log container.
    *
    * @param {Object} log: the log response to be added.
+   * @param {string} monikerId: id of the moniker.
+   * @param {boolean} isVisible: whether or not the log should be visible.
    */
-  function appendLogElement(log) {
+  function appendLogElement(log, monikerId, isVisible) {
     const p = document.createElement('p');
     p.classList.add('log-entry');
     p.classList.add(...getLogEntryClasses(log));
     p.innerText = formatLogText(log);
+    p.hidden = !isVisible;
+    p.setAttribute('data-moniker-id', monikerId);
     logList.appendChild(p);
-    window.scrollTo(0, document.body.scrollHeight);
   }
 
   /**

@@ -4,7 +4,7 @@
 
 import * as vscode from 'vscode';
 import { Stream } from 'stream';
-import { Ffx } from './ffx';
+import { Ffx } from '../ffx';
 import { ChildProcessWithoutNullStreams } from 'child_process';
 
 export class LoggingViewProvider implements vscode.WebviewViewProvider {
@@ -15,9 +15,8 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
 
   constructor(
     private readonly _extensionUri: vscode.Uri,
-    ffx: Ffx,
+    private readonly _ffx: Ffx,
   ) {
-    this._process = ffx.spawn(['--machine', 'json', 'log']);
   }
 
   public resolveWebviewView(
@@ -29,14 +28,6 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     this._process?.stderr.on('data', (data) => {
       // TODO(fxbug.dev/93316): properly display errors to the user.
       console.log(`ERROR: ${data}`);
-    });
-    this._process?.stdout.on('data', (data) => {
-      // TODO(fxbug.dev/93271): this is parsing the raw stream coming from
-      // `ffx log --machine output` which may carry more than one log. This appears to be enough,
-      // but there might be cases where it isn't.
-      for (const logItem of `${data}`.trim().split('\n')) {
-        this.addLog(logItem);
-      }
     });
 
     webviewView.webview.options = {
@@ -53,12 +44,27 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     webviewView.webview.onDidReceiveMessage(data => {
       // TODO: no messages expected yet coming out of the webview.
     });
+
+    this._view.onDidChangeVisibility(() => {
+      // Changing visibility triggers reconstruction of the webview, so we re-run ffx.
+      if (this._view?.visible) {
+        this._process = this._ffx.spawn(['--machine', 'json', 'log']);
+        this._process?.stdout.on('data', (data) => {
+          // TODO(fxbug.dev/93271): this is parsing the raw stream coming from
+          // `ffx log --machine output` which may carry more than one log. This appears to be
+          // enough, but there might be cases where it isn't.
+          for (const logItem of `${data}`.trim().split('\n')) {
+            this.addLog(logItem);
+          }
+        });
+      } else {
+        this._process?.kill();
+      }
+    });
   }
 
   public addLog(log: string) {
-    if (this._view) {
-      this._view.webview.postMessage({ type: 'addLog', log });
-    }
+    this._view?.webview.postMessage({ type: 'addLog', log });
   }
 
   private _getHtmlForWebview(webview: vscode.Webview): string {
@@ -99,9 +105,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
         <div id="log-control">
           <input id="search" type="text" placeholder="Search and filter logs... (TODO)">
           <label for="moniker">Moniker:</select>
-          <select id="moniker-filter" name="moniker">
-            <option value="*" selected>All</option>
-          </select>
+          <select id="moniker-filter" name="moniker"></select>
         </div>
         <div id="logs-list"></div>
         <script nonce="${nonce}" src="${scriptUri}"></script>

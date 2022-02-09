@@ -7,7 +7,7 @@
 import * as vscode from 'vscode';
 
 import { DeviceTreeItem, ListDevicesDataProvider } from './listDevicesView';
-import { LoggingViewProvider } from './logging';
+import { LoggingViewProvider } from './logging/view_provider';
 import { ToolFinder } from './toolFinder';
 
 // this method is called when your extension is activated
@@ -37,9 +37,9 @@ export function activate(context: vscode.ExtensionContext) {
   let deviceListProvider = new ListDevicesDataProvider(ffx);
   vscode.window.registerTreeDataProvider('fuchsia-device-outline', deviceListProvider);
 
-  const provider = new LoggingViewProvider(context.extensionUri, ffx);
+  const loggingProvider = new LoggingViewProvider(context.extensionUri, ffx);
   context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider(LoggingViewProvider.viewType, provider));
+    vscode.window.registerWebviewViewProvider(LoggingViewProvider.viewType, loggingProvider));
 
   context.subscriptions.push(
     vscode.commands.registerCommand('vscode-fuchsia.sendFeedback', () => {
