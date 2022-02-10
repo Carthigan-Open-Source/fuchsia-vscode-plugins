@@ -58,6 +58,11 @@
         "command": "vscode-fuchsia.target_set_default",
         "title": "Set as Default",
         "category": "Fuchsia"
+      },
+      {
+        "command": "vscode-fuchsia.viewLogs",
+        "title": "View Logs",
+        "category": "Fuchsia"
       }
     ],
     "configuration": {

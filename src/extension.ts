@@ -42,6 +42,12 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.window.registerWebviewViewProvider(LoggingViewProvider.viewType, loggingProvider));
 
   context.subscriptions.push(
+    vscode.commands.registerCommand('vscode-fuchsia.viewLogs', () => {
+      loggingProvider.focusView();
+    })
+  );
+
+  context.subscriptions.push(
     vscode.commands.registerCommand('vscode-fuchsia.sendFeedback', () => {
       // The code you place here will be executed every time your command is executed
       vscode.env.openExternal(vscode.Uri.parse(

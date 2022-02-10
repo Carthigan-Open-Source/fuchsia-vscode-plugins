@@ -63,6 +63,12 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     });
   }
 
+  public focusView() {
+    if (!this._view?.visible) {
+      this._view?.show();
+    }
+  }
+
   public addLog(log: string) {
     this._view?.webview.postMessage({ type: 'addLog', log });
   }
