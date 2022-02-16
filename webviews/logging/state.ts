@@ -26,13 +26,11 @@ interface Filter {
  */
 export class State {
   private filters: Record<Category, Filter>;
-  private vscode: WebviewApi<PersistedState>;
 
   /**
    * Create a new state object. This will load the previously set filters from storage.
    */
-  constructor() {
-    this.vscode = acquireVsCodeApi();
+  constructor(private vscode: WebviewApi<PersistedState>) {
     const currentState = this._currentPersistentState();
     if (currentState.selectedFilters.moniker !== null) {
       this.filters = {

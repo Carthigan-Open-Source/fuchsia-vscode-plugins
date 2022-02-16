@@ -107,11 +107,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
         <title>Fuchsia Logs</title>
       </head>
       <body>
-        <div id="log-control">
-          <input id="search" type="text" placeholder="Search and filter logs... (TODO)">
-          <label for="moniker">Moniker:</select>
-          <select id="moniker-filter" name="moniker"></select>
-        </div>
+        <div id="log-control"></div>
         <div id="logs-list"></div>
         <script nonce="${nonce}" src="${scriptUri}"></script>
       </body>
