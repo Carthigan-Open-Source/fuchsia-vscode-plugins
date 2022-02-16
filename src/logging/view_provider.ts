@@ -76,7 +76,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     // Get the local path to main script run in the webview, then convert it to a uri we can use in
     // the webview.
     const scriptUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, 'media', 'logging', 'main.js'));
+      vscode.Uri.joinPath(this._extensionUri, 'dist', 'webview-logging.js'));
 
     // Do the same for the stylesheet.
     const styleResetUri = webview.asWebviewUri(
@@ -84,7 +84,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     const styleVSCodeUri = webview.asWebviewUri(
       vscode.Uri.joinPath(this._extensionUri, 'media', 'vscode.css'));
     const styleMainUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, 'media', 'logging', 'main.css'));
+      vscode.Uri.joinPath(this._extensionUri, 'dist', 'webview-logging.css'));
 
     // Use a nonce to only allow a specific script to be run.
     const nonce = this.getNonce();

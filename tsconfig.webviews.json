@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "es2020"
+    ],
+  },
+  "exclude": [
+    "src/test",
+    "node_modules",
+    ".vscode-test",
+  ]
+}

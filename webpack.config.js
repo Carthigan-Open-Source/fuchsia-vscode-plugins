@@ -1,22 +1,26 @@
 'use strict';
 
 const path = require('path');
+// eslint-disable-next-line @typescript-eslint/naming-convention
+const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 
-/**@type {import('webpack').Configuration}*/
-const config = {
+
+const extensionConfig = {
   // vscode extensions run in a Node.js-context 📖 -> https://webpack.js.org/configuration/node/
   target: 'node',
 
   // the entry point of this extension, 📖 -> https://webpack.js.org/configuration/entry-context/
-  entry: './src/extension.ts',
+  entry: {
+    extension: './src/extension.ts',
+  },
 
   // the bundle is stored in the 'dist' folder (check package.json),
   // 📖 -> https://webpack.js.org/configuration/output/
   output: {
-    path: path.resolve(__dirname, 'dist'),
+    path: path.join(__dirname, 'dist'),
     filename: 'extension.js',
-    libraryTarget: "commonjs2",
-    devtoolModuleFilenameTemplate: "../[resource-path]",
+    libraryTarget: 'commonjs2',
+    devtoolModuleFilenameTemplate: '../[resource-path]',
   },
   devtool: 'source-map',
   externals: {
@@ -30,19 +34,57 @@ const config = {
   },
   module: {
     rules: [{
-      test: /\.ts$/,
+      include: path.join(__dirname, 'src'),
       exclude: /node_modules/,
+      test: /\.ts$/,
       use: [{
         loader: 'ts-loader',
         options: {
-          compilerOptions: {
-            // override `tsconfig.json` so that TypeScript emits native JavaScript modules.
-            'module': 'es6'
-          }
+          configFile: path.join(__dirname, 'tsconfig.json'),
         }
       }]
     }]
   },
 };
 
-module.exports = config;
+const webviewsConfig = {
+  name: 'webviews',
+  entry: {
+    // If new webviews are created, they must be added here.
+    'webview-logging': './webviews/logging/index.ts',
+  },
+  target: 'web',
+  devtool: 'source-map',
+  output: {
+    filename: '[name].js',
+    path: path.join(__dirname, 'dist'),
+  },
+  resolve: {
+    extensions: ['.ts', '.js'],
+  },
+  module: {
+    rules: [
+      {
+        exclude: /node_modules/,
+        include: path.join(__dirname, 'webviews'),
+        test: /\.ts$/,
+        use: {
+          loader: 'ts-loader',
+          options: {
+            configFile: path.join(__dirname, 'tsconfig.webviews.json'),
+          }
+        },
+      },
+      {
+        test: /\.css/,
+        use: [MiniCssExtractPlugin.loader, 'css-loader'],
+      }
+    ],
+  },
+  plugins: [new MiniCssExtractPlugin()],
+};
+
+module.exports = [
+  extensionConfig,
+  webviewsConfig,
+];
