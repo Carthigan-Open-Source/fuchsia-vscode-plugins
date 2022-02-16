@@ -143,12 +143,13 @@
     }
   },
   "scripts": {
-    "vscode:prepublish": "webpack --mode production",
-    "webpack": "webpack --mode development",
-    "watch": "webpack --mode development --watch",
-    "pretest": "npm run webpack && npm run lint",
+    "clean": "rm -rf /dist && rm -rf /out",
+    "compile:test": "tsc -p tsconfig.test.json",
     "lint": "eslint src --ext ts",
-    "test": "node ./dist/test/runTest.js"
+    "test": "yarn run compile:test && yarn run lint && node ./out/test/runTest.js",
+    "vscode:prepublish": "webpack --mode production",
+    "watch": "webpack --mode development --watch",
+    "webpack": "webpack --mode development"
   },
   "devDependencies": {
     "@types/glob": "^7.2.0",
