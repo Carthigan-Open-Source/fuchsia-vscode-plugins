@@ -3,9 +3,6 @@
 // found in the LICENSE file.
 import * as assert from 'assert';
 
-import * as vscode from 'vscode';
-
-
 import { createStubInstance } from 'sinon';
 
 import { ListDevicesDataProvider, DeviceTreeItem } from "../../listDevicesView";

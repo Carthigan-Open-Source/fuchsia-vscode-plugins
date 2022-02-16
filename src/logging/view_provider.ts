@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 import * as vscode from 'vscode';
-import { Stream } from 'stream';
 import { Ffx } from '../ffx';
 import { ChildProcessWithoutNullStreams } from 'child_process';
 

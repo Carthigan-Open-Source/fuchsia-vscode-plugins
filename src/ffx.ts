@@ -3,9 +3,9 @@
 // found in the LICENSE file.
 
 import * as vscode from 'vscode';
-import { ChildProcessWithoutNullStreams, spawn, spawnSync } from "child_process";
+import { ChildProcessWithoutNullStreams, spawn } from "child_process";
 
-/** 
+/**
  * FuchsiaDevice represents the object returned from `ffx target list`.
  */
 export class FuchsiaDevice {
@@ -78,7 +78,7 @@ export class Ffx {
   /**
    *  Reboot target device.
    * @param device the device to reboot,otherwise reboots the default device.
-   * 
+   *
    * @returns stdout of the command, or error contains the stderr.
    */
   public async rebootTarget(device?: FuchsiaDevice): Promise<string> {
@@ -94,9 +94,9 @@ export class Ffx {
   /**
    * Shows the unstructured data containing the list of properties
    * returned by the target device.
-   * 
+   *
    * @param device the device to use, otherwise uses the default device.
-   * 
+   *
    * @returns stdout of the command, or error contains the stderr.
    */
   public async showTarget(device?: FuchsiaDevice): Promise<string> {
@@ -112,9 +112,9 @@ export class Ffx {
   /**
    * Sets the specified device to be the default target device. This is only
    * necessary if there are multiple devices.
-   * 
+   *
    * @param device the device to use, otherwise uses the default device.
-   * 
+   *
    * @returns stdout of the command, or error contains the stderr.
    */
   public async defaultTarget(device: FuchsiaDevice): Promise<string> {
@@ -132,10 +132,10 @@ export class Ffx {
 
   /**
    * Gets a dictionary of target device names to FuchsiaDevice objects.
-   * 
+   *
    * This also sets the flag indicating which device if set as the default,
    * if any.
-   * 
+   *
    * @returns map of string to FuchsiaDevice where the key is the device.nodeName.
    */
   public async getTargetList(): Promise<{ [key: string]: FuchsiaDevice }> {

@@ -108,21 +108,6 @@ class WorkspaceMock {
   }
 }
 
-function setupToolFinder(log: vscode.OutputChannel,
-  ffxPath: {value: string},
-  event: vscode.Event<vscode.ConfigurationChangeEvent>,
-  env: NodeJS.ProcessEnv) : ToolFinder {
-
-  let config = new WorkspaceConfig(ffxPath);
-  let getConfiguration = (section?: string, scope?: any) => config;
-
-  let existsSync = (path: any): boolean => true;
-
-  let toolFinder = new ToolFinder(log, [], getConfiguration, event, env, existsSync);
-
-  return toolFinder;
-}
-
 const ARCH: string = `x64`;
 const FFX_PATH_1: string = `${WORKSPACE_PATH}/tools/${ARCH}/ffx`;
 const FFX_PATH_2: string = `${WORKSPACE_PATH}/tools2/${ARCH}/ffx`;

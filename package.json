@@ -143,10 +143,10 @@
     }
   },
   "scripts": {
-    "clean": "rm -rf /dist && rm -rf /out",
+    "clean": "rm -rf dist && rm -rf out",
     "compile:test": "tsc -p tsconfig.test.json",
     "lint": "eslint src --ext ts",
-    "test": "yarn run compile:test && yarn run lint && node ./out/test/runTest.js",
+    "test": "npm run compile:test && npm run lint && node ./out/test/runTest.js",
     "vscode:prepublish": "webpack --mode production",
     "watch": "webpack --mode development --watch",
     "webpack": "webpack --mode development"

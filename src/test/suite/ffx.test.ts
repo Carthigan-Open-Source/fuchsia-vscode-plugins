@@ -78,7 +78,7 @@ describe('Ffx', function () {
   });
   describe('#constructor', function () {
     it('creates an instance of ffx', function () {
-      const ffx = new Ffx(log, TEST_FFX);
+      new Ffx(log, TEST_FFX);
     });
   });
 
@@ -170,8 +170,6 @@ describe('Ffx', function () {
 
     it('calls ffx target reboot the specified device', async () => {
       const ffx = new Ffx(log, TEST_FFX);
-
-      const errorMessage = 'Cannot reboot device';
 
       try {
         let device = new FuchsiaDevice({ 'nodename': 'test-device' });
