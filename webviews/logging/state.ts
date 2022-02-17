@@ -6,7 +6,7 @@ import { SELECT_ALL_ID, SELECT_ALL_TEXT } from './constants';
 import { WebviewApi } from 'vscode-webview';
 import { LogData } from './log_data';
 
-interface PersistedState {
+export interface PersistedState {
   selectedFilters: {moniker: string | null };
 }
 
@@ -47,6 +47,10 @@ export class State {
         }
       };
     }
+  }
+
+  get current(): Record<Category, Filter> {
+    return this.filters;
   }
 
   /**
