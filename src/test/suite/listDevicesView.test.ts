@@ -5,7 +5,7 @@ import * as assert from 'assert';
 
 import { createStubInstance } from 'sinon';
 
-import { ListDevicesDataProvider, DeviceTreeItem } from "../../listDevicesView";
+import { ListDevicesDataProvider, DeviceTreeItem } from '../../listDevicesView';
 import { Ffx, FuchsiaDevice } from '../../ffx';
 
 
@@ -20,11 +20,11 @@ function setupModel(data: { [key: string]: FuchsiaDevice }): Promise<ListDevices
 }
 
 const TARGET_LIST_DATA = {
-  "nodeA": new FuchsiaDevice({
-    "nodename": "NodeA"
+  'nodeA': new FuchsiaDevice({
+    'nodename': 'NodeA'
   }),
-  "<unknown>": new FuchsiaDevice({
-    "nodename": "<unknown>"
+  '<unknown>': new FuchsiaDevice({
+    'nodename': '<unknown>'
   })
 };
 

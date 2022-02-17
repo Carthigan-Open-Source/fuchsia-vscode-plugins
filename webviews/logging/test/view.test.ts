@@ -24,7 +24,7 @@ function logDataForTest(moniker: string): FfxLogData {
           component_url: 'fuchsia-pkg://fuchsia.com/foo#metafoo.cm',
           timestamp: 123456789,
           severity: 'Info',
-          tags: ["my_tag"],
+          tags: ['my_tag'],
           pid: 123,
           tid: 456,
           file: 'foo/main.rs',
@@ -128,11 +128,11 @@ describe('LoggingView', () => {
       logLine.should.have.class('log-entry');
       logLine.should.have.class('log-info');
       logLine.should.have.attr('data-moniker-id', '0');
-      logLine.should.have.rendered.text("[000000.12][123][456][core/foo][my_tag][INFO] msg");
+      logLine.should.have.rendered.text('[000000.12][123][456][core/foo][my_tag][INFO] msg');
       logLine.hidden.should.be.false;
     });
 
-    it("hides the log if the filters require so", async () => {
+    it('hides the log if the filters require so', async () => {
       const { monikerId, isNew: _ } = state.trackLogMoniker(sampleLogData('core/bar'));
       state.setSelectedMonikerId(monikerId);
       const view = new LoggingView(state, root);

@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import { LogData, LogPayload } from "./log_data";
+import { LogData, LogPayload } from './log_data';
 import * as constant from './constants';
 
 

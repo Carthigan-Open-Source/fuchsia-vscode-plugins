@@ -8,7 +8,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { Ffx } from './ffx';
 
-const CONFIG_ROOT_NAME = "fuchsia";
+const CONFIG_ROOT_NAME = 'fuchsia';
 
 export class ToolFinder {
   private workspaceFolders: vscode.WorkspaceFolder[] | undefined;
@@ -20,7 +20,7 @@ export class ToolFinder {
 
   findAbsolutePath(inputPath: string): string {
     let toolPath = inputPath;
-    if (inputPath.includes("$")) {
+    if (inputPath.includes('$')) {
       toolPath = inputPath.replace(/\$([A-Z_]+[A-Z0-9_]*)|\${([A-Z_]+[A-Z0-9_]*)}/ig,
         (_, a, b) => {
           if (typeof a === 'string') {
@@ -30,12 +30,12 @@ export class ToolFinder {
           }
           return '';
         });
-      if (toolPath.includes("$") || toolPath.includes("}")) {
+      if (toolPath.includes('$') || toolPath.includes('}')) {
         throw new Error(`The ffx path is not valid. path = "${toolPath}".`);
       }
     }
 
-    if (toolPath.startsWith("~")) {
+    if (toolPath.startsWith('~')) {
       if(!this.env.HOME){
         throw new Error(`Could not evaluate the home path for ffx. path = "${toolPath}".`);
       }
@@ -45,7 +45,7 @@ export class ToolFinder {
     } else {
       const workspacePath = this.workspaceFolders?.map(folder => folder.uri.path)[0];
       if (workspacePath === undefined) {
-        throw new Error(`Could not evaluate the workspace` +
+        throw new Error('Could not evaluate the workspace' +
           `relative path for ffx. path = "${toolPath}".`);
       }
       return path.join(workspacePath, toolPath) as string;
@@ -56,13 +56,13 @@ export class ToolFinder {
     const rawPath = this.getConfiguration(CONFIG_ROOT_NAME).get('ffxPath');
 
     if(typeof rawPath !== 'string') {
-      throw new Error(`Could not get the ffxPath configuration.`);
+      throw new Error('Could not get the ffxPath configuration.');
     }
 
     if (rawPath.length === 0) {
       // TODO(fxbug.dev/93165): Try to guess the ffx path.
-      throw new Error(`The path for the ffx executable could not be found.\n` +
-      `Please set this path in 'Settings > Extensions > Fuchsia SDK'.`);
+      throw new Error('The path for the ffx executable could not be found.\n' +
+      'Please set this path in \'Settings > Extensions > Fuchsia SDK\'.');
     }
 
     const ffxPath = this.findAbsolutePath(rawPath);

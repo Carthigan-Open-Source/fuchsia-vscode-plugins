@@ -12,6 +12,10 @@
     "@typescript-eslint/naming-convention": "warn",
     "@typescript-eslint/semi": "warn",
     "curly": "warn",
+    "quotes": [
+      2,
+      "single"
+    ],
     "eqeqeq": "warn",
     "indent": [
       "warn",

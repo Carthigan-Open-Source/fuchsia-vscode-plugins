@@ -3,8 +3,8 @@
 // found in the LICENSE file.
 
 import { describe, it } from 'mocha';
-import { LogData, LogPayload } from "../log_data";
-import { formatLogText } from "../log_text_format";
+import { LogData, LogPayload } from '../log_data';
+import { formatLogText } from '../log_text_format';
 
 function logDataForTest(payload: LogPayload): LogData {
   return {
@@ -15,7 +15,7 @@ function logDataForTest(payload: LogPayload): LogData {
       component_url: 'fuchsia-pkg://fuchsia.com/foo#metafoo.cm',
       timestamp: 12345678900,
       severity: 'Info',
-      tags: ["bar", "baz"],
+      tags: ['bar', 'baz'],
       pid: 123,
       tid: 456,
       file: 'foo/main.rs',
@@ -31,30 +31,30 @@ describe('LogData formatting', () => {
       const text = formatLogText(logDataForTest({
         root: {
           message: {
-            value: "hello vscode",
+            value: 'hello vscode',
           },
           keys: null,
           printf: null,
         }
       }));
-      text.should.equal("[000012.35][123][456][core/foo][bar,baz][INFO] hello vscode");
+      text.should.equal('[000012.35][123][456][core/foo][bar,baz][INFO] hello vscode');
     });
 
     it('formats structured logs', () => {
       const text = formatLogText(logDataForTest({
         root: {
           message: {
-            value: "hello vscode",
+            value: 'hello vscode',
           },
           keys: {
-            os: "fuchsia",
+            os: 'fuchsia',
             number: 1,
           },
           printf: null,
         }
       }));
       text.should.equal(
-        "[000012.35][123][456][core/foo][bar,baz][INFO] hello vscodeos=fuchsia number=1");
+        '[000012.35][123][456][core/foo][bar,baz][INFO] hello vscodeos=fuchsia number=1');
     });
 
     it('formats printf logs', () => {
@@ -63,13 +63,13 @@ describe('LogData formatting', () => {
           message: null,
           keys: null,
           printf: {
-            format: "%s is #%d",
-            args: [ "Fuchsia", 1 ]
+            format: '%s is #%d',
+            args: [ 'Fuchsia', 1 ]
           },
         }
       }));
       text.should.equal(
-        "[000012.35][123][456][core/foo][bar,baz][INFO] %s is #%d args=[Fuchsia, 1]");
+        '[000012.35][123][456][core/foo][bar,baz][INFO] %s is #%d args=[Fuchsia, 1]');
     });
   });
 });

@@ -30,15 +30,15 @@ describe('FuchsiaDevice', function () {
     it('creates an instance of FuchsiaDevice from the json returned from ffx target list',
       function () {
         const data = {
-          "nodename": "test-device",
+          'nodename': 'test-device',
           // eslint-disable-next-line @typescript-eslint/naming-convention
-          "rcs_state": "Y",
-          "serial": "<unknown>",
+          'rcs_state': 'Y',
+          'serial': '<unknown>',
           // eslint-disable-next-line @typescript-eslint/naming-convention
-          "target_type": "workstation.qemu-x64",
+          'target_type': 'workstation.qemu-x64',
           // eslint-disable-next-line @typescript-eslint/naming-convention
-          "target_state": "Product",
-          "addresses": ["fe80::3bee:1d4:e205:777e%brqemu", "172.1.1.1"]
+          'target_state': 'Product',
+          'addresses': ['fe80::3bee:1d4:e205:777e%brqemu', '172.1.1.1']
         };
 
         let device = new FuchsiaDevice(data);
@@ -208,26 +208,26 @@ describe('Ffx', function () {
   describe('#getTargetList', function () {
     const targetListData = [
       {
-        "nodename": "test-device",
+        'nodename': 'test-device',
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        "rcs_state": "Y",
-        "serial": "serial-11111",
+        'rcs_state': 'Y',
+        'serial': 'serial-11111',
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        "target_type": "test-product",
+        'target_type': 'test-product',
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        "target_state": "Product",
-        "addresses": ["fe80::41e7:ace8:59b7:3cb7%en11"]
+        'target_state': 'Product',
+        'addresses': ['fe80::41e7:ace8:59b7:3cb7%en11']
       },
       {
-        "nodename": "another-device",
+        'nodename': 'another-device',
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        "rcs_state": "Y",
-        "serial": "serial-222222",
+        'rcs_state': 'Y',
+        'serial': 'serial-222222',
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        "target_type": "test-product",
+        'target_type': 'test-product',
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        "target_state": "Product",
-        "addresses": ["fe80::1010:1010:1010:1010%en11"]
+        'target_state': 'Product',
+        'addresses': ['fe80::1010:1010:1010:1010%en11']
       }
     ];
 

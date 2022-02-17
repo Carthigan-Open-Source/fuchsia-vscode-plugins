@@ -52,7 +52,7 @@ export class ListDevicesDataProvider implements vscode.TreeDataProvider<DeviceTr
     try {
       this.data = await this.ffxTools.getTargetList();
       if (!Object.keys(this.data).length) {
-        vscode.window.showInformationMessage("No target devices found");
+        vscode.window.showInformationMessage('No target devices found');
       }
     } catch (errorMessage: any) {
       vscode.window.showErrorMessage(errorMessage);
@@ -70,17 +70,17 @@ export class ListDevicesDataProvider implements vscode.TreeDataProvider<DeviceTr
     let items = new Array<DeviceTreeItem>();
     if (!key) {
       for (let key in this.data) {
-        items.push(new DeviceTreeItem(this.data[key], ""));
+        items.push(new DeviceTreeItem(this.data[key], ''));
       }
     } else {
-      if (key.property === "") {
+      if (key.property === '') {
         // Note: the property names must match the properties on
         // FuchsiaDevice. This is required to ease the testing.
-        items.push(new DeviceTreeItem(key.device, "rcsState"));
-        items.push(new DeviceTreeItem(key.device, "serial"));
-        items.push(new DeviceTreeItem(key.device, "targetType"));
-        items.push(new DeviceTreeItem(key.device, "targetState"));
-        items.push(new DeviceTreeItem(key.device, "addresses"));
+        items.push(new DeviceTreeItem(key.device, 'rcsState'));
+        items.push(new DeviceTreeItem(key.device, 'serial'));
+        items.push(new DeviceTreeItem(key.device, 'targetType'));
+        items.push(new DeviceTreeItem(key.device, 'targetState'));
+        items.push(new DeviceTreeItem(key.device, 'addresses'));
       }
     }
     return items;
@@ -111,7 +111,7 @@ export class ListDevicesDataProvider implements vscode.TreeDataProvider<DeviceTr
         tooltip: `${key.device[key.property as keyof FuchsiaDevice]}`,
         collapsibleState: vscode.TreeItemCollapsibleState.None,
         id: key.getId(),
-        contextValue: "deviceProperty"
+        contextValue: 'deviceProperty'
       };
     }
 
@@ -122,11 +122,11 @@ export class ListDevicesDataProvider implements vscode.TreeDataProvider<DeviceTr
       tooltip: new vscode.MarkdownString(`$(zap)${key.device.nodeName}`, true),
       collapsibleState: vscode.TreeItemCollapsibleState.Collapsed,
       id: key.getId(),
-      contextValue: key.device.isDefault() ? "defaultDevice" : "device"
+      contextValue: key.device.isDefault() ? 'defaultDevice' : 'device'
     };
   }
 
   public getParent(item: DeviceTreeItem): vscode.ProviderResult<DeviceTreeItem> {
-    return item.property === "" ? null : new DeviceTreeItem(item.device, "");
+    return item.property === '' ? null : new DeviceTreeItem(item.device, '');
   }
 }

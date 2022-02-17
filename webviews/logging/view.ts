@@ -3,9 +3,9 @@
 // found in the LICENSE file.
 
 import * as constant from './constants';
-import { FfxLogData, LogData } from "./log_data";
+import { FfxLogData, LogData } from './log_data';
 import { formatLogText } from './log_text_format';
-import { State } from "./state";
+import { State } from './state';
 
 export class LoggingView {
   private monikerSelect : Element;

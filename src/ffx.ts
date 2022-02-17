@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 import * as vscode from 'vscode';
-import { ChildProcessWithoutNullStreams, spawn } from "child_process";
+import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
 
 /**
  * FuchsiaDevice represents the object returned from `ffx target list`.
@@ -191,7 +191,7 @@ export class Ffx {
   async runFfx(args: string[], timeoutMillis?: number): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       if (!this.ffxPath) {
-        this.log.appendLine(`The ffx path was not found`);
+        this.log.appendLine('The ffx path was not found');
         return reject('ffx command not found');
       }
 
@@ -206,10 +206,10 @@ export class Ffx {
         this.log.appendLine('');
       }
 
-      let output = "";
+      let output = '';
       cmd.stdout.on('data', (data) => { output += data; });
 
-      let errorOutput = "";
+      let errorOutput = '';
       cmd.stderr.on('data', (data) => { errorOutput += data; });
 
       cmd.on('error', err => {

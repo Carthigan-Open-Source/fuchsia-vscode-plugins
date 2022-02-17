@@ -9,11 +9,11 @@ import * as vscode from 'vscode';
 
 import { ToolFinder } from '../../toolFinder';
 
-const CONFIG_ROOT_NAME = "fuchsia";
-const CONFIG_FFX_PATH = "ffxPath";
-const HOME_PATH: string = "/usr/user1";
+const CONFIG_ROOT_NAME = 'fuchsia';
+const CONFIG_FFX_PATH = 'ffxPath';
+const HOME_PATH: string = '/usr/user1';
 const WORKSPACE_PATH: string = `${HOME_PATH}/workspace`;
-const WORKSPACE_HOME_PATH: string = `~/workspace`;
+const WORKSPACE_HOME_PATH: string = '~/workspace';
 const WORKSPACE_ENV1_PATH: string = '${HOME}/workspace';
 const WORKSPACE_ENV2_PATH: string = '$HOME/workspace';
 
@@ -108,7 +108,7 @@ class WorkspaceMock {
   }
 }
 
-const ARCH: string = `x64`;
+const ARCH: string = 'x64';
 const FFX_PATH_1: string = `${WORKSPACE_PATH}/tools/${ARCH}/ffx`;
 const FFX_PATH_2: string = `${WORKSPACE_PATH}/tools2/${ARCH}/ffx`;
 const FFX_PATH_ERR: string = `${WORKSPACE_PATH}/tools3/${ARCH}/ffx`;

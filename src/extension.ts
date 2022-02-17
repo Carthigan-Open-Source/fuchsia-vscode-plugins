@@ -18,7 +18,7 @@ export function activate(context: vscode.ExtensionContext) {
   // This line of code will only be executed once when your extension is activated
   console.log('Congratulations, your extension "Fuchsia" is now active!');
 
-  let log = vscode.window.createOutputChannel("Fuchsia SDK");
+  let log = vscode.window.createOutputChannel('Fuchsia SDK');
   log.show();
 
   let toolFinder = new ToolFinder(log);
@@ -60,7 +60,7 @@ export function activate(context: vscode.ExtensionContext) {
 
 
   context.subscriptions.push(
-    vscode.commands.registerCommand("vscode-fuchsia.target_reboot",
+    vscode.commands.registerCommand('vscode-fuchsia.target_reboot',
       async (deviceKey?: DeviceTreeItem) => {
         try {
           let output = await ffx.rebootTarget(deviceKey?.device);
@@ -73,7 +73,7 @@ export function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand("vscode-fuchsia.target_show",
+    vscode.commands.registerCommand('vscode-fuchsia.target_show',
       async (deviceKey?: DeviceTreeItem) => {
         try {
           let output = await ffx.showTarget(deviceKey?.device);
@@ -84,17 +84,17 @@ export function activate(context: vscode.ExtensionContext) {
       }));
 
   context.subscriptions.push(
-    vscode.commands.registerCommand("vscode-fuchsia.target_snapshot",
+    vscode.commands.registerCommand('vscode-fuchsia.target_snapshot',
       (deviceKey?: DeviceTreeItem) => {
-        vscode.window.showWarningMessage("snapshot not implemented...yet");
+        vscode.window.showWarningMessage('snapshot not implemented...yet');
       })
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand("vscode-fuchsia.target_set_default",
+    vscode.commands.registerCommand('vscode-fuchsia.target_set_default',
       async (deviceKey?: DeviceTreeItem) => {
         if (!deviceKey) {
-          vscode.window.showErrorMessage("A device must be selected to set as the default target.");
+          vscode.window.showErrorMessage('A device must be selected to set as the default target.');
           return;
         }
 

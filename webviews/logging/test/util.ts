@@ -2,9 +2,9 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import { WebviewApi } from "vscode-webview";
-import { LogData } from "../log_data";
-import { PersistedState } from "../state";
+import { WebviewApi } from 'vscode-webview';
+import { LogData } from '../log_data';
+import { PersistedState } from '../state';
 
 export class FakeWebviewAPi implements WebviewApi<PersistedState> {
   private state: PersistedState | undefined;
