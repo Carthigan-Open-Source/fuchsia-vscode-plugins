@@ -2,8 +2,9 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import { MAX_LOGS, NANOS_IN_SECOND, SELECT_ALL_ID, SELECT_ALL_TEXT } from "./constants";
-import { FfxLogData, LogData, LogPayload } from "./log_data";
+import * as constant from './constants';
+import { FfxLogData, LogData } from "./log_data";
+import { formatLogText } from './log_text_format';
 import { State } from "./state";
 
 export class LoggingView {
@@ -34,13 +35,13 @@ export class LoggingView {
     const search = document.createElement('input');
     search.id = 'search';
     search.type = 'text';
-    search.placeholder = 'Search and filter logs... (TODO)';
+    search.placeholder = constant.SEARCH_PLACEHOLDER;
     logControl.appendChild(search);
 
     // Create the <label> for the moniker <select>.
     const monikerLabel = document.createElement('label');
     monikerLabel.setAttribute('for', 'moniker');
-    monikerLabel.innerText = 'Moniker:';
+    monikerLabel.innerText = constant.MONIKER_FILTER_LABEL;
     logControl.appendChild(monikerLabel);
 
     // Create the moniker <select>
@@ -49,8 +50,13 @@ export class LoggingView {
 
     // Initialize moniker dropdown with current state.
     const { id, value } = this.state.getSelectedInfo('moniker');
-    this._appendOption(monikerSelect, SELECT_ALL_TEXT, SELECT_ALL_ID, id === SELECT_ALL_ID);
-    if (id !== SELECT_ALL_ID) {
+    this._appendOption(
+      monikerSelect,
+      constant.SELECT_ALL_TEXT,
+      constant.SELECT_ALL_ID,
+      id === constant.SELECT_ALL_ID
+    );
+    if (id !== constant.SELECT_ALL_ID) {
       this._appendOption(monikerSelect, value, id, true);
     }
 
@@ -76,7 +82,7 @@ export class LoggingView {
     const targetLog = log.data.TargetLog;
     if (targetLog) {
       const { monikerId, isNew: isNewMoniker } = this.state.trackLogMoniker(targetLog);
-      const logsToDrop = this.logList.children.length - MAX_LOGS;
+      const logsToDrop = this.logList.children.length - constant.MAX_LOGS;
       for (let i = -1; i < logsToDrop; i++) {
         this._popLogElement();
       }
@@ -90,8 +96,8 @@ export class LoggingView {
   }
 
   private _onMonikerSelectChange(selectedValue: string) {
-    if (selectedValue === SELECT_ALL_ID) {
-      this.state.setSelectedMonikerId(SELECT_ALL_ID);
+    if (selectedValue === constant.SELECT_ALL_ID) {
+      this.state.setSelectedMonikerId(constant.SELECT_ALL_ID);
       for (const element of this.logList.children) {
         element.removeAttribute('hidden');
       }
@@ -119,7 +125,7 @@ export class LoggingView {
     const p = document.createElement('p');
     p.classList.add('log-entry');
     p.classList.add(...this._getLogEntryClasses(log));
-    p.innerText = this._formatLogText(log);
+    p.innerText = formatLogText(log);
     p.hidden = !this.state.shouldShow('moniker', monikerId);
     p.setAttribute('data-moniker-id', monikerId);
     this.logList.appendChild(p);
@@ -127,18 +133,6 @@ export class LoggingView {
 
   private _popLogElement() {
     this.logList.removeChild(this.logList.children[-1]);
-  }
-
-  private _formatLogText(logData: LogData) : string {
-    const metadata = logData.metadata;
-    const ts = this._formatMonotonic(metadata.timestamp);
-    const severity = metadata.severity.toUpperCase();
-    const pid = metadata.pid ?? '';
-    const tid = metadata.tid ?? '';
-    const tags = (metadata.tags ?? []).join(', ');
-    const moniker = logData.moniker;
-    const msg = this._formatLogPayload(logData['payload']!);
-    return `[${ts}][${pid}][${tid}][${moniker}][${tags}][${severity}] ${msg}`;
   }
 
   private _getLogEntryClasses(logData: LogData): string[] {
@@ -152,26 +146,5 @@ export class LoggingView {
   private _getSeverityClass(logData: LogData) : string {
     const severity = logData.metadata.severity;
     return `log-${severity?.toLowerCase()}`;
-  }
-
-  private _formatMonotonic(ts: number) : string {
-    const seconds = ts / NANOS_IN_SECOND;
-    return seconds.toFixed(2).padStart(9, '0');
-  }
-
-  private _formatLogPayload(logPayload: LogPayload) {
-    let result = '';
-    const root = logPayload.root;
-    if (root.message) {
-      result += root.message.value;
-    }
-    if (root.keys) {
-      result += Object.entries(root.keys).map(([k, v]) => `${k}=${v}`).join(' ');
-    }
-    if (root.printf) {
-      const args = root.printf.args.join(', ');
-      result += `${root.printf.format} args=[${args}]`;
-    }
-    return result;
   }
 }

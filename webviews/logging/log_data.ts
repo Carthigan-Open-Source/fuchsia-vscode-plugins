@@ -26,7 +26,7 @@ export interface LogMetadata {
   pid: number | undefined | null,
   tid: number | undefined | null,
   file: string | undefined | null,
-  line: string | undefined | null,
+  line: number | undefined | null,
 }
 
 export interface LogPayload {
@@ -34,9 +34,9 @@ export interface LogPayload {
 }
 
 interface PayloadRoot {
-  message: LogMessage | undefined,
-  keys: Map<string, any> | undefined,
-  printf: LogPrintf | undefined,
+  message: LogMessage | undefined | null,
+  keys: Record<string, any> | undefined | null,
+  printf: LogPrintf | undefined | null,
 }
 
 interface LogMessage {

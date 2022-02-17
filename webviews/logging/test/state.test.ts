@@ -3,55 +3,10 @@
 // found in the LICENSE file.
 
 import { describe, it } from 'mocha';
-import { WebviewApi } from 'vscode-webview';
-import { State, PersistedState } from '../state';
+import { State } from '../state';
 import * as assert from 'assert';
 import { SELECT_ALL_ID, SELECT_ALL_TEXT } from '../constants';
-import { LogData } from '../log_data';
-
-class FakeWebviewAPi implements WebviewApi<PersistedState> {
-  private state: PersistedState | undefined;
-
-  postMessage(message: unknown): void {
-    throw new Error('Method not implemented.');
-  }
-
-  setState<T extends PersistedState | undefined>(newState: T): T {
-    this.state = newState;
-    return newState;
-  }
-
-  getState(): PersistedState | undefined {
-    return this.state;
-  }
-}
-
-function sampleLogData(moniker: string): LogData {
-  return {
-    moniker,
-    metadata: {
-      errors: [],
-      // eslint-disable-next-line @typescript-eslint/naming-convention
-      component_url: '',
-      timestamp: 123,
-      severity: 'Info',
-      tags: [],
-      pid: undefined,
-      tid: undefined,
-      file: undefined,
-      line: undefined,
-    },
-    payload: {
-      root: {
-        message: {
-          value: 'msg'
-        },
-        keys: undefined,
-        printf: undefined
-      },
-    },
-  };
-}
+import { FakeWebviewAPi, sampleLogData } from './util';
 
 describe('LoggingState', function () {
   let vscode : FakeWebviewAPi;

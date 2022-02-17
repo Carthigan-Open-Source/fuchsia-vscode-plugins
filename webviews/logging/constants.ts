@@ -7,3 +7,6 @@ export const NANOS_IN_SECOND = 1_000_000_000;
 export const MAX_LOGS = 10_000;
 export const SELECT_ALL_ID = '-1';
 export const SELECT_ALL_TEXT = 'All';
+
+export const SEARCH_PLACEHOLDER = 'Search and filter logs... (TODO)';
+export const MONIKER_FILTER_LABEL = 'Moniker:';
