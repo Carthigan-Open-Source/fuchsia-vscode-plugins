@@ -56,17 +56,23 @@ export class FuchsiaDevice {
   }
 }
 
+interface SpawnOptions {
+  cwd?: string
+}
+
 /**
  * Ffx encapsulates running the ffx command line to interact with
  * devices running Fuchsia.
  */
 export class Ffx {
   private log: vscode.OutputChannel;
+  private spawnOptions: SpawnOptions;
   private ffxPath: string | undefined;
   private deviceMap: { [key: string]: FuchsiaDevice };
 
-  constructor(log: vscode.OutputChannel, ffxPath?: string) {
+  constructor(log: vscode.OutputChannel, cwd: string | undefined, ffxPath?: string) {
     this.log = log;
+    this.spawnOptions = cwd ? { cwd: cwd } : {};
     this.ffxPath = ffxPath;
     this.deviceMap = {};
   }
@@ -172,7 +178,7 @@ export class Ffx {
     if (this.ffxPath === undefined) {
       return undefined;
     }
-    const process = spawn(this.ffxPath, args);
+    const process = spawn(this.ffxPath, args, this.spawnOptions);
     // TODO(fxbug.dev/93271): log would be simplified by ensuring this returns a stream where each
     // item is a single line in the output. In particular, when calling `process.stdout.on('data')`,
     // currently we can get two lines requiring client processing to split them. There's likely no
@@ -197,7 +203,7 @@ export class Ffx {
 
       this.log.append(`Runing: ${this.ffxPath} ${args}`);
 
-      const cmd = spawn(this.ffxPath, args);
+      const cmd = spawn(this.ffxPath, args, this.spawnOptions);
 
       if (timeoutMillis) {
         this.log.appendLine(` with timeout = ${timeoutMillis}ms`);

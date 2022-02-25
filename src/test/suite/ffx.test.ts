@@ -61,6 +61,7 @@ describe('FuchsiaDevice', function () {
 describe('Ffx', function () {
   const sandbox = createSandbox();
   const TEST_FFX = '/path/to/ffx';
+  const TEST_CWD = '/path/to/workspace';
   var log: vscode.OutputChannel;
   var toolFinder: ToolFinder;
   var stubbedSpawn: StubbedSpawn;
@@ -78,13 +79,13 @@ describe('Ffx', function () {
   });
   describe('#constructor', function () {
     it('creates an instance of ffx', function () {
-      new Ffx(log, TEST_FFX);
+      new Ffx(log, TEST_CWD, TEST_FFX);
     });
   });
 
   describe('#rebootTarget', function () {
     it('calls ffx target reboot for the default device successfully', async () => {
-      const ffx = new Ffx(log, TEST_FFX);
+      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
 
       try {
         let promise = ffx.rebootTarget();
@@ -92,14 +93,14 @@ describe('Ffx', function () {
         let output = await promise;
         assert.strictEqual(output, '');
         assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, ['target', 'reboot']]);
+          [TEST_FFX, ['target', 'reboot'], { cwd: TEST_CWD }]);
       } catch (err) {
         assert.fail(`unexpected exception: ${err}`);
       }
     });
 
     it('calls ffx target reboot for the default device and fails', async () => {
-      const ffx = new Ffx(log, TEST_FFX);
+      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
 
       const errorMessage = 'Cannot reboot device';
 
@@ -114,7 +115,7 @@ describe('Ffx', function () {
     });
 
     it('calls ffx target reboot the specified device', async () => {
-      const ffx = new Ffx(log, TEST_FFX);
+      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
 
       let device = new FuchsiaDevice({ 'nodename': 'test-device' });
       try {
@@ -123,7 +124,7 @@ describe('Ffx', function () {
         let output = await promise;
         assert.strictEqual(output, '');
         assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, ['--target', 'test-device', 'target', 'reboot']]);
+          [TEST_FFX, ['--target', 'test-device', 'target', 'reboot'], { cwd: TEST_CWD }]);
 
       } catch (err) {
         assert.fail(`unexpected error: ${err}`);
@@ -134,7 +135,7 @@ describe('Ffx', function () {
 
   describe('#showTarget', function () {
     it('calls ffx target show for the default device successfully', async () => {
-      const ffx = new Ffx(log, TEST_FFX);
+      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
 
       try {
         let promise = ffx.rebootTarget();
@@ -144,7 +145,7 @@ describe('Ffx', function () {
 
         assert.strictEqual(output, '');
         assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, ['target', 'reboot']]);
+          [TEST_FFX, ['target', 'reboot'], { cwd: TEST_CWD }]);
 
       } catch (err) {
         assert.fail(`unexpected error: ${err}`);
@@ -152,7 +153,7 @@ describe('Ffx', function () {
     });
 
     it('calls ffx target reboot for the default device and fails', async () => {
-      const ffx = new Ffx(log, TEST_FFX);
+      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
 
       const errorMessage = 'Cannot reboot device';
 
@@ -169,7 +170,7 @@ describe('Ffx', function () {
     });
 
     it('calls ffx target reboot the specified device', async () => {
-      const ffx = new Ffx(log, TEST_FFX);
+      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
 
       try {
         let device = new FuchsiaDevice({ 'nodename': 'test-device' });
@@ -178,7 +179,7 @@ describe('Ffx', function () {
         let output = await promise;
         assert.strictEqual(output, '');
         assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, ['--target', 'test-device', 'target', 'reboot']]);
+          [TEST_FFX, ['--target', 'test-device', 'target', 'reboot'], { cwd: TEST_CWD }]);
       } catch (err) {
         assert.fail(`unexpected error: ${err}`);
       }
@@ -188,7 +189,7 @@ describe('Ffx', function () {
   describe('#defaultTarget', function () {
     it('sets the specified device to be the default target', async () => {
 
-      const ffx = new Ffx(log, TEST_FFX);
+      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
       let device = new FuchsiaDevice({ 'nodename': 'test-device' });
       try {
         let promise = ffx.defaultTarget(device);
@@ -196,7 +197,7 @@ describe('Ffx', function () {
         let output = await promise;
         assert.strictEqual(output, '');
         assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, ['target', 'default', 'set', 'test-device']]);
+          [TEST_FFX, ['target', 'default', 'set', 'test-device'], { cwd: TEST_CWD }]);
       } catch (err) {
         assert.fail(`unexpected error: ${err}`);
       }
@@ -234,7 +235,7 @@ describe('Ffx', function () {
     const TARGET_LIST_ARGS = ['--machine', 'json', 'target', 'list'];
 
     it('gets a map of device name to FuchsiaDevice.', async () => {
-      const ffx = new Ffx(log, TEST_FFX);
+      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
 
       stubbedSpawn.spawnStubInfo.onFirstCall().callsFake(function () {
         setTimeout(() => { stubbedSpawn.spawnEvent.emit('exit', 0); }, 1);
@@ -252,9 +253,9 @@ describe('Ffx', function () {
         let deviceList = await ffx.getTargetList();
 
         assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, ['target', 'default', 'get']]);
+          [TEST_FFX, ['target', 'default', 'get'], { cwd: TEST_CWD }]);
         assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(1).args,
-          [TEST_FFX, TARGET_LIST_ARGS]);
+          [TEST_FFX, TARGET_LIST_ARGS, { cwd: TEST_CWD }]);
 
         // check number of devices
         assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
@@ -269,7 +270,7 @@ describe('Ffx', function () {
     });
 
     it('gets a map of device name to FuchsiaDevice and sets the default.', async () => {
-      const ffx = new Ffx(log, TEST_FFX);
+      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
 
       stubbedSpawn.spawnStubInfo.onFirstCall().callsFake(function () {
 
@@ -290,9 +291,9 @@ describe('Ffx', function () {
       try {
         let deviceList = await ffx.getTargetList();
         assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, ['target', 'default', 'get']]);
+          [TEST_FFX, ['target', 'default', 'get'], { cwd: TEST_CWD }]);
         assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(1).args,
-          [TEST_FFX, TARGET_LIST_ARGS]);
+          [TEST_FFX, TARGET_LIST_ARGS, { cwd: TEST_CWD }]);
 
         // check number of devices
         assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
