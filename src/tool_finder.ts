@@ -11,7 +11,7 @@ import { Ffx } from './ffx';
 const CONFIG_ROOT_NAME = 'fuchsia';
 
 export class ToolFinder {
-  findAbsolutePath(inputPath: string): string {
+  resolveAbsolutePath(inputPath: string, workspacePath: string | undefined): string {
     let toolPath = inputPath;
     if (inputPath.includes('$')) {
       toolPath = inputPath.replace(/\$([A-Z_]+[A-Z0-9_]*)|\${([A-Z_]+[A-Z0-9_]*)}/ig,
@@ -36,7 +36,6 @@ export class ToolFinder {
     } else if (path.isAbsolute(toolPath)) {
       return toolPath;
     } else {
-      const workspacePath = vscode.workspace.workspaceFolders?.map(folder => folder.uri.path)[0];
       if (workspacePath === undefined) {
         throw new Error('Could not evaluate the workspace' +
           `relative path for ffx. path = "${toolPath}".`);
@@ -45,34 +44,64 @@ export class ToolFinder {
     }
   }
 
-  async findFfxPath(): Promise<string> {
-    const rawPath = vscode.workspace.getConfiguration(CONFIG_ROOT_NAME).get('ffxPath');
-
-    if (typeof rawPath !== 'string') {
-      throw new Error('Could not get the ffxPath configuration.');
-    }
-
-    if (rawPath.length === 0) {
-      // TODO(fxbug.dev/93165): Try to guess the ffx path.
-      throw new Error('The path for the ffx executable could not be found.\n' +
-        'Please set this path in \'Settings > Extensions > Fuchsia SDK\'.');
-    }
-
-    const ffxPath = this.findAbsolutePath(rawPath);
-
+  /**
+   * Asynchronously tests if ffx path exists and it's an executable.
+   *
+   * @param ffxPath absolute path for ffx executable
+   *
+   * @throws error if test fails
+   */
+  async validateFfxPath(ffxPath: string) {
     if (!(await fs.promises.stat(ffxPath)).isFile()) {
       throw new Error(`The path for ffx is not a file. path = "${ffxPath}".`);
     }
-
     // Check if ffx is executable. This has no effect on Windows.
     await fs.promises.access(ffxPath, fs.constants.X_OK);
+  }
 
-    return ffxPath;
+  // Search for ffx path in known locations see README.md (e.g. tools/ffx).
+  // TODO(fxbug.dev/98459): Handle searching multiple workspace folders.
+  async findFfxPath(workspacePath: string | undefined): Promise<string> {
+    if (workspacePath === undefined) {
+      throw new Error('Ffx path error: Cannot read the workspace folder.');
+    }
+    const ffxPaths = [path.join('.jiri_root', 'bin', 'ffx'), path.join('tools', 'ffx')];
+    for (const ffxPath of ffxPaths) {
+      const fullFfxPath = path.join(workspacePath, ffxPath);
+      try {
+        await this.validateFfxPath(fullFfxPath);
+        return ffxPath;
+      } catch (err) {
+        if (err instanceof Error) {
+          this.log.appendLine(`Warning: ${err.message}`);
+        }
+      }
+    }
+    throw new Error('Ffx could not be found.');
   }
 
   async updateFfxPath() {
     try {
-      this.ffxPath = await this.findFfxPath();
+      const workspacePath = vscode.workspace.workspaceFolders?.map(folder => folder.uri.path)[0];
+      const configFfxPath = vscode.workspace.getConfiguration(CONFIG_ROOT_NAME).get('ffxPath');
+
+      if (typeof configFfxPath !== 'string') {
+        throw new Error('Could not get the ffxPath configuration.');
+      }
+
+      let ffxPath = '';
+
+      if (configFfxPath.length === 0) {
+        ffxPath = await this.findFfxPath(workspacePath);
+        vscode.workspace.getConfiguration(CONFIG_ROOT_NAME).update('ffxPath', ffxPath);
+      } else {
+        ffxPath = configFfxPath;
+      }
+
+      ffxPath = this.resolveAbsolutePath(ffxPath, workspacePath);
+      await this.validateFfxPath(ffxPath);
+
+      this.ffxPath = ffxPath;
     } catch (err) {
       if (err instanceof Error) {
         this.log.appendLine(`Error: ${err.message}`);

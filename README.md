@@ -30,7 +30,13 @@ To run the extension:
 * Open the terminal window and run `npm install vsce`
 * Click "Run". This will open another instance with the extension installed.
 
-Make sure you set the FFX path under `Settings > Extensions > Fuchsia SDK`.
+# Settings
+
+## FFX path
+The FFX path can be set under `Settings > Extensions > Fuchsia SDK`. If a path is not set, the
+extension will automatically search and set it if it can find it at:
+* tools/ffx
+* .jiri_root/bin/ffx
 
 # Packaging the extension
 

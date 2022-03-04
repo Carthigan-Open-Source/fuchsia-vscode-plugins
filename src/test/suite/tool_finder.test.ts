@@ -20,6 +20,8 @@ const WORKSPACE_ENV1_PATH: string = '${HOME}/workspace';
 const WORKSPACE_ENV2_PATH: string = '$HOME/workspace';
 const ARCH: string = 'x64';
 
+const FFX_REL_PATH_AUTO: string = 'tools/ffx';
+const FFX_PATH_AUTO: string = `${WORKSPACE_PATH}/${FFX_REL_PATH_AUTO}`;
 const FFX_PATH_1: string = `${WORKSPACE_PATH}/tools/${ARCH}/ffx`;
 const FFX_PATH_2: string = `${WORKSPACE_PATH}/tools2/${ARCH}/ffx`;
 const FFX_PATH_ERR: string = `${WORKSPACE_PATH}/tools3/${ARCH}/ffx`;
@@ -63,6 +65,7 @@ class WorkspaceSim {
   private ffxFake: sinon.SinonStubbedInstance<ffx.Ffx>;
   private ffxPathEvent = new vscode.EventEmitter<void>();
   private onSetFfxPath: vscode.Event<void>;
+  private savedFfxPath: any = undefined;
 
   constructor(sandbox: SinonSandbox) {
     //this.sandbox = sandbox;
@@ -71,8 +74,7 @@ class WorkspaceSim {
 
     // stub vscode.workspace.workspaceFolders[]
     sandbox.stub(vscode.workspace, 'workspaceFolders').get(() => [
-      { uri: { path: this.workspacePath } },
-      { uri: { path: 'invalidPath' } }
+      { uri: { path: this.workspacePath } }
     ]);
 
     sandbox.stub(process, 'env').get(() => {
@@ -87,7 +89,12 @@ class WorkspaceSim {
       get: (path: string) => path === 'ffxPath' ? this.ffxPath : undefined,
       has: () => false,
       inspect: () => undefined,
-      update: () => { throw new Error('Method not implemented.'); },
+      update: (selection: string, value: any): Thenable<void> => {
+        if (selection === 'ffxPath') {
+          this.savedFfxPath = value;
+        }
+        return new Promise((resolve) => resolve());
+      },
     });
 
     this.ffxFake = createStubInstance(ffx.Ffx);
@@ -103,7 +110,7 @@ class WorkspaceSim {
     sandbox.stub(fs.promises, 'stat').callsFake((path: fs.PathLike) => {
       let statFake = createStubInstance(fs.Stats);
       let verifyPathExists = () => {
-        if (![FFX_PATH_1, FFX_PATH_2].includes(path.toString())) {
+        if (![FFX_PATH_1, FFX_PATH_2, FFX_PATH_AUTO].includes(path.toString())) {
           throw new TypeError(`ENOENT: no such file or directory, stat ${path}`);
         }
       };
@@ -118,6 +125,9 @@ class WorkspaceSim {
 
     sandbox.stub(fs.promises, 'access').callsFake((path: fs.PathLike, mode?: number) => {
       return new Promise<void>((resolve, reject) => {
+        if (![FFX_PATH_1, FFX_PATH_2, FFX_PATH_AUTO].includes(path.toString())) {
+          throw new TypeError(`ENOENT: no such file or directory, stat ${path}`);
+        }
         resolve();
       });
     });
@@ -128,6 +138,10 @@ class WorkspaceSim {
 
     //define toolFinder in setup()
     this.toolFinder = undefined;
+  }
+
+  public getConfigurationSavedFfxPath() {
+    return this.savedFfxPath;
   }
 
   public setFfxPathAsAFolder() {
@@ -188,6 +202,14 @@ describe('ToolFinder', function () {
 
       await workspace.setFfxPath(FFX_PATH_ERR);
       assert.strictEqual(workspace.getFfxPath(), undefined);
+    });
+
+    it('Automatically set ffx path', async () => {
+      // Test that ffxpath is auto-set to FFX_PATH_AUTO and the relative path saved in the
+      // configuration.
+      await workspace.setup(`${WORKSPACE_PATH}`, '');
+      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_AUTO);
+      //assert.strictEqual(workspace.getConfigurationSavedFfxPath(), FFX_REL_PATH_AUTO);
     });
 
     it('Verify path is file', async () => {
