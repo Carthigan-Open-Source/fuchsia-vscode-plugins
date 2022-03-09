@@ -8,7 +8,7 @@ import * as assert from 'assert';
 
 import { describe, it } from 'mocha';
 import { createSandbox, SinonSandbox, SinonStub } from 'sinon';
-import { Ffx, FuchsiaDevice } from '../../ffx';
+import { Ffx, FfxEventType, FuchsiaDevice } from '../../ffx';
 import { ToolFinder } from '../../toolFinder';
 import { Readable } from 'stream';
 
@@ -205,6 +205,21 @@ describe('Ffx', function () {
     });
   });
 
+  describe('#events', function () {
+    it('Verify set path events', async () => {
+      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      let lastEvent: FfxEventType | undefined;
+      ffx.onDidChangeConfiguration(event => {
+        lastEvent = event;
+      });
+      ffx.setFfxPath(TEST_FFX);
+      assert.strictEqual(lastEvent, FfxEventType.ffxPathSet);
+      ffx.setFfxPath(undefined);
+      assert.strictEqual(lastEvent, FfxEventType.ffxPathReset);
+      ffx.setFfxPath(TEST_FFX);
+      assert.strictEqual(lastEvent, FfxEventType.ffxPathSet);
+    });
+  });
 
   describe('#getTargetList', function () {
     const targetListData = [

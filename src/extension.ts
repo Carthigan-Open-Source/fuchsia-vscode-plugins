@@ -9,6 +9,7 @@ import * as vscode from 'vscode';
 import { DeviceTreeItem, ListDevicesDataProvider } from './listDevicesView';
 import { LoggingViewProvider } from './logging/view_provider';
 import { ToolFinder } from './toolFinder';
+import { TargetStatusBarItem } from './targetStatusBarItem';
 
 // this method is called when your extension is activated
 // your extension is activated the very first time the command is executed
@@ -106,6 +107,8 @@ export function activate(context: vscode.ExtensionContext) {
         }
       })
   );
+
+  new TargetStatusBarItem(context.subscriptions, ffx);
 }
 
 // this method is called when your extension is deactivated

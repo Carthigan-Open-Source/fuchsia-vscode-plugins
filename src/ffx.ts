@@ -60,6 +60,11 @@ interface SpawnOptions {
   cwd?: string
 }
 
+export enum FfxEventType {
+  ffxPathSet,
+  ffxPathReset,
+};
+
 /**
  * Ffx encapsulates running the ffx command line to interact with
  * devices running Fuchsia.
@@ -69,16 +74,26 @@ export class Ffx {
   private spawnOptions: SpawnOptions;
   private ffxPath: string | undefined;
   private deviceMap: { [key: string]: FuchsiaDevice };
+  private ffxEvent: vscode.EventEmitter<FfxEventType>;
+  onDidChangeConfiguration: vscode.Event<FfxEventType>;
 
   constructor(log: vscode.OutputChannel, cwd: string | undefined, ffxPath?: string) {
     this.log = log;
     this.spawnOptions = cwd ? { cwd: cwd } : {};
     this.ffxPath = ffxPath;
     this.deviceMap = {};
+    this.ffxEvent = new vscode.EventEmitter<FfxEventType>();
+    this.onDidChangeConfiguration = this.ffxEvent.event;
   }
 
   public setFfxPath(ffxPath: string | undefined) {
     this.ffxPath = ffxPath;
+    new vscode.EventEmitter<vscode.ConfigurationChangeEvent>();
+    this.ffxEvent.fire(ffxPath === undefined ? FfxEventType.ffxPathReset : FfxEventType.ffxPathSet);
+  }
+
+  public hasValidFfxPath() {
+    return this.ffxPath !== undefined;
   }
 
   /**
