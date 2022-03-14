@@ -21,7 +21,7 @@ describe('LoggingState', function () {
   });
 
   describe('#constructor', () => {
-    it('crates a new empty state when nothing was persisted', () => {
+    it('creates a new empty state when nothing was persisted', () => {
       const state = new State(new FakeWebviewAPi());
       assert.deepStrictEqual(state.current, {
         moniker: {
@@ -31,12 +31,25 @@ describe('LoggingState', function () {
       });
     });
 
-    it('crates a new state from the persisted data', () => {
+    it('creates a new state from the persisted data', () => {
       const state = new State(vscode);
       assert.deepStrictEqual(state.current, {
         moniker: {
           selectedId: '0',
           values: ['foo']
+        }
+      });
+    });
+
+    it('creates a new default state when the persisted data is invalid', () => {
+      // @ts-ignore: for testing purposes simulate the case when vscode carries invalid data. In
+      // this case invalid data is when the selectedFilters object is missing.
+      vscode.setState({});
+      const state = new State(vscode);
+      assert.deepStrictEqual(state.current, {
+        moniker: {
+          selectedId: SELECT_ALL_ID,
+          values: []
         }
       });
     });

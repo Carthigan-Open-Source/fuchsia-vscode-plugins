@@ -119,8 +119,13 @@ export class State {
   }
 
   _currentPersistentState(): PersistedState {
-    return this.vscode.getState() || {
-      selectedFilters: { moniker: null },
-    };
+    const state = this.vscode.getState();
+    if (state === null || state === undefined
+        || state.selectedFilters === undefined || state.selectedFilters === null) {
+      return {
+        selectedFilters: { moniker: null },
+      };
+    }
+    return state;
   }
 }
