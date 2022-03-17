@@ -107,8 +107,6 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
         <title>Fuchsia Logs</title>
       </head>
       <body>
-        <div id="log-control"></div>
-        <div id="logs-list"></div>
         <script nonce="${nonce}" src="${scriptUri}"></script>
       </body>
       </html>`;

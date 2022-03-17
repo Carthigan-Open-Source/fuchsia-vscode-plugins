@@ -71,17 +71,13 @@ describe('LoggingView', () => {
       //@ts-ignore, unused, we just test initialization
       const view = new LoggingView(state, root);
       const logControl = document.querySelector('#log-control')!;
-      logControl.children.length.should.equal(3);
+      logControl.children.length.should.equal(2);
 
-      const searchBox = logControl.children[0];
-      searchBox.should.have.attr('type', 'text');
-      searchBox.should.have.attr('placeholder', constant.SEARCH_PLACEHOLDER);
-
-      const monikerLabel = logControl.children[1];
+      const monikerLabel = logControl.children[0];
       monikerLabel.should.have.attr('for', 'moniker');
       monikerLabel.should.have.rendered.text(constant.MONIKER_FILTER_LABEL);
 
-      const monikerSelect = logControl.children[2];
+      const monikerSelect = logControl.children[1];
       monikerSelect.should.have.attr('name', 'moniker');
       monikerSelect.children.length.should.equal(1);
 
@@ -100,7 +96,7 @@ describe('LoggingView', () => {
       //@ts-ignore, unused, we just test initialization
       const view = new LoggingView(state, root);
 
-      const monikerSelect = document.querySelector('#log-control')!.children[2];
+      const monikerSelect = document.querySelector('#log-control')!.children[1];
       monikerSelect.should.have.attr('name', 'moniker');
       monikerSelect.children.length.should.equal(2);
 

@@ -31,13 +31,6 @@ export class LoggingView {
     logControl.id = 'log-control';
     this.root.appendChild(logControl);
 
-    // Create the search box.
-    const search = document.createElement('input');
-    search.id = 'search';
-    search.type = 'text';
-    search.placeholder = constant.SEARCH_PLACEHOLDER;
-    logControl.appendChild(search);
-
     // Create the <label> for the moniker <select>.
     const monikerLabel = document.createElement('label');
     monikerLabel.setAttribute('for', 'moniker');

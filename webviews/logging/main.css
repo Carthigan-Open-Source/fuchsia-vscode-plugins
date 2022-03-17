@@ -2,7 +2,8 @@
  * Use of this source code is governed by a BSD-style license that can be
  * found in the LICENSE file. */
 :root {
-  --log-control-height: 60px;
+  --log-control-padding: 5px;
+  --log-control-height: calc(var(--log-control-padding) + 5px);
 }
 
 body {
@@ -30,6 +31,7 @@ body {
   margin-block-end: 0;
   padding-bottom: var(--input-margin-vertical);
   position: fixed;
+  padding: var(--log-control-padding);
   top: 0;
   width: 100%;
 }
