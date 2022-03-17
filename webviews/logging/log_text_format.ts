@@ -2,13 +2,12 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import { LogData, LogPayload } from './log_data';
+import { FfxEventData, LogData, LogPayload } from './log_data';
 import * as constant from './constants';
-
 
 export function formatLogText(logData: LogData) : string {
   const metadata = logData.metadata;
-  const ts = formatMonotonic(metadata.timestamp);
+  const ts = formatTargetMonotonic(metadata.timestamp);
   const severity = metadata.severity.toUpperCase();
   const pid = metadata.pid ?? '';
   const tid = metadata.tid ?? '';
@@ -18,7 +17,29 @@ export function formatLogText(logData: LogData) : string {
   return `[${ts}][${pid}][${tid}][${moniker}][${tags}][${severity}] ${msg}`;
 }
 
-function formatMonotonic(ts: number) : string {
+export function formatFfxEvent(
+  event: FfxEventData, timestamp: number, hasPreviousLog: boolean
+) : string {
+  const msg = messageForEvent(event, hasPreviousLog);
+  const ts = formatFfxLocalTimestamp(timestamp);
+  return `[${ts}][${constant.FFX_MONIKER}] ${msg}`;
+}
+
+function messageForEvent(event: FfxEventData, hasPreviousLog: boolean) {
+  switch (event) {
+    case 'TargetDisconnected':
+      return 'Logger lost connection to target. Retrying...';
+    case 'LoggingStarted':
+      let result = 'Logger started.';
+      if (hasPreviousLog) {
+        result += ' Logs before this may have been dropped if they were not cached on the ' +
+            'target. There may be a brief delay while we catch up...';
+      }
+      return result;
+  }
+}
+
+function formatTargetMonotonic(ts: number) : string {
   const seconds = ts / constant.NANOS_IN_SECOND;
   return seconds.toFixed(2).padStart(9, '0');
 }
@@ -37,4 +58,9 @@ function formatLogPayload(logPayload: LogPayload) {
     result += `${root.printf.format} args=[${args}]`;
   }
   return result;
+}
+
+function formatFfxLocalTimestamp(timestamp: number) {
+  const date = new Date(timestamp/1000000);
+  return date.toISOString().replace('T', ' ').replace('Z', '');
 }

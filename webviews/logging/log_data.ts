@@ -5,10 +5,25 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 export interface FfxLogData {
   data: PossibleDatas,
+  timestamp: number,
+  version: number,
 }
 
 interface PossibleDatas {
-  TargetLog: LogData | undefined | null,
+  TargetLog?: LogData,
+  FfxEvent?: FfxEventData,
+  MalformedTargetLog?: MalformedTargetLogData;
+  SymbolizedTargetLog?: SymbolizedTargetLogData;
+}
+
+export type FfxEventData = 'TargetDisconnected' | 'LoggingStarted';
+
+export interface MalformedTargetLogData {
+
+}
+
+export interface SymbolizedTargetLogData {
+
 }
 
 export interface LogData {

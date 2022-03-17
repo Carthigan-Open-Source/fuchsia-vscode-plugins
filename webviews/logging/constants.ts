@@ -10,3 +10,4 @@ export const SELECT_ALL_TEXT = 'All';
 
 export const SEARCH_PLACEHOLDER = 'Search and filter logs... (TODO)';
 export const MONIKER_FILTER_LABEL = 'Moniker:';
+export const FFX_MONIKER = '<ffx>';

@@ -6,7 +6,7 @@ import { describe, it } from 'mocha';
 import { State } from '../state';
 import * as assert from 'assert';
 import { SELECT_ALL_ID, SELECT_ALL_TEXT } from '../constants';
-import { FakeWebviewAPi, sampleLogData } from './util';
+import { FakeWebviewAPi } from './util';
 
 describe('LoggingState', function () {
   let vscode : FakeWebviewAPi;
@@ -58,7 +58,7 @@ describe('LoggingState', function () {
   describe('#trackLogMoniker', () => {
     it('when the moniker exists, it ignores it', async () => {
       const state = new State(vscode);
-      const result = state.trackLogMoniker(sampleLogData('foo'));
+      const result = state.trackLogMoniker('foo');
       assert.deepStrictEqual(result, {monikerId: '0', isNew: false});
     });
 
@@ -69,10 +69,10 @@ describe('LoggingState', function () {
         }
       });
       const state = new State(vscode);
-      let result = state.trackLogMoniker(sampleLogData('bar'));
+      let result = state.trackLogMoniker('bar');
       assert.deepStrictEqual(result, {monikerId: '1', isNew: true});
 
-      result = state.trackLogMoniker(sampleLogData('bar'));
+      result = state.trackLogMoniker('bar');
       assert.deepStrictEqual(result, {monikerId: '1', isNew: false});
 
       assert.deepStrictEqual(state.current, {
@@ -87,7 +87,7 @@ describe('LoggingState', function () {
   describe('#setSelectedMonikerId', async () => {
     it('stores the selected moniker name in the state', async () => {
       const state = new State(vscode);
-      const { monikerId, isNew: _ } = state.trackLogMoniker(sampleLogData('bar'));
+      const { monikerId, isNew: _ } = state.trackLogMoniker('bar');
       state.setSelectedMonikerId(monikerId);
       assert.deepStrictEqual(vscode.getState(), {
         selectedFilters: {
@@ -122,7 +122,7 @@ describe('LoggingState', function () {
   describe('#shouldShow', () => {
     it('returns true when the filter selected id matches the argument', async () => {
       const state = new State(vscode);
-      const  { monikerId, isNew: _ } = state.trackLogMoniker(sampleLogData('foo'));
+      const  { monikerId, isNew: _ } = state.trackLogMoniker('foo');
       state.setSelectedMonikerId(monikerId);
       assert.strictEqual(state.shouldShow('moniker', monikerId), true);
     });

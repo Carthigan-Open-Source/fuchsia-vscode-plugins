@@ -10,7 +10,7 @@ import * as constant from '../constants';
 import { JSDOM } from 'jsdom';
 import * as chaiDom from 'chai-dom';
 import * as chai from 'chai';
-import { FfxLogData } from '../log_data';
+import { FfxEventData, FfxLogData } from '../log_data';
 
 function logDataForTest(moniker: string): FfxLogData {
   return {
@@ -39,8 +39,21 @@ function logDataForTest(moniker: string): FfxLogData {
             printf: undefined
           },
         },
-      }
-    }
+      },
+    },
+    timestamp: 12345,
+    version: 1
+  };
+}
+
+function ffxEventForTest(event: FfxEventData): FfxLogData {
+  return {
+    data: {
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+      FfxEvent: event,
+    },
+    timestamp: 1647556300901202397,
+    version: 1
   };
 }
 
@@ -95,7 +108,8 @@ describe('LoggingView', () => {
     });
 
     it('creates a view taking into account the state', () => {
-      const {monikerId, isNew: _ } = state.trackLogMoniker(sampleLogData('foo'));
+      const logData = sampleLogData('foo');
+      const {monikerId, isNew: _ } = state.trackLogMoniker(logData.moniker);
       state.setSelectedMonikerId(monikerId);
       //@ts-ignore, unused, we just test initialization
       const view = new LoggingView(state, root);
@@ -117,7 +131,7 @@ describe('LoggingView', () => {
   });
 
   describe('#addLog', () => {
-    it('appends a log', async () => {
+    it('appends a log', () => {
       const view = new LoggingView(state, root);
       view.addLog(logDataForTest('core/foo'));
 
@@ -132,8 +146,8 @@ describe('LoggingView', () => {
       logLine.hidden.should.be.false;
     });
 
-    it('hides the log if the filters require so', async () => {
-      const { monikerId, isNew: _ } = state.trackLogMoniker(sampleLogData('core/bar'));
+    it('hides the log if the filters require so', () => {
+      const { monikerId, isNew: _ } = state.trackLogMoniker('core/bar');
       state.setSelectedMonikerId(monikerId);
       const view = new LoggingView(state, root);
       view.addLog(logDataForTest('core/foo'));
@@ -143,10 +157,25 @@ describe('LoggingView', () => {
       const logLine = logsList.children[0] as HTMLParagraphElement;
       logLine.hidden.should.be.true;
     });
+
+    it('handles ffx events', () => {
+      const view = new LoggingView(state, root);
+      view.addLog(ffxEventForTest('TargetDisconnected'));
+
+      const logsList = document.querySelector('#logs-list')!;
+      logsList.children.length.should.equal(1);
+
+      const logLine = logsList.children[0] as HTMLParagraphElement;
+      logLine.should.have.class('log-entry');
+      logLine.should.have.attr('data-moniker-id', '0');
+      logLine.should.have.rendered.text(
+        '[2022-03-17 22:31:40.901][<ffx>] Logger lost connection to target. Retrying...');
+      logLine.hidden.should.be.false;
+    });
   });
 
-  describe('#moniker select change', async () => {
-    it('updates the visible logs when the select changes', async () => {
+  describe('#moniker select change', () => {
+    it('updates the visible logs when the select changes', () => {
       const view = new LoggingView(state, root);
       view.addLog(logDataForTest('core/foo'));
       view.addLog(logDataForTest('core/bar'));
@@ -165,8 +194,8 @@ describe('LoggingView', () => {
       logLineBar.hidden.should.be.true;
     });
 
-    it('shows all the logs when selecting all', async () => {
-      const { monikerId, isNew: _ } = state.trackLogMoniker(sampleLogData('core/baz'));
+    it('shows all the logs when selecting all', () => {
+      const { monikerId, isNew: _ } = state.trackLogMoniker('core/baz');
       state.setSelectedMonikerId(monikerId);
       const view = new LoggingView(state, root);
       view.addLog(logDataForTest('core/foo'));

@@ -4,7 +4,6 @@
 
 import { SELECT_ALL_ID, SELECT_ALL_TEXT } from './constants';
 import { WebviewApi } from 'vscode-webview';
-import { LogData } from './log_data';
 
 export interface PersistedState {
   selectedFilters: {moniker: string | null };
@@ -57,10 +56,10 @@ export class State {
    * Keeps track of the moniker identifying the component which emitted the given log to make it
    * available for filtering.
    */
-  trackLogMoniker(log: LogData) {
-    const monikerId = this.filters.moniker.values.findIndex((element) => element === log.moniker);
+  trackLogMoniker(moniker: string) {
+    const monikerId = this.filters.moniker.values.findIndex((element) => element === moniker);
     if (monikerId === -1) {
-      this.filters.moniker.values.push(log.moniker);
+      this.filters.moniker.values.push(moniker);
       return {
         monikerId: `${this.filters.moniker.values.length - 1}`,
         isNew: true,
