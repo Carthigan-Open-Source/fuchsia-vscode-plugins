@@ -83,7 +83,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     }
   }
 
-  public addLog(log: string) {
+  private addLog(log: string) {
     this.view?.webview.postMessage({ type: 'addLog', log });
   }
 

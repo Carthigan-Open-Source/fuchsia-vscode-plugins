@@ -2,28 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 import * as vscode from 'vscode';
-import * as child_process from 'child_process';
-import { EventEmitter } from 'events';
 import * as assert from 'assert';
 
 import { describe, it } from 'mocha';
-import { createSandbox, SinonSandbox, SinonStub } from 'sinon';
+import { createSandbox } from 'sinon';
 import { Ffx, FfxEventType, FuchsiaDevice } from '../../ffx';
 import { ToolFinder } from '../../tool_finder';
-import { Readable } from 'stream';
-
-/// Class which creates a stubbed out child_process.spawn.
-class StubbedSpawn {
-  public spawnEvent: child_process.ChildProcess = new EventEmitter() as child_process.ChildProcess;
-  public spawnStubInfo: SinonStub<[command: string, args: readonly string[],
-    options: child_process.SpawnOptions], child_process.ChildProcess>;
-
-  constructor(sandbox: SinonSandbox) {
-    this.spawnEvent.stdout = new EventEmitter() as Readable;
-    this.spawnEvent.stderr = new EventEmitter() as Readable;
-    this.spawnStubInfo = sandbox.stub(child_process, 'spawn').returns(this.spawnEvent);
-  }
-}
+import { StubbedSpawn } from './utils';
 
 describe('FuchsiaDevice', function () {
   describe('#constructor()', function () {

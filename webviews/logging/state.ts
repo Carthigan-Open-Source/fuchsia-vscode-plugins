@@ -6,7 +6,7 @@ import { SELECT_ALL_ID, SELECT_ALL_TEXT } from './constants';
 import { WebviewApi } from 'vscode-webview';
 
 export interface PersistedState {
-  selectedFilters: {moniker: string | null };
+  selectedFilters: { moniker: string | null };
 }
 
 // TODO(fxbug.dev/93310): add new categories here (type Category = "moniker" | "..." | ...;
@@ -24,7 +24,7 @@ interface Filter {
  * At the moment, we only persist the moniker that a user selected for filtering.
  */
 export class State {
-  private filters: Record<Category, Filter> = {moniker: {values: [], selectedId: SELECT_ALL_ID}};
+  private filters: Record<Category, Filter> = { moniker: { values: [], selectedId: SELECT_ALL_ID } };
 
   /**
    * Create a new state object. This will load the previously set filters from storage.
@@ -78,7 +78,7 @@ export class State {
   /**
    * Checks whether an id in a category of filters is selected.
    */
-  shouldShow(filterCategory: Category, id: string) : boolean {
+  shouldShow(filterCategory: Category, id: string): boolean {
     const filter = this.filters[filterCategory];
     return filter?.selectedId === SELECT_ALL_ID || filter?.selectedId === id;
   }
@@ -101,7 +101,7 @@ export class State {
   /**
    * Gets the filter category data.
    */
-  getSelectedInfo(category: Category): {id: string, value: string } {
+  getSelectedInfo(category: Category): { id: string, value: string } {
     if (this.filters[category].selectedId === SELECT_ALL_ID) {
       return { id: SELECT_ALL_ID, value: SELECT_ALL_TEXT };
     }
@@ -124,7 +124,7 @@ export class State {
   _currentPersistentState(): PersistedState {
     const state = this.vscode.getState();
     if (state === null || state === undefined
-        || state.selectedFilters === undefined || state.selectedFilters === null) {
+      || state.selectedFilters === undefined || state.selectedFilters === null) {
       return {
         selectedFilters: { moniker: null },
       };
