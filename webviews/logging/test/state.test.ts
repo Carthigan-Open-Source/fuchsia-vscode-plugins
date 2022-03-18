@@ -148,4 +148,26 @@ describe('LoggingState', function () {
       assert.deepStrictEqual(result, {id: SELECT_ALL_ID, value: SELECT_ALL_TEXT});
     });
   });
+
+  describe('#reset', () => {
+    it('resets the current monikers being tracked but leaves the storage', () => {
+      const state = new State(vscode);
+      state.trackLogMoniker('bar');
+      state.setSelectedMonikerId('1');
+      assert.deepStrictEqual(state.current, {
+        moniker: {
+          selectedId: '1',
+          values: ['foo', 'bar']
+        }
+      });
+
+      state.reset();
+      assert.deepStrictEqual(state.current, {
+        moniker: {
+          selectedId: '0',
+          values: ['bar']
+        }
+      });
+    });
+  });
 });

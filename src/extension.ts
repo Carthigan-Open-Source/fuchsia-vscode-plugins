@@ -41,10 +41,9 @@ export function activate(context: vscode.ExtensionContext) {
   const loggingProvider = new LoggingViewProvider(context.extensionUri, ffx);
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider(LoggingViewProvider.viewType, loggingProvider));
-
   context.subscriptions.push(
-    vscode.commands.registerCommand('vscode-fuchsia.viewLogs', () => {
-      loggingProvider.focusView();
+    vscode.commands.registerCommand('vscode-fuchsia.view_logs', (deviceKey?: DeviceTreeItem) => {
+      loggingProvider.focusView(deviceKey?.device);
     })
   );
 
@@ -58,7 +57,6 @@ export function activate(context: vscode.ExtensionContext) {
       deviceListProvider.refresh();
     })
   );
-
 
   context.subscriptions.push(
     vscode.commands.registerCommand('vscode-fuchsia.target_reboot',

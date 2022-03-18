@@ -24,12 +24,20 @@ interface Filter {
  * At the moment, we only persist the moniker that a user selected for filtering.
  */
 export class State {
-  private filters: Record<Category, Filter>;
+  private filters: Record<Category, Filter> = {moniker: {values: [], selectedId: SELECT_ALL_ID}};
 
   /**
    * Create a new state object. This will load the previously set filters from storage.
    */
   constructor(private vscode: WebviewApi<PersistedState>) {
+    this.reset();
+  }
+
+  get current(): Record<Category, Filter> {
+    return this.filters;
+  }
+
+  public reset() {
     const currentState = this._currentPersistentState();
     if (currentState.selectedFilters.moniker !== null) {
       this.filters = {
@@ -46,10 +54,6 @@ export class State {
         }
       };
     }
-  }
-
-  get current(): Record<Category, Filter> {
-    return this.filters;
   }
 
   /**

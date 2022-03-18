@@ -3,14 +3,17 @@
 // found in the LICENSE file.
 
 import * as vscode from 'vscode';
-import { Ffx } from '../ffx';
+import { Ffx, FuchsiaDevice } from '../ffx';
 import { ChildProcessWithoutNullStreams } from 'child_process';
+
+export const TOGGLE_LOG_VIEW_COMMAND = 'workbench.view.extension.fuchsia-logging';
 
 export class LoggingViewProvider implements vscode.WebviewViewProvider {
   public static readonly viewType = 'vscode-fuchsia.loggingView';
 
-  private _view?: vscode.WebviewView;
-  private _process: ChildProcessWithoutNullStreams | undefined;
+  private view?: vscode.WebviewView;
+  private process?: ChildProcessWithoutNullStreams;
+  private currentDevice?: string;
 
   constructor(
     private readonly _extensionUri: vscode.Uri,
@@ -18,16 +21,16 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
   ) {
   }
 
+  public get currentTargetDevice(): string | undefined {
+    return this.currentDevice;
+  }
+
   public resolveWebviewView(
     webviewView: vscode.WebviewView,
     context: vscode.WebviewViewResolveContext<unknown>,
     token: vscode.CancellationToken
   ): void | Thenable<void> {
-    this._view = webviewView;
-    this._process?.stderr.on('data', (data) => {
-      // TODO(fxbug.dev/93316): properly display errors to the user.
-      console.log(`ERROR: ${data}`);
-    });
+    this.view = webviewView;
 
     webviewView.webview.options = {
       // Allow scripts in the webview
@@ -44,32 +47,58 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
       // TODO: no messages expected yet coming out of the webview.
     });
 
-    this._view.onDidChangeVisibility(() => {
+    this.view.onDidChangeVisibility(() => {
       // Changing visibility triggers reconstruction of the webview, so we re-run ffx.
-      if (this._view?.visible) {
-        this._process = this._ffx.spawn(['--machine', 'json', 'log']);
-        this._process?.stdout.on('data', (data) => {
-          // TODO(fxbug.dev/93271): this is parsing the raw stream coming from
-          // `ffx log --machine output` which may carry more than one log. This appears to be
-          // enough, but there might be cases where it isn't.
-          for (const logItem of `${data}`.trim().split('\n')) {
-            this.addLog(logItem);
-          }
-        });
+      if (this.view?.visible) {
+        this.startListeningForLogs();
       } else {
-        this._process?.kill();
+        this.process?.kill();
       }
     });
   }
 
-  public focusView() {
-    if (!this._view?.visible) {
-      this._view?.show();
+  public focusView(device: FuchsiaDevice | undefined) {
+    // If the device changed, update it.
+    if (this.currentDevice !== device?.nodeName) {
+      this.currentDevice = device?.nodeName;
+
+      // If the device changed and the view was already visible, clear it and start
+      // streaming logs from the new device.
+      if (this.view?.visible) {
+        this.view?.webview.postMessage({ type: 'reset' });
+        this.startListeningForLogs();
+        return;
+      }
+    }
+
+    // If we don't have a webview, make sure to create one.
+    if (this.view === undefined) {
+      vscode.commands.executeCommand(TOGGLE_LOG_VIEW_COMMAND);
+    }
+
+    // If the view wasn't visible, make it visible. This will result in streaming logs for the
+    // currently selected device.
+    if (!this.view?.visible) {
+      this.view?.show();
     }
   }
 
   public addLog(log: string) {
-    this._view?.webview.postMessage({ type: 'addLog', log });
+    this.view?.webview.postMessage({ type: 'addLog', log });
+  }
+
+  private startListeningForLogs() {
+    this.process?.kill();
+    let args = (this.currentDevice !== undefined) ? ['--target', this.currentDevice] : [];
+    this.process = this._ffx.spawn(args.concat(['--machine', 'json', 'log']));
+    this.process?.stdout.on('data', (data: any) => {
+      // TODO(fxbug.dev/93271): this is parsing the raw stream coming from
+      // `ffx log --machine output` which may carry more than one log. This appears to be
+      // enough, but there might be cases where it isn't.
+      for (const logItem of `${data}`.trim().split('\n')) {
+        this.addLog(logItem);
+      }
+    });
   }
 
   private _getHtmlForWebview(webview: vscode.Webview): string {

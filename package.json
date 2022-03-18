@@ -60,7 +60,7 @@
         "category": "Fuchsia"
       },
       {
-        "command": "vscode-fuchsia.viewLogs",
+        "command": "vscode-fuchsia.view_logs",
         "title": "View Logs",
         "category": "Fuchsia"
       }
@@ -136,6 +136,11 @@
         },
         {
           "command": "vscode-fuchsia.target_snapshot",
+          "when": "view == fuchsia-device-outline && viewItem != deviceProperty",
+          "group": "action"
+        },
+        {
+          "command": "vscode-fuchsia.view_logs",
           "when": "view == fuchsia-device-outline && viewItem != deviceProperty",
           "group": "action"
         }

@@ -20,6 +20,8 @@ import { LoggingView } from './view';
       case 'addLog':
         view.addLog(JSON.parse(message.log));
         break;
+      case 'reset':
+        view.reset();
     }
   });
 }());

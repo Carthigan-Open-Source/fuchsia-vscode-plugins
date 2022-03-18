@@ -236,4 +236,22 @@ describe('LoggingView', () => {
       logLineBar.hidden.should.be.false;
     });
   });
+
+  describe('#reset', () => {
+    it('resets the select and the log list', () => {
+      const view = new LoggingView(state, root);
+      view.addLog(logDataForTest('core/foo'));
+
+      let logsList = document.querySelector('#logs-list')!;
+      logsList.children.length.should.equal(1);
+      let monikerSelect = document.querySelector('select[name="moniker"]')!;
+      monikerSelect.children.length.should.equal(2);
+
+      view.reset();
+      logsList = document.querySelector('#logs-list')!;
+      logsList.children.length.should.equal(0);
+      monikerSelect = document.querySelector('select[name="moniker"]')!;
+      monikerSelect.children.length.should.equal(1);
+    });
+  });
 });
