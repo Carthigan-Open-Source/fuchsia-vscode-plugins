@@ -9,3 +9,4 @@ export const SELECT_ALL_ID = '-1';
 export const SELECT_ALL_TEXT = 'All';
 
 export const MONIKER_FILTER_LABEL = 'Moniker:';
+export const FFX_MONIKER = '<ffx>';

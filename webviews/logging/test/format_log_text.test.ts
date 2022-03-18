@@ -4,7 +4,7 @@
 
 import { describe, it } from 'mocha';
 import { LogData, LogPayload } from '../log_data';
-import { formatLogText } from '../log_text_format';
+import { formatFfxEvent, formatLogText } from '../log_text_format';
 
 function logDataForTest(payload: LogPayload): LogData {
   return {
@@ -70,6 +70,26 @@ describe('LogData formatting', () => {
       }));
       text.should.equal(
         '[000012.35][123][456][core/foo][bar,baz][INFO] %s is #%d args=[Fuchsia, 1]');
+    });
+  });
+
+  describe('#formatFfxEvent', () => {
+    const timestamp = 1647556300901202397;
+
+    it('formats logging started events', () => {
+      let text = formatFfxEvent('LoggingStarted', timestamp, false);
+      text.should.equal('[2022-03-17 22:31:40.901][<ffx>] Logger started.');
+
+      text = formatFfxEvent('LoggingStarted', timestamp, true);
+      text.should.equal(
+        '[2022-03-17 22:31:40.901][<ffx>] Logger started. Logs before this may have been dropped '
+        + 'if they were not cached on the target. There may be a brief delay while we catch up...');
+    });
+
+    it('formats target disconnected events', () => {
+      const text = formatFfxEvent('TargetDisconnected', timestamp, false);
+      text.should.equal(
+        '[2022-03-17 22:31:40.901][<ffx>] Logger lost connection to target. Retrying...');
     });
   });
 });

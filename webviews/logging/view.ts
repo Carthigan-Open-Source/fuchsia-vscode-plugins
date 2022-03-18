@@ -4,12 +4,13 @@
 
 import * as constant from './constants';
 import { FfxLogData, LogData } from './log_data';
-import { formatLogText } from './log_text_format';
+import { formatFfxEvent, formatLogText } from './log_text_format';
 import { State } from './state';
 
 export class LoggingView {
   private monikerSelect : Element;
   private logList : Element;
+  private hasPreviousLog: boolean = false;
 
   constructor(private state: State, private root: HTMLElement) {
     // Initialize the UI elements.
@@ -72,20 +73,37 @@ export class LoggingView {
    */
   public addLog(log: FfxLogData) {
     // TODO(fxbug.dev/93271): handle symbolized logs and other stuff that `ffx` might be wrapping.
-    const targetLog = log.data.TargetLog;
-    if (targetLog) {
-      const { monikerId, isNew: isNewMoniker } = this.state.trackLogMoniker(targetLog);
-      const logsToDrop = this.logList.children.length - constant.MAX_LOGS;
-      for (let i = -1; i < logsToDrop; i++) {
-        this._popLogElement();
-      }
-      this._appendLogElement(targetLog, monikerId);
-      if (isNewMoniker) {
-        this._appendOption(this.monikerSelect, targetLog.moniker, monikerId, false);
-      }
-      // TODO(fxbug.dev/93811): do not scroll if the user is viewing the logs.
-      window.scrollTo(-1, document.body.scrollHeight);
+    if (log.data.TargetLog !== undefined) {
+      this.addLogElement(
+        log.data.TargetLog.moniker,
+        formatLogText(log.data.TargetLog),
+        this._getLogEntryClasses(log.data.TargetLog)
+      );
+      this.hasPreviousLog = true;
+    } else if (log.data.FfxEvent !== undefined) {
+      this.addLogElement(
+        constant.FFX_MONIKER,
+        formatFfxEvent(log.data.FfxEvent, log.timestamp, this.hasPreviousLog),
+        []);
+    } else if (log.data.MalformedTargetLog !== undefined) {
+      // TODO(fxbug.dev/93272): implement.
+    } else if (log.data.SymbolizedTargetLog !== undefined) {
+      // TODO(fxbug.dev/93272): implement.
     }
+  }
+
+  private addLogElement(moniker: string, logText: string, classes: string[]) {
+    const { monikerId, isNew: isNewMoniker } = this.state.trackLogMoniker(moniker);
+    const logsToDrop = this.logList.children.length - constant.MAX_LOGS;
+    for (let i = -1; i < logsToDrop; i++) {
+      this._popLogElement();
+    }
+    this._appendLogElement(logText, monikerId, classes);
+    if (isNewMoniker) {
+      this._appendOption(this.monikerSelect, moniker, monikerId, false);
+    }
+    // TODO(fxbug.dev/93811): do not scroll if the user is viewing the logs.
+    window.scrollTo(-1, document.body.scrollHeight);
   }
 
   private _onMonikerSelectChange(selectedValue: string) {
@@ -114,11 +132,11 @@ export class LoggingView {
     select.appendChild(option);
   }
 
-  private _appendLogElement(log: LogData, monikerId: string) {
+  private _appendLogElement(log: string, monikerId: string, classes: string[]) {
     const p = document.createElement('p');
     p.classList.add('log-entry');
-    p.classList.add(...this._getLogEntryClasses(log));
-    p.innerText = formatLogText(log);
+    p.classList.add(...classes);
+    p.innerText = log;
     p.hidden = !this.state.shouldShow('moniker', monikerId);
     p.setAttribute('data-moniker-id', monikerId);
     this.logList.appendChild(p);
