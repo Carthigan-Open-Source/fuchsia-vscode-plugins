@@ -13,16 +13,12 @@ interface PossibleDatas {
   TargetLog?: LogData,
   FfxEvent?: FfxEventData,
   MalformedTargetLog?: MalformedTargetLogData;
-  SymbolizedTargetLog?: SymbolizedTargetLogData;
+  SymbolizedTargetLog?: [LogData, string];
 }
 
 export type FfxEventData = 'TargetDisconnected' | 'LoggingStarted';
 
 export interface MalformedTargetLogData {
-
-}
-
-export interface SymbolizedTargetLogData {
 
 }
 

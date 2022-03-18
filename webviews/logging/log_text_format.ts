@@ -5,7 +5,7 @@
 import { FfxEventData, LogData, LogPayload } from './log_data';
 import * as constant from './constants';
 
-export function formatLogText(logData: LogData) : string {
+export function formatLogText(logData: LogData, symbolizedMessage: string | undefined) : string {
   const metadata = logData.metadata;
   const ts = formatTargetMonotonic(metadata.timestamp);
   const severity = metadata.severity.toUpperCase();
@@ -13,7 +13,7 @@ export function formatLogText(logData: LogData) : string {
   const tid = metadata.tid ?? '';
   const tags = (metadata.tags ?? []).join(',');
   const moniker = logData.moniker;
-  const msg = formatLogPayload(logData['payload']!);
+  const msg = symbolizedMessage ?? formatLogPayload(logData['payload']!);
   return `[${ts}][${pid}][${tid}][${moniker}][${tags}][${severity}] ${msg}`;
 }
 

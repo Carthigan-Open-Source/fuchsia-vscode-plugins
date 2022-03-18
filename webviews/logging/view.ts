@@ -76,7 +76,7 @@ export class LoggingView {
     if (log.data.TargetLog !== undefined) {
       this.addLogElement(
         log.data.TargetLog.moniker,
-        formatLogText(log.data.TargetLog),
+        formatLogText(log.data.TargetLog, undefined),
         this._getLogEntryClasses(log.data.TargetLog)
       );
       this.hasPreviousLog = true;
@@ -88,7 +88,13 @@ export class LoggingView {
     } else if (log.data.MalformedTargetLog !== undefined) {
       // TODO(fxbug.dev/93272): implement.
     } else if (log.data.SymbolizedTargetLog !== undefined) {
-      // TODO(fxbug.dev/93272): implement.
+      const logData = log.data.SymbolizedTargetLog[0];
+      const symbolized = log.data.SymbolizedTargetLog[1];
+      this.addLogElement(
+        logData.moniker,
+        formatLogText(logData, symbolized),
+        this._getLogEntryClasses(logData)
+      );
     }
   }
 

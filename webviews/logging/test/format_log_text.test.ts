@@ -36,7 +36,7 @@ describe('LogData formatting', () => {
           keys: null,
           printf: null,
         }
-      }));
+      }), undefined);
       text.should.equal('[000012.35][123][456][core/foo][bar,baz][INFO] hello vscode');
     });
 
@@ -52,7 +52,7 @@ describe('LogData formatting', () => {
           },
           printf: null,
         }
-      }));
+      }), undefined);
       text.should.equal(
         '[000012.35][123][456][core/foo][bar,baz][INFO] hello vscodeos=fuchsia number=1');
     });
@@ -67,9 +67,22 @@ describe('LogData formatting', () => {
             args: [ 'Fuchsia', 1 ]
           },
         }
-      }));
+      }), undefined);
       text.should.equal(
         '[000012.35][123][456][core/foo][bar,baz][INFO] %s is #%d args=[Fuchsia, 1]');
+    });
+
+    it('formats symbolized logs', () => {
+      const text = formatLogText(logDataForTest({
+        root: {
+          message: {
+            value: 'this is ignored',
+          },
+          keys: null,
+          printf: null,
+        }
+      }), 'symbolized');
+      text.should.equal('[000012.35][123][456][core/foo][bar,baz][INFO] symbolized');
     });
   });
 
