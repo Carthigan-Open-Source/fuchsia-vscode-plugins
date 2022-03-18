@@ -5,7 +5,7 @@ import * as assert from 'assert';
 
 import { createStubInstance } from 'sinon';
 
-import { ListDevicesDataProvider, DeviceTreeItem } from '../../listDevicesView';
+import { ListDevicesDataProvider, DeviceTreeItem } from '../../list_devices_view';
 import { Ffx, FuchsiaDevice } from '../../ffx';
 
 

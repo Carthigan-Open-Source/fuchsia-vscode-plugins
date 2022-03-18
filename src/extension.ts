@@ -6,10 +6,10 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 
-import { DeviceTreeItem, ListDevicesDataProvider } from './listDevicesView';
+import { DeviceTreeItem, ListDevicesDataProvider } from './list_devices_view';
 import { LoggingViewProvider } from './logging/view_provider';
-import { ToolFinder } from './toolFinder';
-import { TargetStatusBarItem } from './targetStatusBarItem';
+import { ToolFinder } from './tool_finder';
+import { TargetStatusBarItem } from './target_status_bar_item';
 
 // this method is called when your extension is activated
 // your extension is activated the very first time the command is executed
@@ -28,7 +28,7 @@ export function activate(context: vscode.ExtensionContext) {
   // Now provide the implementation of the command with registerCommand
   // The commandId parameter must match the command field in package.json
   context.subscriptions.push(
-    vscode.commands.registerCommand('vscode-fuchsia.helloFuchsia', () => {
+    vscode.commands.registerCommand('vscode-fuchsia.hello_fuchsia', () => {
       // The code you place here will be executed every time your command is executed
       // Display a message box to the user
       vscode.window.showInformationMessage('Hello World from Fuchsia!');
@@ -48,12 +48,12 @@ export function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('vscode-fuchsia.sendFeedback', () => {
+    vscode.commands.registerCommand('vscode-fuchsia.send_feedback', () => {
       // The code you place here will be executed every time your command is executed
       vscode.env.openExternal(vscode.Uri.parse(
         'https://bugs.fuchsia.dev/p/fuchsia/issues/entry?template=Fuchsia+Editor+Tooling'));
     }),
-    vscode.commands.registerCommand('vscode-fuchsia.listDevices', () => {
+    vscode.commands.registerCommand('vscode-fuchsia.list_devices', () => {
       deviceListProvider.refresh();
     })
   );

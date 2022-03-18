@@ -6,7 +6,7 @@ import * as assert from 'assert';
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 
-import { ToolFinder } from '../../toolFinder';
+import { ToolFinder } from '../../tool_finder';
 import { describe, it } from 'mocha';
 import { createSandbox, SinonSandbox } from 'sinon';
 

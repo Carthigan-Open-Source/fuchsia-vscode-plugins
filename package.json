@@ -25,12 +25,12 @@
   "contributes": {
     "commands": [
       {
-        "command": "vscode-fuchsia.helloFuchsia",
+        "command": "vscode-fuchsia.hello_fuchsia",
         "title": "Hello Fuchsia",
         "category": "Fuchsia"
       },
       {
-        "command": "vscode-fuchsia.listDevices",
+        "command": "vscode-fuchsia.list_devices",
         "title": "List Devices",
         "category": "Fuchsia"
       },
@@ -50,7 +50,7 @@
         "category": "Fuchsia"
       },
       {
-        "command": "vscode-fuchsia.sendFeedback",
+        "command": "vscode-fuchsia.send_feedback",
         "title": "Send Feedback",
         "category": "Fuchsia"
       },
@@ -108,7 +108,7 @@
     "viewsWelcome": [
       {
         "view": "fuchsia-device-outline",
-        "contents": "List of target devices appears here.\n[Refresh target list](command:vscode-fuchsia.listDevices)\n"
+        "contents": "List of target devices appears here.\n[Refresh target list](command:vscode-fuchsia.list_devices)\n"
       }
     ],
     "menus": {
@@ -152,7 +152,7 @@
     "compile:test": "tsc -p tsconfig.test.json",
     "lint": "eslint \"{src,webviews}/**/*.ts\"",
     "lint:fix": "eslint \"{src,webviews}/**/*.ts\" --fix",
-    "test": "npm run compile:test && npm run lint && node ./out/src/test/runTest.js",
+    "test": "npm run compile:test && npm run lint && node ./out/src/test/run_test.js",
     "vscode:prepublish": "webpack --mode production",
     "watch": "webpack --mode development --watch",
     "webpack": "webpack --mode development"

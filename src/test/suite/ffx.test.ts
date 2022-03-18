@@ -9,7 +9,7 @@ import * as assert from 'assert';
 import { describe, it } from 'mocha';
 import { createSandbox, SinonSandbox, SinonStub } from 'sinon';
 import { Ffx, FfxEventType, FuchsiaDevice } from '../../ffx';
-import { ToolFinder } from '../../toolFinder';
+import { ToolFinder } from '../../tool_finder';
 import { Readable } from 'stream';
 
 /// Class which creates a stubbed out child_process.spawn.

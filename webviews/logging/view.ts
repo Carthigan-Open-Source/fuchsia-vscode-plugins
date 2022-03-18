@@ -4,7 +4,7 @@
 
 import * as constant from './constants';
 import { FfxLogData, LogData } from './log_data';
-import { formatFfxEvent, formatLogText, formatMalformedLog } from './log_text_format';
+import { formatFfxEvent, formatLogText, formatMalformedLog } from './format_log_text';
 import { State } from './state';
 
 export class LoggingView {

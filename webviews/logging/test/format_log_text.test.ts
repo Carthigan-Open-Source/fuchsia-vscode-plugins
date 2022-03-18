@@ -4,7 +4,7 @@
 
 import { describe, it } from 'mocha';
 import { LogData, LogPayload } from '../log_data';
-import { formatFfxEvent, formatLogText } from '../log_text_format';
+import { formatFfxEvent, formatLogText } from '../format_log_text';
 
 function logDataForTest(payload: LogPayload): LogData {
   return {

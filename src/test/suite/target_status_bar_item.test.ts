@@ -6,8 +6,8 @@ import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
 import { createSandbox, createStubInstance } from 'sinon';
 
-import { TargetStatusBarItem, TARGET_SELECT_COMMAND_ID } from '../../targetStatusBarItem';
-import { ACTION_CONNECT_TO_TARGET } from '../../targetStatusBarItem';
+import { TargetStatusBarItem, TARGET_SELECT_COMMAND_ID } from '../../target_status_bar_item';
+import { ACTION_CONNECT_TO_TARGET } from '../../target_status_bar_item';
 import { Ffx, FfxEventType, FuchsiaDevice } from '../../ffx';
 
 const DEVICE_NAME_0 = 'NodeA';
