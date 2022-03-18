@@ -57,6 +57,17 @@ function ffxEventForTest(event: FfxEventData): FfxLogData {
   };
 }
 
+function malformedLogForTest(log: string): FfxLogData {
+  return {
+    data: {
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      MalformedTargetLog: log,
+    },
+    timestamp: 1647556300901202397,
+    version: 1
+  };
+}
+
 before(() => {
   chai.should();
   chai.use(chaiDom);
@@ -166,6 +177,20 @@ describe('LoggingView', () => {
       logLine.should.have.attr('data-moniker-id', '0');
       logLine.should.have.rendered.text(
         '[2022-03-17 22:31:40.901][<ffx>] Logger lost connection to target. Retrying...');
+      logLine.hidden.should.be.false;
+    });
+
+    it('handles malformed logs', () => {
+      const view = new LoggingView(state, root);
+      view.addLog(malformedLogForTest('oh no something went wrong'));
+
+      const logsList = document.querySelector('#logs-list')!;
+      logsList.children.length.should.equal(1);
+
+      const logLine = logsList.children[0] as HTMLParagraphElement;
+      logLine.should.have.class('log-entry');
+      logLine.should.have.class('log-malformed');
+      logLine.should.have.rendered.text('Malformed target log: oh no something went wrong');
       logLine.hidden.should.be.false;
     });
   });

@@ -21,7 +21,8 @@ body {
   color: var(--vscode-list-warningForeground);
 }
 
-.log-error {
+.log-error,
+.log-malformed {
   color: var(--vscode-list-errorForeground);
 }
 
