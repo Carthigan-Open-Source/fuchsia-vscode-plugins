@@ -25,6 +25,10 @@ export function formatFfxEvent(
   return `[${ts}][${constant.FFX_MONIKER}] ${msg}`;
 }
 
+export function formatMalformedLog(text: string) : string {
+  return `Malformed target log: ${text}`;
+}
+
 function messageForEvent(event: FfxEventData, hasPreviousLog: boolean) {
   switch (event) {
     case 'TargetDisconnected':

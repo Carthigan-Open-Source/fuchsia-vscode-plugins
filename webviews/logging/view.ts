@@ -4,7 +4,7 @@
 
 import * as constant from './constants';
 import { FfxLogData, LogData } from './log_data';
-import { formatFfxEvent, formatLogText } from './log_text_format';
+import { formatFfxEvent, formatLogText, formatMalformedLog } from './log_text_format';
 import { State } from './state';
 
 export class LoggingView {
@@ -86,7 +86,8 @@ export class LoggingView {
         formatFfxEvent(log.data.FfxEvent, log.timestamp, this.hasPreviousLog),
         []);
     } else if (log.data.MalformedTargetLog !== undefined) {
-      // TODO(fxbug.dev/93272): implement.
+      this.addLogElement(
+        undefined, formatMalformedLog(log.data.MalformedTargetLog), ['log-malformed']);
     } else if (log.data.SymbolizedTargetLog !== undefined) {
       const logData = log.data.SymbolizedTargetLog[0];
       const symbolized = log.data.SymbolizedTargetLog[1];
@@ -98,15 +99,17 @@ export class LoggingView {
     }
   }
 
-  private addLogElement(moniker: string, logText: string, classes: string[]) {
-    const { monikerId, isNew: isNewMoniker } = this.state.trackLogMoniker(moniker);
+  private addLogElement(moniker: string | undefined, logText: string, classes: string[]) {
+    const { monikerId, isNew: isNewMoniker } = (moniker !== undefined)
+      ? this.state.trackLogMoniker(moniker)
+      : {monikerId: undefined, isNew: false};
     const logsToDrop = this.logList.children.length - constant.MAX_LOGS;
     for (let i = -1; i < logsToDrop; i++) {
       this._popLogElement();
     }
     this._appendLogElement(logText, monikerId, classes);
     if (isNewMoniker) {
-      this._appendOption(this.monikerSelect, moniker, monikerId, false);
+      this._appendOption(this.monikerSelect, moniker!, monikerId!, false);
     }
     // TODO(fxbug.dev/93811): do not scroll if the user is viewing the logs.
     window.scrollTo(-1, document.body.scrollHeight);
@@ -138,13 +141,15 @@ export class LoggingView {
     select.appendChild(option);
   }
 
-  private _appendLogElement(log: string, monikerId: string, classes: string[]) {
+  private _appendLogElement(log: string, monikerId: string | undefined, classes: string[]) {
     const p = document.createElement('p');
     p.classList.add('log-entry');
     p.classList.add(...classes);
     p.innerText = log;
-    p.hidden = !this.state.shouldShow('moniker', monikerId);
-    p.setAttribute('data-moniker-id', monikerId);
+    if (monikerId !== undefined) {
+      p.hidden = !this.state.shouldShow('moniker', monikerId);
+      p.setAttribute('data-moniker-id', monikerId);
+    }
     this.logList.appendChild(p);
   }
 
