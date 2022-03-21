@@ -2,6 +2,9 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+// See:  https://www.npmjs.com/package/jsdom-global#es2015
+import 'jsdom-global/register';
+
 import { describe, it, before, beforeEach } from 'mocha';
 import { State } from '../state';
 import { FakeWebviewAPi, sampleLogData } from './util';
@@ -11,6 +14,7 @@ import { JSDOM } from 'jsdom';
 import * as chaiDom from 'chai-dom';
 import * as chai from 'chai';
 import { FfxEventData, FfxLogData } from '../log_data';
+
 
 function logDataForTest(moniker: string): FfxLogData {
   return {
@@ -49,7 +53,7 @@ function logDataForTest(moniker: string): FfxLogData {
 function ffxEventForTest(event: FfxEventData): FfxLogData {
   return {
     data: {
-    // eslint-disable-next-line @typescript-eslint/naming-convention
+      // eslint-disable-next-line @typescript-eslint/naming-convention
       FfxEvent: event,
     },
     timestamp: 1647556300901202397,
@@ -68,21 +72,19 @@ function malformedLogForTest(log: string): FfxLogData {
   };
 }
 
-before(() => {
+before(function () {
   chai.should();
   chai.use(chaiDom);
 });
 
 describe('LoggingView', () => {
-  let root : HTMLElement;
-  let state : State;
+  let root: HTMLElement;
+  let state: State;
 
   beforeEach(() => {
     global.document = new JSDOM('<html><body></body></html>').window.document;
-    global.window = document.defaultView!;
-    global.Event = window.Event;
     Object.defineProperty(global.window, 'scrollTo', {
-      value: (x: number, y: number) => {},
+      value: (x: number, y: number) => { },
       writable: true
     });
     root = document.createElement('div');
@@ -116,7 +118,7 @@ describe('LoggingView', () => {
 
     it('creates a view taking into account the state', () => {
       const logData = sampleLogData('foo');
-      const {monikerId, isNew: _ } = state.trackLogMoniker(logData.moniker);
+      const { monikerId, isNew: _ } = state.trackLogMoniker(logData.moniker);
       state.setSelectedMonikerId(monikerId);
       //@ts-ignore, unused, we just test initialization
       const view = new LoggingView(state, root);

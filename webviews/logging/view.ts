@@ -3,24 +3,20 @@
 // found in the LICENSE file.
 
 import * as constant from './constants';
+import { LogControl } from './components/log_control';
 import { FfxLogData, LogData } from './log_data';
 import { formatFfxEvent, formatLogText, formatMalformedLog } from './format_log_text';
 import { State } from './state';
 
 export class LoggingView {
-  private monikerSelect : Element;
-  private logList : Element;
+  private logList: Element;
+  private logControl: LogControl;
   private hasPreviousLog: boolean = false;
 
   constructor(private state: State, private root: HTMLElement) {
     // Initialize the UI elements.
-    this.monikerSelect = this.initLogControl();
+    this.logControl = this.initLogControl();
     this.logList = this.initLogList();
-
-    this.monikerSelect.addEventListener('change', (event) => {
-      // @ts-ignore: value does exist under EventTarget
-      this.onMonikerSelectChange(event.target.value);
-    });
   }
 
   /**
@@ -61,51 +57,16 @@ export class LoggingView {
   public reset() {
     this.state.reset();
     this.logList.remove();
-    this.monikerSelect.remove();
+    this.logControl.element.remove();
 
+    this.logControl = this.initLogControl();
     this.logList = this.initLogList();
-    this.monikerSelect = this.initLogControl();
-  }
-
-  /**
-   * @returns the moniker <select> element.
-   */
-  private initLogControl() : Element {
-    // Create the wrapper <div> for the log controls.
-    const logControl = document.createElement('div');
-    logControl.id = 'log-control';
-    this.root.appendChild(logControl);
-
-    // Create the <label> for the moniker <select>.
-    const monikerLabel = document.createElement('label');
-    monikerLabel.setAttribute('for', 'moniker');
-    monikerLabel.innerText = constant.MONIKER_FILTER_LABEL;
-    logControl.appendChild(monikerLabel);
-
-    // Create the moniker <select>
-    let monikerSelect = document.createElement('select');
-    monikerSelect.setAttribute('name', 'moniker');
-
-    // Initialize moniker dropdown with current state.
-    const { id, value } = this.state.getSelectedInfo('moniker');
-    this.appendOption(
-      monikerSelect,
-      constant.SELECT_ALL_TEXT,
-      constant.SELECT_ALL_ID,
-      id === constant.SELECT_ALL_ID
-    );
-    if (id !== constant.SELECT_ALL_ID) {
-      this.appendOption(monikerSelect, value, id, true);
-    }
-
-    logControl.appendChild(monikerSelect);
-    return monikerSelect;
   }
 
   /**
    * @return the log list
    */
-  private initLogList() : Element {
+  private initLogList(): Element {
     let logList = document.createElement('div');
     logList.id = 'logs-list';
     this.root.appendChild(logList);
@@ -115,14 +76,14 @@ export class LoggingView {
   private addLogElement(moniker: string | undefined, logText: string, classes: string[]) {
     const { monikerId, isNew: isNewMoniker } = (moniker !== undefined)
       ? this.state.trackLogMoniker(moniker)
-      : {monikerId: undefined, isNew: false};
+      : { monikerId: undefined, isNew: false };
     const logsToDrop = this.logList.children.length - constant.MAX_LOGS;
     for (let i = -1; i < logsToDrop; i++) {
       this.popLogElement();
     }
     this.appendLogElement(logText, monikerId, classes);
     if (isNewMoniker) {
-      this.appendOption(this.monikerSelect, moniker!, monikerId!, false);
+      this.logControl.appendOption('moniker', moniker!, monikerId!, false);
     }
     // TODO(fxbug.dev/93811): do not scroll if the user is viewing the logs.
     window.scrollTo(-1, document.body.scrollHeight);
@@ -146,12 +107,17 @@ export class LoggingView {
     }
   }
 
-  private appendOption(select: Element, text: string, value: string, selected: boolean) {
-    let option = document.createElement('option');
-    option.text = text;
-    option.value = value;
-    option.selected = selected;
-    select.appendChild(option);
+  private initLogControl(): LogControl {
+    const logControl = new LogControl(this.state);
+    logControl.addEventListener('change', (event) => {
+      // @ts-ignore
+      if (event.detail.category === 'moniker') {
+        // @ts-ignore
+        this.onMonikerSelectChange(event.detail.value);
+      }
+    });
+    this.root.appendChild(logControl.element);
+    return logControl;
   }
 
   private appendLogElement(log: string, monikerId: string | undefined, classes: string[]) {
@@ -178,7 +144,7 @@ export class LoggingView {
     return [];
   }
 
-  private getSeverityClass(logData: LogData) : string {
+  private getSeverityClass(logData: LogData): string {
     const severity = logData.metadata.severity;
     return `log-${severity?.toLowerCase()}`;
   }

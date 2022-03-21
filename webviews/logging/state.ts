@@ -10,7 +10,7 @@ export interface PersistedState {
 }
 
 // TODO(fxbug.dev/93310): add new categories here (type Category = "moniker" | "..." | ...;
-type Category = 'moniker';
+export type Category = 'moniker';
 
 interface Filter {
   selectedId: string;
@@ -24,7 +24,9 @@ interface Filter {
  * At the moment, we only persist the moniker that a user selected for filtering.
  */
 export class State {
-  private filters: Record<Category, Filter> = { moniker: { values: [], selectedId: SELECT_ALL_ID } };
+  private filters: Record<Category, Filter> = {
+    moniker: { values: [], selectedId: SELECT_ALL_ID }
+  };
 
   /**
    * Create a new state object. This will load the previously set filters from storage.
