@@ -27,6 +27,7 @@ function createTargetList(): { [key: string]: FuchsiaDevice; } {
 describe('TargetStatusBarItemTest', function () {
   const sandbox = createSandbox();
   let onDidChangeConfiguration: vscode.EventEmitter<FfxEventType>;
+  let onDefaultTargetChange: vscode.EventEmitter<FuchsiaDevice>;
   let ffxTools: sinon.SinonStubbedInstance<Ffx>;
   let subscriptions: { dispose(): any }[];
   let targetList: { [key: string]: FuchsiaDevice; };
@@ -36,9 +37,22 @@ describe('TargetStatusBarItemTest', function () {
     subscriptions = [];
     targetList = createTargetList();
     ffxTools = createStubInstance(Ffx);
-    ffxTools.getTargetList.resolves(targetList);
+    ffxTools.getTargetList.callsFake(() => {
+      return new Promise((resolve, reject) => {
+        const defaultTargetName = Object.values(targetList).filter(target => target.isDefault())
+          .map((target): string | undefined => target.nodeName)
+          .reduce((prev, cur) => cur, undefined);
+        let defaultTarget = defaultTargetName ? targetList[defaultTargetName] : null;
+        if (defaultTarget !== null) {
+          onDefaultTargetChange.fire(defaultTarget);
+        }
+        resolve(targetList);
+      });
+    });
     onDidChangeConfiguration = new vscode.EventEmitter<FfxEventType>();
+    onDefaultTargetChange = new vscode.EventEmitter<FuchsiaDevice>();
     (ffxTools as Ffx).onDidChangeConfiguration = onDidChangeConfiguration.event;
+    (ffxTools as Ffx).onSetTarget = onDefaultTargetChange.event;
     commands = {};
 
     sandbox.stub(vscode.commands, 'registerCommand').callsFake((command, callback) => {
@@ -49,6 +63,7 @@ describe('TargetStatusBarItemTest', function () {
     ffxTools.defaultTarget.callsFake((selectedDevice: FuchsiaDevice) => {
       targetList[selectedDevice.nodeName].setDefault(true);
       return new Promise((resolve, reject) => {
+        onDefaultTargetChange.fire(selectedDevice);
         resolve('');
       });
     });
@@ -71,17 +86,6 @@ describe('TargetStatusBarItemTest', function () {
   });
 
   describe('#behavior', function () {
-    it('Fetch device information when FfxEventType.ffxPathSet', function () {
-      new TargetStatusBarItem(subscriptions, ffxTools);
-      assert.strictEqual(ffxTools.getTargetList.called, false);
-      ffxTools.hasValidFfxPath.resolves(true);
-      targetList[DEVICE_NAME_0].setDefault(true);
-      onDidChangeConfiguration.fire(FfxEventType.ffxPathSet);
-      assert.strictEqual(ffxTools.getTargetList.called, true);
-      onDidChangeConfiguration.fire(FfxEventType.ffxPathReset);
-      onDidChangeConfiguration.fire(FfxEventType.ffxPathSet);
-      assert.strictEqual(ffxTools.getTargetList.calledTwice, true);
-    });
 
     it('Test Status bar', async () => {
       let statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 0);
@@ -94,16 +98,9 @@ describe('TargetStatusBarItemTest', function () {
       assert.strictEqual(statusBarItem.text,
         '$(search-view-icon) Fuchsia Editor: [No Target Selected]');
 
-      // FFX event ffxPathSet, no default target
-      ffxTools.hasValidFfxPath.resolves(true);
-      onDidChangeConfiguration.fire(FfxEventType.ffxPathSet);
-      await new Promise(resolve => setTimeout(resolve, 50));
-      assert.strictEqual(statusBarItem.text,
-        '$(search-view-icon) Fuchsia Editor: [No Target Selected]');
-
-      // FFX event ffxPathSet, default target = ${DEVICE_NAME_0}
+      // Default target = ${DEVICE_NAME_0}
       targetList[DEVICE_NAME_0].setDefault(true);
-      onDidChangeConfiguration.fire(FfxEventType.ffxPathSet);
+      onDefaultTargetChange.fire(targetList[DEVICE_NAME_0]);
       await new Promise(resolve => setTimeout(resolve, 50));
       assert.strictEqual(statusBarItem.text,
         `$(search-view-icon) Fuchsia Editor: [${DEVICE_NAME_0}]`);
@@ -144,7 +141,7 @@ describe('TargetStatusBarItemTest', function () {
       // Mock showQuickPick & user behavior. Return type 'any' because the return should be
       // Promise<string | undefined> instead of Promise<vscode.QuickPickItem>.
       sandbox.stub(vscode.window, 'showQuickPick').callsFake(
-        async (items, _options, _token): Promise<any> => {
+        (items, _options, _token): Promise<any> => {
           let selection: string | undefined;
           let newState: Menu;
 

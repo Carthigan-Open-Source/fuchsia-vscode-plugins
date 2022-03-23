@@ -14,23 +14,17 @@ export const TARGET_SELECT_COMMAND_ID = 'vscode-fuchsia.target_select';
 
 export class TargetStatusBarItem {
   private ffxTools: Ffx;
-  private targetList: { [key: string]: FuchsiaDevice; } = {};
   private fuchsiaStatusBarItem: vscode.StatusBarItem;
 
-  private setBarItemText() {
-    let defaultTarget = Object.values(this.targetList).filter(target => target.isDefault())
-      .map(target => target.nodeName).reduce((prev, cur) => cur, 'No Target Selected');
-    this.fuchsiaStatusBarItem.text = `$(search-view-icon) Fuchsia Editor: [${defaultTarget}]`;
-  }
-
-  private async refreshTargetList() {
-    this.targetList = await this.ffxTools.getTargetList();
-    this.setBarItemText();
+  private setBarItemText(targetName: string | undefined) {
+    let displayName = targetName ?? 'No Target Selected';
+    this.fuchsiaStatusBarItem.text = `$(search-view-icon) Fuchsia Editor: [${displayName}]`;
   }
 
   private async showConnectToTarget() {
+    let targetList = await this.ffxTools.getTargetList();
     let targetMap: { [key: string]: FuchsiaDevice; } = Object.assign({}, ...Object
-      .values(this.targetList).map((target) => {
+      .values(targetList).map((target) => {
         const prefix = target.isDefault() ? 'Connected to' : 'Connect to';
         return ({ [`${prefix} [${target.nodeName}]`]: target });
       }));
@@ -44,7 +38,6 @@ export class TargetStatusBarItem {
     if (action === undefined) {
       return;
     } else if (action === REFRESH_TARGET_LIST_ITEM) {
-      await this.refreshTargetList();
       this.showConnectToTarget();
       return;
     }
@@ -52,8 +45,6 @@ export class TargetStatusBarItem {
     const selectedDevice = targetMap[action];
     if (!selectedDevice.isDefault()) {
       await this.ffxTools.defaultTarget(selectedDevice);
-      // TODO(fxbug.dev/95599): Remove when there is an event for default target change.
-      this.refreshTargetList();
     }
   }
 
@@ -78,23 +69,19 @@ export class TargetStatusBarItem {
       .createStatusBarItem(vscode.StatusBarAlignment.Right, STATUS_BAR_PRIORITY);
     this.fuchsiaStatusBarItem.command = TARGET_SELECT_COMMAND_ID;
     contextSubscriptions.push(this.fuchsiaStatusBarItem);
-    this.setBarItemText();
+    this.setBarItemText(undefined);
     this.fuchsiaStatusBarItem.show();
 
     this.ffxTools.onDidChangeConfiguration(eventType => {
       switch (eventType) {
-        case FfxEventType.ffxPathSet:
-          this.refreshTargetList();
-          break;
         case FfxEventType.ffxPathReset:
-          this.targetList = {};
-          this.setBarItemText();
+          this.setBarItemText(undefined);
           break;
       }
     });
 
-    if (this.ffxTools.hasValidFfxPath()) {
-      this.refreshTargetList();
-    }
+    this.ffxTools.onSetTarget(target => {
+      this.setBarItemText(target.nodeName);
+    });
   }
 }

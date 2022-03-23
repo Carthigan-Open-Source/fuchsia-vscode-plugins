@@ -24,6 +24,7 @@ export class FuchsiaDevice {
     this.serialNumberData = data['serial'] ?? '';
     this.targetTypeData = data['target_type'] ?? '';
     this.targetStateData = data['target_state'] ?? '';
+    this.isDefaultData = data['is_default'] ?? '';
     this.addressesData = new Array<string>();
     data['addresses']?.forEach((addr: string) => {
       this.addressesData.push(addr);
@@ -75,7 +76,11 @@ export class Ffx {
   private ffxPath: string | undefined;
   private deviceMap: { [key: string]: FuchsiaDevice };
   private ffxEvent: vscode.EventEmitter<FfxEventType>;
+  private defaultTargetEvent = new vscode.EventEmitter<FuchsiaDevice>();
+  private lastDefaultTarget: FuchsiaDevice | null = null;
+
   onDidChangeConfiguration: vscode.Event<FfxEventType>;
+  onSetTarget: vscode.Event<FuchsiaDevice>;
 
   constructor(log: vscode.OutputChannel, cwd: string | undefined, ffxPath?: string) {
     this.log = log;
@@ -84,12 +89,26 @@ export class Ffx {
     this.deviceMap = {};
     this.ffxEvent = new vscode.EventEmitter<FfxEventType>();
     this.onDidChangeConfiguration = this.ffxEvent.event;
+    this.onSetTarget = this.defaultTargetEvent.event;
+  }
+
+  // Note: not static because it saves the state from previous tests & conflicts with running
+  // instance.
+  private setDefaultTarget(target: FuchsiaDevice) {
+    if (this.lastDefaultTarget === null || target.nodeName !== this.lastDefaultTarget.nodeName) {
+      this.lastDefaultTarget = target;
+      this.defaultTargetEvent.fire(target);
+    }
   }
 
   public setFfxPath(ffxPath: string | undefined) {
     this.ffxPath = ffxPath;
-    new vscode.EventEmitter<vscode.ConfigurationChangeEvent>();
-    this.ffxEvent.fire(ffxPath === undefined ? FfxEventType.ffxPathReset : FfxEventType.ffxPathSet);
+    if (ffxPath === undefined) {
+      this.ffxEvent.fire(FfxEventType.ffxPathReset);
+    } else {
+      this.ffxEvent.fire(FfxEventType.ffxPathSet);
+      this.getTargetList();
+    }
   }
 
   public hasValidFfxPath() {
@@ -148,7 +167,11 @@ export class Ffx {
 
     args.push('target', 'default', 'set', device.nodeName);
 
-    return this.runFfx(args, 1 * 60 * 1000);
+    return this.runFfx(args, 1 * 60 * 1000).then((result): string => {
+      // indirectly refresh the default target.
+      this.getTargetList();
+      return result;
+    });
   }
 
   /**
@@ -161,21 +184,20 @@ export class Ffx {
    */
   public async getTargetList(): Promise<{ [key: string]: FuchsiaDevice }> {
 
-    let defaultDevice = await this.runFfx(['target', 'default', 'get']);
-    defaultDevice = defaultDevice.trim();
-    this.log.appendLine(`default target is ${defaultDevice}`);
-
-    let args = ['--machine', 'json', 'target', 'list'];
+    // TODO(fxbug.dev/94633): change back to --machine json target list.
+    let args = ['target', 'list', '--format', 'json'];
     let output = await this.runFfx(args);
 
     for (let obj of JSON.parse(output)) {
-      var device = new FuchsiaDevice(obj);
-      device.setDefault(defaultDevice === device.nodeName);
+      let device = new FuchsiaDevice(obj);
       this.deviceMap[device.nodeName] = device;
+      if (device.isDefault()) {
+        this.setDefaultTarget(device);
+      }
     }
     let keys = Object.keys(this.deviceMap);
     if (keys.length === 1) {
-      this.deviceMap[keys[0]].setDefault(true);
+      this.setDefaultTarget(this.deviceMap[keys[0]]);
     }
     this.log.appendLine(JSON.stringify(this.deviceMap));
 

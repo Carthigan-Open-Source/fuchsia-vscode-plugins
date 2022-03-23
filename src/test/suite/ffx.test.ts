@@ -191,7 +191,7 @@ describe('Ffx', function () {
   });
 
   describe('#events', function () {
-    it('Verify set path events', async () => {
+    it('Verify set path events', () => {
       const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
       let lastEvent: FfxEventType | undefined;
       ffx.onDidChangeConfiguration(event => {
@@ -217,7 +217,9 @@ describe('Ffx', function () {
         'target_type': 'test-product',
         // eslint-disable-next-line @typescript-eslint/naming-convention
         'target_state': 'Product',
-        'addresses': ['fe80::41e7:ace8:59b7:3cb7%en11']
+        'addresses': ['fe80::41e7:ace8:59b7:3cb7%en11'],
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'is_default': false
       },
       {
         'nodename': 'another-device',
@@ -228,20 +230,18 @@ describe('Ffx', function () {
         'target_type': 'test-product',
         // eslint-disable-next-line @typescript-eslint/naming-convention
         'target_state': 'Product',
-        'addresses': ['fe80::1010:1010:1010:1010%en11']
+        'addresses': ['fe80::1010:1010:1010:1010%en11'],
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'is_default': true
       }
     ];
 
-    const TARGET_LIST_ARGS = ['--machine', 'json', 'target', 'list'];
+    const TARGET_LIST_ARGS = ['target', 'list', '--format', 'json'];
 
     it('gets a map of device name to FuchsiaDevice.', async () => {
       const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
 
-      stubbedSpawn.spawnStubInfo.onFirstCall().callsFake(function () {
-        setTimeout(() => { stubbedSpawn.spawnEvent.emit('exit', 0); }, 1);
-        return stubbedSpawn.spawnEvent;
-      });
-      stubbedSpawn.spawnStubInfo.onSecondCall().callsFake(function () {
+      stubbedSpawn.spawnStubInfo.callsFake(function () {
         setTimeout(() => {
           stubbedSpawn.spawnEvent.stdout?.emit('data', JSON.stringify(targetListData));
           stubbedSpawn.spawnEvent.emit('exit', 0);
@@ -253,34 +253,20 @@ describe('Ffx', function () {
         let deviceList = await ffx.getTargetList();
 
         assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, ['target', 'default', 'get'], { cwd: TEST_CWD }]);
-        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(1).args,
           [TEST_FFX, TARGET_LIST_ARGS, { cwd: TEST_CWD }]);
 
         // check number of devices
         assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
 
-        // check there is no default.
-        for (let name in deviceList) {
-          assert.strictEqual(deviceList[name].isDefault(), false);
-        }
       } catch (err) {
         assert.fail(`unexpected error: ${err}`);
       }
     });
 
-    it('gets a map of device name to FuchsiaDevice and sets the default.', async () => {
+    it('gets a map of device name to FuchsiaDevice and gets the default.', async () => {
       const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
 
-      stubbedSpawn.spawnStubInfo.onFirstCall().callsFake(function () {
-
-        setTimeout(() => {
-          stubbedSpawn.spawnEvent.stdout?.emit('data', 'another-device\n');
-          stubbedSpawn.spawnEvent.emit('exit', 0);
-        }, 2);
-        return stubbedSpawn.spawnEvent;
-      });
-      stubbedSpawn.spawnStubInfo.onSecondCall().callsFake(function () {
+      stubbedSpawn.spawnStubInfo.callsFake(function () {
         setTimeout(() => {
           stubbedSpawn.spawnEvent.stdout?.emit('data', JSON.stringify(targetListData));
           stubbedSpawn.spawnEvent.emit('exit', 0);
@@ -291,8 +277,6 @@ describe('Ffx', function () {
       try {
         let deviceList = await ffx.getTargetList();
         assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, ['target', 'default', 'get'], { cwd: TEST_CWD }]);
-        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(1).args,
           [TEST_FFX, TARGET_LIST_ARGS, { cwd: TEST_CWD }]);
 
         // check number of devices
@@ -306,6 +290,28 @@ describe('Ffx', function () {
       } catch (err) {
         assert.fail(`unexpected error: ${err}`);
       }
+    });
+
+    it('Verify set target event', async () => {
+      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+
+      stubbedSpawn.spawnStubInfo.callsFake(function () {
+        setTimeout(() => {
+          stubbedSpawn.spawnEvent.stdout?.emit('data', JSON.stringify(targetListData));
+          stubbedSpawn.spawnEvent.emit('exit', 0);
+        }, 1);
+        return stubbedSpawn.spawnEvent;
+      });
+
+      let count = 0;
+      ffx.onSetTarget(target => {
+        count += 1;
+      });
+
+      assert.strictEqual(count, 0);
+      ffx.setFfxPath(TEST_FFX);
+      await new Promise(resolve => setTimeout(resolve, 50));
+      assert.strictEqual(count, 1);
     });
   });
 });
