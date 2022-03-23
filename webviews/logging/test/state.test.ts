@@ -56,13 +56,13 @@ describe('LoggingState', function () {
   });
 
   describe('#trackLogMoniker', () => {
-    it('when the moniker exists, it ignores it', async () => {
+    it('when the moniker exists, it ignores it', () => {
       const state = new State(vscode);
       const result = state.trackLogMoniker('foo');
       assert.deepStrictEqual(result, {monikerId: '0', isNew: false});
     });
 
-    it('when the moniker is new, it rememebrs it', async () => {
+    it('when the moniker is new, it rememebrs it', () => {
       vscode.setState({
         selectedFilters: {
           moniker: 'foo',
@@ -84,8 +84,8 @@ describe('LoggingState', function () {
     });
   });
 
-  describe('#setSelectedMonikerId', async () => {
-    it('stores the selected moniker name in the state', async () => {
+  describe('#setSelectedMonikerId', () => {
+    it('stores the selected moniker name in the state', () => {
       const state = new State(vscode);
       const { monikerId, isNew: _ } = state.trackLogMoniker('bar');
       state.setSelectedMonikerId(monikerId);
@@ -96,7 +96,7 @@ describe('LoggingState', function () {
       });
     });
 
-    it('ignores an unknown id', async () => {
+    it('ignores an unknown id', () => {
       const state = new State(vscode);
       state.setSelectedMonikerId('123');
       assert.deepStrictEqual(vscode.getState(), {
@@ -107,7 +107,7 @@ describe('LoggingState', function () {
       });
     });
 
-    it('accepts select all', async () => {
+    it('accepts select all', () => {
       const state = new State(vscode);
       state.setSelectedMonikerId(SELECT_ALL_ID);
       assert.deepStrictEqual(vscode.getState(), {
@@ -120,14 +120,14 @@ describe('LoggingState', function () {
   });
 
   describe('#shouldShow', () => {
-    it('returns true when the filter selected id matches the argument', async () => {
+    it('returns true when the filter selected id matches the argument', () => {
       const state = new State(vscode);
       const  { monikerId, isNew: _ } = state.trackLogMoniker('foo');
       state.setSelectedMonikerId(monikerId);
       assert.strictEqual(state.shouldShow('moniker', monikerId), true);
     });
 
-    it('always true when the filter selected id is for all', async () => {
+    it('always true when the filter selected id is for all', () => {
       const state = new State(vscode);
       state.setSelectedMonikerId(SELECT_ALL_ID);
       assert.strictEqual(state.shouldShow('moniker', '100'), true);
@@ -136,13 +136,13 @@ describe('LoggingState', function () {
   });
 
   describe('#getSelectedInfo', () => {
-    it('returns the filter selected id and moniker', async () => {
+    it('returns the filter selected id and moniker', () => {
       const state = new State(vscode);
       const result = state.getSelectedInfo('moniker');
       assert.deepStrictEqual(result, {id: '0', value: 'foo'});
     });
 
-    it('returns the select all id and text when no filter is selected', async () => {
+    it('returns the select all id and text when no filter is selected', () => {
       const state = new State(new FakeWebviewAPi());
       const result = state.getSelectedInfo('moniker');
       assert.deepStrictEqual(result, {id: SELECT_ALL_ID, value: SELECT_ALL_TEXT});
