@@ -180,12 +180,8 @@
     "sinon": "^13.0.1",
     "ts-loader": "^7.0.5",
     "typescript": "^4.5.4",
+    "vsce": "^2.6.6",
     "webpack": "^5.69.0",
     "webpack-cli": "^4.9.2"
-  },
-  "dependencies": {
-    "nvm": "^0.0.4",
-    "vsce": "^2.6.6",
-    "yarn": "^1.22.17"
   }
 }
