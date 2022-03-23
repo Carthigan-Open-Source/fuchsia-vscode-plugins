@@ -29,6 +29,7 @@
       100
     ],
     "no-throw-literal": "warn",
+    "require-await": "error",
     "semi": "off"
   },
   "ignorePatterns": [

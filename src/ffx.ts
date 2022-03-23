@@ -102,7 +102,7 @@ export class Ffx {
    *
    * @returns stdout of the command, or error contains the stderr.
    */
-  public async rebootTarget(device?: FuchsiaDevice): Promise<string> {
+  public rebootTarget(device?: FuchsiaDevice): Promise<string> {
     let args = [];
     if (device) {
       args.push('--target', device.nodeName);
@@ -120,7 +120,7 @@ export class Ffx {
    *
    * @returns stdout of the command, or error contains the stderr.
    */
-  public async showTarget(device?: FuchsiaDevice): Promise<string> {
+  public showTarget(device?: FuchsiaDevice): Promise<string> {
     let args = [];
     if (device) {
       args.push('--target', device.nodeName);
@@ -138,7 +138,7 @@ export class Ffx {
    *
    * @returns stdout of the command, or error contains the stderr.
    */
-  public async defaultTarget(device: FuchsiaDevice): Promise<string> {
+  public defaultTarget(device: FuchsiaDevice): Promise<string> {
     let args = [];
     if (!device) {
       return new Promise<string>((resolve, reject) => {
@@ -210,7 +210,7 @@ export class Ffx {
    * @param timeoutMillis timeout in ms indicating max time to allow ffx to run.
    * @returns stdout of the command, or Error containing stderr.
    */
-  async runFfx(args: string[], timeoutMillis?: number): Promise<string> {
+  runFfx(args: string[], timeoutMillis?: number): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       if (!this.ffxPath) {
         this.log.appendLine('The ffx path was not found');
