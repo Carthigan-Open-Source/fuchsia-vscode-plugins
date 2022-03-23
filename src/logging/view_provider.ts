@@ -16,9 +16,18 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
   private currentDevice?: string;
 
   constructor(
-    private readonly _extensionUri: vscode.Uri,
-    private readonly _ffx: Ffx,
+    private readonly extensionUri: vscode.Uri,
+    private readonly ffx: Ffx,
   ) {
+    this.ffx.onSetTarget(device => {
+      if (this.currentDevice !== device?.nodeName) {
+        this.currentDevice = device?.nodeName;
+        if (this.view?.visible) {
+          this.resetView();
+          this.startListeningForLogs();
+        }
+      }
+    });
   }
 
   public get currentTargetDevice(): string | undefined {
@@ -37,7 +46,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
       enableScripts: true,
 
       localResourceRoots: [
-        this._extensionUri
+        this.extensionUri
       ]
     };
 
@@ -65,7 +74,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
       // If the device changed and the view was already visible, clear it and start
       // streaming logs from the new device.
       if (this.view?.visible) {
-        this.view?.webview.postMessage({ type: 'reset' });
+        this.resetView();
         this.startListeningForLogs();
         return;
       }
@@ -87,10 +96,14 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     this.view?.webview.postMessage({ type: 'addLog', log });
   }
 
+  private resetView() {
+    this.view?.webview.postMessage({ type: 'reset' });
+  }
+
   private startListeningForLogs() {
     this.process?.kill();
     let args = (this.currentDevice !== undefined) ? ['--target', this.currentDevice] : [];
-    this.process = this._ffx.spawn(args.concat(['--machine', 'json', 'log']));
+    this.process = this.ffx.spawn(args.concat(['--machine', 'json', 'log']));
     this.process?.stdout.on('data', (data: any) => {
       // TODO(fxbug.dev/93271): this is parsing the raw stream coming from
       // `ffx log --machine output` which may carry more than one log. This appears to be
@@ -105,15 +118,15 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     // Get the local path to main script run in the webview, then convert it to a uri we can use in
     // the webview.
     const scriptUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, 'dist', 'webview-logging.js'));
+      vscode.Uri.joinPath(this.extensionUri, 'dist', 'webview-logging.js'));
 
     // Do the same for the stylesheet.
     const styleResetUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, 'media', 'reset.css'));
+      vscode.Uri.joinPath(this.extensionUri, 'media', 'reset.css'));
     const styleVSCodeUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, 'media', 'vscode.css'));
+      vscode.Uri.joinPath(this.extensionUri, 'media', 'vscode.css'));
     const styleMainUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this._extensionUri, 'dist', 'webview-logging.css'));
+      vscode.Uri.joinPath(this.extensionUri, 'dist', 'webview-logging.css'));
 
     // Use a nonce to only allow a specific script to be run.
     const nonce = this.getNonce();
