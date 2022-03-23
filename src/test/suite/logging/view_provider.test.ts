@@ -8,9 +8,9 @@ import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
 import { createSandbox, createStubInstance, SinonSandbox, SinonStubbedInstance } from 'sinon';
 
-import { LoggingViewProvider, TOGGLE_LOG_VIEW_COMMAND } from '../../logging/view_provider';
-import { Ffx, FuchsiaDevice } from '../../ffx';
-import { StubbedSpawn } from './utils';
+import { LoggingViewProvider, TOGGLE_LOG_VIEW_COMMAND } from '../../../logging/view_provider';
+import { Ffx, FuchsiaDevice } from '../../../ffx';
+import { StubbedSpawn } from '../utils';
 import { EventEmitter } from 'stream';
 
 describe('Logging view provider tests', function () {
