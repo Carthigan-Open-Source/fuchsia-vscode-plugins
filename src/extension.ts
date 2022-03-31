@@ -10,6 +10,14 @@ import { LoggingViewProvider } from './logging/view_provider';
 import { ToolFinder } from './tool_finder';
 import { TargetStatusBarItem } from './target_status_bar_item';
 import { FuchsiaDevice } from './ffx';
+import { zxdbConsole, startZxdbConsole } from './zxdb/zxdb';
+import * as zxdblog from './zxdb/log';
+
+import {
+  ZxdbConfigurationProvider,
+  ZxdbDebugAdapterFactory,
+  ZxdbDebugAdapterTrackerFactory
+} from './zxdb/zxdb';
 
 // this method is called when your extension is activated
 // your extension is activated the very first time the command is executed
@@ -86,6 +94,71 @@ export function activate(context: vscode.ExtensionContext) {
   );
 
   new TargetStatusBarItem(context.subscriptions, ffx);
+
+  // zxdb commands
+  startZxdbConsole();
+  context.subscriptions.push(
+    vscode.commands.registerCommand('extension.zxdb.TestCommand', () => {
+      zxdblog.info('Starting zxdb.command test', true);
+      zxdbConsole.createZxdbTerminal();
+      zxdbConsole.waitForZxdbConsole(10 * 60 * 1000)
+        .then(
+          value => {
+            zxdblog.info('zxdb.command test successful!', true);
+            zxdbConsole.destroyZxdbTerminal();
+          },
+          reason => {
+            zxdblog.error('zxdb.command test failed');
+          });
+    }));
+
+  context.subscriptions.push(vscode.commands.registerCommand(
+    'extension.zxdb.pickProcess', (config) => {
+      let promptText: string = '';
+      if (config.request === 'launch') {
+        promptText =
+          'Launch(zxdb): Enter name of the process that will be launched.' +
+          ' Hint: For components, it\'s usually the component name.';
+      } else {
+        promptText = 'Attach(zxdb): Enter name of the process to debug.' +
+          ' The process should already be running or should be started separately.';
+      }
+      // In future, add code to run ps and give a list of process to pick
+      // from.
+      return vscode.window.showInputBox({
+        placeHolder: '(e.g. hello-world-test)',
+        value: '',
+        prompt: promptText
+      });
+    }));
+
+  context.subscriptions.push(vscode.commands.registerCommand(
+    'extension.zxdb.enterLaunchCommand', (config) => {
+      return vscode.window.showInputBox({
+        placeHolder: '(e.g. fx test hello-world-test)',
+        value: '',
+        prompt:
+          'Launch(zxdb): Enter launch command. This will be run in the vscode terminal.'
+      });
+    }));
+
+
+  vscode.window.onDidCloseTerminal((t) => {
+    zxdbConsole.onDidCloseTerminal(t);
+  });
+
+  // register a configuration provider for 'zxdb' debug type
+  const provider = new ZxdbConfigurationProvider();
+  context.subscriptions.push(
+    vscode.debug.registerDebugConfigurationProvider('zxdb', provider));
+
+  let factory = new ZxdbDebugAdapterFactory();
+  context.subscriptions.push(vscode.Disposable.from(
+    vscode.debug.registerDebugAdapterDescriptorFactory('zxdb', factory)));
+
+  let logger = new ZxdbDebugAdapterTrackerFactory();
+  context.subscriptions.push(vscode.Disposable.from(
+    vscode.debug.registerDebugAdapterTrackerFactory('zxdb', logger)));
 }
 
 // this method is called when your extension is deactivated

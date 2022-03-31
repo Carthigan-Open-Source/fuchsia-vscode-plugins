@@ -1,0 +1,174 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// The module 'vscode' contains the VS Code extensibility API
+// Import the module and reference it with the alias vscode in your code below
+
+import * as vscode from 'vscode';
+import {
+  CancellationToken,
+  DebugAdapterTracker,
+  DebugAdapterTrackerFactory,
+  DebugConfiguration,
+  ProviderResult,
+  WorkspaceFolder,
+} from 'vscode';
+
+import { DebugProtocol } from '@vscode/debugprotocol';
+
+import { DEFAULT_SERVER_PORT, ZxdbConsole } from './console';
+import * as log from './log';
+
+export let zxdbConsole: ZxdbConsole;
+
+export function startZxdbConsole() {
+  zxdbConsole = new ZxdbConsole();
+}
+
+export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvider {
+  maxFilterNameLength = 32;
+  // This method is called just before launching debug session.
+  // Final updates to debug configuration can be done here.
+  resolveDebugConfigurationWithSubstitutedVariables(
+    folder: WorkspaceFolder | undefined, config: DebugConfiguration,
+    token?: CancellationToken): ProviderResult<DebugConfiguration> {
+    // if launch.json is missing or empty
+    if (!config.type && !config.request && !config.name) {
+      log.error(
+        'launch.json does not have any zxdb configuration. Initial configurations will be ' +
+        'added automatically, if not add it manually (Hint: Add Configuration -> zxdb...).\n' +
+        'Next, pick a configuration in the launch configuration dropdown to start debugging.');
+      return null;
+    }
+
+    if (config.process.length > this.maxFilterNameLength) {
+      config.process = config.process.substring(0, this.maxFilterNameLength);
+      log.warn(
+        'Process name too long. It will be trimmed to "' + config.process +
+        '"');
+    }
+
+    if (config.request === 'attach') {
+      log.info('Attaching to ' + config.process);
+    } else if (config.request === 'launch') {
+      log.info(
+        'Launching process ' + config.process + ' with command "' +
+        config.launchCommand + '"');
+    } else {
+      log.error('Unknown launch config');
+      return null;
+    }
+
+    return config;
+  }
+}
+
+export class ZxdbDebugAdapterFactory implements vscode.DebugAdapterDescriptorFactory {
+  createDebugAdapterDescriptor(_session: vscode.DebugSession):
+    ProviderResult<vscode.DebugAdapterDescriptor> {
+    // Start zxdb console and wait for it to be ready.
+    // Then create a client to start debugging in vscode.
+    zxdbConsole.createZxdbTerminal();
+    return zxdbConsole.waitForZxdbConsole().then(() => {
+      log.info('Creating debug adapter client.');
+      let client = new vscode.DebugAdapterServer(DEFAULT_SERVER_PORT);
+      return client;
+    });
+  }
+}
+
+class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
+  ignoreError: boolean = false;
+  restart: boolean = false;
+  launchPID: number | undefined = undefined;
+  constructor(private readonly session: vscode.DebugSession) { }
+
+  private toString(data: DebugProtocol.Message | Error | DebugConfiguration) {
+    return JSON.stringify(data, null, 2);
+  }
+
+  public onWillStartSession() {
+    this.ignoreError = false;
+    log.info(`Starting debug session:\n${this.toString(this.session.configuration)}\n`);
+  }
+
+  public onWillReceiveMessage(message: any) {
+    let request: DebugProtocol.Request = message;
+    if (request.command === 'disconnect') {
+      // Ignore errors reported after this. The connection is closed by the
+      // backend and hence debug adapter reports connection loss errors which
+      // needs to be ignored. It might confuse users if these errors are shown.
+      this.ignoreError = true;
+      if (request.arguments && request.arguments.restart) {
+        this.restart = request.arguments.restart;
+      }
+    } else if (request.command === 'runInTerminal') {
+      let response: DebugProtocol.RunInTerminalResponse = message;
+      if (response.body.shellProcessId) {
+        this.launchPID = getChildPID(response.body.shellProcessId);
+      } else if (response.body.processId) {
+        this.launchPID = response.body.processId;
+      }
+    }
+    log.debug(`Sent:\n${this.toString(message)}\n`);
+  }
+
+  public onDidSendMessage(message: DebugProtocol.Message) {
+    log.debug(`Received:\n${this.toString(message)}\n`);
+  }
+
+  public onWillStopSession() {
+    log.info('Stopping debug Session.\n');
+    if (!this.restart) {
+      zxdbConsole.destroyZxdbTerminal();
+    }
+    destroyZxdbLaunch(this.launchPID);
+    this.launchPID = undefined;
+  }
+
+  public onError(error: Error) {
+    let logFunction = log.error;
+
+    // If error should not be shown to user, log it as info to the output.
+    if (this.ignoreError) {
+      logFunction = log.info;
+    }
+
+    if (error.stack) {
+      logFunction(`zxdb ${error.stack}\n`);
+    } else {
+      logFunction(`zxdb ${error.name}:${error.message}\n`);
+    }
+  }
+
+  public onExit(code: number | undefined, signal: string | undefined) {
+    log.info(`Debug adapter exited! Exit code: ${code}, signal: ${signal}.\n`);
+  }
+}
+
+export class ZxdbDebugAdapterTrackerFactory implements
+  DebugAdapterTrackerFactory {
+  public createDebugAdapterTracker(session: vscode.DebugSession):
+    ProviderResult<DebugAdapterTracker> {
+    return new ZxdbDebugAdapterTracker(session);
+  }
+}
+
+// Methods to control launched process
+function getChildPID(pid: number): number | undefined {
+  let childPID = undefined;
+  if (process.platform !== 'win32') {
+    childPID =
+      Number(require('child_process').execSync(`pgrep -P ${pid}`) + '');
+    log.debug(`Child process ID: ${childPID}`);
+  }
+  return childPID;
+}
+
+function destroyZxdbLaunch(pid: number | undefined) {
+  if (pid) {
+    log.info(`zxdb launch (PID:${pid}) is destroyed.`);
+    process.kill(-pid, 2);  // SIGINT
+  }
+}

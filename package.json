@@ -23,6 +23,138 @@
   ],
   "main": "./dist/extension",
   "contributes": {
+    "breakpoints": [
+      {
+        "language": "c"
+      },
+      {
+        "language": "cpp"
+      },
+      {
+        "language": "rust"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "zxdb",
+        "label": "zxdb",
+        "languages": [
+          "cpp",
+          "c",
+          "rust"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "launchCommand",
+              "process"
+            ],
+            "properties": {
+              "launchCommand": {
+                "type": "string",
+                "description": "Command to launch the debuggee, e.g., fx test hello-world-test",
+                "default": "${command:EnterLaunchCommand}"
+              },
+              "process": {
+                "type": "string",
+                "description": "Name of the process that will be launched by the command. For components, its usually the component name\ne.g, hello-world-test.\nPartial names are also valid e.g., hello-world.",
+                "default": "${command:PickProcess}"
+              }
+            }
+          },
+          "attach": {
+            "required": [
+              "process"
+            ],
+            "properties": {
+              "process": {
+                "type": "string",
+                "description": "Name of the process to debug. For components, its usually the component name\ne.g., hello-world-test.\nPartial names are also valid e.g., hello-world.",
+                "default": "${command:PickProcess}"
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "name": "Launch(zxdb) <TODO: give a custom name>",
+            "type": "zxdb",
+            "request": "launch",
+            "launchCommand": "<TODO: Add a shell command to launch debuggee e.g., fx test hello-world-test>",
+            "process": "<TODO: Debugging process name. For components, it's usually the component name. e.g., hello-world-test>"
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "zxdb: Launch",
+            "description": "Launch an executable on target.",
+            "body": {
+              "name": "Launch(zxdb) <TODO: give a custom name>",
+              "type": "zxdb",
+              "request": "launch",
+              "launchCommand": "<TODO: update this e.g., fx test hello-world-test>",
+              "process": "<TODO: update this e.g., hello-world-test>"
+            }
+          },
+          {
+            "label": "zxdb: Launch (input based)",
+            "description": "Launch an executable on target. Input box will appear for launch command and process name while debugging.",
+            "body": {
+              "name": "Launch(zxdb) input based",
+              "type": "zxdb",
+              "request": "launch",
+              "launchCommand": "^\"\\${command:EnterLaunchCommand}\"",
+              "process": "^\"\\${command:PickProcess}\""
+            }
+          },
+          {
+            "label": "zxdb: Launch example",
+            "description": "An example zxdb launch configuration.",
+            "body": {
+              "name": "Launch(zxdb) example",
+              "type": "zxdb",
+              "request": "launch",
+              "launchCommand": "fx test hello-world-test",
+              "process": "hello-world-test"
+            }
+          },
+          {
+            "label": "zxdb: Attach",
+            "description": "Attach to a process on target.",
+            "body": {
+              "name": "Attach(zxdb) <TODO: give a custom name>",
+              "type": "zxdb",
+              "request": "attach",
+              "process": "<TODO: update this e.g., hello-world-test>"
+            }
+          },
+          {
+            "label": "zxdb: Attach (input based)",
+            "description": "Attach to a process on target. Input box will appear for process name while debugging",
+            "body": {
+              "name": "Attach(zxdb) input based",
+              "type": "zxdb",
+              "request": "attach",
+              "process": "^\"\\${command:PickProcess}\""
+            }
+          },
+          {
+            "label": "zxdb: Attach example",
+            "description": "An example zxdb attach configuration.",
+            "body": {
+              "name": "Attach(zxdb) example",
+              "type": "zxdb",
+              "request": "attach",
+              "process": "archivist.cm"
+            }
+          }
+        ],
+        "variables": {
+          "PickProcess": "extension.zxdb.pickProcess",
+          "EnterLaunchCommand": "extension.zxdb.enterLaunchCommand"
+        }
+      }
+    ],
     "commands": [
       {
         "command": "vscode-fuchsia.target_reboot",
@@ -61,6 +193,18 @@
         "fuchsia.ffxPath": {
           "type": "string",
           "description": "The path to the FFX executable to use with this project."
+        },
+        "zxdb.debug": {
+          "scope": "window",
+          "type": "boolean",
+          "default": false,
+          "description": "Enable logging of debug messages."
+        },
+        "zxdb.timeout": {
+          "scope": "window",
+          "type": "number",
+          "default": 30000,
+          "description": "Timeout in milliseconds for waiting on zxdb console to start."
         }
       }
     },
@@ -119,5 +263,8 @@
     "vsce": "^2.6.6",
     "webpack": "^5.69.0",
     "webpack-cli": "^4.9.2"
+  },
+  "dependencies": {
+    "@vscode/debugprotocol": "^1.55.1"
   }
 }
