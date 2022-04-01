@@ -6,21 +6,19 @@ import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
 import { createSandbox, createStubInstance } from 'sinon';
 
-import { TargetStatusBarItem, TARGET_SELECT_COMMAND_ID } from '../../target_status_bar_item';
-import { ACTION_CONNECT_TO_TARGET } from '../../target_status_bar_item';
+import { TargetStatusBarItem, TargetPickAction, TARGET_SELECT_COMMAND_ID, STATUS_PREFIX }
+  from '../../target_status_bar_item';
 import { Ffx, FfxEventType, FuchsiaDevice } from '../../ffx';
 
 const DEVICE_NAME_0 = 'NodeA';
 const DEVICE_NAME_1 = 'NodeB';
+const device0 = new FuchsiaDevice({ nodename: DEVICE_NAME_0 });
+const device1 = new FuchsiaDevice({ nodename: DEVICE_NAME_1 });
 
 function createTargetList(): { [key: string]: FuchsiaDevice; } {
   return {
-    [DEVICE_NAME_0]: new FuchsiaDevice({
-      'nodename': DEVICE_NAME_0
-    }),
-    [DEVICE_NAME_1]: new FuchsiaDevice({
-      'nodename': DEVICE_NAME_1
-    })
+    [DEVICE_NAME_0]: device0,
+    [DEVICE_NAME_1]: device1
   };
 }
 
@@ -95,18 +93,18 @@ describe('TargetStatusBarItemTest', function () {
 
       // FFX path not set / invalid.
       new TargetStatusBarItem(subscriptions, ffxTools);
-      assert.strictEqual(statusBarItem.text,
-        '$(search-view-icon) Fuchsia Editor: [No Target Selected]');
+      assert.strictEqual(statusBarItem.text, `${STATUS_PREFIX} No Target Selected`);
 
       // Default target = ${DEVICE_NAME_0}
       targetList[DEVICE_NAME_0].setDefault(true);
       onDefaultTargetChange.fire(targetList[DEVICE_NAME_0]);
       await new Promise(resolve => setTimeout(resolve, 50));
       assert.strictEqual(statusBarItem.text,
-        `$(search-view-icon) Fuchsia Editor: [${DEVICE_NAME_0}]`);
+        `${STATUS_PREFIX} ${DEVICE_NAME_0}`);
     });
 
-    let quickPickOption = (val: string | undefined): Promise<string | undefined> => {
+    let quickPickOption = (val: TargetPickAction | undefined):
+      Promise<TargetPickAction | undefined> => {
       return new Promise((resolve, reject) => {
         resolve(val);
       });
@@ -117,6 +115,7 @@ describe('TargetStatusBarItemTest', function () {
       sandbox.stub(vscode.window, 'createStatusBarItem').callsFake((_id, _alignment, _priority) => {
         return statusBarItem;
       });
+      let execStub = sandbox.stub(vscode.commands, 'executeCommand');
       new TargetStatusBarItem(subscriptions, ffxTools);
 
       // FFX event ffxPathSet, no default target
@@ -124,41 +123,33 @@ describe('TargetStatusBarItemTest', function () {
       onDidChangeConfiguration.fire(FfxEventType.ffxPathSet);
       await new Promise(resolve => setTimeout(resolve, 50));
       assert.strictEqual(statusBarItem.text,
-        '$(search-view-icon) Fuchsia Editor: [No Target Selected]');
+        `${STATUS_PREFIX} No Target Selected`);
 
       enum Menu {
-        targetCommandsSelectTarget = 1,
         targetSelectNoTarget,
         targetSelectReturnTarget
       };
 
       // Variables used for showQuickPick() stub. showQuickPickErrors saves error that occur inside
       // the lambda.
-      let state = Menu.targetCommandsSelectTarget;
-      let callHash = 0;
+      let state = Menu.targetSelectNoTarget;
       let showQuickPickErrors = '';
 
-      // Mock showQuickPick & user behavior. Return type 'any' because the return should be
-      // Promise<string | undefined> instead of Promise<vscode.QuickPickItem>.
+      // Mock showQuickPick & user behavior.
       sandbox.stub(vscode.window, 'showQuickPick').callsFake(
-        (items, _options, _token): Promise<any> => {
-          let selection: string | undefined;
+        (items, _options, _token): Promise<vscode.QuickPickItem | undefined> => {
+          let selection: TargetPickAction | undefined;
           let newState: Menu;
 
           // Find newState and simulate user selection.
-          if (state === Menu.targetCommandsSelectTarget) {
-            callHash += 1;
-            selection = ACTION_CONNECT_TO_TARGET;
-            newState = targetList[DEVICE_NAME_0].isDefault() ? Menu.targetSelectReturnTarget :
-              Menu.targetSelectNoTarget;
-          } else if (state === Menu.targetSelectNoTarget) {
-            callHash += 10;
-            selection = `Connect to [${DEVICE_NAME_0}]`;
-            newState = Menu.targetCommandsSelectTarget;
+          if (state === Menu.targetSelectNoTarget) {
+            selection = new TargetPickAction(`Default target: ${DEVICE_NAME_0}`,
+              device0, 'vscode-fuchsia.target_set_default');
+            newState = Menu.targetSelectReturnTarget;
           } else if (state === Menu.targetSelectReturnTarget) {
-            callHash += 100;
-            selection = `Connect to [${DEVICE_NAME_1}]`;
-            newState = Menu.targetCommandsSelectTarget;
+            selection = new TargetPickAction(`Set ${DEVICE_NAME_1} as default`,
+              device1, 'vscode-fuchsia.target_set_default');
+            newState = Menu.targetSelectReturnTarget;
           } else {
             throw new Error(`invalid state = ${state}`);
           }
@@ -168,10 +159,12 @@ describe('TargetStatusBarItemTest', function () {
             return quickPickOption(undefined);
           } else {
             // Check that the item selected exists. The type of items is string[]
-            let itemNames = (items as any[]).map((item): string => item.label || item);
-            if (itemNames.includes(selection) === false) {
+            let itemNames =
+              (items as TargetPickAction[]).map((item): string => item.label || '');
+            if (itemNames.includes(selection.label) === false) {
               showQuickPickErrors +=
-                `Selection = "${selection}" is not in items = \n\t[${itemNames.toString()}]\n`;
+                `Selection = "${selection.label}" is not in items` +
+                ` = \n\t[${itemNames.toString()}]\n`;
               return quickPickOption(undefined);
             }
           }
@@ -186,18 +179,17 @@ describe('TargetStatusBarItemTest', function () {
       commands[TARGET_SELECT_COMMAND_ID]();
       await new Promise(resolve => setTimeout(resolve, 50));
       assert.strictEqual(showQuickPickErrors, '');
-      assert.strictEqual(callHash, 11);
-      assert.strictEqual(statusBarItem.text,
-        '$(search-view-icon) Fuchsia Editor: [NodeA]');
+      assert.strictEqual(execStub.args[0][0], 'vscode-fuchsia.target_set_default');
+      assert.deepStrictEqual(execStub.args[0][1], device0);
 
       // Journey: [Default=NodeA] > Click status bar > Connect to target > NodeB
       assert.strictEqual(TARGET_SELECT_COMMAND_ID in commands, true);
       commands[TARGET_SELECT_COMMAND_ID]();
       await new Promise(resolve => setTimeout(resolve, 50));
       assert.strictEqual(showQuickPickErrors, '');
-      assert.strictEqual(callHash, 112);
-      assert.strictEqual(statusBarItem.text,
-        '$(search-view-icon) Fuchsia Editor: [NodeB]');
+      assert.strictEqual(execStub.args[1][0], 'vscode-fuchsia.target_set_default');
+      assert.deepStrictEqual(execStub.args[1][1], device1);
+
     });
   });
 });

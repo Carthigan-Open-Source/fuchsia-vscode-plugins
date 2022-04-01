@@ -25,16 +25,6 @@
   "contributes": {
     "commands": [
       {
-        "command": "vscode-fuchsia.hello_fuchsia",
-        "title": "Hello Fuchsia",
-        "category": "Fuchsia"
-      },
-      {
-        "command": "vscode-fuchsia.list_devices",
-        "title": "List Devices",
-        "category": "Fuchsia"
-      },
-      {
         "command": "vscode-fuchsia.target_reboot",
         "title": "Reboot Target",
         "category": "Fuchsia"
@@ -55,8 +45,8 @@
         "category": "Fuchsia"
       },
       {
-        "command": "vscode-fuchsia.target_set_default",
-        "title": "Set as Default",
+        "command": "vscode-fuchsia.target_select",
+        "title": "Select default device",
         "category": "Fuchsia"
       },
       {
@@ -75,13 +65,6 @@
       }
     },
     "viewsContainers": {
-      "activitybar": [
-        {
-          "id": "fuchsia-explorer",
-          "title": "Fuchsia Explorer",
-          "icon": "resources/fuchsia-explorer.png"
-        }
-      ],
       "panel": [
         {
           "id": "fuchsia-logging",
@@ -91,58 +74,11 @@
       ]
     },
     "views": {
-      "fuchsia-explorer": [
-        {
-          "id": "fuchsia-device-outline",
-          "name": "Fuchsia Devices"
-        }
-      ],
       "fuchsia-logging": [
         {
           "type": "webview",
           "id": "vscode-fuchsia.loggingView",
           "name": "Fuchsia Logs"
-        }
-      ]
-    },
-    "viewsWelcome": [
-      {
-        "view": "fuchsia-device-outline",
-        "contents": "List of target devices appears here.\n[Refresh target list](command:vscode-fuchsia.list_devices)\n"
-      }
-    ],
-    "menus": {
-      "commandPalette": [
-        {
-          "command": "vscode-fuchsia.target_set_default",
-          "when": "viewItem == device"
-        }
-      ],
-      "view/item/context": [
-        {
-          "command": "vscode-fuchsia.target_set_default",
-          "when": "view == fuchsia-device-outline && viewItem == device",
-          "group": "action"
-        },
-        {
-          "command": "vscode-fuchsia.target_reboot",
-          "when": "view == fuchsia-device-outline && viewItem != deviceProperty",
-          "group": "action"
-        },
-        {
-          "command": "vscode-fuchsia.target_show",
-          "when": "view == fuchsia-device-outline && viewItem != deviceProperty",
-          "group": "action"
-        },
-        {
-          "command": "vscode-fuchsia.target_snapshot",
-          "when": "view == fuchsia-device-outline && viewItem != deviceProperty",
-          "group": "action"
-        },
-        {
-          "command": "vscode-fuchsia.view_logs",
-          "when": "view == fuchsia-device-outline && viewItem != deviceProperty",
-          "group": "action"
         }
       ]
     }

@@ -187,14 +187,17 @@ export class Ffx {
     // TODO(fxbug.dev/94633): change back to --machine json target list.
     let args = ['target', 'list', '--format', 'json'];
     let output = await this.runFfx(args);
+    if (output && output.length > 0) {
 
-    for (let obj of JSON.parse(output)) {
-      let device = new FuchsiaDevice(obj);
-      this.deviceMap[device.nodeName] = device;
-      if (device.isDefault()) {
-        this.setDefaultTarget(device);
+      for (let obj of JSON.parse(output)) {
+        let device = new FuchsiaDevice(obj);
+        this.deviceMap[device.nodeName] = device;
+        if (device.isDefault()) {
+          this.setDefaultTarget(device);
+        }
       }
     }
+
     let keys = Object.keys(this.deviceMap);
     if (keys.length === 1) {
       this.setDefaultTarget(this.deviceMap[keys[0]]);
@@ -203,7 +206,6 @@ export class Ffx {
 
     return this.deviceMap;
   }
-
 
   /**
    * Spawns a new process running ffx with the given arguments.
