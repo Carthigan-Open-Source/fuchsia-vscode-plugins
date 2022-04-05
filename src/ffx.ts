@@ -115,6 +115,10 @@ export class Ffx {
     return this.ffxPath !== undefined;
   }
 
+  public getFfxPath() {
+    return this.ffxPath;
+  }
+
   /**
    *  Reboot target device.
    * @param device the device to reboot,otherwise reboots the default device.

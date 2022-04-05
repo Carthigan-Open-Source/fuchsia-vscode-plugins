@@ -96,7 +96,7 @@ export function activate(context: vscode.ExtensionContext) {
   new TargetStatusBarItem(context.subscriptions, ffx);
 
   // zxdb commands
-  startZxdbConsole();
+  startZxdbConsole(ffx);
   context.subscriptions.push(
     vscode.commands.registerCommand('extension.zxdb.TestCommand', () => {
       zxdblog.info('Starting zxdb.command test', true);

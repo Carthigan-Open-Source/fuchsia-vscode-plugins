@@ -19,11 +19,12 @@ import { DebugProtocol } from '@vscode/debugprotocol';
 
 import { DEFAULT_SERVER_PORT, ZxdbConsole } from './console';
 import * as log from './log';
+import { Ffx } from '../ffx';
 
 export let zxdbConsole: ZxdbConsole;
 
-export function startZxdbConsole() {
-  zxdbConsole = new ZxdbConsole();
+export function startZxdbConsole(ffx: Ffx) {
+  zxdbConsole = new ZxdbConsole(ffx);
 }
 
 export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvider {
