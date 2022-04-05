@@ -7,10 +7,10 @@
 
 import * as Net from 'net';
 import * as vscode from 'vscode';
+import { Ffx } from '../ffx';
 import * as log from './log';
 
-
-export const DEFAULT_ZXDB_COMMAND = 'ffx debug connect -- --enable-debug-adapter';
+export const ZXDB_COMMAND_OPT = 'debug connect -- --enable-debug-adapter';
 // 5 seconds. Usually "ffx debug connect" takes less than 1 second.
 export const DEFAULT_ZXDB_TIMEOUT = 5000;
 export const DEFAULT_SERVER_PORT = 15678;
@@ -21,6 +21,11 @@ export class ZxdbConsole {
   terminalPID: number | undefined;
   timer: NodeJS.Timeout | undefined;
   timerCallback: TimerCallback | undefined;
+  ffx: Ffx;
+
+  public constructor(ffx: Ffx) {
+    this.ffx = ffx;
+  }
 
   public createZxdbTerminal() {
     if (this.terminal) {
@@ -28,9 +33,8 @@ export class ZxdbConsole {
     }
     try {
       this.terminal = vscode.window.createTerminal('zxdb console');
-      let command: string =
-        vscode.workspace.getConfiguration().get('zxdb.command') ??
-        DEFAULT_ZXDB_COMMAND;
+      let ffxPath = this.ffx.getFfxPath() ?? 'ffx';
+      let command = ffxPath + ' ' + ZXDB_COMMAND_OPT;
       this.terminal.sendText(command);
       this.terminal.show(true);
       this.terminal.processId.then((id) => {
