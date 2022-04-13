@@ -45,7 +45,7 @@ export class ToolFinder {
     }
   }
 
-  findFfxPath(): string {
+  async findFfxPath(): Promise<string> {
     const rawPath = vscode.workspace.getConfiguration(CONFIG_ROOT_NAME).get('ffxPath');
 
     if (typeof rawPath !== 'string') {
@@ -60,16 +60,19 @@ export class ToolFinder {
 
     const ffxPath = this.findAbsolutePath(rawPath);
 
-    if (!fs.existsSync(ffxPath)) {
-      throw new Error(`The path for the ffx executable was not found. path = "${ffxPath}".`);
+    if (!(await fs.promises.stat(ffxPath)).isFile()) {
+      throw new Error(`The path for ffx is not a file. path = "${ffxPath}".`);
     }
+
+    // Check if ffx is executable. This has no effect on Windows.
+    await fs.promises.access(ffxPath, fs.constants.X_OK);
 
     return ffxPath;
   }
 
-  updateFfxPath() {
+  async updateFfxPath() {
     try {
-      this.ffxPath = this.findFfxPath();
+      this.ffxPath = await this.findFfxPath();
     } catch (err) {
       if (err instanceof Error) {
         this.log.appendLine(`Error: ${err.message}`);

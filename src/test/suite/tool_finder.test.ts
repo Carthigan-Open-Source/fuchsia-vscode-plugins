@@ -7,8 +7,9 @@ import * as vscode from 'vscode';
 import * as fs from 'fs';
 
 import { ToolFinder } from '../../tool_finder';
+import * as ffx from '../../ffx';
 import { describe, it } from 'mocha';
-import { createSandbox, SinonSandbox } from 'sinon';
+import { createSandbox, SinonSandbox, createStubInstance } from 'sinon';
 
 const CONFIG_ROOT_NAME = 'fuchsia';
 const CONFIG_FFX_PATH = 'ffxPath';
@@ -58,10 +59,15 @@ class WorkspaceSim {
   private eventChangeFfxPath: vscode.EventEmitter<vscode.ConfigurationChangeEvent>;
   private workspacePath = 'invalidPath';
   private ffxPath = 'invalidPath';
+  private ffxPathAsAFile = { val: true };
+  private ffxFake: sinon.SinonStubbedInstance<ffx.Ffx>;
+  private ffxPathEvent = new vscode.EventEmitter<void>();
+  private onSetFfxPath: vscode.Event<void>;
 
   constructor(sandbox: SinonSandbox) {
     //this.sandbox = sandbox;
     this.log = sandbox.spy(vscode.window.createOutputChannel)('test_ffx');
+    this.onSetFfxPath = this.ffxPathEvent.event;
 
     // stub vscode.workspace.workspaceFolders[]
     sandbox.stub(vscode.workspace, 'workspaceFolders').get(() => [
@@ -84,11 +90,38 @@ class WorkspaceSim {
       update: () => { throw new Error('Method not implemented.'); },
     });
 
-    // stub fs.existsSync(path) for ffx path.
-    sandbox.stub(fs, 'existsSync').callsFake(function (path: fs.PathLike) {
-      return [FFX_PATH_1, FFX_PATH_2].includes(path.toString());
+    this.ffxFake = createStubInstance(ffx.Ffx);
+    let pathEvent = this.ffxPathEvent;
+    this.ffxFake.setFfxPath.callsFake(function (ffxPath: string | undefined) {
+      pathEvent.fire();
     });
-    //
+    sandbox.stub(ffx, 'Ffx').callsFake(() => {
+      return this.ffxFake;
+    });
+
+    let ffxPathAFile = this.ffxPathAsAFile;
+    sandbox.stub(fs.promises, 'stat').callsFake((path: fs.PathLike) => {
+      let statFake = createStubInstance(fs.Stats);
+      let verifyPathExists = () => {
+        if (![FFX_PATH_1, FFX_PATH_2].includes(path.toString())) {
+          throw new TypeError(`ENOENT: no such file or directory, stat ${path}`);
+        }
+      };
+      statFake.isFile.callsFake(() => {
+        verifyPathExists();
+        return ffxPathAFile.val;
+      });
+      return new Promise<fs.Stats>((resolve, reject) => {
+        resolve(statFake);
+      });
+    });
+
+    sandbox.stub(fs.promises, 'access').callsFake((path: fs.PathLike, mode?: number) => {
+      return new Promise<void>((resolve, reject) => {
+        resolve();
+      });
+    });
+
     this.eventChangeFfxPath = new vscode.EventEmitter<vscode.ConfigurationChangeEvent>();
     sandbox.stub(vscode.workspace, 'onDidChangeConfiguration').get(
       () => this.eventChangeFfxPath.event);
@@ -97,19 +130,35 @@ class WorkspaceSim {
     this.toolFinder = undefined;
   }
 
-  public setup(workspacePath: string, ffxPath: string) {
+  public setFfxPathAsAFolder() {
+    this.ffxPathAsAFile.val = false;
+  }
+
+  private makePathPromise(): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      this.onSetFfxPath(() => {
+        resolve();
+      });
+    });
+  }
+
+  public async setup(workspacePath: string, ffxPath: string) {
+    let pathPromise = this.makePathPromise();
     this.ffxPath = ffxPath;
     this.workspacePath = workspacePath;
     this.toolFinder = new ToolFinder(this.log);
+    await pathPromise;
   }
 
-  public setFfxPath(ffxPath: string) {
+  public async setFfxPath(ffxPath: string) {
+    let pathPromise = this.makePathPromise();
     this.ffxPath = ffxPath;
     this.eventChangeFfxPath.fire({
       affectsConfiguration: (section: string, scope?: any): boolean => {
         return section === `${CONFIG_ROOT_NAME}.${CONFIG_FFX_PATH}`;
       }
     });
+    await pathPromise;
   }
 
   public getFfxPath() {
@@ -130,97 +179,104 @@ describe('ToolFinder', function () {
   });
 
   describe('#FFX Paths', function () {
-    it('Verify absolute path.', function () {
-      workspace.setup('', FFX_PATH_1);
+    it('Verify absolute path.', async () => {
+      await workspace.setup('', FFX_PATH_1);
       assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
 
-      workspace.setFfxPath(FFX_PATH_2);
+      await workspace.setFfxPath(FFX_PATH_2);
       assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
 
-      workspace.setFfxPath(FFX_PATH_ERR);
+      await workspace.setFfxPath(FFX_PATH_ERR);
       assert.strictEqual(workspace.getFfxPath(), undefined);
     });
 
-    it('Verify home path.', function () {
-      workspace.setup('', FFX_HOME_PATH_2);
+    it('Verify path is file', async () => {
+      // Since the path is a folder, setting the path to FFX_PATH_2 will not work = undefined.
+      workspace.setFfxPathAsAFolder();
+      await workspace.setup('', FFX_HOME_PATH_2);
+      assert.strictEqual(workspace.getFfxPath(), undefined);
+    });
+
+    it('Verify home path.', async () => {
+      await workspace.setup('', FFX_HOME_PATH_2);
       assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
 
-      workspace.setFfxPath(FFX_HOME_PATH_1);
+      await workspace.setFfxPath(FFX_HOME_PATH_1);
       assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
     });
 
-    it('Verify env home path.', function () {
-      workspace.setup('', FFX_ENV1_PATH_1);
+    it('Verify env home path.', async () => {
+      await workspace.setup('', FFX_ENV1_PATH_1);
       assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
 
-      workspace.setFfxPath(FFX_ENV1_PATH_2);
+      await workspace.setFfxPath(FFX_ENV1_PATH_2);
       assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
 
-      workspace.setFfxPath(FFX_ENV2_PATH_1);
+      await workspace.setFfxPath(FFX_ENV2_PATH_1);
       assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
 
-      workspace.setFfxPath(FFX_ENV2_PATH_2);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
-    });
-
-    it('Verify relative path.', function () {
-      workspace.setup(`${WORKSPACE_PATH}`, FFX_REL1_PATH_1);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
-
-      workspace.setFfxPath(FFX_REL1_PATH_2);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
-
-      workspace.setFfxPath(FFX_REL2_PATH_1);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
-
-      workspace.setFfxPath(FFX_REL2_PATH_2);
+      await workspace.setFfxPath(FFX_ENV2_PATH_2);
       assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
     });
 
-    it('Verify complex path using: relative path, env vars & home dir.', function () {
-      workspace.setup(`${WORKSPACE_PATH}`, FFX_MIX1_PATH_1);
+    it('Verify relative path.', async () => {
+      await workspace.setup(`${WORKSPACE_PATH}`, FFX_REL1_PATH_1);
       assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
 
-      workspace.setFfxPath(FFX_MIX1_PATH_2);
+      await workspace.setFfxPath(FFX_REL1_PATH_2);
       assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
 
-      workspace.setFfxPath(FFX_MIX2_PATH_1);
+      await workspace.setFfxPath(FFX_REL2_PATH_1);
       assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
 
-      workspace.setFfxPath(FFX_MIX2_PATH_2);
+      await workspace.setFfxPath(FFX_REL2_PATH_2);
       assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
     });
 
-    it('Verify env vars error in complex path.', function () {
-      workspace.setup(`${WORKSPACE_PATH}`, FFX_ENV_ERR_1);
+    it('Verify complex path using: relative path, env vars & home dir.', async () => {
+      await workspace.setup(`${WORKSPACE_PATH}`, FFX_MIX1_PATH_1);
+      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
+
+      await workspace.setFfxPath(FFX_MIX1_PATH_2);
+      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
+
+      await workspace.setFfxPath(FFX_MIX2_PATH_1);
+      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
+
+      await workspace.setFfxPath(FFX_MIX2_PATH_2);
+      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
+    });
+
+    it('Verify env vars error in complex path.', async () => {
+      await workspace.setup(`${WORKSPACE_PATH}`, FFX_ENV_ERR_1);
       assert.strictEqual(workspace.getFfxPath(), undefined);
 
-      workspace.setFfxPath(FFX_ENV_ERR_2);
+      await workspace.setFfxPath(FFX_ENV_ERR_2);
       assert.strictEqual(workspace.getFfxPath(), undefined);
 
-      workspace.setFfxPath(FFX_ENV_ERR_3);
+      await workspace.setFfxPath(FFX_ENV_ERR_3);
       assert.strictEqual(workspace.getFfxPath(), undefined);
 
-      workspace.setFfxPath(FFX_ENV_ERR_4);
+      await workspace.setFfxPath(FFX_ENV_ERR_4);
       assert.strictEqual(workspace.getFfxPath(), undefined);
 
-      workspace.setFfxPath(FFX_ENV_ERR_5);
+      await workspace.setFfxPath(FFX_ENV_ERR_5);
       assert.strictEqual(workspace.getFfxPath(), undefined);
 
-      workspace.setFfxPath(FFX_ENV_ERR_6);
+      await workspace.setFfxPath(FFX_ENV_ERR_6);
       assert.strictEqual(workspace.getFfxPath(), undefined);
 
       // Positive example to verify test logic and that the value is not stucked.
-      workspace.setFfxPath(FFX_ENV_NO_ERR);
+      await workspace.setFfxPath(FFX_ENV_NO_ERR);
       assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
 
-      workspace.setFfxPath(FFX_ENV_ERR_7);
+      await workspace.setFfxPath(FFX_ENV_ERR_7);
       assert.strictEqual(workspace.getFfxPath(), undefined);
 
-      workspace.setFfxPath(FFX_ENV_ERR_8);
+      await workspace.setFfxPath(FFX_ENV_ERR_8);
       assert.strictEqual(workspace.getFfxPath(), undefined);
 
-      workspace.setFfxPath(FFX_ENV_ERR_9);
+      await workspace.setFfxPath(FFX_ENV_ERR_9);
       assert.strictEqual(workspace.getFfxPath(), undefined);
     });
   });
