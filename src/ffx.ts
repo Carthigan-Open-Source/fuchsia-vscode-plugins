@@ -223,10 +223,6 @@ export class Ffx {
     }
     this.log.appendLine(`Running: ${this.ffxPath} ${args.join(' ')}`);
     const process = spawn(this.ffxPath, args, this.spawnOptions);
-    // TODO(fxbug.dev/93271): log would be simplified by ensuring this returns a stream where each
-    // item is a single line in the output. In particular, when calling `process.stdout.on('data')`,
-    // currently we can get two lines requiring client processing to split them. There's likely no
-    // guarantee either that those lines will be complete.
     return process;
   }
 

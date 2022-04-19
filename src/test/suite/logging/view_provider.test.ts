@@ -69,6 +69,7 @@ describe('Logging view provider tests', function () {
   describe('add a log', () => {
     it('pushes a log to the webview when received', () => {
       let process = new StubbedSpawn(sandbox);
+
       // @ts-ignore
       ffx.spawn.returns(process);
       let emitter = new vscode.EventEmitter<void>();
@@ -81,12 +82,45 @@ describe('Logging view provider tests', function () {
 
       const data = '{"data":{"TargetLog": {}}}';
       process.spawnEvent.stdout?.emit('data', data);
+
       // @ts-ignore: sinon
       assert.ok(view.webview.postMessage.calledOnce);
       assert.deepStrictEqual(
         // @ts-ignore: sinon
         view.webview.postMessage.getCall(0).args[0],
-        { type: 'addLog', log: data }
+        { type: 'addLog', log: JSON.parse(data) }
+      );
+    });
+
+    it('handles logs that contain new lines', () => {
+      let process = new StubbedSpawn(sandbox);
+
+      // @ts-ignore
+      ffx.spawn.returns(process);
+      let emitter = new vscode.EventEmitter<void>();
+      let view = fakeWebviewView(sandbox, true, emitter.event);
+      // @ts-ignore: passing empty objects that we don't need.
+      provider.resolveWebviewView(view, {}, {});
+
+      // Creates the process
+      emitter.fire();
+
+      const data = `{"data":{"TargetLog": {"payload": {"message": "foo\\nbar"}}}}
+      {"data": {"TargetLog": {"payload": {"message": "baz"}}}}`;
+      process.stdout.emit('data', data);
+      // @ts-ignore: sinon
+      assert.ok(view.webview.postMessage.calledTwice);
+      assert.deepStrictEqual(
+        // @ts-ignore: sinon
+        view.webview.postMessage.getCall(0).args[0],
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        { type: 'addLog', log: {data: {TargetLog: {payload: {message: 'foo\nbar'}}}}}
+      );
+      assert.deepStrictEqual(
+        // @ts-ignore: sinon
+        view.webview.postMessage.getCall(1).args[0],
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        { type: 'addLog', log: {data: {TargetLog: {payload: {message: 'baz'}}}}}
       );
     });
   });

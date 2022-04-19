@@ -5,6 +5,8 @@
 import * as vscode from 'vscode';
 import { Ffx, FuchsiaDevice } from '../ffx';
 import { ChildProcessWithoutNullStreams } from 'child_process';
+// @ts-ignore: no @types/jsonparse available.
+import * as JsonParser from 'jsonparse';
 
 export const TOGGLE_LOG_VIEW_COMMAND = 'workbench.view.extension.fuchsia-logging';
 
@@ -92,7 +94,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     }
   }
 
-  private addLog(log: string) {
+  private addLog(log: Object) {
     this.view?.webview.postMessage({ type: 'addLog', log });
   }
 
@@ -104,14 +106,16 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     this.process?.kill();
     let args = (this.currentDevice !== undefined) ? ['--target', this.currentDevice] : [];
     this.process = this.ffx.spawn(args.concat(['--machine', 'json', 'log']));
-    this.process?.stdout.on('data', (data: any) => {
-      // TODO(fxbug.dev/93271): this is parsing the raw stream coming from
-      // `ffx log --machine output` which may carry more than one log. This appears to be
-      // enough, but there might be cases where it isn't.
-      for (const logItem of `${data}`.trim().split('\n')) {
-        this.addLog(logItem);
-      }
+    const parser = new JsonParser();
+    this.process?.stdout.on('data', (chunk) => {
+      parser.write(chunk);
     });
+    let self = this;
+    parser.onValue = function (value: Object) {
+      if (this.stack.length === 0) {
+        self.addLog(value);
+      }
+    };
   }
 
   private _getHtmlForWebview(webview: vscode.Webview): string {

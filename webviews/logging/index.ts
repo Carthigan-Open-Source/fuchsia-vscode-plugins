@@ -18,7 +18,7 @@ import { LoggingView } from './view';
     const message = event.data;
     switch (message.type) {
       case 'addLog':
-        view.addLog(JSON.parse(message.log));
+        view.addLog(message.log);
         break;
       case 'reset':
         view.reset();
