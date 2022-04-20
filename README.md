@@ -42,8 +42,20 @@ extension will automatically search and set it if it can find it at:
 
 * Install `vsce` by running  `npm install -g vsce`.
 * cd  to vscode-plugins (This directory).
+* `npm install`
+* `npm run clean`
+* `npm run test`
 * `vsce package`
 
+# Sharing internal to Google
+
+Note: We're working on build and publish workflow that complies with
+  Google's internal practices. It is coming soon to the extension
+  marketplace.
+
+In the meantime, Googlers building the extension, please copy it to
+
+`$ cp vscode-fuchsia-0.0.2.vsix  /google/data/rw/teams/tq-devrel/vscode-extensions/`
 
 
 Questions? Let us know: fuchsia-editor-team@
