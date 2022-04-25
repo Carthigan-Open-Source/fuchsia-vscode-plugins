@@ -229,13 +229,13 @@
   },
   "scripts": {
     "clean": "rm -rf dist && rm -rf out",
-    "compile:test": "tsc -p tsconfig.test.json",
-    "lint": "eslint \"{src,webviews}/**/*.ts\"",
-    "lint:fix": "eslint \"{src,webviews}/**/*.ts\" --fix",
+    "compile:test": "npx tsc -p tsconfig.test.json",
+    "lint": "npx eslint \"{src,webviews}/**/*.ts\"",
+    "lint:fix": "npx eslint \"{src,webviews}/**/*.ts\" --fix",
     "test": "npm run compile:test && npm run lint && node ./out/src/test/run_test.js",
-    "vscode:prepublish": "webpack --mode production",
-    "watch": "webpack --mode development --watch",
-    "webpack": "webpack --mode development"
+    "vscode:prepublish": "npx webpack --mode production",
+    "watch": "npx webpack --mode development --watch",
+    "webpack": "npx webpack --mode development"
   },
   "devDependencies": {
     "@types/chai-dom": "^0.0.12",
