@@ -17,12 +17,12 @@ body {
   width: 100%;
 }
 
-.log-warn {
+
+.log-entry[data-severity="warn"] {
   color: var(--vscode-list-warningForeground);
 }
 
-.log-error,
-.log-malformed {
+.log-entry[data-severity="error"] {
   color: var(--vscode-list-errorForeground);
 }
 

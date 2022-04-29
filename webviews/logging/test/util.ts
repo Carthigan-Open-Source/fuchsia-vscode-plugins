@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 import { WebviewApi } from 'vscode-webview';
-import { LogData } from '../log_data';
+import { FfxEventData, FfxLogData, LogData } from '../log_data';
 import { PersistedState } from '../state';
 
 export class FakeWebviewAPi implements WebviewApi<PersistedState> {
@@ -47,5 +47,61 @@ export function sampleLogData(moniker: string): LogData {
         printf: undefined
       },
     },
+  };
+}
+
+export function logDataForTest(moniker: string): FfxLogData {
+  return {
+    data: {
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      TargetLog: {
+        moniker,
+        metadata: {
+          errors: [],
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          component_url: 'fuchsia-pkg://fuchsia.com/foo#metafoo.cm',
+          timestamp: 123456789,
+          severity: 'Info',
+          tags: ['my_tag'],
+          pid: 123,
+          tid: 456,
+          file: 'foo/main.rs',
+          line: 25,
+        },
+        payload: {
+          root: {
+            message: {
+              value: 'msg'
+            },
+            keys: undefined,
+            printf: undefined
+          },
+        },
+      },
+    },
+    timestamp: 12345,
+    version: 1
+  };
+}
+
+export function ffxEventForTest(event: FfxEventData): FfxLogData {
+  return {
+    data: {
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      FfxEvent: event,
+    },
+    timestamp: 1647556300901202397,
+    version: 1
+  };
+}
+
+export function malformedLogForTest(log: string): FfxLogData {
+  return {
+    data: {
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      MalformedTargetLog: log,
+    },
+    timestamp: 1647556300901202397,
+    version: 1
   };
 }

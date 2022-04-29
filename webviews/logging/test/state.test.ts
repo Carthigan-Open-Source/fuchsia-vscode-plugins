@@ -2,11 +2,16 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+// See:  https://www.npmjs.com/package/jsdom-global#es2015
+import 'jsdom-global/register';
+
 import { describe, it } from 'mocha';
-import { State } from '../state';
+
+import { CURRENT_VERSION, State } from '../state';
 import * as assert from 'assert';
-import { SELECT_ALL_ID, SELECT_ALL_TEXT } from '../constants';
 import { FakeWebviewAPi } from './util';
+import { Filter } from '../filter';
+
 
 describe('LoggingState', function () {
   let vscode : FakeWebviewAPi;
@@ -14,31 +19,29 @@ describe('LoggingState', function () {
   this.beforeEach(() => {
     vscode = new FakeWebviewAPi();
     vscode.setState({
-      selectedFilters: {
-        moniker: 'foo',
-      }
+      filter: 'moniker:foo',
+      version: CURRENT_VERSION,
     });
   });
 
   describe('#constructor', () => {
     it('creates a new empty state when nothing was persisted', () => {
       const state = new State(new FakeWebviewAPi());
-      assert.deepStrictEqual(state.current, {
-        moniker: {
-          selectedId: SELECT_ALL_ID,
-          values: []
-        }
-      });
+      assert.deepStrictEqual(state.currentFilters, []);
+      assert.deepStrictEqual(state.currentFilterText, '');
     });
 
     it('creates a new state from the persisted data', () => {
       const state = new State(vscode);
-      assert.deepStrictEqual(state.current, {
-        moniker: {
-          selectedId: '0',
-          values: ['foo']
-        }
-      });
+      assert.deepStrictEqual(state.currentFilters, [
+        new Filter({
+          category: 'moniker',
+          operator: 'contains',
+          subCategory: undefined,
+          value: 'foo',
+        })
+      ]);
+      assert.deepStrictEqual(state.currentFilterText, 'moniker:foo');
     });
 
     it('creates a new default state when the persisted data is invalid', () => {
@@ -46,128 +49,82 @@ describe('LoggingState', function () {
       // this case invalid data is when the selectedFilters object is missing.
       vscode.setState({});
       const state = new State(vscode);
-      assert.deepStrictEqual(state.current, {
-        moniker: {
-          selectedId: SELECT_ALL_ID,
-          values: []
-        }
-      });
-    });
-  });
-
-  describe('#trackLogMoniker', () => {
-    it('when the moniker exists, it ignores it', () => {
-      const state = new State(vscode);
-      const result = state.trackLogMoniker('foo');
-      assert.deepStrictEqual(result, {monikerId: '0', isNew: false});
+      assert.deepStrictEqual(state.currentFilterText, '');
+      assert.deepStrictEqual(state.currentFilters, []);
     });
 
-    it('when the moniker is new, it rememebrs it', () => {
+    it('checks the version when loading the state and loads an empty one if wrong', () => {
       vscode.setState({
-        selectedFilters: {
-          moniker: 'foo',
-        }
+        version: CURRENT_VERSION + 100,
+        filter: 'core',
       });
       const state = new State(vscode);
-      let result = state.trackLogMoniker('bar');
-      assert.deepStrictEqual(result, {monikerId: '1', isNew: true});
-
-      result = state.trackLogMoniker('bar');
-      assert.deepStrictEqual(result, {monikerId: '1', isNew: false});
-
-      assert.deepStrictEqual(state.current, {
-        moniker: {
-          selectedId: '0',
-          values: ['foo', 'bar']
-        }
-      });
+      assert.deepStrictEqual(state.currentFilterText, '');
+      assert.deepStrictEqual(state.currentFilters, []);
     });
   });
 
-  describe('#setSelectedMonikerId', () => {
-    it('stores the selected moniker name in the state', () => {
+  describe('#registerFilters', () => {
+    it('updates the filters when new filters are received and notifies', () => {
       const state = new State(vscode);
-      const { monikerId, isNew: _ } = state.trackLogMoniker('bar');
-      state.setSelectedMonikerId(monikerId);
-      assert.deepStrictEqual(vscode.getState(), {
-        selectedFilters: {
-          moniker: 'bar'
-        }
+      let filters = [
+        new Filter({
+          category: 'moniker',
+          operator: 'contains',
+          subCategory: undefined,
+          value: 'bar',
+        }),
+        new Filter({
+          category: 'severity',
+          operator: 'contains',
+          subCategory: undefined,
+          value: 'info',
+        }),
+      ];
+      let gotFilters = undefined;
+      state.addEventListener('filterChange', (event: Event) => {
+        // @ts-ignore
+        gotFilters = event.detail.filters;
       });
-    });
-
-    it('ignores an unknown id', () => {
-      const state = new State(vscode);
-      state.setSelectedMonikerId('123');
+      let filterText = 'moniker:bar severity:info';
+      state.registerFilters(filters, filterText);
+      assert.deepStrictEqual(gotFilters, filters);
+      assert.deepStrictEqual(state.currentFilters, filters);
+      assert.deepStrictEqual(state.currentFilterText, filterText);
       assert.deepStrictEqual(vscode.getState(), {
-        selectedFilters: {
-          // Foo was set when initializing on beforeEach.
-          moniker: 'foo'
-        }
+        version: CURRENT_VERSION,
+        filter: filterText,
       });
-    });
-
-    it('accepts select all', () => {
-      const state = new State(vscode);
-      state.setSelectedMonikerId(SELECT_ALL_ID);
-      assert.deepStrictEqual(vscode.getState(), {
-        selectedFilters: {
-          // Foo was set when initializing on beforeEach.
-          moniker: null,
-        }
-      });
-    });
-  });
-
-  describe('#shouldShow', () => {
-    it('returns true when the filter selected id matches the argument', () => {
-      const state = new State(vscode);
-      const  { monikerId, isNew: _ } = state.trackLogMoniker('foo');
-      state.setSelectedMonikerId(monikerId);
-      assert.strictEqual(state.shouldShow('moniker', monikerId), true);
-    });
-
-    it('always true when the filter selected id is for all', () => {
-      const state = new State(vscode);
-      state.setSelectedMonikerId(SELECT_ALL_ID);
-      assert.strictEqual(state.shouldShow('moniker', '100'), true);
-      assert.strictEqual(state.shouldShow('moniker', '123'), true);
-    });
-  });
-
-  describe('#getSelectedInfo', () => {
-    it('returns the filter selected id and moniker', () => {
-      const state = new State(vscode);
-      const result = state.getSelectedInfo('moniker');
-      assert.deepStrictEqual(result, {id: '0', value: 'foo'});
-    });
-
-    it('returns the select all id and text when no filter is selected', () => {
-      const state = new State(new FakeWebviewAPi());
-      const result = state.getSelectedInfo('moniker');
-      assert.deepStrictEqual(result, {id: SELECT_ALL_ID, value: SELECT_ALL_TEXT});
     });
   });
 
   describe('#reset', () => {
-    it('resets the current monikers being tracked but leaves the storage', () => {
+    it('reloads from storage', () => {
       const state = new State(vscode);
-      state.trackLogMoniker('bar');
-      state.setSelectedMonikerId('1');
-      assert.deepStrictEqual(state.current, {
-        moniker: {
-          selectedId: '1',
-          values: ['foo', 'bar']
-        }
-      });
+      assert.deepStrictEqual(state.currentFilters, [
+        new Filter({
+          category: 'moniker',
+          operator: 'contains',
+          subCategory: undefined,
+          value: 'foo',
+        })
+      ]);
+      assert.deepStrictEqual(state.currentFilterText, 'moniker:foo');
 
-      state.reset();
-      assert.deepStrictEqual(state.current, {
-        moniker: {
-          selectedId: '0',
-          values: ['bar']
-        }
+      vscode.setState({
+        filter: 'severity:info',
+        version: CURRENT_VERSION,
       });
+      state.reset();
+      assert.deepStrictEqual(state.currentFilters, [
+        new Filter({
+          category: 'severity',
+          operator: 'contains',
+          subCategory: undefined,
+          value: 'info',
+        })
+      ]);
+      assert.deepStrictEqual(state.currentFilterText, 'severity:info');
     });
   });
 });
