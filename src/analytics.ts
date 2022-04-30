@@ -2,6 +2,9 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+// Exception: valid use of `!=` to cover both `null` and `undefined`.
+/* eslint-disable eqeqeq */
+
 import * as https from 'https';
 import * as querystring from 'querystring';
 import * as vscode from 'vscode';
@@ -215,6 +218,7 @@ export class Analytics {
 
     const options: https.RequestOptions = {
       headers: {
+        // eslint-disable-next-line @typescript-eslint/naming-convention
         'Content-Type': 'application/x-www-form-urlencoded',
       },
       hostname: 'www.google-analytics.com',
@@ -247,7 +251,8 @@ export class Analytics {
           }
 
           if (!resp || !resp.statusCode || resp.statusCode < 200 || resp.statusCode > 300) {
-            console.log(`Failed to send analytics ${resp && resp.statusCode}: ${resp && resp.statusMessage}`);
+            console.log(
+              `Failed to send analytics ${resp && resp.statusCode}: ${resp && resp.statusMessage}`);
           }
           resolve();
         });
