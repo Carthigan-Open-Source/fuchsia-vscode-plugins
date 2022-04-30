@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 import  { SEARCH_PLACEHOLDER } from '../src/constants';
-import { parseFilters } from '../src/filter';
+import { FilterExpression, parseFilter } from '../src/filter';
 import {  State } from '../src/state';
 
 export class LogControl {
@@ -28,12 +28,12 @@ export class LogControl {
       if (event.key === 'Enter') {
         const searchText = this.search.value.trim();
         if (searchText.length === 0) {
-          this.state.registerFilters([], '');
+          this.state.registerFilter(new FilterExpression([]), '');
         } else {
           const searchText = this.search.value.trim();
-          const filters = parseFilters(searchText);
+          const filters = parseFilter(searchText);
           if (filters) {
-            this.state.registerFilters(filters, searchText);
+            this.state.registerFilter(filters, searchText);
           }
         }
       }

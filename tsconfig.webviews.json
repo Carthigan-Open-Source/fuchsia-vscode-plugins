@@ -6,6 +6,7 @@
       "dom.iterable",
       "es2020"
     ],
+    "allowJs": true
   },
   "exclude": [
     "src/test",
