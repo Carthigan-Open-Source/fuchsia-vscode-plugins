@@ -3,8 +3,8 @@
 // found in the LICENSE file.
 
 import { describe, it } from 'mocha';
-import { LogData, LogPayload } from '../log_data';
-import { formatFfxEvent, formatLogText } from '../format_log_text';
+import { LogData, LogPayload } from '../src/log_data';
+import { formatFfxEvent, formatLogText } from '../src/format_log_text';
 
 function logDataForTest(payload: LogPayload): LogData {
   return {

@@ -6,9 +6,9 @@
 import 'jsdom-global/register';
 
 import { describe, it, before, beforeEach } from 'mocha';
-import { State } from '../state';
+import { State } from '../src/state';
 import { FakeWebviewAPi } from './util';
-import { LoggingView } from '../view';
+import { LoggingView } from '../components/view';
 import { JSDOM } from 'jsdom';
 import * as chaiDom from 'chai-dom';
 import * as chai from 'chai';

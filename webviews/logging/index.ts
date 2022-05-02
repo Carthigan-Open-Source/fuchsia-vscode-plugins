@@ -2,9 +2,9 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import { State } from './state';
+import { State } from './src/state';
 import './main.css';
-import { LoggingView } from './view';
+import { LoggingView } from './components/view';
 
 //@ts-check
 

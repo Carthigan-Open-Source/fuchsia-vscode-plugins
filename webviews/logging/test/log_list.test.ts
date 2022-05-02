@@ -6,13 +6,13 @@
 import 'jsdom-global/register';
 
 import { describe, it, before, beforeEach } from 'mocha';
-import { State } from '../state';
+import { State } from '../src/state';
 import { FakeWebviewAPi, ffxEventForTest, logDataForTest, malformedLogForTest } from './util';
 import { JSDOM } from 'jsdom';
 import * as chaiDom from 'chai-dom';
 import * as chai from 'chai';
 import { LogList } from '../components/log_list';
-import { Filter } from '../filter';
+import { Filter } from '../src/filter';
 
 before(function () {
   chai.should();

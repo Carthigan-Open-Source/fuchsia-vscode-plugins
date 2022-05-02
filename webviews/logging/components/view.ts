@@ -2,10 +2,10 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import { LogControl } from './components/log_control';
-import { FfxLogData } from './log_data';
-import { State } from './state';
-import { LogList } from './components/log_list';
+import { LogControl } from './log_control';
+import { FfxLogData } from '../src/log_data';
+import { State } from '../src/state';
+import { LogList } from './log_list';
 
 export class LoggingView {
   private logList: LogList;

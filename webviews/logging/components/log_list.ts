@@ -2,11 +2,11 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import * as constant from '../constants';
-import { FfxLogData, LogData } from '../log_data';
-import { Filter } from '../filter';
-import { formatFfxEvent, formatLogText, formatMalformedLog } from '../format_log_text';
-import { State } from '../state';
+import * as constant from '../src/constants';
+import { FfxLogData, LogData } from '../src/log_data';
+import { Filter } from '../src/filter';
+import { formatFfxEvent, formatLogText, formatMalformedLog } from '../src/format_log_text';
+import { State } from '../src/state';
 
 export class LogList {
   private logList: Element;

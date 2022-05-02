@@ -6,15 +6,15 @@
 import 'jsdom-global/register';
 
 import { describe, it, before, beforeEach } from 'mocha';
-import { CURRENT_VERSION, State } from '../state';
+import { CURRENT_VERSION, State } from '../src/state';
 import { FakeWebviewAPi } from './util';
 import { JSDOM } from 'jsdom';
 import * as chaiDom from 'chai-dom';
 import * as chai from 'chai';
 import { LogControl } from '../components/log_control';
-import { SEARCH_PLACEHOLDER } from '../constants';
+import { SEARCH_PLACEHOLDER } from '../src/constants';
 import * as assert from 'assert';
-import { Filter } from '../filter';
+import { Filter } from '../src/filter';
 
 before(function () {
   chai.should();

@@ -7,10 +7,10 @@ import 'jsdom-global/register';
 
 import { describe, it } from 'mocha';
 
-import { CURRENT_VERSION, State } from '../state';
+import { CURRENT_VERSION, State } from '../src/state';
 import * as assert from 'assert';
 import { FakeWebviewAPi } from './util';
-import { Filter } from '../filter';
+import { Filter } from '../src/filter';
 
 
 describe('LoggingState', function () {

@@ -3,8 +3,8 @@
 // found in the LICENSE file.
 
 import { WebviewApi } from 'vscode-webview';
-import { FfxEventData, FfxLogData, LogData } from '../log_data';
-import { PersistedState } from '../state';
+import { FfxEventData, FfxLogData, LogData } from '../src/log_data';
+import { PersistedState } from '../src/state';
 
 export class FakeWebviewAPi implements WebviewApi<PersistedState> {
   private state: PersistedState | undefined;

@@ -2,9 +2,9 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import  { SEARCH_PLACEHOLDER } from '../constants';
-import { parseFilters } from '../filter';
-import {  State } from '../state';
+import  { SEARCH_PLACEHOLDER } from '../src/constants';
+import { parseFilters } from '../src/filter';
+import {  State } from '../src/state';
 
 export class LogControl {
   private root : HTMLDivElement;
