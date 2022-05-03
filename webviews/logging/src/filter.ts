@@ -2,17 +2,22 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-type Category
+// @ts-ignore: auto-generated. Run `npm run webpack` or `npm run test`.
+import * as parser from '../parsing/filters_parser.gen.js';
+
+// NOTE: this type must match the definitions in the PEG.js parser.
+export type Category
   = 'any'
   | 'moniker'
   | 'tag'
-  | 'packageName'
+  | 'package-name'
   | 'manifest'
   | 'message'
   | 'severity'
   | 'custom';
 
-type Operator
+// NOTE: this type must match the definitions in the PEG.js parser.
+export type Operator
   = 'contains'
   | 'equal'
   | 'greater'
@@ -29,6 +34,33 @@ const severityMap: Record<string, number> = {
   fatal: 5,
 };
 
+export class FilterExpression {
+  readonly groups: Filter[][];
+  constructor(groups: Filter[][]) {
+    this.groups = groups;
+  }
+
+  /**
+   * Evaluates the filter groups of this expression.
+   * This will be true iff there exists a filter `j` in `groups[i][j]` that evaluates to true
+   * for all `i`.
+   *
+   * @param el the element to which the filter will be applied
+   * @returns true if the set of filters accepts the given element properties
+   */
+  public accepts(el: Element): boolean {
+    return this.groups.every((filters) => filters.some((filter) => filter.accepts(el)));
+  }
+
+  /**
+   *
+   * @returns true if there's no filters to be applied.
+   */
+  public isEmpty(): boolean {
+    return this.groups.length === 0;
+  }
+}
+
 export class Filter {
   // The category that this filter applies to.
   readonly category: Category;
@@ -41,18 +73,23 @@ export class Filter {
 
   // The values that the operator will be applied to.
   // TODO(fxbug.dev/99240): support more values.
-  readonly value: string;
+  readonly values: boolean[] | number[] | string[];
+
+  // Whether the result of this filter should be negated or not.
+  readonly not: boolean;
 
   constructor(args: {
     category: Category,
     subCategory: string | undefined,
     operator: Operator,
-    value: string,
+    values: boolean[] | number[] | string[];
+    not: boolean,
   }) {
     this.category = args.category;
     this.subCategory = args.subCategory;
     this.operator = args.operator;
-    this.value = args.value;
+    this.values = args.values;
+    this.not = args.not;
   }
 
   public accepts(el: Element): boolean {
@@ -66,7 +103,7 @@ export class Filter {
           }
           return false;
         } else {
-          return data?.includes(this.value) ?? false;
+          return this.values.some((value) => data?.includes(value as string) ?? false);
         }
       default:
         return true;
@@ -74,31 +111,40 @@ export class Filter {
   }
 
   private acceptsSeverity(query: string): boolean {
-    return severityMap[this.value] <= severityMap[query];
+    return this.values.length === 0
+        || this.values.some((value) => severityMap[value as string] <= severityMap[query]);
   }
 };
 
-export function parseFilters(text: string): Filter[] {
-  // TODO(fxbug.dev/99240): implement parser, for now a placeholder parser that just recognizes
-  // 'contains' operations on monikers and minimum severities.
-  let filetrs = [];
-  for (const s of text.split(' '))  {
-    const lo = s.toLowerCase();
-    if (lo.startsWith('moniker:')) {
-      filetrs.push(new Filter({
-        category: 'moniker',
-        subCategory: undefined,
-        operator: 'contains',
-        value: lo.replace('moniker:', ''),
-      }));
-    } else if (lo.startsWith('severity:')) {
-      filetrs.push(new Filter({
-        category: 'severity',
-        subCategory: undefined,
-        operator: 'contains',
-        value: lo.replace('severity:', ''),
-      }));
-    }
+
+// NOTE: this must match the response returned by the PEG.js parser.
+interface ParsedFilter {
+  category: string,
+  subCategory: string | undefined,
+  operator: string,
+  values: boolean[] | number[] | string[],
+  not: boolean,
+}
+
+export function parseFilter(text: string): FilterExpression {
+  try {
+    const groups = parser.parse(text) as ParsedFilter[][];
+    return new FilterExpression(groups.map((group) => {
+      return group.map((parsedFilter) => {
+        return new Filter({
+          category: parsedFilter.category.toLowerCase() as Category,
+          subCategory: parsedFilter.subCategory,
+          operator: parsedFilter.operator as Operator,
+          values: parsedFilter.values,
+          not: parsedFilter.not,
+        });
+      });
+    }));
+  } catch (e) {
+    // TODO(fxbug.dev/99439): handle errors.
+    // import * as pegjs from '@types/pegjs';
+    // const error = e as pegjs.parser.SyntaxError;
+    console.log(`Error parsing filter "${text}": ${e}`);
+    return new FilterExpression([]);
   }
-  return filetrs;
 }

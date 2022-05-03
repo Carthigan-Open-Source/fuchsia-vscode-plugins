@@ -10,7 +10,7 @@ import { describe, it } from 'mocha';
 import { CURRENT_VERSION, State } from '../src/state';
 import * as assert from 'assert';
 import { FakeWebviewAPi } from './util';
-import { Filter } from '../src/filter';
+import { Filter, FilterExpression } from '../src/filter';
 
 
 describe('LoggingState', function () {
@@ -27,20 +27,23 @@ describe('LoggingState', function () {
   describe('#constructor', () => {
     it('creates a new empty state when nothing was persisted', () => {
       const state = new State(new FakeWebviewAPi());
-      assert.deepStrictEqual(state.currentFilters, []);
+      assert.deepStrictEqual(state.currentFilter, new FilterExpression([]));
       assert.deepStrictEqual(state.currentFilterText, '');
     });
 
     it('creates a new state from the persisted data', () => {
       const state = new State(vscode);
-      assert.deepStrictEqual(state.currentFilters, [
-        new Filter({
-          category: 'moniker',
-          operator: 'contains',
-          subCategory: undefined,
-          value: 'foo',
-        })
-      ]);
+      assert.deepStrictEqual(state.currentFilter, new FilterExpression([
+        [
+          new Filter({
+            category: 'moniker',
+            operator: 'contains',
+            subCategory: undefined,
+            values: ['foo'],
+            not: false,
+          })
+        ]
+      ]));
       assert.deepStrictEqual(state.currentFilterText, 'moniker:foo');
     });
 
@@ -50,7 +53,7 @@ describe('LoggingState', function () {
       vscode.setState({});
       const state = new State(vscode);
       assert.deepStrictEqual(state.currentFilterText, '');
-      assert.deepStrictEqual(state.currentFilters, []);
+      assert.deepStrictEqual(state.currentFilter, new FilterExpression([]));
     });
 
     it('checks the version when loading the state and loads an empty one if wrong', () => {
@@ -60,36 +63,42 @@ describe('LoggingState', function () {
       });
       const state = new State(vscode);
       assert.deepStrictEqual(state.currentFilterText, '');
-      assert.deepStrictEqual(state.currentFilters, []);
+      assert.deepStrictEqual(state.currentFilter, new FilterExpression([]));
     });
   });
 
   describe('#registerFilters', () => {
     it('updates the filters when new filters are received and notifies', () => {
       const state = new State(vscode);
-      let filters = [
-        new Filter({
-          category: 'moniker',
-          operator: 'contains',
-          subCategory: undefined,
-          value: 'bar',
-        }),
-        new Filter({
-          category: 'severity',
-          operator: 'contains',
-          subCategory: undefined,
-          value: 'info',
-        }),
-      ];
+      const filter = new FilterExpression([
+        [
+          new Filter({
+            category: 'moniker',
+            operator: 'contains',
+            subCategory: undefined,
+            values: ['bar'],
+            not: false,
+          }),
+        ],
+        [
+          new Filter({
+            category: 'severity',
+            operator: 'contains',
+            subCategory: undefined,
+            values: ['info'],
+            not: false
+          }),
+        ]
+      ]);
       let gotFilters = undefined;
       state.addEventListener('filterChange', (event: Event) => {
         // @ts-ignore
-        gotFilters = event.detail.filters;
+        gotFilters = event.detail.filter;
       });
       let filterText = 'moniker:bar severity:info';
-      state.registerFilters(filters, filterText);
-      assert.deepStrictEqual(gotFilters, filters);
-      assert.deepStrictEqual(state.currentFilters, filters);
+      state.registerFilter(filter, filterText);
+      assert.deepStrictEqual(gotFilters, filter);
+      assert.deepStrictEqual(state.currentFilter, filter);
       assert.deepStrictEqual(state.currentFilterText, filterText);
       assert.deepStrictEqual(vscode.getState(), {
         version: CURRENT_VERSION,
@@ -101,14 +110,17 @@ describe('LoggingState', function () {
   describe('#reset', () => {
     it('reloads from storage', () => {
       const state = new State(vscode);
-      assert.deepStrictEqual(state.currentFilters, [
-        new Filter({
-          category: 'moniker',
-          operator: 'contains',
-          subCategory: undefined,
-          value: 'foo',
-        })
-      ]);
+      assert.deepStrictEqual(state.currentFilter, new FilterExpression([
+        [
+          new Filter({
+            category: 'moniker',
+            operator: 'contains',
+            subCategory: undefined,
+            values: ['foo'],
+            not: false,
+          })
+        ]
+      ]));
       assert.deepStrictEqual(state.currentFilterText, 'moniker:foo');
 
       vscode.setState({
@@ -116,14 +128,17 @@ describe('LoggingState', function () {
         version: CURRENT_VERSION,
       });
       state.reset();
-      assert.deepStrictEqual(state.currentFilters, [
-        new Filter({
-          category: 'severity',
-          operator: 'contains',
-          subCategory: undefined,
-          value: 'info',
-        })
-      ]);
+      assert.deepStrictEqual(state.currentFilter, new FilterExpression([
+        [
+          new Filter({
+            category: 'severity',
+            operator: 'contains',
+            subCategory: undefined,
+            values: ['info'],
+            not: false,
+          })
+        ]
+      ]));
       assert.deepStrictEqual(state.currentFilterText, 'severity:info');
     });
   });

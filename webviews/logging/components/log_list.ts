@@ -4,7 +4,7 @@
 
 import * as constant from '../src/constants';
 import { FfxLogData, LogData } from '../src/log_data';
-import { Filter } from '../src/filter';
+import { FilterExpression } from '../src/filter';
 import { formatFfxEvent, formatLogText, formatMalformedLog } from '../src/format_log_text';
 import { State } from '../src/state';
 
@@ -16,17 +16,17 @@ export class LogList {
     this.logList = this.initLogList();
     this.state.addEventListener('filterChange', (e) => {
       const event = e as CustomEvent;
-      const filters : Filter[] = event.detail.filters;
-      if (filters.length === 0) {
+      const filter : FilterExpression = event.detail.filter;
+      if (filter.isEmpty()) {
         for (const element of this.logList.children) {
           element.removeAttribute('hidden');
         }
       } else {
         for (const element of this.logList.children) {
-          if (!filters.every((f) => f.accepts(element))) {
-            element.setAttribute('hidden', '');
-          } else {
+          if (filter.accepts(element)) {
             element.removeAttribute('hidden');
+          } else {
+            element.setAttribute('hidden', '');
           }
         }
       }
@@ -112,8 +112,7 @@ export class LogList {
   }
 
   private filtersAllow(el: Element) {
-    return this.state.currentFilters.length === 0
-        || this.state.currentFilters.every((f) => f.accepts(el));
+    return this.state.currentFilter.accepts(el);
   }
 }
 

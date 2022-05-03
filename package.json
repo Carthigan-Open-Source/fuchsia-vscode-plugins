@@ -228,14 +228,15 @@
     }
   },
   "scripts": {
-    "clean": "rm -rf dist && rm -rf out",
-    "compile:test": "npx tsc -p tsconfig.test.json",
+    "clean": "rm -rf dist && rm -rf out && rm -f $INIT_CWD/webviews/logging/parsing/filters_parser.gen.js",
+    "compile:test": "npm run codegen:parser && npx tsc -p tsconfig.test.json",
+    "codegen:parser": "npx peggy -o $INIT_CWD/webviews/logging/parsing/filters_parser.gen.js $INIT_CWD/webviews/logging/parsing/filters.pegjs",
     "lint": "npx eslint \"{src,webviews}/**/*.ts\"",
     "lint:fix": "npx eslint \"{src,webviews}/**/*.ts\" --fix",
     "test": "npm run compile:test && npm run lint && node ./out/src/test/run_test.js",
-    "vscode:prepublish": "npx webpack --mode production",
-    "watch": "npx webpack --mode development --watch",
-    "webpack": "npx webpack --mode development"
+    "vscode:prepublish": "npm run codegen:parser && npx webpack --mode production",
+    "watch": "npm run codegen:parser && npx webpack --mode development --watch",
+    "webpack": "npm run codegen:parser && npx webpack --mode development"
   },
   "devDependencies": {
     "@types/chai-dom": "^0.0.12",
@@ -257,6 +258,7 @@
     "jsdom-global": "^3.0.2",
     "mini-css-extract-plugin": "^2.5.3",
     "mocha": "^9.1.3",
+    "peggy": "^1.2.0",
     "sinon": "^13.0.1",
     "ts-loader": "^7.0.5",
     "typescript": "^4.5.4",

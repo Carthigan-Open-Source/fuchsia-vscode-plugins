@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 import { WebviewApi } from 'vscode-webview';
-import { Filter, parseFilters } from './filter';
+import { FilterExpression, parseFilter } from './filter';
 
 // Any non-backwards compatible change to PersistedState must increment this value.
 export const CURRENT_VERSION = 1;
@@ -19,7 +19,7 @@ export type PersistedState = {
  * Anything stored through `vscode.setState` will be persisted across editor restarts.
  */
 export class State extends EventTarget {
-  private filters: Filter[] = [];
+  private filter: FilterExpression = new FilterExpression([]);
   private filterText: string = '';
 
   /**
@@ -34,8 +34,8 @@ export class State extends EventTarget {
    * Updates the list of active filters with the given new set of filters.
    * @param filters new filters to add to the current set of filters.
    */
-  public registerFilters(filters: Filter[], filterText: string) {
-    this.filters = filters;
+  public registerFilter(expression: FilterExpression, filterText: string) {
+    this.filter = expression;
     this.filterText = filterText;
     this.vscode.setState({
       version: CURRENT_VERSION,
@@ -43,13 +43,13 @@ export class State extends EventTarget {
     });
     this.dispatchEvent(new CustomEvent('filterChange', {
       detail: {
-        filters: this.filters,
+        filter: this.filter,
       }
     }));
   }
 
-  get currentFilters(): Filter[] {
-    return this.filters;
+  get currentFilter(): FilterExpression {
+    return this.filter;
   }
 
   get currentFilterText(): string {
@@ -61,8 +61,15 @@ export class State extends EventTarget {
    */
   public reset() {
     const currentState = this._currentPersistentState();
-    this.filters = parseFilters(currentState.filter ?? '');
-    this.filterText = currentState.filter ?? '';
+    if (currentState.filter === undefined
+      || currentState.filter === null
+      || currentState.filter === '') {
+      this.filter = new FilterExpression([]);
+      this.filterText = '';
+    } else {
+      this.filter = parseFilter(currentState.filter);
+      this.filterText = currentState.filter;
+    }
   }
 
   _currentPersistentState(): PersistedState {

@@ -14,7 +14,7 @@ import * as chai from 'chai';
 import { LogControl } from '../components/log_control';
 import { SEARCH_PLACEHOLDER } from '../src/constants';
 import * as assert from 'assert';
-import { Filter } from '../src/filter';
+import { Filter, FilterExpression } from '../src/filter';
 
 before(function () {
   chai.should();
@@ -66,20 +66,27 @@ describe('LogControl', () => {
       const filterText = 'moniker:core/bar severity:info';
       searchBox.value = filterText;
       searchBox.dispatchEvent(new KeyboardEvent('keypress', {'key':'Enter'}));
-      assert.deepStrictEqual(state.currentFilters, [
-        new Filter({
-          category: 'moniker',
-          operator: 'contains',
-          subCategory: undefined,
-          value: 'core/bar',
-        }),
-        new Filter({
-          category: 'severity',
-          operator: 'contains',
-          subCategory: undefined,
-          value: 'info',
-        })
-      ]);
+      assert.deepStrictEqual(state.currentFilter, new FilterExpression([
+        [
+          new Filter({
+            category: 'moniker',
+            operator: 'contains',
+            subCategory: undefined,
+            values: ['core/bar'],
+            not: false
+          }),
+        ],
+        [
+
+          new Filter({
+            category: 'severity',
+            operator: 'contains',
+            subCategory: undefined,
+            values: ['info'],
+            not: false,
+          })
+        ],
+      ]));
       assert.deepStrictEqual(state.currentFilterText, filterText);
     });
   });

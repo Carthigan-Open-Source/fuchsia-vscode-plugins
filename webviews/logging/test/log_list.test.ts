@@ -12,7 +12,7 @@ import { JSDOM } from 'jsdom';
 import * as chaiDom from 'chai-dom';
 import * as chai from 'chai';
 import { LogList } from '../components/log_list';
-import { Filter } from '../src/filter';
+import { Filter, FilterExpression } from '../src/filter';
 
 before(function () {
   chai.should();
@@ -59,12 +59,13 @@ describe('LogList', () => {
     it('hides the log if the filters require so', () => {
       const view = new LogList(state);
 
-      state.registerFilters([new Filter({
+      state.registerFilter(new FilterExpression([[new Filter({
         category: 'moniker',
         subCategory: undefined,
         operator: 'contains',
-        value: 'core/bar'
-      })], 'moniker:core/bar');
+        values: ['core/bar'],
+        not: false,
+      })]]), 'moniker:core/bar');
 
       view.addLog(logDataForTest('core/foo'));
 
