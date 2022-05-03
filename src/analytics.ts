@@ -14,7 +14,7 @@ const DEBUG = true;
 
 type Category = 'ffx-invocation';
 
-interface Event {
+export interface Event {
   category: Category;
   action: string;
   label?: string;
@@ -37,7 +37,7 @@ class EventData {
   }
 }
 
-interface Timing {
+export interface Timing {
   category: Category;
   variable: string;
   time: number;
@@ -90,7 +90,7 @@ class TimingData {
   }
 }
 
-interface Exception {
+export interface Exception {
   description?: string;
   isFatal?: boolean;
 }
@@ -109,7 +109,7 @@ class ExceptionData {
   }
 }
 
-interface GeneralParameters {
+export interface GeneralParameters {
   applicationName?: string;
   applicationVersion?: string;
   customMetrics?: { [key: number]: number };
@@ -170,10 +170,7 @@ export class Analytics {
   setExtensionInfo(context: vscode.ExtensionContext): void {
     const packageJson = context.extension.packageJSON;
     this.updateSharedParameters(
-      {
-        'applicationName': packageJson.name,
-        'applicationVersion': packageJson.version
-      });
+      { 'applicationName': packageJson.name, 'applicationVersion': packageJson.version });
   }
 
   addEvent(event: Event, other?: GeneralParameters): Promise<void> {
@@ -195,10 +192,7 @@ export class Analytics {
   // https://github.com/Dart-Code/Dart-Code/blob/c85490fdc8/src/extension/analytics.ts
   private async send(customData: { [key: string]: string | number }): Promise<void> {
     // TODO(fxbug.dev/98659): Read enable/disable status from shared config
-    if (
-      this.disableAnalyticsForSession
-      || !vscode.env.isTelemetryEnabled
-    ) {
+    if (this.disableAnalyticsForSession || !vscode.env.isTelemetryEnabled) {
       return;
     }
 
@@ -274,3 +268,13 @@ export class Analytics {
     this.disableAnalyticsForSession = true;
   }
 }
+
+
+// exporting classes with PascalCase for testing
+/* eslint-disable @typescript-eslint/naming-convention */
+export const TEST_ONLY = {
+  EventData,
+  TimingData,
+  ExceptionData,
+  GeneralParametersData
+};
