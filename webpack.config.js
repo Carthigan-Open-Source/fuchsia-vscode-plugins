@@ -1,8 +1,12 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
 'use strict';
 
 const path = require('path');
 // eslint-disable-next-line @typescript-eslint/naming-convention
-const MiniCssExtractPlugin = require("mini-css-extract-plugin");
+const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 
 const extensionConfig = {
@@ -26,7 +30,7 @@ const extensionConfig = {
   externals: {
     // the vscode-module is created on-the-fly and must be excluded. Add other modules that cannot
     // be webpack'ed, 📖 -> https://webpack.js.org/configuration/externals/
-    vscode: "commonjs vscode"
+    vscode: 'commonjs vscode'
   },
   // support reading TypeScript and JavaScript files, 📖 -> https://github.com/TypeStrong/ts-loader
   resolve: {
