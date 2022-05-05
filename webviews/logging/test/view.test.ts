@@ -24,21 +24,25 @@ describe('LoggingView', () => {
 
   beforeEach(() => {
     global.document = new JSDOM('<html><body></body></html>').window.document;
-    Object.defineProperty(global.window, 'scrollTo', {
-      value: (x: number, y: number) => { },
-      writable: true
-    });
     root = document.createElement('div');
     document.body.appendChild(root);
     state = new State(new FakeWebviewAPi());
   });
 
   describe('#constructor', () => {
-    it('crates view with a log list and a control', () => {
+    it('crates view with a log list and a log action container', () => {
       new LoggingView(state, root);
       root.children.length.should.equal(2);
-      root.children[0].id.should.equal('log-control');
+      root.children[0].id.should.equal('log-action-container');
       root.children[1].id.should.equal('log-list');
+    });
+
+    it('crates log action container with a log control and log view actions', () => {
+      new LoggingView(state, root);
+      const container = root.children[0];
+      container.children.length.should.equal(2);
+      container.children[0].id.should.equal('log-control');
+      container.children[1].id.should.equal('log-view-actions');
     });
   });
 });

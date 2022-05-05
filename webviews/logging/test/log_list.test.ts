@@ -7,8 +7,8 @@ import 'jsdom-global/register';
 
 import { describe, it, before, beforeEach } from 'mocha';
 import { State } from '../src/state';
-import { FakeWebviewAPi, ffxEventForTest, logDataForTest, malformedLogForTest } from './util';
-import { JSDOM } from 'jsdom';
+import { FakeWebviewAPi, ffxEventForTest, initDom, logDataForTest, malformedLogForTest }
+  from './util';
 import * as chaiDom from 'chai-dom';
 import * as chai from 'chai';
 import { LogList } from '../components/log_list';
@@ -24,11 +24,7 @@ describe('LogList', () => {
   let state: State;
 
   beforeEach(() => {
-    global.document = new JSDOM('<html><body></body></html>').window.document;
-    Object.defineProperty(global.window, 'scrollTo', {
-      value: (x: number, y: number) => { },
-      writable: true
-    });
+    initDom();
     root = document.createElement('div');
     document.body.appendChild(root);
     state = new State(new FakeWebviewAPi());
