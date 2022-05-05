@@ -10,7 +10,7 @@ body {
   background-color: transparent;
 }
 
-#logs-list {
+#log-list {
   height: 100%;
   margin-top: var(--log-control-height);
   overflow: scroll;

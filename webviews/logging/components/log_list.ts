@@ -46,7 +46,7 @@ export class LogList {
   public addLog(log: FfxLogData) {
     if (log.data.TargetLog !== undefined) {
       this.addLogElement(
-        attributes(log.data.TargetLog),
+        createAttributes(log.data.TargetLog),
         formatLogText(log.data.TargetLog, undefined),
       );
       this.hasPreviousLog = true;
@@ -61,7 +61,7 @@ export class LogList {
       const logData = log.data.SymbolizedTargetLog[0];
       const symbolized = log.data.SymbolizedTargetLog[1];
       this.addLogElement(
-        attributes(logData),
+        createAttributes(logData),
         formatLogText(logData, symbolized),
       );
     }
@@ -95,16 +95,11 @@ export class LogList {
   }
 
   private appendLogElement(log: string, attributes: Record<string, string>) {
-    const p = document.createElement('p');
-    p.classList.add('log-entry');
-    p.innerText = log;
-    for (const attributeName in attributes) {
-      p.setAttribute(`data-${attributeName}`, attributes[attributeName]);
+    const element = createLogItem(log, attributes);
+    if (!this.filtersAllow(element)) {
+      element.setAttribute('hidden', '');
     }
-    if (!this.filtersAllow(p)) {
-      p.setAttribute('hidden', '');
-    }
-    this.logList.appendChild(p);
+    this.logList.appendChild(element);
   }
 
   private popLogElement() {
@@ -116,10 +111,46 @@ export class LogList {
   }
 }
 
-function attributes(data: LogData): Record<string, string> {
-  // TODO(fxbug.dev/93310): pass all attributes.
-  return {
+const COMPONENT_URL_REGEX = /fuchsia-(pkg|boot):\/\/[^\/]*\/([^\\]*).*#meta\/(.+\.cmx?)/;
+
+function createAttributes(data: LogData): Record<string, any> {
+  let attrs : Record<string, any> = {
     moniker: data.moniker,
     severity: data.metadata.severity.toLowerCase(),
   };
+  if (data.metadata.tags) {
+    attrs['tags'] = `${data.metadata.tags.length}`;
+    for (let i = 0; i < data.metadata.tags.length; i++) {
+      attrs[`tag-${i}`] = data.metadata.tags[i];
+    }
+  }
+  const urlResult = COMPONENT_URL_REGEX.exec(data.metadata.component_url);
+  if (urlResult) {
+    if (urlResult[2]) {
+      attrs['package-name'] =  urlResult[2];
+    }
+    if (urlResult[3]) {
+      attrs['manifest'] =  urlResult[3];
+    }
+  }
+  if (data.payload.root.message) {
+    attrs['message'] = data.payload.root.message.value;
+  }
+  if (data.payload.root.printf) {
+    attrs['message'] = `${data.payload.root.printf} [${data.payload.root.printf.args.join(', ')}]`;
+  }
+  for (const [key, value] of Object.entries(data.payload.root.keys ?? {})) {
+    attrs[`custom-${key}`] = value;
+  }
+  return attrs;
+}
+
+export function createLogItem(log: string, attributes: Record<string, any>): HTMLElement {
+  const p = document.createElement('p');
+  p.classList.add('log-entry');
+  p.innerText = log;
+  for (const attributeName in attributes) {
+    p.setAttribute(`data-${attributeName}`, attributes[attributeName]);
+  }
+  return p;
 }

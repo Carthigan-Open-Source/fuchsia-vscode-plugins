@@ -34,6 +34,16 @@ const severityMap: Record<string, number> = {
   fatal: 5,
 };
 
+// Categories which the `any` filter will apply to.
+const anyCategories: Category[] = [
+  'moniker',
+  'tag',
+  'package-name',
+  'manifest',
+  'message',
+];
+
+// TODO(fxbug.dev/99579): support more nesting and complete logical expressions.
 export class FilterExpression {
   readonly groups: Filter[][];
   constructor(groups: Filter[][]) {
@@ -72,7 +82,6 @@ export class Filter {
   readonly operator: Operator;
 
   // The values that the operator will be applied to.
-  // TODO(fxbug.dev/99240): support more values.
   readonly values: boolean[] | number[] | string[];
 
   // Whether the result of this filter should be negated or not.
@@ -90,31 +99,175 @@ export class Filter {
     this.operator = args.operator;
     this.values = args.values;
     this.not = args.not;
-  }
 
-  public accepts(el: Element): boolean {
-    // TODO(fxbug.dev/93310): complete filter application.
-    const data = el.getAttribute(`data-${this.category}`);
-    switch (this.operator) {
-      case 'contains':
-        if (this.category === 'severity') {
-          if (data) {
-            return this.acceptsSeverity(data);
-          }
-          return false;
-        } else {
-          return this.values.some((value) => data?.includes(value as string) ?? false);
-        }
-      default:
-        return true;
+    // Contains operator works without case sensitivity.
+    if (this.operator === 'contains' && typeof this.values[0] === 'string') {
+      // @ts-ignore: this.values must be of the same type and the check above validates that,
+      // so toLowerCase exists.
+      this.values = this.values.map((value) => value.toLowerCase());
     }
   }
 
-  private acceptsSeverity(query: string): boolean {
+  public accepts(el: Element): boolean {
+    if (this.values.length === 0) {
+      return true;
+    }
+    let result = this.partialEval(el);
+    if (this.not) {
+      return !result;
+    }
+    return result;
+  }
+
+  private partialEval(el: Element): boolean {
+    switch (this.category) {
+      case 'any':
+        return this.evalAny(el);
+      case 'custom':
+        return this.evalCustom(el);
+      case 'severity':
+        return this.evalSeverity(el);
+      case 'tag':
+        return this.evalTag(el);
+      case 'manifest':
+      case 'message':
+      case 'moniker':
+      case 'package-name':
+        return this.evalGeneral(el);
+    }
+  }
+
+  private evalSeverity(el: Element): boolean {
+    const query = el.getAttribute('data-severity');
+    if (!query) {
+      return false;
+    }
     return this.values.length === 0
-        || this.values.some((value) => severityMap[value as string] <= severityMap[query]);
+        || this.values.some((value) => {
+          switch(this.operator) {
+            // Contains on severity works as "minimum severity" so the same as ">=".
+            case 'contains':
+            case 'greaterEq':
+              return severityMap[query] >= severityMap[value as string];
+            case 'lessEq':
+              return severityMap[query] <= severityMap[value as string];
+            case 'less':
+              return severityMap[query] < severityMap[value as string];
+            case 'greater':
+              return severityMap[query] > severityMap[value as string];
+            case 'equal':
+              return severityMap[query] === severityMap[value as string];
+          }
+        });
+  }
+
+  private evalAny(el: Element): boolean {
+    return anyCategories.some((category) => {
+      if (category === 'tag') {
+        return this.evalTag(el);
+      } else {
+        return this.evalGeneralHelper(category, el);
+      }
+    }) || el.getAttributeNames().some((attributeName) => {
+      return attributeName.startsWith('data-custom-') && this.evalCustomHelper(attributeName, el);
+    });
+  }
+
+  private evalTag(el: Element): boolean {
+    const totalTagsStr = el.getAttribute('data-tags');
+    if (!totalTagsStr) {
+      return false;
+    }
+    const totalTags = parseInt(totalTagsStr);
+    for (let i = 0; i < totalTags; i++) {
+      const tag = el.getAttribute(`data-tag-${i}`);
+      if (this.values.some((value) => evalStringOp(tag!, this.operator, value as string))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private evalCustom(el: Element): boolean {
+    if (this.subCategory === undefined) {
+      return false;
+    }
+    return this.evalCustomHelper(`data-custom-${this.subCategory}`, el);
+  }
+
+  private evalCustomHelper(attributeName: string, el: Element) {
+    const query = el.getAttribute(attributeName);
+    if (!query) {
+      return false;
+    }
+    if (typeof this.values[0] === 'string') {
+      return this.values.some(
+        (value) => evalStringOp(query, this.operator, value as string));
+    } else if (typeof this.values[0] === 'boolean') {
+      return this.values.some(
+        (value) => evalBoolOp(query === 'true', this.operator, value as boolean));
+    } else  if (typeof this.values[0] === 'number'){
+      return this.values.some(
+        (value) => evalNumberOp(parseInt(query), this.operator, value as number));
+    } else {
+      console.log(`Unrecognized type for a value: ${typeof this.values[0]}`);
+      return false;
+    }
+  }
+
+  private evalGeneral(el: Element): boolean {
+    return this.evalGeneralHelper(this.category, el);
+  }
+
+  private evalGeneralHelper(category: Category, el: Element): boolean {
+    const query = el.getAttribute(`data-${category}`);
+    if (!query) {
+      return false;
+    }
+    // @ts-ignore: the parser already checked that `value` is of type string.
+    return this.values.some((value) => evalStringOp(query!, this.operator, value));
   }
 };
+
+function evalStringOp(lhs: string, op: Operator, rhs: string): boolean {
+  switch (op) {
+    case 'contains':
+      return lhs.toLowerCase().includes(rhs);
+    case 'equal':
+      return lhs === rhs;
+    default:
+      return false;
+  }
+}
+
+function evalBoolOp(lhs: boolean, op: Operator, rhs: boolean): boolean {
+  switch (op) {
+    case 'contains':
+    case 'equal':
+      return lhs === rhs;
+    default:
+      return false;
+  }
+}
+
+function evalNumberOp(lhs: number, op: Operator, rhs: number): boolean {
+  switch (op) {
+    case 'contains':
+    case 'equal':
+      // This allows to perform comparisons such as "3" == 3 allowing to remove the need of doing
+      // parseInt.
+      // eslint-disable-next-line eqeqeq
+      return lhs == rhs;
+    case 'greater':
+      return lhs > rhs;
+    case 'greaterEq':
+      return lhs >= rhs;
+    case 'less':
+      return lhs < rhs;
+    case 'lessEq':
+      return lhs <= rhs;
+  }
+}
 
 
 // NOTE: this must match the response returned by the PEG.js parser.

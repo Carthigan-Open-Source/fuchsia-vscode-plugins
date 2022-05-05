@@ -1,0 +1,288 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+import { before, describe, it } from 'mocha';
+import { createLogItem } from '../components/log_list';
+import { Filter, FilterExpression, parseFilter } from '../src/filter';
+
+describe('filtering', () => {
+  let testElements: HTMLElement[] = [];
+  before(() => {
+    testElements = [
+      createLogItem('foo', {
+        'message': 'hello vscode',
+        'tags': 2,
+        'tag-0': 'fofo',
+        'tag-1': 'bar',
+        'package-name': 'hello',
+        'manifest': 'logs.cm',
+        'moniker': 'core/hello-world',
+        'severity': 'info',
+        'custom-string': 'oh no',
+      }),
+      createLogItem('bar', {
+        'message': 'goodbye vscode',
+        'tags': 1,
+        'tag-0': 'foo',
+        'package-name': 'bye',
+        'manifest': 'logging.cm',
+        'moniker': 'core/bye-world',
+        'severity': 'error',
+        'custom-num': 5,
+        'custom-bool': false,
+        'custom-string': 'hey hey',
+      }),
+      createLogItem('baz', {
+        'message': 'hello goodbye vscode',
+        'tags': 1,
+        'tag-0': 'baz',
+        'package-name': 'hello',
+        'manifest': 'logs.cm',
+        'moniker': 'bootstrap/hello-world',
+        'severity': 'warn',
+        'custom-num': 10,
+        'custom-bool': true,
+        'custom-string': 'hey there',
+      }),
+    ];
+  });
+
+  describe('FilterExpression', () => {
+    describe('accepts', () => {
+      it('returns true when no filters are set', () => {
+        const expr = new FilterExpression([]);
+        expr.accepts(testElements[0]).should.be.true;
+        expr.accepts(testElements[1]).should.be.true;
+      });
+
+      it('ANDs the given filters', () => {
+        const expr = parseFilter('moniker:hello-world severity:warn');
+        expr.accepts(testElements[0]).should.be.false;
+        expr.accepts(testElements[1]).should.be.false;
+        expr.accepts(testElements[2]).should.be.true;
+      });
+
+      it('ORs multiple categories', () => {
+        const filter = parseFilter('(moniker:bootstrap | message="hello vscode")');
+        filter.accepts(testElements[0]).should.be.true;
+        filter.accepts(testElements[1]).should.be.false;
+        filter.accepts(testElements[2]).should.be.true;
+      });
+
+      it('applies not', () => {
+        const filter = parseFilter('!moniker:bootstrap');
+        filter.accepts(testElements[0]).should.be.true;
+        filter.accepts(testElements[1]).should.be.true;
+        filter.accepts(testElements[2]).should.be.false;
+      });
+    });
+  });
+
+  describe('Filter', () => {
+    function singleFilter(expr: string): Filter {
+      return parseFilter(expr).groups[0][0];
+    }
+
+    describe('accepts', () => {
+      describe('ORs the potential values of filters', () => {
+        it('supports ORing multiple values for single category', () => {
+          const filter = singleFilter('severity=warn|error');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.true;
+        });
+      });
+
+      describe('severity', () => {
+        it('handles minimum severity', () => {
+          let filter = singleFilter('severity:error');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.false;
+
+          filter = singleFilter('severity>=warn');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.true;
+
+          filter = singleFilter('severity>warn');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.false;
+        });
+
+        it('handles exact severity', () => {
+          let filter = singleFilter('severity=warn');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.true;
+        });
+
+        it('handles maximum severity', () => {
+          let filter = singleFilter('severity<warn');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.false;
+
+          filter = singleFilter('severity<=warn');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.true;
+        });
+      });
+
+      describe('moniker', () => {
+        it('handles contains', ()=> {
+          let filter = singleFilter('moniker:hello');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.true;
+        });
+
+        it('handles equals', () => {
+          let filter = singleFilter('moniker=core/bye-world');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.false;
+        });
+      });
+
+      describe('tag', () => {
+        it('handles contains', ()=> {
+          let filter = singleFilter('tag:fo');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.false;
+        });
+
+        it('handles equals', () => {
+          let filter = singleFilter('tag=foo');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.false;
+        });
+      });
+
+      describe('package-name', () => {
+        it('handles contains', ()=> {
+          let filter = singleFilter('package-name:lo');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.true;
+        });
+
+        it('handles equals', () => {
+          let filter = singleFilter('package-name=bye');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.false;
+        });
+      });
+
+      describe('manifest', () => {
+        it('handles contains', ()=> {
+          let filter = singleFilter('manifest:log');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.true;
+        });
+
+        it('handles equals', () => {
+          let filter = singleFilter('manifest=logs.cm');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.true;
+        });
+      });
+
+      describe('message', () => {
+        it('handles contains', ()=> {
+          let filter = singleFilter('message:goodbye');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.true;
+        });
+
+        it('handles equals', () => {
+          let filter = singleFilter('message="goodbye vscode"');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.false;
+        });
+      });
+
+      describe('custom', () => {
+        it('supports string ops on string fields', ()=> {
+          let filter = singleFilter('string:hey');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.true;
+
+          filter = singleFilter('string="hey hey"');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.false;
+        });
+
+        it('supports numeric ops on number fields', () => {
+          let filter = singleFilter('num>3');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.true;
+
+          filter = singleFilter('num>=10');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.true;
+
+          filter = singleFilter('num=5');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.false;
+
+          filter = singleFilter('num:10');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.true;
+
+          filter = singleFilter('num<10');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.false;
+
+          filter = singleFilter('num<=10');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.true;
+        });
+
+        it('supports equals and contains (as equals) on boolean fields', () => {
+          let filter = singleFilter('bool=true');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.true;
+
+          filter = singleFilter('bool:false');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.false;
+        });
+      });
+
+      describe('any', () => {
+        it('supports string ops on any field', () => {
+          let filter = singleFilter('any=hello');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.true;
+
+          filter = singleFilter('any:hey');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.true;
+        });
+      });
+    });
+  });
+});
