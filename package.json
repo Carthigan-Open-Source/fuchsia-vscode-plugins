@@ -227,6 +227,7 @@
       ]
     }
   },
+  "icon": "resources/fuchsia_icon_256x256.png",
   "scripts": {
     "clean": "rm -rf dist && rm -rf out && rm -f $INIT_CWD/webviews/logging/parsing/filters_parser.gen.js",
     "compile:test": "npm run codegen:parser && npx tsc -p tsconfig.test.json",
