@@ -254,6 +254,7 @@
     "chai-dom": "^1.11.0",
     "css-loader": "^6.6.0",
     "eslint": "^8.6.0",
+    "eslint-plugin-jsdoc": "^39.2.9",
     "glob": "^7.2.0",
     "jsdom": "^19.0.0",
     "jsdom-global": "^3.0.2",
