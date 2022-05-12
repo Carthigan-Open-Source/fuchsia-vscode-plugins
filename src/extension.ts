@@ -8,6 +8,7 @@ import * as vscode from 'vscode';
 
 import { LoggingViewProvider } from './logging/view_provider';
 import { ToolFinder } from './tool_finder';
+import { Ffx } from './ffx';
 import { TargetStatusBarItem } from './target_status_bar_item';
 import { FuchsiaDevice } from './ffx';
 import { zxdbConsole, startZxdbConsole } from './zxdb/zxdb';
@@ -19,26 +20,39 @@ import {
   ZxdbDebugAdapterTrackerFactory
 } from './zxdb/zxdb';
 
-// this method is called when your extension is activated
-// your extension is activated the very first time the command is executed
-export function activate(context: vscode.ExtensionContext) {
+/**
+ * contains common bits needed by the various setup functions below
+ */
+class Setup {
+  /**
+   * the main plugin output channel
+   */
+  log: vscode.OutputChannel;
 
-  let log = vscode.window.createOutputChannel('Fuchsia SDK');
-  log.show();
+  /**
+   * a handle to interact with ffx
+   */
+  ffx: Ffx;
 
-  let toolFinder = new ToolFinder(log);
-  let ffx = toolFinder.getFfx();
+  constructor(ctx: vscode.ExtensionContext) {
+    this.log = vscode.window.createOutputChannel('Fuchsia SDK');
+    this.log.show(true /* preserve existing focus */);
 
-  const loggingProvider = new LoggingViewProvider(context.extensionUri, ffx);
-  context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider(LoggingViewProvider.viewType, loggingProvider));
-  context.subscriptions.push(
-    vscode.commands.registerCommand('vscode-fuchsia.view_logs', (device?: FuchsiaDevice) => {
-      loggingProvider.resetAndShowView(device);
-    })
-  );
+    const toolFinder = new ToolFinder(this.log);
+    this.ffx = toolFinder.getFfx();
+  }
+}
 
-  context.subscriptions.push(
+/**
+ * called automatically by vscode when activating the plugin
+ * (see package.json for activation points)
+ */
+export function activate(ctx: vscode.ExtensionContext) {
+  let setup = new Setup(ctx);
+
+  // TODO(fxbug.dev/98651): we're currently doing this every program
+  // start -- we should find a better activation point
+  ctx.subscriptions.push(
     vscode.commands.registerCommand('vscode-fuchsia.send_feedback', () => {
       // The code you place here will be executed every time your command is executed
       vscode.env.openExternal(vscode.Uri.parse(
@@ -46,37 +60,70 @@ export function activate(context: vscode.ExtensionContext) {
     }),
   );
 
-  context.subscriptions.push(
+  setUpLoggingView(ctx, setup);
+  setUpTargetInteraction(ctx, setup);
+  setUpZxdb(ctx, setup);
+}
+
+/**
+ * called automatically by vscode when deactivating the plugin
+ */
+export function deactivate() { }
+
+/**
+ * initialize the logging view & related commands
+ */
+function setUpLoggingView(ctx: vscode.ExtensionContext, setup: Setup) {
+  // initialize the view
+  const loggingProvider = new LoggingViewProvider(ctx.extensionUri, setup.ffx);
+  ctx.subscriptions.push(
+    vscode.window.registerWebviewViewProvider(LoggingViewProvider.viewType, loggingProvider));
+
+  // set up command-palette commands
+  ctx.subscriptions.push(
+    vscode.commands.registerCommand('vscode-fuchsia.view_logs', (device?: FuchsiaDevice) => {
+      loggingProvider.resetAndShowView(device);
+    })
+  );
+}
+
+/**
+ * initialize the target interaction commands (reboot, set target, etc)
+ * and status bar item.
+ */
+function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
+  // set up commands...
+  ctx.subscriptions.push(
     vscode.commands.registerCommand('vscode-fuchsia.target_reboot',
       async (device?: FuchsiaDevice) => {
         try {
-          let output = await ffx.rebootTarget(device);
-          log.appendLine(output);
+          let output = await setup.ffx.rebootTarget(device);
+          setup.log.appendLine(output);
         } catch (err: any) {
           vscode.window.showErrorMessage(err);
         }
       })
   );
 
-  context.subscriptions.push(
+  ctx.subscriptions.push(
     vscode.commands.registerCommand('vscode-fuchsia.target_show',
       async (device?: FuchsiaDevice) => {
         try {
-          let output = await ffx.showTarget(device);
-          log.appendLine(output);
+          let output = await setup.ffx.showTarget(device);
+          setup.log.appendLine(output);
         } catch (err: any) {
           vscode.window.showErrorMessage(err);
         }
       }));
 
-  context.subscriptions.push(
+  ctx.subscriptions.push(
     vscode.commands.registerCommand('vscode-fuchsia.target_snapshot',
       (device?: FuchsiaDevice) => {
         vscode.window.showWarningMessage('snapshot not implemented...yet');
       })
   );
 
-  context.subscriptions.push(
+  ctx.subscriptions.push(
     vscode.commands.registerCommand('vscode-fuchsia.target_set_default',
       async (device?: FuchsiaDevice) => {
         if (!device) {
@@ -85,19 +132,26 @@ export function activate(context: vscode.ExtensionContext) {
         }
 
         try {
-          let output = await ffx.defaultTarget(device);
-          log.appendLine(output);
+          let output = await setup.ffx.defaultTarget(device);
+          setup.log.appendLine(output);
         } catch (err: any) {
           vscode.window.showErrorMessage(err);
         }
       })
   );
 
-  new TargetStatusBarItem(context.subscriptions, ffx);
+  // ...and the status bar item
+  new TargetStatusBarItem(ctx.subscriptions, setup.ffx);
+}
 
-  // zxdb commands
-  startZxdbConsole(ffx);
-  context.subscriptions.push(
+/**
+ * register the zxdb DAP implementation and related commands
+ */
+function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
+  // TODO(fxbug.dev/100579): we should normalize this logging infrastructure so
+  // we don't have multiple logging setups
+  startZxdbConsole(setup.ffx);
+  ctx.subscriptions.push(
     vscode.commands.registerCommand('extension.zxdb.TestCommand', () => {
       zxdblog.info('Starting zxdb.command test', true);
       zxdbConsole.createZxdbTerminal();
@@ -112,7 +166,7 @@ export function activate(context: vscode.ExtensionContext) {
           });
     }));
 
-  context.subscriptions.push(vscode.commands.registerCommand(
+  ctx.subscriptions.push(vscode.commands.registerCommand(
     'extension.zxdb.pickProcess', (config) => {
       let promptText: string = '';
       if (config.request === 'launch') {
@@ -123,8 +177,8 @@ export function activate(context: vscode.ExtensionContext) {
         promptText = 'Attach(zxdb): Enter name of the process to debug.' +
           ' The process should already be running or should be started separately.';
       }
-      // In future, add code to run ps and give a list of process to pick
-      // from.
+      // TODO(fxbug.dev/100581): add code to run ps and give a list of process
+      // to pick from.
       return vscode.window.showInputBox({
         placeHolder: '(e.g. hello-world-test)',
         value: '',
@@ -132,7 +186,7 @@ export function activate(context: vscode.ExtensionContext) {
       });
     }));
 
-  context.subscriptions.push(vscode.commands.registerCommand(
+  ctx.subscriptions.push(vscode.commands.registerCommand(
     'extension.zxdb.enterLaunchCommand', (config) => {
       return vscode.window.showInputBox({
         placeHolder: '(e.g. fx test hello-world-test)',
@@ -149,17 +203,15 @@ export function activate(context: vscode.ExtensionContext) {
 
   // register a configuration provider for 'zxdb' debug type
   const provider = new ZxdbConfigurationProvider();
-  context.subscriptions.push(
+  ctx.subscriptions.push(
     vscode.debug.registerDebugConfigurationProvider('zxdb', provider));
 
   let factory = new ZxdbDebugAdapterFactory();
-  context.subscriptions.push(vscode.Disposable.from(
+  ctx.subscriptions.push(vscode.Disposable.from(
     vscode.debug.registerDebugAdapterDescriptorFactory('zxdb', factory)));
 
   let logger = new ZxdbDebugAdapterTrackerFactory();
-  context.subscriptions.push(vscode.Disposable.from(
+  ctx.subscriptions.push(vscode.Disposable.from(
     vscode.debug.registerDebugAdapterTrackerFactory('zxdb', logger)));
-}
 
-// this method is called when your extension is deactivated
-export function deactivate() { }
+}
