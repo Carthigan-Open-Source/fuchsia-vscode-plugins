@@ -6,6 +6,12 @@ import { describe, it } from 'mocha';
 import { LogData, LogPayload } from '../src/log_data';
 import { formatFfxEvent, formatLogText } from '../src/format_log_text';
 
+/**
+ * Creates a fake log data to be used in tests.
+ *
+ * @param payload payload to use for the fake log data.
+ * @returns a log data to use for testing.
+ */
 function logDataForTest(payload: LogPayload): LogData {
   return {
     moniker: 'core/foo',

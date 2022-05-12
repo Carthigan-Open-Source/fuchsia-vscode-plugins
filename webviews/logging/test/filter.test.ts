@@ -80,6 +80,12 @@ describe('filtering', () => {
   });
 
   describe('Filter', () => {
+    /**
+     * Utility that parses a filter string and returns the first filter parsed.
+     *
+     * @param expr a string with a filter
+     * @returns the `Filter` parsed.
+     */
     function singleFilter(expr: string): Filter {
       return parseFilter(expr).groups[0][0];
     }

@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 import { WebviewApi } from 'vscode-webview';
-import { FfxEventData, FfxLogData, LogData } from '../src/log_data';
+import { FfxEventData, FfxLogData } from '../src/log_data';
 import { PersistedState } from '../src/state';
 import { JSDOM } from 'jsdom';
 
@@ -24,6 +24,9 @@ export class FakeWebviewAPi implements WebviewApi<PersistedState> {
   }
 }
 
+/**
+ * Initializes the DOM using JSDom for tests that need to interact with the dom.
+ */
 export function initDom(): void {
   let jsdom = new JSDOM('<html><body></body></html>');
   global.document = jsdom.window.document;
@@ -33,33 +36,12 @@ export function initDom(): void {
   });
 }
 
-export function sampleLogData(moniker: string): LogData {
-  return {
-    moniker,
-    metadata: {
-      errors: [],
-      // eslint-disable-next-line @typescript-eslint/naming-convention
-      component_url: '',
-      timestamp: 123,
-      severity: 'Info',
-      tags: [],
-      pid: undefined,
-      tid: undefined,
-      file: undefined,
-      line: undefined,
-    },
-    payload: {
-      root: {
-        message: {
-          value: 'msg'
-        },
-        keys: undefined,
-        printf: undefined
-      },
-    },
-  };
-}
-
+/**
+ * Returns a fake log data for the given component for use in tests.
+ *
+ * @param moniker the moniker for the log data.
+ * @returns the log data struct.
+ */
 export function logDataForTest(moniker: string): FfxLogData {
   return {
     data: {
@@ -94,6 +76,12 @@ export function logDataForTest(moniker: string): FfxLogData {
   };
 }
 
+/**
+ * Allows to create a fake ffx event log for use in tests.
+ *
+ * @param event the ffx event that the log data will be about.
+ * @returns a fake log data
+ */
 export function ffxEventForTest(event: FfxEventData): FfxLogData {
   return {
     data: {
@@ -105,6 +93,11 @@ export function ffxEventForTest(event: FfxEventData): FfxLogData {
   };
 }
 
+/**
+ * Allows to create a fake malformed log that ffx could return for use in tests.
+ * @param log the fake malformed log.
+ * @returns the log data for the malformed log.
+ */
 export function malformedLogForTest(log: string): FfxLogData {
   return {
     data: {

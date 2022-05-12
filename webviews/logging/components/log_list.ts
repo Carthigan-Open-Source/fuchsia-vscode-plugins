@@ -76,7 +76,9 @@ export class LogList {
   }
 
   /**
-   * @return the log list
+   * Initializes the element that contains the list of logs.
+   *
+   * @return the log list element.
    */
   private initLogList(): Element {
     let logList = document.createElement('div');
@@ -111,8 +113,14 @@ export class LogList {
   }
 }
 
-const COMPONENT_URL_REGEX = /fuchsia-(pkg|boot):\/\/[^\/]*\/([^\\]*).*#meta\/(.+\.cmx?)/;
+const COMPONENT_URL_REGEX =
+    /fuchsia-(pkg|boot):\/\/[^\/]*\/(?<package>[^\\]*).*#meta\/(?<manifest>.+\.cmx?)/;
 
+/**
+ * Creates a map with the attributes to be placed in `data-*` for each log element.
+ * @param data the log data associated with the log element
+ * @returns a map of attribute key name to its value.
+ */
 function createAttributes(data: LogData): Record<string, any> {
   let attrs : Record<string, any> = {
     moniker: data.moniker,
@@ -126,11 +134,11 @@ function createAttributes(data: LogData): Record<string, any> {
   }
   const urlResult = COMPONENT_URL_REGEX.exec(data.metadata.component_url);
   if (urlResult) {
-    if (urlResult[2]) {
-      attrs['package-name'] =  urlResult[2];
+    if (urlResult.groups?.package) {
+      attrs['package-name'] =  urlResult.groups.package;
     }
-    if (urlResult[3]) {
-      attrs['manifest'] =  urlResult[3];
+    if (urlResult.groups?.manifest) {
+      attrs['manifest'] =  urlResult.groups.manifest;
     }
   }
   if (data.payload.root.message) {
@@ -145,6 +153,13 @@ function createAttributes(data: LogData): Record<string, any> {
   return attrs;
 }
 
+/**
+ * Creates a log element containing the log and useful metadata in `data-*` attributes.
+ *
+ * @param log the text formatted log.
+ * @param attributes the map of attribute name to value.
+ * @returns the log html element
+ */
 export function createLogItem(log: string, attributes: Record<string, any>): HTMLElement {
   const p = document.createElement('p');
   p.classList.add('log-entry');

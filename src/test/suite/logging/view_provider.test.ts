@@ -215,6 +215,14 @@ describe('Logging view provider tests', function () {
   });
 });
 
+/**
+ * Allows to fake the webview.
+ *
+ * @param sandbox the sinon sandbox backing up the test
+ * @param visible  whether the view should be visible or not
+ * @param onDidChangeVisibility event fired when the visibility of the view changes
+ * @returns  a fake webview
+ */
 function fakeWebviewView(
   sandbox: SinonSandbox, visible: boolean,
   onDidChangeVisibility: vscode.Event<any>,

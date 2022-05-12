@@ -55,7 +55,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     webviewView.webview.html = this._getHtmlForWebview(webviewView.webview);
 
     webviewView.webview.onDidReceiveMessage(data => {
-      // TODO: no messages expected yet coming out of the webview.
+      // No messages expected yet coming out of the webview.
     });
 
     this.view.onDidChangeVisibility(() => {

@@ -63,6 +63,7 @@ export class FilterExpression {
   }
 
   /**
+   * Whether the filter is empty, which means it's a no-op.
    *
    * @returns true if there's no filters to be applied.
    */
@@ -229,6 +230,14 @@ export class Filter {
   }
 };
 
+/**
+ * Executes a string logical operation on two values.
+ *
+ * @param lhs left hand side value of the operation.
+ * @param op  the operation to apply for both strings.
+ * @param rhs  right hand side value of the operation.
+ * @returns the result of the operation.
+ */
 function evalStringOp(lhs: string, op: Operator, rhs: string): boolean {
   switch (op) {
     case 'contains':
@@ -240,6 +249,14 @@ function evalStringOp(lhs: string, op: Operator, rhs: string): boolean {
   }
 }
 
+/**
+ * Executes a comparison operation on two booleans.
+ *
+ * @param lhs left hand side value of the operation.
+ * @param op the operation to apply for both booleans.
+ * @param rhs right hand side value of the operation.
+ * @returns the result of the operation.
+ */
 function evalBoolOp(lhs: boolean, op: Operator, rhs: boolean): boolean {
   switch (op) {
     case 'contains':
@@ -250,6 +267,14 @@ function evalBoolOp(lhs: boolean, op: Operator, rhs: boolean): boolean {
   }
 }
 
+/**
+ * Executes a comparison operation on two numbers.
+ *
+ * @param lhs left hand side value of the operation.
+ * @param op the operation to apply to both booleans.
+ * @param rhs right hand side of the operation.
+ * @returns the result of the operation.
+ */
 function evalNumberOp(lhs: number, op: Operator, rhs: number): boolean {
   switch (op) {
     case 'contains':
@@ -279,6 +304,13 @@ interface ParsedFilter {
   not: boolean,
 }
 
+/**
+ * Parses a string specifying a filter expression into a structured expression that
+ * can be evaluated.
+ *
+ * @param text input text to parse
+ * @returns the parsed filter
+ */
 export function parseFilter(text: string): FilterExpression {
   try {
     const groups = parser.parse(text) as ParsedFilter[][];

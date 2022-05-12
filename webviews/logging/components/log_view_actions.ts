@@ -12,6 +12,8 @@ export class LogViewActions {
   private clear: HTMLDivElement;
 
   /**
+   * Initializes the view containing buttons such as clear logs.
+   *
    * @param {LogList} logList The log list webview.
    */
   constructor(private logList: LogList) {
