@@ -34,7 +34,7 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.window.registerWebviewViewProvider(LoggingViewProvider.viewType, loggingProvider));
   context.subscriptions.push(
     vscode.commands.registerCommand('vscode-fuchsia.view_logs', (device?: FuchsiaDevice) => {
-      loggingProvider.focusView(device);
+      loggingProvider.resetAndShowView(device);
     })
   );
 

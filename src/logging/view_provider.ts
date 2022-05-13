@@ -68,7 +68,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     });
   }
 
-  public focusView(device: FuchsiaDevice | undefined) {
+  public resetAndShowView(device: FuchsiaDevice | undefined) {
     // If the device changed, update it.
     if (this.currentDevice !== device?.nodeName) {
       this.currentDevice = device?.nodeName;
