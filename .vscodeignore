@@ -11,8 +11,16 @@ webpack.config.js
 **/*.map
 **/*.ts
 *.vsix
+.*
+third_party/.*
 
 ci/
 .kokoro/
 prebuilt/
 .vscode-test/
+
+# NOTE: THIRD_PARTY_NOTICES.txt MUST NOT APPEAR HERE
+# IT MUST BE IN THE FINAL EXTENSION BUNDLE
+
+# NOTE: ALL LICENSE FILES MUST APPEAR IN THE FINAL BUILD
+# -- BE CAREFUL MODIFYING RULES AROUND node_modules OR third_party/

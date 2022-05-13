@@ -5,3 +5,5 @@ node_modules
 *.vsix
 .DS_Store
 webviews/logging/parsing/filters_parser.gen.js
+/vscode-fuchsia-*.vsix
+/vscode-fuchsia-*.zip
