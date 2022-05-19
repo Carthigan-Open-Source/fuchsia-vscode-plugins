@@ -1,19 +1,9 @@
 Fuchsia extension for VS Code
 ==============================
 
-Clone repository with required submodules:
-
-```
-git clone https://fuchsia.googlesource.com/vscode-plugins --recurse-submodules
-```
-Or run in cloned repository:
- ```
- git submodule update --init --recursive
- ```
-
 # What does it do?
 
-The Fuchsia VS Code extension integrates the commonly needed tasks for Fuchsia developmen
+The Fuchsia VS Code extension integrates the commonly needed tasks for Fuchsia development
 into VS Code.
 
 __This is a Work In Progress__ Currently supporting:

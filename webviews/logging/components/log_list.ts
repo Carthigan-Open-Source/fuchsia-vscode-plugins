@@ -16,7 +16,7 @@ export class LogList {
     this.logList = this.initLogList();
     this.state.addEventListener('filterChange', (e) => {
       const event = e as CustomEvent;
-      const filter: FilterExpression = event.detail.filter;
+      const filter : FilterExpression = event.detail.filter;
       if (filter.isEmpty()) {
         for (const element of this.logList.children) {
           element.removeAttribute('hidden');
@@ -52,7 +52,7 @@ export class LogList {
       this.hasPreviousLog = true;
     } else if (log.data.FfxEvent !== undefined) {
       this.addLogElement(
-        { moniker: constant.FFX_MONIKER },
+        {moniker: constant.FFX_MONIKER},
         formatFfxEvent(log.data.FfxEvent, log.timestamp, this.hasPreviousLog),
       );
     } else if (log.data.MalformedTargetLog !== undefined) {
@@ -93,7 +93,7 @@ export class LogList {
     }
     this.appendLogElement(logText, attributes);
     // TODO(fxbug.dev/93811): do not scroll if the user is viewing the logs.
-    this.logList.scrollTo(-1, this.logList.scrollHeight);
+    window.scrollTo(-1, document.body.scrollHeight);
   }
 
   private appendLogElement(log: string, attributes: Record<string, string>) {

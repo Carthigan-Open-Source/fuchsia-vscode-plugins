@@ -5,7 +5,6 @@
 import { WebviewApi } from 'vscode-webview';
 import { FfxEventData, FfxLogData } from '../src/log_data';
 import { PersistedState } from '../src/state';
-import { JSDOM } from 'jsdom';
 
 export class FakeWebviewAPi implements WebviewApi<PersistedState> {
   private state: PersistedState | undefined;
@@ -22,18 +21,6 @@ export class FakeWebviewAPi implements WebviewApi<PersistedState> {
   getState(): PersistedState | undefined {
     return this.state;
   }
-}
-
-/**
- * Initializes the DOM using JSDom for tests that need to interact with the dom.
- */
-export function initDom(): void {
-  let jsdom = new JSDOM('<html><body></body></html>');
-  global.document = jsdom.window.document;
-  Object.defineProperty(jsdom.window.Element.prototype, 'scrollTo', {
-    value: (x: number, y: number) => { },
-    writable: true
-  });
 }
 
 /**

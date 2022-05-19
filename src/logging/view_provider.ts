@@ -144,8 +144,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
           extension directory, and only allow scripts that have a specific nonce.
         -->
         <meta http-equiv="Content-Security-Policy" content="default-src 'none';
-          font-src ${webview.cspSource}; style-src ${webview.cspSource};
-          script-src 'nonce-${nonce}';">
+            style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link href="${styleResetUri}" rel="stylesheet">
         <link href="${styleVSCodeUri}" rel="stylesheet">

@@ -65,7 +65,7 @@ describe('LogControl', () => {
       const searchBox = el.querySelector('#search') as HTMLInputElement;
       const filterText = 'moniker:core/bar severity:info';
       searchBox.value = filterText;
-      searchBox.dispatchEvent(new KeyboardEvent('keypress', { 'key': 'Enter' }));
+      searchBox.dispatchEvent(new KeyboardEvent('keypress', {'key':'Enter'}));
       assert.deepStrictEqual(state.currentFilter, new FilterExpression([
         [
           new Filter({

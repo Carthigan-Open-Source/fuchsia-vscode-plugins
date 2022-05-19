@@ -3,28 +3,18 @@
 // found in the LICENSE file.
 
 import { LogControl } from './log_control';
-import { LogViewActions } from './log_view_actions';
 import { FfxLogData } from '../src/log_data';
 import { State } from '../src/state';
 import { LogList } from './log_list';
 
 export class LoggingView {
-  private logActionContainer: HTMLDivElement;
-  private logControl: LogControl;
-  private logViewActions: LogViewActions;
   private logList: LogList;
+  private logControl: LogControl;
 
   constructor(private state: State, private root: HTMLElement) {
-    this.logActionContainer = document.createElement('div');
-    this.logActionContainer.id = 'log-action-container';
-
     this.logControl = new LogControl(state);
     this.logList = new LogList(state);
-    this.logViewActions = new LogViewActions(this.logList);
-
-    this.root.appendChild(this.logActionContainer);
-    this.logActionContainer.appendChild(this.logControl.element);
-    this.logActionContainer.appendChild(this.logViewActions.element);
+    this.root.appendChild(this.logControl.element);
     this.root.appendChild(this.logList.element);
   }
 

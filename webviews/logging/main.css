@@ -1,54 +1,22 @@
 /* Copyright 2022 The Fuchsia Authors. All rights reserved.
  * Use of this source code is governed by a BSD-style license that can be
  * found in the LICENSE file. */
-
-
 :root {
-  --log-list-buffer: calc(100vh - 50px);
-  --log-action-height: 24px;
+  --log-control-padding: 5px;
+  --log-control-height: calc(var(--log-control-padding) + 5px);
 }
 
 body {
   background-color: transparent;
-  display: flex;
-  flex-direction: column;
-}
-
-@font-face {
-  font-family: 'Material Icons';
-  font-style: normal;
-  font-weight: 400;
-  src: local('Material Icons'),
-    local('MaterialIcons-Regular'),
-    url(../../third_party/material-design-icons/font/MaterialIcons-Regular.ttf) format('truetype');
-}
-
-.material-icons {
-  direction: ltr;
-  display: inline-block;
-  font-family: 'Material Icons';
-  font-size: 24px;
-  font-style: normal;
-  font-weight: normal;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  white-space: nowrap;
-  word-wrap: normal;
-  -webkit-font-smoothing: antialiased;
-}
-
-.material-icons.md-18 {
-  font-size: 18px;
 }
 
 #log-list {
   height: 100%;
   margin-top: var(--log-control-height);
-  max-height: var(--log-list-buffer);
   overflow: scroll;
   width: 100%;
 }
+
 
 .log-entry[data-severity="warn"] {
   color: var(--vscode-list-warningForeground);
@@ -58,37 +26,17 @@ body {
   color: var(--vscode-list-errorForeground);
 }
 
-#log-action-container {
+#log-control {
   background-color: var(--vscode-editor-background);
-  display: flex;
-  height: var(--log-action-container-height);
-  margin-block-end: 0;
   margin-block-start: 0;
+  margin-block-end: 0;
   padding-bottom: var(--input-margin-vertical);
+  position: fixed;
+  padding: var(--log-control-padding);
+  top: 0;
   width: 100%;
 }
 
-#log-control {
-  flex-grow: 5;
-}
-
 input#search {
-  height: var(--log-action-height);
   margin-bottom: var(--input-margin-vertical);
-}
-
-#clear {
-  background: none;
-  border: none;
-  color: var(--vscode-icon-foreground);
-  height: var(--log-action-height);
-  padding: var(--input-padding-vertical) var(--input-padding-horizontal);
-  padding-top: 4px;
-  text-align: center;
-}
-
-#clear:hover {
-  background: var(--vscode-toolbar-hoverBackground);
-  border-radius: 5px;
-  cursor: pointer;
 }
