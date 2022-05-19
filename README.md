@@ -1,6 +1,16 @@
 Fuchsia extension for VS Code
 ==============================
 
+Clone repository with required submodules:
+
+```
+git clone https://fuchsia.googlesource.com/vscode-plugins --recurse-submodules
+```
+Or run in cloned repository:
+ ```
+ git submodule update --init --recursive
+ ```
+
 # What does it do?
 
 The Fuchsia VS Code extension integrates the commonly needed tasks for Fuchsia developmen
@@ -73,13 +83,6 @@ In the meantime, Googlers building the extension, please copy it to
 
 Questions? Let us know: fuchsia-editor-team@
 
-# Building Notes
-
-* You can update the files included from
-  `google/material-design-icons` by editing
-  [third_party/.material-design-icons-config.json](third_party/.material-design-icons-config.json)
-  then running [.update-material.sh](.update-material.sh) [^4]
-
 
 # Related extensions
 
@@ -93,5 +96,3 @@ Questions? Let us know: fuchsia-editor-team@
 [^2]: `npx` runs commands from npm packages without having to globally install them
 
 [^3]: this cleans out any files that are not tracked by git, to ensure we have a clean build,      in case we missed anything in our `.vscodeignore`
-
-[^4]: Requires `jq` and `wget` (you probably already have them around, though)
