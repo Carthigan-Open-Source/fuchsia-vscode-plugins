@@ -4,7 +4,7 @@
 import * as vscode from 'vscode';
 import * as assert from 'assert';
 
-import { describe, it } from 'mocha';
+import { beforeEach, describe, it } from 'mocha';
 import { createSandbox } from 'sinon';
 import { Ffx, FfxEventType, FuchsiaDevice } from '../../ffx';
 import { ToolFinder } from '../../tool_finder';
@@ -312,6 +312,50 @@ describe('Ffx', function () {
       ffx.setFfxPath(TEST_FFX);
       await new Promise(resolve => setTimeout(resolve, 50));
       assert.strictEqual(count, 1);
+    });
+  });
+
+  describe('#runLog', () => {
+    let ffx: Ffx;
+    let log: vscode.OutputChannel;
+
+    const LOG_ARGS = ['--target', 'foo', '--machine', 'json', 'log'];
+
+    beforeEach(() => {
+      let logger = sandbox.spy(vscode.window.createOutputChannel);
+      log = logger('test_ffx');
+      ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+    });
+
+    it('parses stdout and sends it to the callback', () => {
+      let received = undefined;
+      const TEST_DATA : Object = {'foo': 'bar'};
+      stubbedSpawn.spawnStubInfo.callsFake(() => stubbedSpawn.spawnEvent);
+      ffx.runLog('foo', (data) => {
+        received = data;
+      });
+      assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
+        [TEST_FFX, LOG_ARGS, { cwd: TEST_CWD }]);
+      stubbedSpawn.spawnEvent.stdout?.emit('data', JSON.stringify(TEST_DATA));
+      assert.deepStrictEqual(received, TEST_DATA);
+    });
+
+    it('sends stderr to the log', () => {
+      sandbox.spy(log, 'appendLine');
+      stubbedSpawn.spawnStubInfo.callsFake(() => stubbedSpawn.spawnEvent);
+      ffx.runLog('foo', (_) => {});
+      stubbedSpawn.spawnEvent.stderr?.emit('data', 'oh no');
+      // @ts-ignore: sinon
+      assert.ok(log.appendLine.calledTwice);
+      assert.deepStrictEqual(
+        // @ts-ignore: sinon
+        log.appendLine.getCall(0).args[0],
+        `Running: /path/to/ffx ${LOG_ARGS.join(' ')}`);
+      assert.deepStrictEqual(
+        // @ts-ignore: sinon
+        log.appendLine.getCall(1).args[0],
+        `Error [/path/to/ffx ${LOG_ARGS.join(' ')}]: oh no`
+      );
     });
   });
 });

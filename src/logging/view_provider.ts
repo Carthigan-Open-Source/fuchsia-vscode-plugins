@@ -3,10 +3,7 @@
 // found in the LICENSE file.
 
 import * as vscode from 'vscode';
-import { Ffx, FuchsiaDevice } from '../ffx';
-import { ChildProcessWithoutNullStreams } from 'child_process';
-// @ts-ignore: no @types/jsonparse available.
-import * as JsonParser from 'jsonparse';
+import { Ffx, FfxLog, FuchsiaDevice } from '../ffx';
 
 export const TOGGLE_LOG_VIEW_COMMAND = 'workbench.view.extension.fuchsia-logging';
 
@@ -14,7 +11,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
   public static readonly viewType = 'vscode-fuchsia.loggingView';
 
   private view?: vscode.WebviewView;
-  private process?: ChildProcessWithoutNullStreams;
+  private process?: FfxLog;
   private currentDevice?: string;
 
   constructor(
@@ -63,7 +60,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
       if (this.view?.visible) {
         this.startListeningForLogs();
       } else {
-        this.process?.kill();
+        this.process?.stop();
       }
     });
   }
@@ -103,19 +100,10 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
   }
 
   private startListeningForLogs() {
-    this.process?.kill();
-    let args = (this.currentDevice !== undefined) ? ['--target', this.currentDevice] : [];
-    this.process = this.ffx.spawn(args.concat(['--machine', 'json', 'log']));
-    const parser = new JsonParser();
-    this.process?.stdout.on('data', (chunk) => {
-      parser.write(chunk);
+    this.process?.stop();
+    this.process = this.ffx.runLog(this.currentDevice, (data: Object) => {
+      this.addLog(data);
     });
-    let self = this;
-    parser.onValue = function (value: Object) {
-      if (this.stack.length === 0) {
-        self.addLog(value);
-      }
-    };
   }
 
   private _getHtmlForWebview(webview: vscode.Webview): string {

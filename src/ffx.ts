@@ -4,6 +4,8 @@
 
 import * as vscode from 'vscode';
 import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
+// @ts-ignore: no @types/jsonparse available.
+import * as JsonParser from 'jsonparse';
 
 /**
  * FuchsiaDevice represents the object returned from `ffx target list`.
@@ -212,12 +214,31 @@ export class Ffx {
   }
 
   /**
+   * Runs ffx --target [device] --machine json log
+   *
+   * @param device the name of the target device to use on ffx log
+   * @param onData when data is received this command will be called
+   * @returns the ffx log process
+   */
+  public runLog(device: string | undefined, onData: (data: Object) => void): FfxLog {
+    let args = (device)? ['--target', device] : [];
+    args = args.concat(['--machine', 'json', 'log']);
+    let cmd = `${this.ffxPath} ${args.join(' ')}`;
+    return new FfxJsonStream(
+      this.spawn(args),
+      onData,
+      (data) => {
+        this.log.appendLine(`Error [${cmd}]: ${data}`);
+      });
+  }
+
+  /**
    * Spawns a new process running ffx with the given arguments.
    *
    * @param args command line arguments to ffx.
    * @returns The ChildProcess is returned or undefined if there was a problem.
    */
-  public spawn(args: string[]): ChildProcessWithoutNullStreams | undefined {
+  spawn(args: string[]): ChildProcessWithoutNullStreams | undefined {
     if (this.ffxPath === undefined) {
       return undefined;
     }
@@ -272,5 +293,39 @@ export class Ffx {
         }
       });
     });
+  }
+}
+
+export type FfxLog = JsonStreamProcess;
+
+/**
+ * A stream of JSON Data coming from a process.
+ */
+class JsonStreamProcess {
+  private parser: JsonParser;
+
+  constructor(
+    private process: ChildProcessWithoutNullStreams | undefined,
+    private onData: (data: Object) => void,
+    private onError: (data: string) => void,
+  ) {
+    this.parser = new JsonParser();
+    this.process?.stdout.on('data', (chunk) => {
+      this.parser.write(chunk);
+    });
+    this.process?.stderr.on('data', this.onError);
+    let self = this;
+    this.parser.onValue = function(value: Object) {
+      if (this.stack.length === 0) {
+        self.onData(value);
+      }
+    };
+  }
+
+  /**
+   * Kills the underlying process.
+   */
+  public stop() {
+    this.process?.kill();
   }
 }

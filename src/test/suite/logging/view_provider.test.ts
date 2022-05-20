@@ -11,7 +11,6 @@ import { createSandbox, createStubInstance, SinonSandbox, SinonStubbedInstance }
 import { LoggingViewProvider, TOGGLE_LOG_VIEW_COMMAND } from '../../../logging/view_provider';
 import { Ffx, FuchsiaDevice } from '../../../ffx';
 import { StubbedSpawn } from '../utils';
-import { EventEmitter } from 'stream';
 
 describe('Logging view provider tests', function () {
   const sandbox = createSandbox();
@@ -19,8 +18,11 @@ describe('Logging view provider tests', function () {
   let uri : vscode.Uri;
   let provider: LoggingViewProvider;
   let targetEventEmitter : vscode.EventEmitter<FuchsiaDevice | null>;
+  let log: vscode.OutputChannel;
 
   this.beforeEach(() => {
+    let logger = sandbox.spy(vscode.window.createOutputChannel);
+    log = logger('test_ffx');
     sandbox.spy(vscode.commands);
     uri = vscode.Uri.file('/fake/file');
     targetEventEmitter = new vscode.EventEmitter<FuchsiaDevice | null>();
@@ -36,10 +38,10 @@ describe('Logging view provider tests', function () {
 
   describe('visibility changes', () => {
     it('stops the ffx process when the view is hidden', () => {
-      let fakeProcess = { kill: sandbox.spy(), stdout: new EventEmitter() };
+      let fakeProcess = { stop: sandbox.spy() };
 
       // @ts-ignore
-      ffx.spawn.returns(fakeProcess);
+      ffx.runLog.returns(fakeProcess);
       let provider = new LoggingViewProvider(uri, ffx);
       let emitter = new vscode.EventEmitter<void>();
       let view = fakeWebviewView(sandbox, true, emitter.event);
@@ -52,7 +54,7 @@ describe('Logging view provider tests', function () {
       // @ts-ignore: readonly field, but set it for testing purposes.
       view.visible = false;
       emitter.fire();
-      assert.ok(fakeProcess.kill.calledOnce);
+      assert.ok(fakeProcess.stop.calledOnce);
     });
 
     it('spawns an ffx process when the view appears', () => {
@@ -61,23 +63,25 @@ describe('Logging view provider tests', function () {
       // @ts-ignore: passing empty objects that we don't need.
       provider.resolveWebviewView(view, {}, {});
       emitter.fire();
-      assert.ok(ffx.spawn.calledOnce);
-      assert.deepStrictEqual(ffx.spawn.getCall(0).args[0], ['--machine', 'json', 'log']);
+      assert.ok(ffx.runLog.calledOnce);
+      assert.deepStrictEqual(ffx.runLog.getCall(0).args[0], undefined);
     });
   });
 
   describe('add a log', () => {
     it('pushes a log to the webview when received', () => {
       let process = new StubbedSpawn(sandbox);
+      let ffx = new Ffx(log, 'foo');
+      // @ts-ignore: fake process
+      sandbox.stub(ffx, 'spawn').returns(process.spawnEvent);
+      let provider = new LoggingViewProvider(uri, ffx);
 
-      // @ts-ignore
-      ffx.spawn.returns(process);
       let emitter = new vscode.EventEmitter<void>();
       let view = fakeWebviewView(sandbox, true, emitter.event);
       // @ts-ignore: passing empty objects that we don't need.
       provider.resolveWebviewView(view, {}, {});
 
-      // Creates the process
+      // The view should be visible now.
       emitter.fire();
 
       const data = '{"data":{"TargetLog": {}}}';
@@ -94,9 +98,11 @@ describe('Logging view provider tests', function () {
 
     it('handles logs that contain new lines', () => {
       let process = new StubbedSpawn(sandbox);
+      let ffx = new Ffx(log, 'foo');
+      // @ts-ignore: fake process
+      sandbox.stub(ffx, 'spawn').returns(process.spawnEvent);
+      let provider = new LoggingViewProvider(uri, ffx);
 
-      // @ts-ignore
-      ffx.spawn.returns(process);
       let emitter = new vscode.EventEmitter<void>();
       let view = fakeWebviewView(sandbox, true, emitter.event);
       // @ts-ignore: passing empty objects that we don't need.
@@ -156,11 +162,8 @@ describe('Logging view provider tests', function () {
       assert.ok(view.webview.postMessage.calledOnce);
       // @ts-ignore: getCall comes from sinon
       assert.deepStrictEqual(view.webview.postMessage.getCall(0).args[0], { type: 'reset' });
-      assert.ok(ffx.spawn.calledOnce);
-      assert.deepStrictEqual(
-        ffx.spawn.getCall(0).args[0],
-        ['--target', 'foo', '--machine', 'json', 'log']
-      );
+      assert.ok(ffx.runLog.calledOnce);
+      assert.deepStrictEqual(ffx.runLog.getCall(0).args[0], 'foo');
     });
 
     it('shows the view when the device changes and the view is not visible', () => {
