@@ -224,7 +224,7 @@ export class Ffx {
     let args = (device)? ['--target', device] : [];
     args = args.concat(['--machine', 'json', 'log']);
     let cmd = `${this.ffxPath} ${args.join(' ')}`;
-    return new FfxJsonStream(
+    return new JsonStreamProcess(
       this.spawn(args),
       onData,
       (data) => {
