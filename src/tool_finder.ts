@@ -63,7 +63,7 @@ export class ToolFinder {
   // TODO(fxbug.dev/98459): Handle searching multiple workspace folders.
   async findFfxPath(workspacePath: string | undefined): Promise<string> {
     if (workspacePath === undefined) {
-      throw new Error('Ffx path error: Cannot read the workspace folder.');
+      throw new Error('ffx path error: Cannot read the workspace folder.');
     }
     const ffxPaths = [path.join('.jiri_root', 'bin', 'ffx'), path.join('tools', 'ffx')];
     for (const ffxPath of ffxPaths) {
