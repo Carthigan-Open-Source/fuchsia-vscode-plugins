@@ -3,48 +3,119 @@
 // found in the LICENSE file.
 
 import { before, describe, it } from 'mocha';
-import { createLogItem } from '../components/log_list';
+import { LogRow } from '../components/log_row';
 import { Filter, FilterExpression, parseFilter } from '../src/filter';
 
 describe('filtering', () => {
   let testElements: HTMLElement[] = [];
   before(() => {
     testElements = [
-      createLogItem('foo', {
-        'message': 'hello vscode',
-        'tags': 2,
-        'tag-0': 'fofo',
-        'tag-1': 'bar',
-        'package-name': 'hello',
-        'manifest': 'logs.cm',
-        'moniker': 'core/hello-world',
-        'severity': 'info',
-        'custom-string': 'oh no',
-      }),
-      createLogItem('bar', {
-        'message': 'goodbye vscode',
-        'tags': 1,
-        'tag-0': 'foo',
-        'package-name': 'bye',
-        'manifest': 'logging.cm',
-        'moniker': 'core/bye-world',
-        'severity': 'error',
-        'custom-num': 5,
-        'custom-bool': false,
-        'custom-string': 'hey hey',
-      }),
-      createLogItem('baz', {
-        'message': 'hello goodbye vscode',
-        'tags': 1,
-        'tag-0': 'baz',
-        'package-name': 'hello',
-        'manifest': 'logs.cm',
-        'moniker': 'bootstrap/hello-world',
-        'severity': 'warn',
-        'custom-num': 10,
-        'custom-bool': true,
-        'custom-string': 'hey there',
-      }),
+      new LogRow(
+        {
+          data: {
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            TargetLog: {
+              moniker: 'core/hello-world',
+              metadata: {
+                errors: [],
+                // eslint-disable-next-line @typescript-eslint/naming-convention
+                component_url: 'fuchsia-pkg://fuchsia.com/hello#meta/logs.cm',
+                timestamp: 123456789,
+                severity: 'Info',
+                tags: ['fofo', 'bar',],
+                pid: 123,
+                tid: 456,
+                file: 'foo/main.rs',
+                line: 25,
+              },
+              payload: {
+                root: {
+                  message: {
+                    value: 'hello vscode'
+                  },
+                  keys: {
+                    'string': 'oh no'
+                  },
+                  printf: undefined
+                },
+              },
+            },
+          },
+          timestamp: 12345,
+          version: 1
+        }, false).element,
+      new LogRow( //2
+        {
+          data: {
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            TargetLog: {
+              moniker: 'core/bye-world',
+              metadata: {
+                errors: [],
+                // eslint-disable-next-line @typescript-eslint/naming-convention
+                component_url: 'fuchsia-pkg://fuchsia.com/bye#meta/logging.cm',
+                timestamp: 123456789,
+                severity: 'error',
+                tags: ['foo'],
+                pid: 123,
+                tid: 456,
+                file: 'foo/main.rs',
+                line: 25,
+              },
+              payload: {
+                root: {
+                  message: {
+                    value: 'goodbye vscode'
+                  },
+                  keys: {
+                    'num': 5,
+                    'bool': false,
+                    'string': 'hey hey',
+                  },
+                  printf: undefined
+                },
+              },
+            },
+          },
+          timestamp: 12345,
+          version: 1
+        }, false).element,
+      new LogRow(
+        {
+          data: {
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            TargetLog: {
+              moniker: 'bootstrap/hello-world',
+              metadata: {
+                errors: [],
+                // eslint-disable-next-line @typescript-eslint/naming-convention
+                component_url: 'fuchsia-pkg://fuchsia.com/hello#meta/logs.cm',
+                timestamp: 123456789,
+                severity: 'warn',
+                tags: ['baz'],
+                pid: 123,
+                tid: 456,
+                file: 'foo/main.rs',
+                line: 25,
+              },
+              payload: {
+                root: {
+                  message: {
+                    value: 'hello goodbye vscode'
+                  },
+                  keys: {
+                    'num': 10,
+                    'bool': true,
+                    'string': 'hey there',
+                  },
+                  printf: undefined
+                },
+              },
+            },
+          },
+          timestamp: 12345,
+          version: 1
+        }, false).element,
     ];
   });
 
@@ -139,7 +210,7 @@ describe('filtering', () => {
       });
 
       describe('moniker', () => {
-        it('handles contains', ()=> {
+        it('handles contains', () => {
           let filter = singleFilter('moniker:hello');
           filter.accepts(testElements[0]).should.be.true;
           filter.accepts(testElements[1]).should.be.false;
@@ -155,7 +226,7 @@ describe('filtering', () => {
       });
 
       describe('tag', () => {
-        it('handles contains', ()=> {
+        it('handles contains', () => {
           let filter = singleFilter('tag:fo');
           filter.accepts(testElements[0]).should.be.true;
           filter.accepts(testElements[1]).should.be.true;
@@ -171,7 +242,7 @@ describe('filtering', () => {
       });
 
       describe('package-name', () => {
-        it('handles contains', ()=> {
+        it('handles contains', () => {
           let filter = singleFilter('package-name:lo');
           filter.accepts(testElements[0]).should.be.true;
           filter.accepts(testElements[1]).should.be.false;
@@ -187,7 +258,7 @@ describe('filtering', () => {
       });
 
       describe('manifest', () => {
-        it('handles contains', ()=> {
+        it('handles contains', () => {
           let filter = singleFilter('manifest:log');
           filter.accepts(testElements[0]).should.be.true;
           filter.accepts(testElements[1]).should.be.true;
@@ -203,7 +274,7 @@ describe('filtering', () => {
       });
 
       describe('message', () => {
-        it('handles contains', ()=> {
+        it('handles contains', () => {
           let filter = singleFilter('message:goodbye');
           filter.accepts(testElements[0]).should.be.false;
           filter.accepts(testElements[1]).should.be.true;
@@ -219,7 +290,7 @@ describe('filtering', () => {
       });
 
       describe('custom', () => {
-        it('supports string ops on string fields', ()=> {
+        it('supports string ops on string fields', () => {
           let filter = singleFilter('string:hey');
           filter.accepts(testElements[0]).should.be.false;
           filter.accepts(testElements[1]).should.be.true;

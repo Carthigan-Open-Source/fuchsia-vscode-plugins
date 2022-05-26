@@ -10,3 +10,6 @@ export const MONIKER_FILTER_LABEL = 'Moniker:';
 export const FFX_MONIKER = '<ffx>';
 
 export const SEARCH_PLACEHOLDER = 'Filter logs...';
+
+// TODO(fxbug.dev/95332): allow users to control what fields they see
+export const LOGS_HEADERS = ['Timestamp', 'PID', 'TID', 'Moniker', 'Tags', 'Severity', 'Message'];

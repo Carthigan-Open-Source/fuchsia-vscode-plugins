@@ -2,17 +2,33 @@
  * Use of this source code is governed by a BSD-style license that can be
  * found in the LICENSE file. */
 :root {
-  --log-control-padding: 5px;
-  --log-control-height: calc(var(--log-control-padding) + 5px);
+  --log-list-buffer: calc(100vh - 50px);
+  --log-control-height: 24px;
 }
 
 body {
   background-color: transparent;
+  display: flex;
+  flex-direction: column;
+}
+
+th {
+  background-color: var(--vscode-editor-background);
+  border-bottom: 2px solid var(--vscode-panel-border);
+  padding-bottom: 5px;
+  position: sticky;
+  top: 0;
+}
+
+td,
+th {
+  padding-right: 8px;
+  text-align: left;
+  white-space: nowrap;
 }
 
 #log-list {
-  height: 100%;
-  margin-top: var(--log-control-height);
+  height: var(--log-list-buffer);
   overflow: scroll;
   width: 100%;
 }
@@ -28,12 +44,12 @@ body {
 
 #log-control {
   background-color: var(--vscode-editor-background);
+  display: flex;
+  height: var(--log-control-height);
   margin-block-start: 0;
   margin-block-end: 0;
   padding-bottom: var(--input-margin-vertical);
-  position: fixed;
   padding: var(--log-control-padding);
-  top: 0;
   width: 100%;
 }
 
