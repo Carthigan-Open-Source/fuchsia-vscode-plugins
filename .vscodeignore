@@ -14,7 +14,7 @@ webpack.config.js
 .*
 third_party/.*
 
-ci/
+.ci/
 .kokoro/
 prebuilt/
 .vscode-test/

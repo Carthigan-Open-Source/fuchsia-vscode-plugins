@@ -27,6 +27,10 @@ export async function run(): Promise<void> {
 	 	ui: 'tdd',
  		color: true
   });
+  if (!!process.env.TEST_XML_OUTPUT) {
+    // on CI, output XUnit so that we can read things in nicely
+    mocha.reporter('xunit', { output: process.env.TEST_XML_OUTPUT });
+  }
 
   const testsRoot = path.resolve(__dirname, '..');
 

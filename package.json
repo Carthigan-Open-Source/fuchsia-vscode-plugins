@@ -235,6 +235,7 @@
     "lint": "npx eslint \"{src,webviews}/**/*.ts\"",
     "lint:fix": "npx eslint \"{src,webviews}/**/*.ts\" --fix",
     "test": "npm run compile:test && npm run lint && node ./out/src/test/run_test.js",
+    "test:ci": "npm run compile:test && node ./out/src/test/run_test.js",
     "vscode:prepublish": "npm run codegen:parser && npx webpack --mode production",
     "watch": "npm run codegen:parser && npx webpack --mode development --watch",
     "webpack": "npm run codegen:parser && npx webpack --mode development"

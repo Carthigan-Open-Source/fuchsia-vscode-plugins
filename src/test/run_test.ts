@@ -3,9 +3,15 @@
 // found in the LICENSE file.
 
 import * as path from 'path';
+import * as process from 'process';
 
-import { runTests } from '@vscode/test-electron';
+import { runTests, SilentReporter } from '@vscode/test-electron';
 
+/**
+ * download vscode as necessary & run tests
+ * 
+ * (needs to be a separate function because commonjs can't do top-level await)
+ */
 async function main() {
   try {
     // The folder containing the Extension Manifest package.json
@@ -17,7 +23,21 @@ async function main() {
     const extensionTestsPath = path.resolve(__dirname, './suite/index');
 
     // Download VS Code, unzip it and run the integration test
-    await runTests({ extensionDevelopmentPath, extensionTestsPath });
+    let settings = {
+      extensionDevelopmentPath,
+      extensionTestsPath,
+
+      // NB(sollyross): keep this pinned so that infra runs are as reproducible
+      // as we can make them.  Due to VSCode licensing issues, we can't upload
+      // VSCode binary distributions to CIPD, and VSCode OSS is technically
+      // different than binary VSCode, so we've got an exception to download
+      // from an external source -- see https://fxbug.dev/98159
+      version: '1.66.2',
+
+      // Use a silent reporter so that we don't spam CI logs
+      reporter: process.env.ON_CI ? new SilentReporter() : undefined,
+    };
+    await runTests(settings);
   } catch (err) {
     console.error('Failed to run tests');
     process.exit(1);
