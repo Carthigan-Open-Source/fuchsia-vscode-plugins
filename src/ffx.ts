@@ -94,8 +94,14 @@ export class Ffx {
     this.onSetTarget = this.defaultTargetEvent.event;
   }
 
-  // Note: not static because it saves the state from previous tests & conflicts with running
-  // instance.
+  // Note: we can’t add the static modifier to this method because that would break test isolation:
+  // the method’s state will conflict with the running instance, and each test won’t automatically
+  // reset this state.
+  /**
+   * Set the default fuchsia target. Subscribers to 'onSetTarget' will get notified if the default
+   * target has been changed.
+   * @param target
+   */
   private setDefaultTarget(target: FuchsiaDevice) {
     if (this.lastDefaultTarget === null || target.nodeName !== this.lastDefaultTarget.nodeName) {
       this.lastDefaultTarget = target;
@@ -103,6 +109,10 @@ export class Ffx {
     }
   }
 
+  /**
+   * Sets/resets the ffx tool path. Subscribers to 'onDidChangeConfiguration' will get notified.
+   * @param ffxPath full path to the ffx binary.
+   */
   public setFfxPath(ffxPath: string | undefined) {
     this.ffxPath = ffxPath;
     if (ffxPath === undefined) {
@@ -113,10 +123,18 @@ export class Ffx {
     }
   }
 
+  /**
+   * Checks if ffx path has been set.
+   * @returns true if the ffx path has been set.
+   */
   public hasValidFfxPath() {
     return this.ffxPath !== undefined;
   }
 
+  /**
+   * Get the path to the ffx tool.
+   * @returns the full path to ffx binary.
+   */
   public getFfxPath() {
     return this.ffxPath;
   }
@@ -163,7 +181,7 @@ export class Ffx {
    *
    * @returns stdout of the command, or error contains the stderr.
    */
-  public defaultTarget(device: FuchsiaDevice): Promise<string> {
+  public async defaultTarget(device: FuchsiaDevice): Promise<string> {
     let args = [];
     if (!device) {
       return new Promise<string>((resolve, reject) => {
@@ -173,11 +191,10 @@ export class Ffx {
 
     args.push('target', 'default', 'set', device.nodeName);
 
-    return this.runFfx(args, 1 * 60 * 1000).then((result): string => {
-      // indirectly refresh the default target.
-      this.getTargetList();
-      return result;
-    });
+    const result = await this.runFfx(args, 1 * 60 * 1000);
+    // indirectly refresh the default target.
+    this.getTargetList();
+    return result;
   }
 
   /**

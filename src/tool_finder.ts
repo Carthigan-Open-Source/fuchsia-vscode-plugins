@@ -10,7 +10,50 @@ import { Ffx } from './ffx';
 
 const CONFIG_ROOT_NAME = 'fuchsia';
 
+/**
+ * ToolFinder creates and keeps a single Ffx class instance with an up-to-date path to the ffx
+ * binary.
+ */
 export class ToolFinder {
+  private log: vscode.OutputChannel;
+  private ffxPath: string | undefined;
+  private ffx: Ffx;
+
+  constructor(log: vscode.OutputChannel) {
+    this.log = log;
+    const cwd = vscode.workspace.workspaceFolders?.map(folder => folder.uri.path)[0];
+    this.ffx = new Ffx(log, cwd);
+    this.updateFfxPath();
+    vscode.workspace.onDidChangeConfiguration(event => {
+      if (event.affectsConfiguration(`${CONFIG_ROOT_NAME}.ffxPath`)) {
+        this.updateFfxPath();
+      }
+    });
+  }
+
+  /**
+   * Get the single Ffx class instance with an up-to-date path to the ffx binary.
+   * @returns Ffx class instance.
+   */
+  public getFfx(): Ffx {
+    return this.ffx;
+  }
+
+  /**
+   * For testing: get the path of the ffx binary.
+   * @returns the path to the ffx binary.
+   */
+  public getFfxPath(): string | undefined {
+    return this.ffxPath;
+  }
+
+  /**
+   * Returns the full path to the ffx binary from a custom path. The custom path can be relative,
+   * contain environment variables, and/or use the shell expansion symbol ‘~’ (for $HOME).
+   * @param inputPath custom path to the ffx binary.
+   * @param workspacePath the full path to the workspace.
+   * @returns the full path to the ffx binary.
+   */
   resolveAbsolutePath(inputPath: string, workspacePath: string | undefined): string {
     let toolPath = inputPath;
     if (inputPath.includes('$')) {
@@ -45,11 +88,11 @@ export class ToolFinder {
   }
 
   /**
-   * Asynchronously tests if ffx path exists and it's an executable.
+   * Tests if the ffx path exists and if it's an executable.
    *
-   * @param ffxPath absolute path for ffx executable
+   * @param ffxPath absolute path to the ffx binary.
    *
-   * @throws error if test fails
+   * @throws error if this test fails.
    */
   async validateFfxPath(ffxPath: string) {
     if (!(await fs.promises.stat(ffxPath)).isFile()) {
@@ -59,8 +102,14 @@ export class ToolFinder {
     await fs.promises.access(ffxPath, fs.constants.X_OK);
   }
 
-  // Search for ffx path in known locations see README.md (e.g. tools/ffx).
   // TODO(fxbug.dev/98459): Handle searching multiple workspace folders.
+  /**
+   * If the user has not set the ffx binary path, this method searches for it in known locations
+   * (e.g. tools/ffx), see README.md.
+   * @param workspacePath the full path to the workspace folder
+   * @returns the full path to the ffx binary.
+   * @throws error if the ffx binary path was not found.
+   */
   async findFfxPath(workspacePath: string | undefined): Promise<string> {
     if (workspacePath === undefined) {
       throw new Error('ffx path error: Cannot read the workspace folder.');
@@ -80,6 +129,10 @@ export class ToolFinder {
     throw new Error('Ffx could not be found.');
   }
 
+  /**
+   * Update the ffx binary path. This method is generally called when initializing, or when the
+   * configuration path settings have changed.
+   */
   async updateFfxPath() {
     try {
       const workspacePath = vscode.workspace.workspaceFolders?.map(folder => folder.uri.path)[0];
@@ -113,29 +166,5 @@ export class ToolFinder {
     if (this.ffxPath) {
       this.log.appendLine(`FFX path set to '${this.ffxPath}'`);
     }
-  }
-
-  private log: vscode.OutputChannel;
-  private ffxPath: string | undefined;
-  private ffx: Ffx;
-
-  constructor(log: vscode.OutputChannel) {
-    this.log = log;
-    const cwd = vscode.workspace.workspaceFolders?.map(folder => folder.uri.path)[0];
-    this.ffx = new Ffx(log, cwd);
-    this.updateFfxPath();
-    vscode.workspace.onDidChangeConfiguration(event => {
-      if (event.affectsConfiguration(`${CONFIG_ROOT_NAME}.ffxPath`)) {
-        this.updateFfxPath();
-      }
-    });
-  }
-
-  public getFfxPath(): string | undefined {
-    return this.ffxPath;
-  }
-
-  public getFfx(): Ffx {
-    return this.ffx;
   }
 }

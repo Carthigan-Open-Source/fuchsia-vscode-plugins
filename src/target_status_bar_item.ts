@@ -11,6 +11,10 @@ export const TARGET_SELECT_COMMAND_ID = 'vscode-fuchsia.target_select';
 
 export const STATUS_PREFIX = '$(device-desktop)';
 
+/**
+ * Class that holds quick pick item data for the function showQuickPick(). Each instance is
+ * presented as a row in a menu created when clicking on the target status bar widget.
+ */
 export class TargetPickAction implements vscode.QuickPickItem {
   label: string;
   picked?: boolean | undefined;
@@ -22,9 +26,11 @@ export class TargetPickAction implements vscode.QuickPickItem {
     this.device = device;
     this.command = command;
   }
-
 }
 
+/**
+ * Status bar widget to query and send commands to the target (fuchsia device).
+ */
 export class TargetStatusBarItem {
   private ffxTools: Ffx;
   private fuchsiaStatusBarItem: vscode.StatusBarItem;

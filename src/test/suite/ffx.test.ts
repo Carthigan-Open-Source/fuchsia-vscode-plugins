@@ -7,7 +7,6 @@ import * as assert from 'assert';
 import { beforeEach, describe, it } from 'mocha';
 import { createSandbox } from 'sinon';
 import { Ffx, FfxEventType, FuchsiaDevice } from '../../ffx';
-import { ToolFinder } from '../../tool_finder';
 import { StubbedSpawn } from './utils';
 
 describe('FuchsiaDevice', function () {
@@ -48,14 +47,11 @@ describe('Ffx', function () {
   const TEST_FFX = '/path/to/ffx';
   const TEST_CWD = '/path/to/workspace';
   var log: vscode.OutputChannel;
-  var toolFinder: ToolFinder;
   var stubbedSpawn: StubbedSpawn;
 
   this.beforeEach(function () {
     let logger = sandbox.spy(vscode.window.createOutputChannel);
     log = logger('test_ffx');
-    toolFinder = new ToolFinder(log);
-    sandbox.stub(toolFinder, 'getFfxPath').returns(TEST_FFX);
     stubbedSpawn = new StubbedSpawn(sandbox);
   });
 

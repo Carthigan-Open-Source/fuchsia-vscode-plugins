@@ -15,13 +15,6 @@ const DEVICE_NAME_1 = 'NodeB';
 const device0 = new FuchsiaDevice({ nodename: DEVICE_NAME_0 });
 const device1 = new FuchsiaDevice({ nodename: DEVICE_NAME_1 });
 
-function createTargetList(): { [key: string]: FuchsiaDevice; } {
-  return {
-    [DEVICE_NAME_0]: device0,
-    [DEVICE_NAME_1]: device1
-  };
-}
-
 describe('TargetStatusBarItemTest', function () {
   const sandbox = createSandbox();
   let onDidChangeConfiguration: vscode.EventEmitter<FfxEventType>;
@@ -33,7 +26,10 @@ describe('TargetStatusBarItemTest', function () {
 
   this.beforeEach(function () {
     subscriptions = [];
-    targetList = createTargetList();
+    targetList = {
+      [DEVICE_NAME_0]: device0,
+      [DEVICE_NAME_1]: device1
+    };
     ffxTools = createStubInstance(Ffx);
     ffxTools.getTargetList.callsFake(() => {
       return new Promise((resolve, reject) => {
