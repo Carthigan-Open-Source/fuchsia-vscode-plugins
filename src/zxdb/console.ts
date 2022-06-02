@@ -16,6 +16,9 @@ export const DEFAULT_ZXDB_TIMEOUT = 5000;
 export const DEFAULT_SERVER_PORT = 15678;
 type TimerCallback = () => void;
 
+/**
+ * Manage the zxdb console terminal and the underlying zxdb process (`ffx debug`).
+ */
 export class ZxdbConsole {
   terminal: vscode.Terminal | undefined;
   terminalPID: number | undefined;
@@ -61,13 +64,17 @@ export class ZxdbConsole {
     });
   }
 
-
+  /**
+   * Await for the spawned zxdb console to be ready. If we cannot connect to zxdb, the user will
+   * receive an error message and the zxdb process and window will be closed.
+   * @param timeoutOverride this overrides the default timeout.
+   * @returns void promise.
+   */
   public waitForZxdbConsole(timeoutOverride?: number) {
     return new Promise<void>((resolve, reject) => {
-      // This method waits for the spawned zxdb console to be ready.
-      // We check this by connecting to the debug adapter server port.
-      // Once the connection succeeds, it means the server is ready.
-      // We disconnect and continue debugging.
+      // We check when the zxdb console is ready by connecting to the debug adapter server port.
+      // Once the connection succeeds, it means that the server is ready. We then disconnect and
+      // continue debugging.
       let timeout: number =
         vscode.workspace.getConfiguration().get('zxdb.timeout') ??
         DEFAULT_ZXDB_TIMEOUT;
@@ -102,7 +109,6 @@ export class ZxdbConsole {
         });
       };
 
-
       connect();
       this.timerCallback = () => {
         retry = false;
@@ -121,6 +127,9 @@ export class ZxdbConsole {
     });
   }
 
+  /**
+   * Kill zxdb process and close the terminal window.
+   */
   public destroyZxdbTerminal() {
     log.info('zxdb console is destroyed.');
     if (this.terminalPID) {
@@ -137,8 +146,12 @@ export class ZxdbConsole {
     }
   }
 
-  public onDidCloseTerminal(t: vscode.Terminal) {
-    if (t === this.terminal) {
+  /**
+   * Call this method when any vscode terminal window is closed.
+   * @param terminal that has been closed.
+   */
+  public closeTerminal(terminal: vscode.Terminal) {
+    if (terminal === this.terminal) {
       if (this.timer) {
         clearTimeout(this.timer);
       }

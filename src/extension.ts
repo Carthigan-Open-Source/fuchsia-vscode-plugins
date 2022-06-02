@@ -198,7 +198,7 @@ function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
 
 
   vscode.window.onDidCloseTerminal((t) => {
-    zxdbConsole.onDidCloseTerminal(t);
+    zxdbConsole.closeTerminal(t);
   });
 
   // register a configuration provider for 'zxdb' debug type
