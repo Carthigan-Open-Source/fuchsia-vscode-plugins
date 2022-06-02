@@ -9,7 +9,7 @@ import { runTests, SilentReporter } from '@vscode/test-electron';
 
 /**
  * download vscode as necessary & run tests
- * 
+ *
  * (needs to be a separate function because commonjs can't do top-level await)
  */
 async function main() {

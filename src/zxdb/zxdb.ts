@@ -23,10 +23,18 @@ import { Ffx } from '../ffx';
 
 export let zxdbConsole: ZxdbConsole;
 
+/**
+ * Initialize the singleton zxdbConsole instance.
+ * @param ffx instance to interact with ffx.
+ */
 export function startZxdbConsole(ffx: Ffx) {
   zxdbConsole = new ZxdbConsole(ffx);
 }
 
+/**
+ * Formats and validates the input configuration. This provider is registered via
+ * debug.registerDebugConfigurationProvider.
+ */
 export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvider {
   maxFilterNameLength = 32;
   // This method is called just before launching debug session.
@@ -34,7 +42,7 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
   resolveDebugConfigurationWithSubstitutedVariables(
     folder: WorkspaceFolder | undefined, config: DebugConfiguration,
     token?: CancellationToken): ProviderResult<DebugConfiguration> {
-    // if launch.json is missing or empty
+    // Return null if launch.json is empty or missing.
     if (!config.type && !config.request && !config.name) {
       log.error(
         'launch.json does not have any zxdb configuration. Initial configurations will be ' +
@@ -43,6 +51,7 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
       return null;
     }
 
+    // Trim the process name if it is too long.
     if (config.process.length > this.maxFilterNameLength) {
       config.process = config.process.substring(0, this.maxFilterNameLength);
       log.warn(
@@ -50,6 +59,7 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
         '"');
     }
 
+    // Verify that the request is either 'attach' or 'launch'.
     if (config.request === 'attach') {
       log.info('Attaching to ' + config.process);
     } else if (config.request === 'launch') {
@@ -79,6 +89,11 @@ export class ZxdbDebugAdapterFactory implements vscode.DebugAdapterDescriptorFac
   }
 }
 
+/**
+ * Track the communication between the editor and the debug adapter. This enables us to modify the
+ * state of zxdb editor variables ( e.g. to close the zxdb terminal), and to log the communication
+ * messages.
+ */
 class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
   ignoreError: boolean = false;
   restart: boolean = false;
@@ -148,8 +163,7 @@ class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
   }
 }
 
-export class ZxdbDebugAdapterTrackerFactory implements
-  DebugAdapterTrackerFactory {
+export class ZxdbDebugAdapterTrackerFactory implements DebugAdapterTrackerFactory {
   public createDebugAdapterTracker(session: vscode.DebugSession):
     ProviderResult<DebugAdapterTracker> {
     return new ZxdbDebugAdapterTracker(session);
@@ -157,6 +171,11 @@ export class ZxdbDebugAdapterTrackerFactory implements
 }
 
 // Methods to control launched process
+/**
+ * Get the child PID of a parent process.
+ * @param pid of the parent process.
+ * @returns the PID of the child.
+ */
 function getChildPID(pid: number): number | undefined {
   let childPID = undefined;
   if (process.platform !== 'win32') {
@@ -167,6 +186,10 @@ function getChildPID(pid: number): number | undefined {
   return childPID;
 }
 
+/**
+ * Kill the zxdb process with the given PID.
+ * @param pid of zxdb instance.
+ */
 function destroyZxdbLaunch(pid: number | undefined) {
   if (pid) {
     log.info(`zxdb launch (PID:${pid}) is destroyed.`);
