@@ -1,6 +1,9 @@
 /* Copyright 2022 The Fuchsia Authors. All rights reserved.
  * Use of this source code is governed by a BSD-style license that can be
  * found in the LICENSE file. */
+
+@import '@vscode/codicons/dist/codicon.css';
+
 :root {
   --log-list-buffer: calc(100vh - 50px);
   --log-control-height: 24px;
@@ -42,17 +45,36 @@ th {
   color: var(--vscode-list-errorForeground);
 }
 
-#log-control {
+#log-action-container {
   background-color: var(--vscode-editor-background);
   display: flex;
-  height: var(--log-control-height);
+  height: var(--log-action-container-height);
   margin-block-start: 0;
   margin-block-end: 0;
   padding-bottom: var(--input-margin-vertical);
-  padding: var(--log-control-padding);
   width: 100%;
 }
 
+#log-control {
+  flex-grow: 5;
+}
+
 input#search {
+  height: var(--log-action-height);
   margin-bottom: var(--input-margin-vertical);
+}
+
+#clear {
+  background: none;
+  border: none;
+  color: var(--vscode-icon-foreground);
+  height: var(--log-action-height);
+  padding: var(--input-padding-vertical) var(--input-padding-horizontal);
+  text-align: center;
+}
+
+#clear:hover {
+  background: var(--vscode-toolbar-hoverBackground);
+  border-radius: 5px;
+  cursor: pointer;
 }
