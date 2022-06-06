@@ -6,6 +6,7 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 
+import { disposeAnalytics, initAnalytics, setUpAnalyticsEvents } from './analytics/setup';
 import { LoggingViewProvider } from './logging/view_provider';
 import { ToolFinder } from './tool_finder';
 import { Ffx } from './ffx';
@@ -47,7 +48,10 @@ class Setup {
  * called automatically by vscode when activating the plugin
  * (see package.json for activation points)
  */
-export function activate(ctx: vscode.ExtensionContext) {
+export async function activate(ctx: vscode.ExtensionContext) {
+  // Init analytics before possible calls to other Fuchsia tools (e.g. ffx),
+  // such that the extension could display the analytics notices properly.
+  await initAnalytics(ctx);
   let setup = new Setup(ctx);
 
   // TODO(fxbug.dev/98651): we're currently doing this every program
@@ -63,12 +67,18 @@ export function activate(ctx: vscode.ExtensionContext) {
   setUpLoggingView(ctx, setup);
   setUpTargetInteraction(ctx, setup);
   setUpZxdb(ctx, setup);
+
+  // Set up analytics events as the last step, as ffx calls in the activation process should not be
+  // considered as user initiated actions.
+  setUpAnalyticsEvents(setup.ffx);
 }
 
 /**
  * called automatically by vscode when deactivating the plugin
  */
-export function deactivate() { }
+export function deactivate() {
+  disposeAnalytics();
+}
 
 /**
  * initialize the logging view & related commands

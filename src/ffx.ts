@@ -68,6 +68,10 @@ export enum FfxEventType {
   ffxPathReset,
 };
 
+export interface FfxInvocationEvent {
+  args: string[]
+}
+
 /**
  * Ffx encapsulates running the ffx command line to interact with
  * devices running Fuchsia.
@@ -83,6 +87,9 @@ export class Ffx {
 
   onDidChangeConfiguration: vscode.Event<FfxEventType>;
   onSetTarget: vscode.Event<FuchsiaDevice>;
+
+  private readonly _onFfxInvocation = new vscode.EventEmitter<FfxInvocationEvent>();
+  readonly onFfxInvocation = this._onFfxInvocation.event;
 
   constructor(log: vscode.OutputChannel, cwd: string | undefined, ffxPath?: string) {
     this.log = log;
@@ -238,7 +245,7 @@ export class Ffx {
    * @returns the ffx log process
    */
   public runLog(device: string | undefined, onData: (data: Object) => void): FfxLog {
-    let args = (device)? ['--target', device] : [];
+    let args = (device) ? ['--target', device] : [];
     args = args.concat(['--machine', 'json', 'log']);
     let cmd = `${this.ffxPath} ${args.join(' ')}`;
     return new JsonStreamProcess(
@@ -259,7 +266,9 @@ export class Ffx {
     if (this.ffxPath === undefined) {
       return undefined;
     }
+    this._onFfxInvocation.fire({ args });
     this.log.appendLine(`Running: ${this.ffxPath} ${args.join(' ')}`);
+    args.unshift('--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia');
     const process = spawn(this.ffxPath, args, this.spawnOptions);
     return process;
   }
@@ -279,7 +288,9 @@ export class Ffx {
         return reject('ffx command not found');
       }
 
-      this.log.append(`Runing: ${this.ffxPath} ${args}`);
+      this._onFfxInvocation.fire({ args });
+      this.log.append(`Running: ${this.ffxPath} ${args}`);
+      args.unshift('--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia');
 
       const cmd = spawn(this.ffxPath, args, this.spawnOptions);
 
@@ -332,7 +343,7 @@ class JsonStreamProcess {
     });
     this.process?.stderr.on('data', this.onError);
     let self = this;
-    this.parser.onValue = function(value: Object) {
+    this.parser.onValue = function (value: Object) {
       if (this.stack.length === 0) {
         self.onData(value);
       }

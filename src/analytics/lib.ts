@@ -9,8 +9,17 @@ import * as https from 'https';
 import * as querystring from 'querystring';
 import * as vscode from 'vscode';
 
+import { isDisabledByEnvironment, isRunByBot } from './environment_status';
+import * as messages from './messages';
+import { EnabledPropertyWatcher, PersistentStatus } from './persistent_status';
+
 // Set to true for analytics to be sent to the debug endpoint (non-logging) for validation.
-const DEBUG = true;
+const DEBUG = false;
+
+// Set to true when developing/testing the analytics library itself.
+const SEND_ANALYTICS_IN_DEV_OR_TEST = false;
+
+const GA_TRACKING_ID = 'UA-127897021-18';
 
 type Category = 'ffx-invocation';
 
@@ -143,8 +152,9 @@ class GeneralParametersData {
 export class Analytics {
   private static _instance: Analytics;
   private sharedParametersData: GeneralParametersData = {};
-  // If analytics fail, they will be disabled for the rest of the session.
   private disableAnalyticsForSession = false;
+  private uuid: string | undefined = undefined;
+  private isRunInProductionMode: boolean = true;
 
   private constructor() { }
 
@@ -167,12 +177,6 @@ export class Analytics {
     };
   }
 
-  setExtensionInfo(context: vscode.ExtensionContext): void {
-    const packageJson = context.extension.packageJSON;
-    this.updateSharedParameters(
-      { 'applicationName': packageJson.name, 'applicationVersion': packageJson.version });
-  }
-
   addEvent(event: Event, other?: GeneralParameters): Promise<void> {
     return this.send(
       { ...(new EventData(event)), ...(other ? new GeneralParametersData(other) : {}) });
@@ -191,16 +195,14 @@ export class Analytics {
   // The send method is implemented based on the same named method defined in
   // https://github.com/Dart-Code/Dart-Code/blob/c85490fdc8/src/extension/analytics.ts
   private async send(customData: { [key: string]: string | number }): Promise<void> {
-    // TODO(fxbug.dev/98659): Read enable/disable status from shared config
-    if (this.disableAnalyticsForSession || !vscode.env.isTelemetryEnabled) {
+    if (this.disableAnalyticsForSession || !vscode.env.isTelemetryEnabled ||
+      this.uuid === undefined) {
       return;
     }
 
     const data = {
-      // TODO(fxbug.dev/98659): Read cid from shared config
-      cid: '35009a79-1a05-49d7-dede-dededededede',
-      // TODO(fxbug.dev/98660): Replace with real property ID
-      tid: 'UA-XXXXXXXXX-Y',
+      cid: this.uuid,
+      tid: GA_TRACKING_ID,
       v: '1',  // API Version.
       ...this.sharedParametersData,
       ...customData
@@ -266,6 +268,107 @@ export class Analytics {
   private handleError(e: any) {
     console.log(`Failed to send analytics, disabling for session: ${e}`);
     this.disableAnalyticsForSession = true;
+  }
+
+  // Starting below are methods specific to this project
+
+  private disposables: vscode.Disposable[] = [];
+  private watcher: EnabledPropertyWatcher | undefined;
+
+  registerDisposable(disposable: vscode.Disposable) {
+    this.disposables.push(disposable);
+  }
+
+  disposeAll() {
+    while (this.disposables.length > 0) {
+      const disposable = this.disposables.pop();
+      disposable?.dispose();
+    }
+    this.watcher = undefined;
+  }
+
+  async init(): Promise<void> {
+    if (isDisabledByEnvironment() || isRunByBot() ||
+      (!this.isRunInProductionMode && !SEND_ANALYTICS_IN_DEV_OR_TEST)) {
+      this.disableAnalyticsForSession = true;
+      return;
+    }
+    const persistentStatus = new PersistentStatus('vscode-fuchsia');
+    if (await persistentStatus.isFirstLaunchOfFirstTool()) {
+      await this.initFirstRunOfFirstTool(persistentStatus);
+    } else if (await persistentStatus.isFirstDirectLaunch()) {
+      await this.initFirstRunOfOtherTool(persistentStatus);
+    } else {
+      await this.initSubsequentRun(persistentStatus);
+    }
+    this.registerDisposable(vscode.env.onDidChangeTelemetryEnabled(async (enabled) => {
+      if (enabled && await persistentStatus.isEnabled()) {
+        this.uuid = await persistentStatus.getUuid();
+        this.disableAnalyticsForSession = false;
+      } else {
+        this.uuid = undefined;
+        this.disableAnalyticsForSession = true;
+      }
+    }));
+    this.watcher = new EnabledPropertyWatcher();
+    this.registerDisposable(this.watcher);
+    this.registerDisposable(persistentStatus.onDidChangeEnabled(this.watcher, async (enabled) => {
+      if (enabled && vscode.env.isTelemetryEnabled) {
+        this.uuid = await persistentStatus.getUuid();
+        this.disableAnalyticsForSession = false;
+      } else {
+        this.uuid = undefined;
+        this.disableAnalyticsForSession = true;
+      }
+    }));
+  }
+
+  setExtensionInfo(context: vscode.ExtensionContext): void {
+    this.isRunInProductionMode = (context.extensionMode === vscode.ExtensionMode.Production);
+    const packageJson = context.extension.packageJSON;
+    this.updateSharedParameters(
+      { 'applicationName': packageJson.name, 'applicationVersion': packageJson.version });
+  }
+
+  private showMessage(message: string): void {
+    vscode.window.showInformationMessage(message, { modal: true });
+  }
+
+  private async initFirstRunOfFirstTool(persistentStatus: PersistentStatus): Promise<void> {
+    if (vscode.env.isTelemetryEnabled) {
+      this.showMessage(messages.MESSAGE_FIRST_RUN_FIRST_TOOL_TELEMETRY_ON);
+    } else {
+      this.showMessage(messages.MESSAGE_FIRST_RUN_FIRST_TOOL_TELEMETRY_OFF);
+    }
+
+    await persistentStatus.enable();
+    await persistentStatus.markAsDirectlyLaunched();
+    // Analytics is not collected on the very first run
+    this.disableAnalyticsForSession = true;
+  }
+
+  private async initFirstRunOfOtherTool(persistentStatus: PersistentStatus): Promise<void> {
+    if (await persistentStatus.isEnabled()) {
+      if (vscode.env.isTelemetryEnabled) {
+        this.showMessage(messages.MESSAGE_FIRST_RUN_OTHER_TOOL_ENABLED_TELEMETRY_ON);
+        this.uuid = await persistentStatus.getUuid();
+      } else {
+        this.showMessage(messages.MESSAGE_FIRST_RUN_OTHER_TOOL_ENABLED_TELEMETRY_OFF);
+        this.disableAnalyticsForSession = true;
+      }
+    } else {
+      this.showMessage(messages.MESSAGE_FIRST_RUN_OTHER_TOOL_DISABLED);
+      this.disableAnalyticsForSession = true;
+    }
+    await persistentStatus.markAsDirectlyLaunched();
+  }
+
+  private async initSubsequentRun(persistentStatus: PersistentStatus): Promise<void> {
+    if (await persistentStatus.isEnabled() && vscode.env.isTelemetryEnabled) {
+      this.uuid = await persistentStatus.getUuid();
+    } else {
+      this.disableAnalyticsForSession = true;
+    }
   }
 }
 

@@ -1,12 +1,13 @@
 // Copyright 2022 The Fuchsia Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
-import * as vscode from 'vscode';
 import * as assert from 'assert';
-
 import { beforeEach, describe, it } from 'mocha';
 import { createSandbox } from 'sinon';
+import * as vscode from 'vscode';
+
 import { Ffx, FfxEventType, FuchsiaDevice } from '../../ffx';
+
 import { StubbedSpawn } from './utils';
 
 describe('FuchsiaDevice', function () {
@@ -35,9 +36,7 @@ describe('FuchsiaDevice', function () {
         let actualAddresses = device.addresses;
         for (let i in testAddresses) {
           assert.strictEqual(testAddresses[i], actualAddresses[i]);
-
         }
-
       });
   });
 });
@@ -46,6 +45,7 @@ describe('Ffx', function () {
   const sandbox = createSandbox();
   const TEST_FFX = '/path/to/ffx';
   const TEST_CWD = '/path/to/workspace';
+  const ANALYTICS_FLAG = ['--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia'];
   var log: vscode.OutputChannel;
   var stubbedSpawn: StubbedSpawn;
 
@@ -73,8 +73,9 @@ describe('Ffx', function () {
         stubbedSpawn.spawnEvent.emit('exit', 0);
         let output = await promise;
         assert.strictEqual(output, '');
-        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, ['target', 'reboot'], { cwd: TEST_CWD }]);
+        assert.deepStrictEqual(
+          stubbedSpawn.spawnStubInfo.getCall(0).args,
+          [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'reboot'], { cwd: TEST_CWD }]);
       } catch (err) {
         assert.fail(`unexpected exception: ${err}`);
       }
@@ -104,8 +105,10 @@ describe('Ffx', function () {
         stubbedSpawn.spawnEvent.emit('exit', 0);
         let output = await promise;
         assert.strictEqual(output, '');
-        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, ['--target', 'test-device', 'target', 'reboot'], { cwd: TEST_CWD }]);
+        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
+          TEST_FFX, [...ANALYTICS_FLAG, '--target', 'test-device', 'target', 'reboot'],
+          { cwd: TEST_CWD }
+        ]);
 
       } catch (err) {
         assert.fail(`unexpected error: ${err}`);
@@ -125,8 +128,9 @@ describe('Ffx', function () {
         let output = await promise;
 
         assert.strictEqual(output, '');
-        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, ['target', 'reboot'], { cwd: TEST_CWD }]);
+        assert.deepStrictEqual(
+          stubbedSpawn.spawnStubInfo.getCall(0).args,
+          [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'reboot'], { cwd: TEST_CWD }]);
 
       } catch (err) {
         assert.fail(`unexpected error: ${err}`);
@@ -146,7 +150,6 @@ describe('Ffx', function () {
 
       } catch (err) {
         assert.strictEqual(`Error 1: ${errorMessage}`, err);
-
       }
     });
 
@@ -159,8 +162,10 @@ describe('Ffx', function () {
         stubbedSpawn.spawnEvent.emit('exit', 0);
         let output = await promise;
         assert.strictEqual(output, '');
-        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, ['--target', 'test-device', 'target', 'reboot'], { cwd: TEST_CWD }]);
+        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
+          TEST_FFX, [...ANALYTICS_FLAG, '--target', 'test-device', 'target', 'reboot'],
+          { cwd: TEST_CWD }
+        ]);
       } catch (err) {
         assert.fail(`unexpected error: ${err}`);
       }
@@ -169,7 +174,6 @@ describe('Ffx', function () {
 
   describe('#defaultTarget', function () {
     it('sets the specified device to be the default target', async () => {
-
       const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
       let device = new FuchsiaDevice({ 'nodename': 'test-device' });
       try {
@@ -177,12 +181,13 @@ describe('Ffx', function () {
         stubbedSpawn.spawnEvent.emit('exit', 0);
         let output = await promise;
         assert.strictEqual(output, '');
-        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, ['target', 'default', 'set', 'test-device'], { cwd: TEST_CWD }]);
+        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
+          TEST_FFX,
+          [...ANALYTICS_FLAG, 'target', 'default', 'set', 'test-device'], { cwd: TEST_CWD }
+        ]);
       } catch (err) {
         assert.fail(`unexpected error: ${err}`);
       }
-
     });
   });
 
@@ -248,8 +253,9 @@ describe('Ffx', function () {
       try {
         let deviceList = await ffx.getTargetList();
 
-        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, TARGET_LIST_ARGS, { cwd: TEST_CWD }]);
+        assert.deepStrictEqual(
+          stubbedSpawn.spawnStubInfo.getCall(0).args,
+          [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD }]);
 
         // check number of devices
         assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
@@ -272,16 +278,17 @@ describe('Ffx', function () {
 
       try {
         let deviceList = await ffx.getTargetList();
-        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, TARGET_LIST_ARGS, { cwd: TEST_CWD }]);
+        assert.deepStrictEqual(
+          stubbedSpawn.spawnStubInfo.getCall(0).args,
+          [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD }]);
 
         // check number of devices
         assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
 
         // check there is no default.
         for (let name in deviceList) {
-          assert.strictEqual(deviceList[name].isDefault(),
-            deviceList[name].nodeName === 'another-device');
+          assert.strictEqual(
+            deviceList[name].isDefault(), deviceList[name].nodeName === 'another-device');
         }
       } catch (err) {
         assert.fail(`unexpected error: ${err}`);
@@ -325,13 +332,14 @@ describe('Ffx', function () {
 
     it('parses stdout and sends it to the callback', () => {
       let received = undefined;
-      const TEST_DATA : Object = {'foo': 'bar'};
+      const TEST_DATA: Object = { 'foo': 'bar' };
       stubbedSpawn.spawnStubInfo.callsFake(() => stubbedSpawn.spawnEvent);
       ffx.runLog('foo', (data) => {
         received = data;
       });
-      assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args,
-        [TEST_FFX, LOG_ARGS, { cwd: TEST_CWD }]);
+      assert.deepStrictEqual(
+        stubbedSpawn.spawnStubInfo.getCall(0).args,
+        [TEST_FFX, [...ANALYTICS_FLAG, ...LOG_ARGS], { cwd: TEST_CWD }]);
       stubbedSpawn.spawnEvent.stdout?.emit('data', JSON.stringify(TEST_DATA));
       assert.deepStrictEqual(received, TEST_DATA);
     });
@@ -339,7 +347,7 @@ describe('Ffx', function () {
     it('sends stderr to the log', () => {
       sandbox.spy(log, 'appendLine');
       stubbedSpawn.spawnStubInfo.callsFake(() => stubbedSpawn.spawnEvent);
-      ffx.runLog('foo', (_) => {});
+      ffx.runLog('foo', (_) => { });
       stubbedSpawn.spawnEvent.stderr?.emit('data', 'oh no');
       // @ts-ignore: sinon
       assert.ok(log.appendLine.calledTwice);
@@ -350,8 +358,7 @@ describe('Ffx', function () {
       assert.deepStrictEqual(
         // @ts-ignore: sinon
         log.appendLine.getCall(1).args[0],
-        `Error [/path/to/ffx ${LOG_ARGS.join(' ')}]: oh no`
-      );
+        `Error [/path/to/ffx ${LOG_ARGS.join(' ')}]: oh no`);
     });
   });
 });
