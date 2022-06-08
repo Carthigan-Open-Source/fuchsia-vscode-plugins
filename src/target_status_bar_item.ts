@@ -57,9 +57,11 @@ export class TargetStatusBarItem {
         deviceItem.picked = true;
         let rebootItem = new TargetPickAction(`Reboot ${key}`, device,
           'vscode-fuchsia.target_reboot');
+        let poweroffItem = new TargetPickAction(`Power off ${key}`, device,
+          'vscode-fuchsia.target_power_off');
         let logItem = new TargetPickAction(`Show log for ${key}`, device,
           'vscode-fuchsia.view_logs');
-        items = [deviceItem, logItem, rebootItem, ...items];
+        items = [deviceItem, logItem, rebootItem, poweroffItem, ...items];
       } else {
         items.push(new TargetPickAction(`Set ${key} as default`, device,
           'vscode-fuchsia.target_set_default'));

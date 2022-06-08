@@ -162,6 +162,11 @@
         "category": "Fuchsia"
       },
       {
+        "command": "vscode-fuchsia.target_power_off",
+        "title": "Power off Target",
+        "category": "Fuchsia"
+      },
+      {
         "command": "vscode-fuchsia.target_show",
         "title": "Target Show",
         "category": "Fuchsia"

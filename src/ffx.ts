@@ -151,19 +151,39 @@ export class Ffx {
   }
 
   /**
+   * Send simple command to target, for example `off`, `reboot`, etc.
+   * @param device to apply the command to, otherwise send to default.
+   * @param command to send to target
+   * @returns stdout of the command, or error containing the stderr.
+   */
+  sendTargetCommand(device: FuchsiaDevice | undefined, command: string): Promise<string> {
+    let args = [];
+    if (device) {
+      args.push('--target', device.nodeName);
+    }
+    args.push('target', command);
+
+    return this.runFfx(args, 1 * 60 * 1000);
+  }
+
+  /**
+   * Powers off the target device.
+   * @param device the device to turn off,otherwise turns off the default device.
+   *
+   * @returns stdout of the command, or error contains the stderr.
+   */
+  public poweroffTarget(device?: FuchsiaDevice): Promise<string> {
+    return this.sendTargetCommand(device, 'off');
+  }
+
+  /**
    *  Reboot target device.
    * @param device the device to reboot,otherwise reboots the default device.
    *
    * @returns stdout of the command, or error contains the stderr.
    */
   public rebootTarget(device?: FuchsiaDevice): Promise<string> {
-    let args = [];
-    if (device) {
-      args.push('--target', device.nodeName);
-    }
-    args.push('target', 'reboot');
-
-    return this.runFfx(args, 1 * 60 * 1000);
+    return this.sendTargetCommand(device, 'reboot');
   }
 
   /**
@@ -175,13 +195,7 @@ export class Ffx {
    * @returns stdout of the command, or error contains the stderr.
    */
   public showTarget(device?: FuchsiaDevice): Promise<string> {
-    let args = [];
-    if (device) {
-      args.push('--target', device.nodeName);
-    }
-    args.push('target', 'show');
-
-    return this.runFfx(args, 1 * 60 * 1000);
+    return this.sendTargetCommand(device, 'show');
   }
 
   /**
@@ -221,6 +235,7 @@ export class Ffx {
     // TODO(fxbug.dev/94633): change back to --machine json target list.
     let args = ['target', 'list', '--format', 'json'];
     let output = await this.runFfx(args);
+    // TODO(fxbug.dev/102108): Devices that are no longer available should not be displayed.
     if (output && output.length > 0) {
 
       for (let obj of JSON.parse(output)) {

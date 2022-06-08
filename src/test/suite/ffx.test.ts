@@ -116,6 +116,58 @@ describe('Ffx', function () {
     });
   });
 
+  describe('#PoweroffTarget', function () {
+    it('calls ffx target off for the default device successfully', async () => {
+      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+
+      try {
+        let promise = ffx.poweroffTarget();
+        stubbedSpawn.spawnEvent.emit('exit', 0);
+        let output = await promise;
+        assert.strictEqual(output, '');
+        assert.deepStrictEqual(
+          stubbedSpawn.spawnStubInfo.getCall(0).args,
+          [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'off'], { cwd: TEST_CWD }]);
+      } catch (err) {
+        assert.fail(`unexpected exception: ${err}`);
+      }
+    });
+
+    it('calls ffx target off for the default device and fails', async () => {
+      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+
+      const errorMessage = 'Cannot power off the device';
+
+      try {
+        let promise = ffx.poweroffTarget();
+        stubbedSpawn.spawnEvent.stderr?.emit('data', errorMessage);
+        stubbedSpawn.spawnEvent.emit('exit', 1);
+        await promise;
+      } catch (err) {
+        assert.strictEqual(`Error 1: ${errorMessage}`, err);
+      }
+    });
+
+    it('calls ffx target off the specified device', async () => {
+      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+
+      let device = new FuchsiaDevice({ 'nodename': 'test-device' });
+      try {
+        let promise = ffx.poweroffTarget(device);
+        stubbedSpawn.spawnEvent.emit('exit', 0);
+        let output = await promise;
+        assert.strictEqual(output, '');
+        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
+          TEST_FFX, [...ANALYTICS_FLAG, '--target', 'test-device', 'target', 'off'],
+          { cwd: TEST_CWD }
+        ]);
+
+      } catch (err) {
+        assert.fail(`unexpected error: ${err}`);
+      }
+    });
+  });
+
 
   describe('#showTarget', function () {
     it('calls ffx target show for the default device successfully', async () => {

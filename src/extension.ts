@@ -102,29 +102,27 @@ function setUpLoggingView(ctx: vscode.ExtensionContext, setup: Setup) {
  * and status bar item.
  */
 function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
+  let registerSimpleTargetCommand = (commandName: string,
+    command: (device?: FuchsiaDevice) => Promise<string>) => {
+    ctx.subscriptions.push(
+      vscode.commands.registerCommand(commandName,
+        async (device?: FuchsiaDevice) => {
+          try {
+            let output = await command(device);
+            setup.log.appendLine(output);
+          } catch (err: any) {
+            vscode.window.showErrorMessage(err);
+          }
+        })
+    );
+  };
   // set up commands...
-  ctx.subscriptions.push(
-    vscode.commands.registerCommand('vscode-fuchsia.target_reboot',
-      async (device?: FuchsiaDevice) => {
-        try {
-          let output = await setup.ffx.rebootTarget(device);
-          setup.log.appendLine(output);
-        } catch (err: any) {
-          vscode.window.showErrorMessage(err);
-        }
-      })
-  );
-
-  ctx.subscriptions.push(
-    vscode.commands.registerCommand('vscode-fuchsia.target_show',
-      async (device?: FuchsiaDevice) => {
-        try {
-          let output = await setup.ffx.showTarget(device);
-          setup.log.appendLine(output);
-        } catch (err: any) {
-          vscode.window.showErrorMessage(err);
-        }
-      }));
+  registerSimpleTargetCommand('vscode-fuchsia.target_reboot',
+    setup.ffx.rebootTarget.bind(setup.ffx));
+  registerSimpleTargetCommand('vscode-fuchsia.target_show',
+    setup.ffx.showTarget.bind(setup.ffx));
+  registerSimpleTargetCommand('vscode-fuchsia.target_power_off',
+    setup.ffx.poweroffTarget.bind(setup.ffx));
 
   ctx.subscriptions.push(
     vscode.commands.registerCommand('vscode-fuchsia.target_snapshot',
