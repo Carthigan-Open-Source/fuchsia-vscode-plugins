@@ -73,7 +73,11 @@ export class TargetStatusBarItem {
 
     // Menu for target actions
     contextSubscriptions.push(
-      vscode.commands.registerCommand(TARGET_SELECT_COMMAND_ID, () => {
+      vscode.commands.registerCommand(TARGET_SELECT_COMMAND_ID, async () => {
+        // Try to find the ffx path again if it is not set.
+        if (this.ffxTools.hasValidFfxPath() === false) {
+          await this.ffxTools.toolFinder?.updateFfxPath();
+        }
         this.ffxTools.getTargetList().then(async targetList => {
           let items = this.buildTargetQuickPickItems(targetList);
           let action = await vscode.window.showQuickPick(items);

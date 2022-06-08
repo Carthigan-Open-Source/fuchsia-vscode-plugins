@@ -22,7 +22,7 @@ export class ToolFinder {
   constructor(log: vscode.OutputChannel) {
     this.log = log;
     const cwd = vscode.workspace.workspaceFolders?.map(folder => folder.uri.path)[0];
-    this.ffx = new Ffx(log, cwd);
+    this.ffx = new Ffx(log, cwd, undefined, this);
     this.updateFfxPath();
     vscode.workspace.onDidChangeConfiguration(event => {
       if (event.affectsConfiguration(`${CONFIG_ROOT_NAME}.ffxPath`)) {

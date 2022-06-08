@@ -6,6 +6,7 @@ import * as vscode from 'vscode';
 import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
 // @ts-ignore: no @types/jsonparse available.
 import * as JsonParser from 'jsonparse';
+import { ToolFinder } from './tool_finder';
 
 /**
  * FuchsiaDevice represents the object returned from `ffx target list`.
@@ -87,11 +88,13 @@ export class Ffx {
 
   onDidChangeConfiguration: vscode.Event<FfxEventType>;
   onSetTarget: vscode.Event<FuchsiaDevice>;
+  toolFinder: ToolFinder | undefined;
 
   private readonly _onFfxInvocation = new vscode.EventEmitter<FfxInvocationEvent>();
   readonly onFfxInvocation = this._onFfxInvocation.event;
 
-  constructor(log: vscode.OutputChannel, cwd: string | undefined, ffxPath?: string) {
+  constructor(log: vscode.OutputChannel, cwd: string | undefined, ffxPath?: string,
+    toolFinder?: ToolFinder) {
     this.log = log;
     this.spawnOptions = cwd ? { cwd: cwd } : {};
     this.ffxPath = ffxPath;
@@ -99,6 +102,7 @@ export class Ffx {
     this.ffxEvent = new vscode.EventEmitter<FfxEventType>();
     this.onDidChangeConfiguration = this.ffxEvent.event;
     this.onSetTarget = this.defaultTargetEvent.event;
+    this.toolFinder = toolFinder;
   }
 
   // Note: we can’t add the static modifier to this method because that would break test isolation:

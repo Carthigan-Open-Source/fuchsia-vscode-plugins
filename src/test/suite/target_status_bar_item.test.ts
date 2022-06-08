@@ -9,6 +9,7 @@ import { createSandbox, createStubInstance } from 'sinon';
 import { TargetStatusBarItem, TargetPickAction, TARGET_SELECT_COMMAND_ID, STATUS_PREFIX }
   from '../../target_status_bar_item';
 import { Ffx, FfxEventType, FuchsiaDevice } from '../../ffx';
+import { ToolFinder } from '../../tool_finder';
 
 const DEVICE_NAME_0 = 'NodeA';
 const DEVICE_NAME_1 = 'NodeB';
@@ -115,11 +116,10 @@ describe('TargetStatusBarItemTest', function () {
       new TargetStatusBarItem(subscriptions, ffxTools);
 
       // FFX event ffxPathSet, no default target
-      ffxTools.hasValidFfxPath.resolves(true);
+      ffxTools.hasValidFfxPath.callsFake(() => true);
       onDidChangeConfiguration.fire(FfxEventType.ffxPathSet);
       await new Promise(resolve => setTimeout(resolve, 50));
-      assert.strictEqual(statusBarItem.text,
-        `${STATUS_PREFIX} No Target Selected`);
+      assert.strictEqual(statusBarItem.text, `${STATUS_PREFIX} No Target Selected`);
 
       enum Menu {
         targetSelectNoTarget,
@@ -186,6 +186,23 @@ describe('TargetStatusBarItemTest', function () {
       assert.strictEqual(execStub.args[1][0], 'vscode-fuchsia.target_set_default');
       assert.deepStrictEqual(execStub.args[1][1], device1);
 
+    });
+
+    it('Update ffx path if not set, when clicking on the status bar icon', () => {
+      let statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 0);
+      sandbox.stub(vscode.window, 'createStatusBarItem').callsFake((_id, _alignment, _priority) => {
+        return statusBarItem;
+      });
+
+      new TargetStatusBarItem(subscriptions, ffxTools);
+      ffxTools.hasValidFfxPath.callsFake(() => false);
+
+      let toolFinder = createStubInstance(ToolFinder);
+      ffxTools.toolFinder = toolFinder;
+
+      assert.strictEqual(TARGET_SELECT_COMMAND_ID in commands, true);
+      commands[TARGET_SELECT_COMMAND_ID]();
+      assert(toolFinder.updateFfxPath.calledOnce);
     });
   });
 });
