@@ -235,9 +235,8 @@ export class Ffx {
     // TODO(fxbug.dev/94633): change back to --machine json target list.
     let args = ['target', 'list', '--format', 'json'];
     let output = await this.runFfx(args);
-    // TODO(fxbug.dev/102108): Devices that are no longer available should not be displayed.
-    if (output && output.length > 0) {
 
+    if (output && output.length > 0) {
       for (let obj of JSON.parse(output)) {
         let device = new FuchsiaDevice(obj);
         this.deviceMap[device.nodeName] = device;
@@ -245,6 +244,8 @@ export class Ffx {
           this.setDefaultTarget(device);
         }
       }
+    } else {
+      this.deviceMap = {};
     }
 
     let keys = Object.keys(this.deviceMap);

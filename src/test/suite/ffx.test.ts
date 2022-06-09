@@ -317,6 +317,45 @@ describe('Ffx', function () {
       }
     });
 
+    it('Reset device list', async () => {
+      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+
+      let emptyTargetListData = false;
+      stubbedSpawn.spawnStubInfo.callsFake(function () {
+        setTimeout(() => {
+          let data = emptyTargetListData ? '' : JSON.stringify(targetListData);
+          stubbedSpawn.spawnEvent.stdout?.emit('data', data);
+          stubbedSpawn.spawnEvent.emit('exit', 0);
+        }, 1);
+        return stubbedSpawn.spawnEvent;
+      });
+
+      try {
+        let deviceList = await ffx.getTargetList();
+
+        assert.deepStrictEqual(
+          stubbedSpawn.spawnStubInfo.getCall(0).args,
+          [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD }]);
+
+        // check number of devices
+        assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
+
+        //No devices connected on second call
+        emptyTargetListData = true;
+        deviceList = await ffx.getTargetList();
+
+        assert.deepStrictEqual(
+          stubbedSpawn.spawnStubInfo.getCall(1).args,
+          [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD }]);
+
+        // check number of devices
+        assert.strictEqual(Object.keys(deviceList).length, 0);
+
+      } catch (err) {
+        assert.fail(`unexpected error: ${err}`);
+      }
+    });
+
     it('gets a map of device name to FuchsiaDevice and gets the default.', async () => {
       const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
 
