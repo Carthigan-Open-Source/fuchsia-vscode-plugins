@@ -70,7 +70,8 @@ export class TargetStatusBarItem {
     return items;
   }
 
-  constructor(readonly contextSubscriptions: { dispose(): any }[], ffxTools: Ffx) {
+  constructor(readonly contextSubscriptions: { dispose(): any }[], ffxTools: Ffx,
+    log?: vscode.OutputChannel) {
     this.ffxTools = ffxTools;
 
     // Menu for target actions
@@ -82,11 +83,16 @@ export class TargetStatusBarItem {
         }
         this.ffxTools.getTargetList().then(async targetList => {
           let items = this.buildTargetQuickPickItems(targetList);
-          let action = await vscode.window.showQuickPick(items);
-          if (action === undefined) {
-            return;
+          if (items.length > 0) {
+            let action = await vscode.window.showQuickPick(items);
+            if (action === undefined) {
+              return;
+            }
+            vscode.commands.executeCommand(action.command, action.device);
+          } else {
+            vscode.window.showWarningMessage('No targets found');
+            log?.appendLine('Warning: No targets found');
           }
-          vscode.commands.executeCommand(action.command, action.device);
         });
       })
     );

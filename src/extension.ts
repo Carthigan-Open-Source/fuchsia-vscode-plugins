@@ -149,7 +149,7 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
   );
 
   // ...and the status bar item
-  new TargetStatusBarItem(ctx.subscriptions, setup.ffx);
+  new TargetStatusBarItem(ctx.subscriptions, setup.ffx, setup.log);
 }
 
 /**
