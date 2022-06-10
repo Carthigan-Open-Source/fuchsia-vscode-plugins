@@ -24,10 +24,14 @@ If this path is not set, the extension will automatically search for it at:
 * C/C++ [Extension Pack](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools-extension-pack).
 * [Bazel](https://marketplace.visualstudio.com/items?itemName=BazelBuild.vscode-bazel) for the Bazel build system.
 
-# Feedback & Contributing
+# Contributing
 
 * Building and Packaging [documentation](BUILDING.md).
 * [Contributing](CONTRIBUTING.md).
+
+# Issues/feedback
+
+* Please report issues/feedback [here](https://bugs.fuchsia.dev/p/fuchsia/issues/entry?components=DeveloperExperience%3EEditorTooling;).
 
 # Legal Notice
 
