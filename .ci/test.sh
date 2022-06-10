@@ -38,7 +38,7 @@ cat >${PACKAGE_XML_OUTPUT} <<EOF
 EOF
 
 # run the test
-npx vsce package --out ${PLUGIN_OUT} &>${PACKAGE_LOG_OUTPUT}
+npx vsce package --baseContentUrl https://fuchsia.googlesource.com/vscode-plugins/+/refs/heads/main/ --out ${PLUGIN_OUT} &>${PACKAGE_LOG_OUTPUT}
 
 # write success output if we passed!
 cat >${PACKAGE_XML_OUTPUT} <<EOF
