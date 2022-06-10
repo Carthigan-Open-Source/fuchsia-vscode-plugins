@@ -71,7 +71,7 @@ export class TargetStatusBarItem {
   }
 
   constructor(readonly contextSubscriptions: { dispose(): any }[], ffxTools: Ffx,
-    log?: vscode.OutputChannel) {
+    log: vscode.OutputChannel) {
     this.ffxTools = ffxTools;
 
     // Menu for target actions
@@ -91,7 +91,7 @@ export class TargetStatusBarItem {
             vscode.commands.executeCommand(action.command, action.device);
           } else {
             vscode.window.showWarningMessage('No targets found');
-            log?.appendLine('Warning: No targets found');
+            log.appendLine('Warning: No targets found');
           }
         });
       })

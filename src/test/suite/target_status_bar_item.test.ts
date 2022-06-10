@@ -24,6 +24,7 @@ describe('TargetStatusBarItemTest', function () {
   let subscriptions: { dispose(): any }[];
   let targetList: { [key: string]: FuchsiaDevice; };
   let commands: { [key: string]: (...args: any[]) => any; };
+  var log: vscode.OutputChannel;
 
   this.beforeEach(function () {
     subscriptions = [];
@@ -31,6 +32,7 @@ describe('TargetStatusBarItemTest', function () {
       [DEVICE_NAME_0]: device0,
       [DEVICE_NAME_1]: device1
     };
+    this.log = sandbox.spy(vscode.window.createOutputChannel)('test_ffx');
     ffxTools = createStubInstance(Ffx);
     ffxTools.getTargetList.callsFake(() => {
       return new Promise((resolve, reject) => {
@@ -76,7 +78,7 @@ describe('TargetStatusBarItemTest', function () {
 
   describe('#constructor', function () {
     it('creates an instance of TargetStatusBarItem', function () {
-      new TargetStatusBarItem(subscriptions, ffxTools);
+      new TargetStatusBarItem(subscriptions, ffxTools, log);
     });
   });
 
@@ -89,7 +91,7 @@ describe('TargetStatusBarItemTest', function () {
       });
 
       // FFX path not set / invalid.
-      new TargetStatusBarItem(subscriptions, ffxTools);
+      new TargetStatusBarItem(subscriptions, ffxTools, log);
       assert.strictEqual(statusBarItem.text, `${STATUS_PREFIX} No Target Selected`);
 
       // Default target = ${DEVICE_NAME_0}
@@ -113,7 +115,7 @@ describe('TargetStatusBarItemTest', function () {
         return statusBarItem;
       });
       let execStub = sandbox.stub(vscode.commands, 'executeCommand');
-      new TargetStatusBarItem(subscriptions, ffxTools);
+      new TargetStatusBarItem(subscriptions, ffxTools, log);
 
       // FFX event ffxPathSet, no default target
       ffxTools.hasValidFfxPath.callsFake(() => true);
@@ -194,7 +196,7 @@ describe('TargetStatusBarItemTest', function () {
         return statusBarItem;
       });
 
-      new TargetStatusBarItem(subscriptions, ffxTools);
+      new TargetStatusBarItem(subscriptions, ffxTools, log);
       ffxTools.hasValidFfxPath.callsFake(() => false);
 
       let toolFinder = createStubInstance(ToolFinder);
