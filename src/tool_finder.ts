@@ -16,8 +16,8 @@ const CONFIG_ROOT_NAME = 'fuchsia';
  */
 export class ToolFinder {
   private log: vscode.OutputChannel;
-  private ffxPath: string | undefined;
-  private ffx: Ffx;
+  private ffxPathInternal: string | undefined;
+  private ffxInternal: Ffx;
   private readonly onDidUpdateFfxEmitter = new vscode.EventEmitter<{ isInitial: boolean }>();
 
   /**
@@ -30,7 +30,7 @@ export class ToolFinder {
   constructor(log: vscode.OutputChannel) {
     this.log = log;
     const cwd = vscode.workspace.workspaceFolders?.map(folder => folder.uri.path)[0];
-    this.ffx = new Ffx(log, cwd, undefined, this);
+    this.ffxInternal = new Ffx(log, cwd, undefined, this);
     this.updateFfxPath(true);
     vscode.workspace.onDidChangeConfiguration(event => {
       if (event.affectsConfiguration(`${CONFIG_ROOT_NAME}.ffxPath`)) {
@@ -39,22 +39,20 @@ export class ToolFinder {
     });
   }
 
-  // TODO(sollyross): make these getters
-
   /**
    * Get the single Ffx class instance with an up-to-date path to the ffx binary.
    * @returns Ffx class instance.
    */
-  public getFfx(): Ffx {
-    return this.ffx;
+  public get ffx(): Ffx {
+    return this.ffxInternal;
   }
 
   /**
    * For testing: get the path of the ffx binary.
    * @returns the path to the ffx binary.
    */
-  public getFfxPath(): string | undefined {
-    return this.ffxPath;
+  public get ffxPath(): string | undefined {
+    return this.ffxPathInternal;
   }
 
   /**
@@ -158,19 +156,19 @@ export class ToolFinder {
       ffxPath = this.resolveAbsolutePath(ffxPath, workspacePath);
       await this.validateFfxPath(ffxPath);
 
-      this.ffxPath = ffxPath;
+      this.ffxPathInternal = ffxPath;
     } catch (err) {
       if (err instanceof Error) {
         this.log.appendLine(`Error: ${err.message}`);
       } else {
         this.log.appendLine(`Error: ${err}`);
       }
-      this.ffxPath = undefined;
+      this.ffxPathInternal = undefined;
     }
 
-    this.ffx.setFfxPath(this.ffxPath);
-    if (this.ffxPath) {
-      this.log.appendLine(`FFX path set to '${this.ffxPath}'`);
+    this.ffxInternal.path = this.ffxPathInternal;
+    if (this.ffxPathInternal) {
+      this.log.appendLine(`FFX path set to '${this.ffxPathInternal}'`);
     }
 
     this.onDidUpdateFfxEmitter.fire({ isInitial });

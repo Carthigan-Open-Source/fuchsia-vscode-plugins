@@ -36,7 +36,7 @@ export class ZxdbConsole {
     }
     try {
       this.terminal = vscode.window.createTerminal('zxdb console');
-      let ffxPath = this.ffx.getFfxPath() ?? 'ffx';
+      let ffxPath = this.ffx.path ?? 'ffx';
       let command = ffxPath + ' ' + ZXDB_COMMAND_OPT;
       this.terminal.sendText(command);
       this.terminal.show(true);

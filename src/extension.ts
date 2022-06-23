@@ -40,7 +40,7 @@ class Setup {
     this.log.show(true /* preserve existing focus */);
 
     const toolFinder = new ToolFinder(this.log);
-    this.ffx = toolFinder.getFfx();
+    this.ffx = toolFinder.ffx;
   }
 }
 

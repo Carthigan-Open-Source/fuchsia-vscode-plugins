@@ -100,12 +100,12 @@ describe('ToolFinder', function () {
   describe('for FFX', function () {
     it('should accept present absolute paths', async function () {
       await workspace.setFfxPath(workspace.extFfxPath, tools);
-      assert.strictEqual(tools.getFfxPath(), workspace.extFfxPath);
+      assert.strictEqual(tools.ffxPath, workspace.extFfxPath);
     });
 
     it('should reject non-existing absolute paths', async function () {
       await workspace.setFfxPath('/this/path/is/unknown/ffx', tools);
-      assert.strictEqual(tools.getFfxPath(), undefined);
+      assert.strictEqual(tools.ffxPath, undefined);
     });
 
     it('should set the initial path automatically', async function () {
@@ -121,39 +121,39 @@ describe('ToolFinder', function () {
           }
         });
       });
-      assert.strictEqual(tools.getFfxPath(), workspace.defaultFfx);
+      assert.strictEqual(tools.ffxPath, workspace.defaultFfx);
     });
 
     it('should reject non-file paths', async function () {
       // this sets it to a folder, which is not a file, and therefore doesn't work
       await workspace.setFfxPath(path.dirname(workspace.extFfxPath), tools);
-      assert.strictEqual(tools.getFfxPath(), undefined);
+      assert.strictEqual(tools.ffxPath, undefined);
     });
 
     it('should reject non-executable paths', async function () {
       // this sets it to a folder, which is not a file, and therefore doesn't work
       await workspace.setFfxPath(path.join(path.dirname(workspace.extFfxPath), 'not-ffx'), tools);
-      assert.strictEqual(tools.getFfxPath(), undefined);
+      assert.strictEqual(tools.ffxPath, undefined);
     });
 
     it('should expand ~/ to $HOME', async function () {
       await workspace.setFfxPath('~/fuchsia-sdk/tools/x64/ffx', tools);
-      assert.strictEqual(tools.getFfxPath(), `${workspace.home}/fuchsia-sdk/tools/x64/ffx`);
+      assert.strictEqual(tools.ffxPath, `${workspace.home}/fuchsia-sdk/tools/x64/ffx`);
     });
     it('should not expand ~foo/ to anything', async function () {
       await workspace.setFfxPath('~foo/tools/x64/ffx', tools);
-      assert.strictEqual(tools.getFfxPath(), `${workspace.path}/~foo/tools/x64/ffx`);
+      assert.strictEqual(tools.ffxPath, `${workspace.path}/~foo/tools/x64/ffx`);
     });
 
     it('should accept present relative paths starting with ./', async function () {
       // leading ./
       await workspace.setFfxPath('./tools/x64/ffx', tools);
-      assert.strictEqual(tools.getFfxPath(), `${workspace.path}/tools/x64/ffx`);
+      assert.strictEqual(tools.ffxPath, `${workspace.path}/tools/x64/ffx`);
     });
 
     it('should accept present relative paths starting with a directory name', async function () {
       await workspace.setFfxPath('tools/x64/ffx', tools);
-      assert.strictEqual(tools.getFfxPath(), `${workspace.path}/tools/x64/ffx`);
+      assert.strictEqual(tools.ffxPath, `${workspace.path}/tools/x64/ffx`);
     });
   });
 });

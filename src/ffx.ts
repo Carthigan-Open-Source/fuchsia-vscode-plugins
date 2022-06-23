@@ -80,7 +80,7 @@ export interface FfxInvocationEvent {
 export class Ffx {
   private log: vscode.OutputChannel;
   private spawnOptions: SpawnOptions;
-  private ffxPath: string | undefined;
+  private pathInternal: string | undefined;
   private deviceMap: { [key: string]: FuchsiaDevice };
   private ffxEvent: vscode.EventEmitter<FfxEventType>;
   private defaultTargetEvent = new vscode.EventEmitter<FuchsiaDevice>();
@@ -97,7 +97,7 @@ export class Ffx {
     toolFinder?: ToolFinder) {
     this.log = log;
     this.spawnOptions = cwd ? { cwd: cwd } : {};
-    this.ffxPath = ffxPath;
+    this.pathInternal = ffxPath;
     this.deviceMap = {};
     this.ffxEvent = new vscode.EventEmitter<FfxEventType>();
     this.onDidChangeConfiguration = this.ffxEvent.event;
@@ -124,8 +124,8 @@ export class Ffx {
    * Sets/resets the ffx tool path. Subscribers to 'onDidChangeConfiguration' will get notified.
    * @param ffxPath full path to the ffx binary.
    */
-  public setFfxPath(ffxPath: string | undefined) {
-    this.ffxPath = ffxPath;
+  public set path(ffxPath: string | undefined) {
+    this.pathInternal = ffxPath;
     if (ffxPath === undefined) {
       this.ffxEvent.fire(FfxEventType.ffxPathReset);
     } else {
@@ -139,15 +139,15 @@ export class Ffx {
    * @returns true if the ffx path has been set.
    */
   public hasValidFfxPath() {
-    return this.ffxPath !== undefined;
+    return this.pathInternal !== undefined;
   }
 
   /**
    * Get the path to the ffx tool.
    * @returns the full path to ffx binary.
    */
-  public getFfxPath() {
-    return this.ffxPath;
+  public get path() {
+    return this.pathInternal;
   }
 
   /**
@@ -267,7 +267,7 @@ export class Ffx {
   public runLog(device: string | undefined, onData: (data: Object) => void): FfxLog {
     let args = (device) ? ['--target', device] : [];
     args = args.concat(['--machine', 'json', 'log']);
-    let cmd = `${this.ffxPath} ${args.join(' ')}`;
+    let cmd = `${this.path} ${args.join(' ')}`;
     return new JsonStreamProcess(
       this.spawn(args),
       onData,
@@ -283,13 +283,13 @@ export class Ffx {
    * @returns The ChildProcess is returned or undefined if there was a problem.
    */
   spawn(args: string[]): ChildProcessWithoutNullStreams | undefined {
-    if (this.ffxPath === undefined) {
+    if (this.path === undefined) {
       return undefined;
     }
     this._onFfxInvocation.fire({ args });
-    this.log.appendLine(`Running: ${this.ffxPath} ${args.join(' ')}`);
+    this.log.appendLine(`Running: ${this.path} ${args.join(' ')}`);
     args.unshift('--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia');
-    const process = spawn(this.ffxPath, args, this.spawnOptions);
+    const process = spawn(this.path, args, this.spawnOptions);
     return process;
   }
 
@@ -303,16 +303,16 @@ export class Ffx {
    */
   runFfx(args: string[], timeoutMillis?: number): Promise<string> {
     return new Promise<string>((resolve, reject) => {
-      if (!this.ffxPath) {
+      if (!this.path) {
         this.log.appendLine('The ffx path was not found');
         return reject('ffx command not found');
       }
 
       this._onFfxInvocation.fire({ args });
-      this.log.append(`Running: ${this.ffxPath} ${args}`);
+      this.log.append(`Running: ${this.path} ${args}`);
       args.unshift('--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia');
 
-      const cmd = spawn(this.ffxPath, args, this.spawnOptions);
+      const cmd = spawn(this.path, args, this.spawnOptions);
 
       if (timeoutMillis) {
         this.log.appendLine(` with timeout = ${timeoutMillis}ms`);

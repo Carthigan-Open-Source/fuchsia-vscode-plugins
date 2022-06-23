@@ -250,11 +250,11 @@ describe('Ffx', function () {
       ffx.onDidChangeConfiguration(event => {
         lastEvent = event;
       });
-      ffx.setFfxPath(TEST_FFX);
+      ffx.path = TEST_FFX;
       assert.strictEqual(lastEvent, FfxEventType.ffxPathSet);
-      ffx.setFfxPath(undefined);
+      ffx.path = undefined;
       assert.strictEqual(lastEvent, FfxEventType.ffxPathReset);
-      ffx.setFfxPath(TEST_FFX);
+      ffx.path = TEST_FFX;
       assert.strictEqual(lastEvent, FfxEventType.ffxPathSet);
     });
   });
@@ -403,7 +403,7 @@ describe('Ffx', function () {
       });
 
       assert.strictEqual(count, 0);
-      ffx.setFfxPath(TEST_FFX);
+      ffx.path = TEST_FFX;
       await new Promise(resolve => setTimeout(resolve, 50));
       assert.strictEqual(count, 1);
     });
