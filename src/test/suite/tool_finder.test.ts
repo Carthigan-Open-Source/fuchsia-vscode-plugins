@@ -7,6 +7,7 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 
 import { ToolFinder } from '../../tool_finder';
+import { anEventOf } from './utils';
 import { describe, it, before, beforeEach, after } from 'mocha';
 
 class WorkspaceDirs {
@@ -31,14 +32,7 @@ class WorkspaceDirs {
   async setFfxPath(newPath: string, tools: ToolFinder) {
     // first, register to be notified when the config changes
     // (needa do this before changing it so we don't race)...
-    let didChange: Promise<void> = new Promise((resolve, reject) => {
-      let handler = tools.onDidUpdateFfx((evt) => {
-        if (!evt.isInitial) {
-          handler.dispose();
-          resolve();
-        }
-      });
-    });
+    let didChange = anEventOf(tools.onDidUpdateFfx, (evt) => !evt.isInitial);
 
     // ...then, change the config...
     await vscode.
@@ -78,13 +72,8 @@ describe('ToolFinder', function () {
     // (change config, and wait to be notified that it changed)
     if (vscode.workspace.getConfiguration('fuchsia').get('ffxPath')) {
       // (only reset if it's set to speed things up)
-      let didChange: Promise<void> = new Promise((resolve) => {
-        let handler = vscode.workspace.onDidChangeConfiguration((evt) => {
-          if (vscode.workspace.getConfiguration('fuchsia').get('ffxPath') === '') {
-            handler.dispose(); // don't fire again
-            resolve();
-          }
-        });
+      let didChange = anEventOf(vscode.workspace.onDidChangeConfiguration, (evt) => {
+        return vscode.workspace.getConfiguration('fuchsia').get('ffxPath') === '';
       });
       await vscode.
         workspace.
@@ -113,14 +102,7 @@ describe('ToolFinder', function () {
       // configuration.
 
       // gotta wait till we see that we went through the trouble of updating it first
-      await new Promise<void>((resolve) => {
-        let handler = tools.onDidUpdateFfx((evt) => {
-          if (evt.isInitial) {
-            handler.dispose();
-            resolve();
-          }
-        });
-      });
+      await anEventOf(tools.onDidUpdateFfx, (evt) => evt.isInitial);
       assert.strictEqual(tools.ffxPath, workspace.defaultFfx);
     });
 

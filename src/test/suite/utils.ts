@@ -6,6 +6,7 @@ import * as child_process from 'child_process';
 import { EventEmitter } from 'events';
 import { SinonSandbox, SinonStub } from 'sinon';
 import { Readable } from 'stream';
+import * as vscode from 'vscode';
 
 /// Class which creates a stubbed out child_process.spawn.
 export class StubbedSpawn {
@@ -22,4 +23,26 @@ export class StubbedSpawn {
   get stdout(): EventEmitter {
     return this.spawnEvent.stdout!;
   }
+}
+
+/**
+ * Wait for an event to trigger.
+ *
+ * Optionally, wait for an event with a specific condition
+ * (won't fail, will just keep waiting).
+ *
+ * ```
+ * let change = await anEventOf(vscode.workspace.onDidChangeConfiguration);
+ * if (change.affectsConfiguration("fuchsia.ffxPath") { }
+ * ```
+ */
+export function anEventOf<T>(onEvent: vscode.Event<T>, onlyWhen?: (evt: T) => boolean): Promise<T> {
+  return new Promise((resolve) => {
+    const handler = onEvent((evt) => {
+      if (!onlyWhen || onlyWhen(evt)) {
+        handler.dispose(); // don't fire again
+        resolve(evt);
+      }
+    });
+  });
 }
