@@ -36,7 +36,7 @@ describe('TargetStatusBarItemTest', function () {
     ffxTools = createStubInstance(Ffx);
     ffxTools.getTargetList.callsFake(() => {
       return new Promise((resolve, reject) => {
-        const defaultTargetName = Object.values(targetList).filter(target => target.isDefault())
+        const defaultTargetName = Object.values(targetList).filter(target => target.isDefault)
           .map((target): string | undefined => target.nodeName)
           .reduce((prev, cur) => cur, undefined);
         let defaultTarget = defaultTargetName ? targetList[defaultTargetName] : null;
@@ -58,7 +58,7 @@ describe('TargetStatusBarItemTest', function () {
     });
 
     ffxTools.defaultTarget.callsFake((selectedDevice: FuchsiaDevice) => {
-      targetList[selectedDevice.nodeName].setDefault(true);
+      targetList[selectedDevice.nodeName].isDefault = true;
       return new Promise((resolve, reject) => {
         onDefaultTargetChange.fire(selectedDevice);
         resolve('');
@@ -95,7 +95,7 @@ describe('TargetStatusBarItemTest', function () {
       assert.strictEqual(statusBarItem.text, `${STATUS_PREFIX} No Target Selected`);
 
       // Default target = ${DEVICE_NAME_0}
-      targetList[DEVICE_NAME_0].setDefault(true);
+      targetList[DEVICE_NAME_0].isDefault = true;
       onDefaultTargetChange.fire(targetList[DEVICE_NAME_0]);
       await new Promise(resolve => setTimeout(resolve, 50));
       assert.strictEqual(statusBarItem.text,

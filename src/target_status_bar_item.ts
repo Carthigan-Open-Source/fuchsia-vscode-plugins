@@ -50,7 +50,7 @@ export class TargetStatusBarItem {
     let items: TargetPickAction[] = [];
     for (let key in targetList) {
       let device = targetList[key];
-      if (device.isDefault()) {
+      if (device.isDefault) {
         // Add items to front of list.
         let deviceItem = new TargetPickAction(`Default target: ${key}`, device,
           'vscode-fuchsia.target_set_default');

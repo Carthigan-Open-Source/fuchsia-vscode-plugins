@@ -12,51 +12,26 @@ import { ToolFinder } from './tool_finder';
  * FuchsiaDevice represents the object returned from `ffx target list`.
  */
 export class FuchsiaDevice {
-  private nodeNameData: string;
+  public readonly nodeName: string;
   // Maybe rcsState should be bool?
-  private rcsStateData: string;
-  private serialNumberData: string;
-  private targetTypeData: string;
-  private targetStateData: string;
-  private addressesData: Array<string>;
-  private isDefaultData: boolean = false;
+  public readonly rcsState: string;
+  public readonly serial: string;
+  public readonly targetType: string;
+  public readonly targetState: string;
+  public readonly addresses: Array<string>;
+  public /* not readonly for testing */ isDefault: boolean = false;
 
   constructor(data: { [key: string]: any }) {
-    this.nodeNameData = data['nodename'] ?? '<not set>!';
-    this.rcsStateData = data['rcs_state'] ?? '?';
-    this.serialNumberData = data['serial'] ?? '';
-    this.targetTypeData = data['target_type'] ?? '';
-    this.targetStateData = data['target_state'] ?? '';
-    this.isDefaultData = data['is_default'] ?? '';
-    this.addressesData = new Array<string>();
+    this.nodeName = data['nodename'] ?? '<not set>!';
+    this.rcsState = data['rcs_state'] ?? '?';
+    this.serial = data['serial'] ?? '';
+    this.targetType = data['target_type'] ?? '';
+    this.targetState = data['target_state'] ?? '';
+    this.isDefault = data['is_default'] ?? '';
+    this.addresses = new Array<string>();
     data['addresses']?.forEach((addr: string) => {
-      this.addressesData.push(addr);
+      this.addresses.push(addr);
     });
-  }
-
-  public get nodeName() {
-    return this.nodeNameData;
-  }
-  public get rcsState() {
-    return this.rcsStateData;
-  }
-  public get serial() {
-    return this.serialNumberData;
-  }
-  public get targetType() {
-    return this.targetTypeData;
-  }
-  public get targetState() {
-    return this.targetStateData;
-  }
-  public get addresses() {
-    return this.addressesData;
-  }
-  public isDefault() {
-    return this.isDefaultData;
-  }
-  public setDefault(flag: boolean) {
-    this.isDefaultData = flag;
   }
 }
 
@@ -240,7 +215,7 @@ export class Ffx {
       for (let obj of JSON.parse(output)) {
         let device = new FuchsiaDevice(obj);
         this.deviceMap[device.nodeName] = device;
-        if (device.isDefault()) {
+        if (device.isDefault) {
           this.setDefaultTarget(device);
         }
       }

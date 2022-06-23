@@ -379,7 +379,7 @@ describe('Ffx', function () {
         // check there is no default.
         for (let name in deviceList) {
           assert.strictEqual(
-            deviceList[name].isDefault(), deviceList[name].nodeName === 'another-device');
+            deviceList[name].isDefault, deviceList[name].nodeName === 'another-device');
         }
       } catch (err) {
         assert.fail(`unexpected error: ${err}`);
