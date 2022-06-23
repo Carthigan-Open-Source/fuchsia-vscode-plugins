@@ -11,7 +11,7 @@
   ],
   "rules": {
     "@typescript-eslint/naming-convention": "warn",
-    "@typescript-eslint/semi": "warn",
+    "@typescript-eslint/semi": "error",
     "jsdoc/require-jsdoc": "warn",
     "jsdoc/require-description": "warn",
     "curly": "warn",
@@ -29,7 +29,10 @@
     ],
     "max-len": [
       "warn",
-      100
+      {
+        "code": 100,
+        "ignoreComments": true
+      }
     ],
     "no-throw-literal": "warn",
     "require-await": "error",
