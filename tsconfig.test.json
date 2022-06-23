@@ -9,5 +9,9 @@
       "es2020"
     ],
     "allowJs": true
-  }
+  },
+  "exclude": [
+    "node_modules",
+    ".vscode-test"
+  ]
 }

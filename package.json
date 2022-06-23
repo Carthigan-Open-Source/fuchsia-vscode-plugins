@@ -235,15 +235,25 @@
   "icon": "resources/fuchsia_icon_256x256.png",
   "scripts": {
     "clean": "rm -rf dist && rm -rf out && rm -f $INIT_CWD/webviews/logging/parsing/filters_parser.gen.js",
-    "compile:test": "npm run codegen:parser && npx tsc -p tsconfig.test.json",
     "codegen:parser": "npx peggy -o $INIT_CWD/webviews/logging/parsing/filters_parser.gen.js $INIT_CWD/webviews/logging/parsing/filters.pegjs",
+    "prewebpack": "npm run codegen:parser",
+    "webpack": "npx webpack --mode development",
+
+    "prewatch": "npm run codegen:parser",
+    "watch": "npx webpack --mode development --watch",
+
+    "compile:test": "npx tsc -p tsconfig.test.json",
+
+    "pretest": "npm run webpack && npm run compile:test",
+    "test": "npm run lint && node ./out/src/test/run_test.js",
+
     "lint": "npx eslint \"{src,webviews}/**/*.ts\"",
     "lint:fix": "npx eslint \"{src,webviews}/**/*.ts\" --fix",
-    "test": "npm run compile:test && npm run lint && node ./out/src/test/run_test.js",
-    "test:ci": "npm run compile:test && node ./out/src/test/run_test.js",
-    "vscode:prepublish": "npm run codegen:parser && npx webpack --mode production",
-    "watch": "npm run codegen:parser && npx webpack --mode development --watch",
-    "webpack": "npm run codegen:parser && npx webpack --mode development"
+
+    "pretest:ci": "npm run webpack && npm run compile:test",
+    "test:ci": "node ./out/src/test/run_test.js",
+
+    "vscode:prepublish": "npm run codegen:parser && npx webpack --mode production"
   },
   "devDependencies": {
     "@types/chai-dom": "^0.0.12",

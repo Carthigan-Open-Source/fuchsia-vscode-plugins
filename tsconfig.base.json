@@ -23,6 +23,8 @@
     "./node_modules/vscode/lib/*"
   ],
   "exclude": [
+    "src/test",
+    "webviews/**/test",
     "node_modules",
     ".vscode-test"
   ]

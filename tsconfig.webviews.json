@@ -7,10 +7,5 @@
       "es2020"
     ],
     "allowJs": true
-  },
-  "exclude": [
-    "src/test",
-    "node_modules",
-    ".vscode-test",
-  ]
+  }
 }
