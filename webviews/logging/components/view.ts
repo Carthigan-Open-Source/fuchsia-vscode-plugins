@@ -11,12 +11,15 @@ import { LogList } from './log_list';
 export class LoggingView {
   private logActionContainer: HTMLDivElement;
   private logControl: LogControl;
-  private logViewActions: LogViewActions;
   private logList: LogList;
+  private logListContainer: HTMLDivElement;
+  private logViewActions: LogViewActions;
 
   constructor(private state: State, private root: HTMLElement) {
     this.logActionContainer = document.createElement('div');
     this.logActionContainer.id = 'log-action-container';
+    this.logListContainer = document.createElement('div');
+    this.logListContainer.id = 'log-list-container';
 
     this.logControl = new LogControl(state);
     this.logList = new LogList(state);
@@ -25,7 +28,9 @@ export class LoggingView {
     this.root.appendChild(this.logActionContainer);
     this.logActionContainer.appendChild(this.logControl.element);
     this.logActionContainer.appendChild(this.logViewActions.element);
-    this.root.appendChild(this.logList.element);
+
+    this.root.appendChild(this.logListContainer);
+    this.logListContainer.appendChild(this.logList.element);
   }
 
   /**

@@ -1,0 +1,63 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+import { describe, it, beforeEach } from 'mocha';
+import * as constant from '../src/constants';
+import { LogHeader } from '../components/log_header';
+
+describe('LogHeader', () => {
+  const headers = Object.keys(constant.LOGS_HEADERS);
+  let logHeader: LogHeader;
+
+  beforeEach(() => {
+    logHeader = new LogHeader();
+  });
+
+  describe('#constructor', () => {
+    it('creates header cells for table with resize div', () => {
+      const el = logHeader.element;
+      el.children.length.should.equal(7);
+      for (let i in headers) {
+        el.children[i].id.should.equal(headers[i]);
+        el.children[i].innerHTML.should.equal('<div class="column-resize"></div>');
+      }
+    });
+  });
+
+  describe('on mouse drag', () => {
+    it('has the resizing class', () => {
+      const monikerEl = logHeader.element.children[3] as HTMLElement;
+      const monikerWidth = constant.LOGS_HEADERS['moniker'].width;
+
+      window.getComputedStyle(monikerEl).width.should.equal(monikerWidth);
+      monikerEl.children[0].classList.contains('resizing').should.equal(false);
+      monikerEl.children[0].dispatchEvent(new MouseEvent('mousedown'));
+      monikerEl.children[0].classList.contains('resizing').should.equal(true);
+    });
+
+    it('resizes based on mouse move', () => {
+      const monikerEl = logHeader.element.children[3] as HTMLElement;
+      const monikerWidth = constant.LOGS_HEADERS['moniker'].width;
+
+      window.getComputedStyle(monikerEl).width.should.equal(monikerWidth);
+      monikerEl.children[0].dispatchEvent(new MouseEvent('mousedown', { clientX: 0 }));
+      document.dispatchEvent(new MouseEvent('mousemove', { clientX: 20 }));
+      window.getComputedStyle(monikerEl).width.should.equal('20px');
+    });
+  });
+
+  describe('on mouse double click', () => {
+    it('resizes column to stored size', () => {
+      const monikerEl = logHeader.element.children[3] as HTMLElement;
+      const monikerWidth = constant.LOGS_HEADERS['moniker'].width;
+      const testWidth = 200;
+
+      window.getComputedStyle(monikerEl).width.should.equal(monikerWidth);
+      constant.LOGS_HEADERS['moniker'].width = testWidth.toString();
+      monikerEl.children[0].dispatchEvent(new MouseEvent('dblclick'));
+      window.getComputedStyle(monikerEl).width.should.equal(`${testWidth}px`);
+    });
+  });
+});
+

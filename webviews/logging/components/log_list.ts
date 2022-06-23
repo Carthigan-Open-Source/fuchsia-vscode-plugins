@@ -3,13 +3,14 @@
 // found in the LICENSE file.
 
 import * as constant from '../src/constants';
-import { createLogHeader, LogRow } from './log_row';
+import { LogHeader } from './log_header';
+import { LogRow } from './log_row';
 import { FfxLogData } from '../src/log_data';
 import { FilterExpression } from '../src/filter';
 import { State } from '../src/state';
 
 export class LogList {
-  private logList: Element;
+  private logList: HTMLTableElement;
   private hasPreviousLog: boolean = false;
 
   constructor(private state: State) {
@@ -56,7 +57,7 @@ export class LogList {
    */
   public reset() {
     this.logList.innerHTML = '';
-    this.logList.appendChild(createLogHeader());
+    this.logList.appendChild(new LogHeader().element);
     this.hasPreviousLog = false;
   }
 
@@ -65,9 +66,9 @@ export class LogList {
    *
    * @return the log list element.
    */
-  private initLogList(): Element {
-    let logList = document.createElement('div');
-    logList.appendChild(createLogHeader());
+  private initLogList(): HTMLTableElement {
+    let logList = document.createElement('table');
+    logList.appendChild(new LogHeader().element);
     logList.id = 'log-list';
     return logList;
   }
@@ -79,7 +80,7 @@ export class LogList {
     }
     this.appendLogElement(log);
     // TODO(fxbug.dev/93811): do not scroll if the user is viewing the logs.
-    this.logList.scrollTo(-1, this.logList.scrollHeight);
+    this.logList.parentElement?.scrollTo(-1, this.logList.scrollHeight);
   }
 
   private appendLogElement(log: FfxLogData) {
@@ -89,6 +90,20 @@ export class LogList {
       element.setAttribute('hidden', '');
     }
     this.logList.appendChild(element);
+    this.setMaxCellWidth(element);
+  }
+
+  private setMaxCellWidth(row: Element) {
+    for (const cell of row.children) {
+      let id = cell.id as keyof typeof constant.LOGS_HEADERS;
+      let width = constant.LOGS_HEADERS[id].width ? parseInt(constant.LOGS_HEADERS[id].width) : 0;
+      if (id === 'message') {
+        return;
+      }
+      if (width < cell.scrollWidth) {
+        constant.LOGS_HEADERS[id].width = cell.scrollWidth.toString();
+      }
+    }
   }
 
   private popLogElement() {
@@ -99,4 +114,3 @@ export class LogList {
     return this.state.currentFilter.accepts(el);
   }
 }
-

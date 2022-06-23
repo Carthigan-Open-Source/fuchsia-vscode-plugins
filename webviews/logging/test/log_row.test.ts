@@ -129,12 +129,23 @@ describe('LogRow', () => {
     let moniker = constant.FFX_MONIKER.replace(/</g, '&lt;').replace(/>/g, '&gt;');
     let msg = messageForEvent('LoggingStarted', false);
     logRow.innerHTML.should.equal(
-      `<td></td><td></td><td></td><td>${moniker}</td><td></td><td></td><td>${msg}</td>`);
-
+      '<td id="timestamp"></td>' +
+      '<td id="pid"></td>' +
+      '<td id="tid"></td>' +
+      `<td id="moniker">${moniker}</td>` +
+      '<td id="tags"></td>' +
+      '<td id="severity"></td>' +
+      `<td id="message">${msg}</td>`);
     logRow = new LogRow(ffxEventForTest('LoggingStarted'), true).element;
     msg = messageForEvent('LoggingStarted', true);
     logRow.innerHTML.should.equal(
-      `<td></td><td></td><td></td><td>${moniker}</td><td></td><td></td><td>${msg}</td>`);
+      '<td id="timestamp"></td>' +
+      '<td id="pid"></td>' +
+      '<td id="tid"></td>' +
+      `<td id="moniker">${moniker}</td>` +
+      '<td id="tags"></td>' +
+      '<td id="severity"></td>' +
+      `<td id="message">${msg}</td>`);
   });
 
   it('formats target disconnected events', () => {
@@ -142,14 +153,26 @@ describe('LogRow', () => {
     let moniker = constant.FFX_MONIKER.replace(/</g, '&lt;').replace(/>/g, '&gt;');
     let msg = messageForEvent('TargetDisconnected', true);
     logRow.innerHTML.should.equal(
-      `<td></td><td></td><td></td><td>${moniker}</td><td></td><td></td><td>${msg}</td>`);
+      '<td id="timestamp"></td>' +
+      '<td id="pid"></td>' +
+      '<td id="tid"></td>' +
+      `<td id="moniker">${moniker}</td>` +
+      '<td id="tags"></td>' +
+      '<td id="severity"></td>' +
+      `<td id="message">${msg}</td>`);
   });
 
   it('formats malformed log', () => {
     const logRow = new LogRow(malformedLogForTest('hello world'), false).element;
     let msg = 'Malformed target log: hello world';
     logRow.innerHTML.should.equal(
-      `<td></td><td></td><td></td><td></td><td></td><td></td><td>${msg}</td>`);
+      '<td id="timestamp"></td>' +
+      '<td id="pid"></td>' +
+      '<td id="tid"></td>' +
+      '<td id="moniker"></td>' +
+      '<td id="tags"></td>' +
+      '<td id="severity"></td>' +
+      `<td id="message">${msg}</td>`);
   });
 
 });

@@ -30,11 +30,11 @@ describe('LoggingView', () => {
   });
 
   describe('#constructor', () => {
-    it('crates view with a log list and a log action container', () => {
+    it('crates view with a log list container and a log action container', () => {
       new LoggingView(state, root);
       root.children.length.should.equal(2);
       root.children[0].id.should.equal('log-action-container');
-      root.children[1].id.should.equal('log-list');
+      root.children[1].id.should.equal('log-list-container');
     });
 
     it('crates log action container with a log control and log view actions', () => {
@@ -43,6 +43,13 @@ describe('LoggingView', () => {
       container.children.length.should.equal(2);
       container.children[0].id.should.equal('log-control');
       container.children[1].id.should.equal('log-view-actions');
+    });
+
+    it('crates log list container with log list', () => {
+      new LoggingView(state, root);
+      const container = root.children[1];
+      container.children.length.should.equal(1);
+      container.children[0].id.should.equal('log-list');
     });
   });
 });

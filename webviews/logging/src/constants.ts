@@ -11,5 +11,37 @@ export const FFX_MONIKER = '<ffx>';
 
 export const SEARCH_PLACEHOLDER = 'Filter logs...';
 
+export const COL_MINWIDTH = 10;
+
 // TODO(fxbug.dev/95332): allow users to control what fields they see
-export const LOGS_HEADERS = ['Timestamp', 'PID', 'TID', 'Moniker', 'Tags', 'Severity', 'Message'];
+// TODO(fxbug.dev/103065): persist state of table columns
+export const LOGS_HEADERS = {
+  'timestamp': {
+    'name': 'Timestamp',
+    'width': '10%',
+  },
+  'pid': {
+    'name': 'PID',
+    'width': '7%',
+  },
+  'tid': {
+    'name': 'TID',
+    'width': '8%',
+  },
+  'moniker': {
+    'name': 'Moniker',
+    'width': '10%',
+  },
+  'tags': {
+    'name': 'Tags',
+    'width': '10%',
+  },
+  'severity': {
+    'name': 'Severity',
+    'width': '8%',
+  },
+  'message': {
+    'name': 'Message',
+    'width': '',
+  }
+};

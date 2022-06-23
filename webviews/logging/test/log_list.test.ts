@@ -97,7 +97,13 @@ describe('LogList', () => {
       logLine.should.have.class('log-entry');
       logLine.should.have.attr('data-moniker', '<ffx>');
       logLine.innerHTML.should.equal(
-        `<td></td><td></td><td></td><td>${moniker}</td><td></td><td></td><td>${msg}</td>`);
+        '<td id="timestamp"></td>' +
+        '<td id="pid"></td>' +
+        '<td id="tid"></td>' +
+        `<td id="moniker">${moniker}</td>` +
+        '<td id="tags"></td>' +
+        '<td id="severity"></td>' +
+        `<td id="message">${msg}</td>`);
       logLine.hidden.should.be.false;
     });
 
@@ -115,7 +121,13 @@ describe('LogList', () => {
       logLine.should.have.class('log-entry');
       logLine.hidden.should.be.false;
       logLine.innerHTML.should.equal(
-        `<td></td><td></td><td></td><td></td><td></td><td></td><td>${msg}</td>`);
+        '<td id="timestamp"></td>' +
+        '<td id="pid"></td>' +
+        '<td id="tid"></td>' +
+        '<td id="moniker"></td>' +
+        '<td id="tags"></td>' +
+        '<td id="severity"></td>' +
+        `<td id="message">${msg}</td>`);
     });
   });
 

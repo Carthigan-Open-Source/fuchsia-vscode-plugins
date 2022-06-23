@@ -10,7 +10,6 @@
 }
 
 body {
-  background-color: transparent;
   display: flex;
   flex-direction: column;
 }
@@ -25,15 +24,28 @@ th {
 
 td,
 th {
-  padding-right: 8px;
+  overflow: clip;
   text-align: left;
+  text-overflow: ellipsis;
+  vertical-align: top;
   white-space: nowrap;
 }
 
-#log-list {
+td:hover {
+  text-overflow: clip;
+  white-space: normal;
+}
+
+#log-list-container {
   height: var(--log-list-buffer);
   overflow: scroll;
   width: 100%;
+}
+
+#log-list {
+  table-layout: fixed;
+  width: 100%;
+  word-wrap: normal;
 }
 
 
@@ -46,7 +58,6 @@ th {
 }
 
 #log-action-container {
-  background-color: var(--vscode-editor-background);
   display: flex;
   height: var(--log-action-container-height);
   margin-block-start: 0;
@@ -77,4 +88,18 @@ input#search {
   background: var(--vscode-toolbar-hoverBackground);
   border-radius: 5px;
   cursor: pointer;
+}
+
+.column-resize {
+  cursor: col-resize;
+  height: 100%;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 5px;
+}
+
+.column-resize:hover,
+.resizing {
+  border-right: 2px solid var(--vscode-editor-foreground);
 }

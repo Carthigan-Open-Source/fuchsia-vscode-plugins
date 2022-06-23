@@ -40,13 +40,10 @@ export class LogRow {
    * @param attributes the map of attribute name to value.
    * @returns the log row html element.
    */
-  private createLogRowElement(attributes: Record<string, any>): HTMLElement {
-    const row = document.createElement('tr');
-    row.classList.add('log-entry');
+  private createLogRowAttributes(attributes: Record<string, any>) {
     for (const attributeName in attributes) {
-      row.setAttribute(`data-${attributeName}`, attributes[attributeName]);
+      this.logRow.setAttribute(`data-${attributeName}`, attributes[attributeName]);
     }
-    return row;
   }
 
   /**
@@ -55,18 +52,18 @@ export class LogRow {
    * @param fields fields of the log element.
    * @returns the inner html string with present fields filled.
    */
-  private createLogInnerHtml(fields: Record<string, any>): string {
-    let html = '';
-    let field: keyof typeof constant.LOGS_HEADERS;
-    for (field in constant.LOGS_HEADERS) {
-      const fieldKey = constant.LOGS_HEADERS[field].toLowerCase();
+  private createLogInnerHtml(fields: Record<string, any>) {
+    let fieldKey: keyof typeof constant.LOGS_HEADERS;
+    for (fieldKey in constant.LOGS_HEADERS) {
+      let cell = document.createElement('td');
       let content = '';
       if (fields[fieldKey]) {
         content = fields[fieldKey].replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
-      html += `<td>${content}</td>`;
+      cell.innerHTML = content;
+      cell.setAttribute('id', fieldKey);
+      this.logRow.appendChild(cell);
     }
-    return html;
   }
 
   /**
@@ -75,9 +72,8 @@ export class LogRow {
   private formatFfxEventRow(event: FfxEventData, hasPreviousLog: boolean) {
     const fields =
       { 'moniker': constant.FFX_MONIKER, 'message': messageForEvent(event, hasPreviousLog) };
-    this.logRow = this.createLogRowElement(fields);
-    this.logRow.innerHTML =
-      this.createLogInnerHtml(fields);
+    this.createLogRowAttributes(fields);
+    this.createLogInnerHtml(fields);
   }
 
   /**
@@ -85,8 +81,8 @@ export class LogRow {
    */
   private formatMalformedRow(malformedLog: string) {
     const fields = { 'message': formatMalformedLog(malformedLog) };
-    this.logRow = this.createLogRowElement(fields);
-    this.logRow.innerHTML = this.createLogInnerHtml(fields);
+    this.createLogRowAttributes(fields);
+    this.createLogInnerHtml(fields);
   }
 
   /**
@@ -94,14 +90,15 @@ export class LogRow {
    */
   private formatRow(log: LogData) {
     let fields = {} as Record<string, any>;
-    // let field: keyof typeof constant.LOGS_HEADERS;
     const attributes = createAttributes(log);
-    this.logRow = this.createLogRowElement(attributes);
-    for (const header in constant.LOGS_HEADERS) {
-      let field = constant.LOGS_HEADERS[header].toLowerCase();
+    this.createLogRowAttributes(attributes);
+
+    let header: keyof typeof constant.LOGS_HEADERS;
+    for (header in constant.LOGS_HEADERS) {
+      let field = header.toLowerCase();
       fields[field] = this.getLogCell(log, field);
     }
-    this.logRow.innerHTML = this.createLogInnerHtml(fields);
+    this.createLogInnerHtml(fields);
   }
 
   /**
@@ -184,19 +181,4 @@ function createAttributes(data: LogData): Record<string, any> {
     attrs[`custom-${key}`] = value;
   }
   return attrs;
-}
-
-/**
- * Creates header row for the log table viewer.
- * @returns the html element table header.
- */
-export function createLogHeader(): HTMLTableRowElement {
-  let tableHeader = document.createElement('tr');
-  tableHeader.id = 'logs-table-header';
-  for (let header in constant.LOGS_HEADERS) {
-    let headerCell = document.createElement('th');
-    headerCell.innerText = constant.LOGS_HEADERS[header];
-    tableHeader.appendChild(headerCell);
-  }
-  return tableHeader;
 }
