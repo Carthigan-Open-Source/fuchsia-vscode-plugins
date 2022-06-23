@@ -4,302 +4,156 @@
 
 import * as assert from 'assert';
 import * as vscode from 'vscode';
-import * as fs from 'fs';
+import * as path from 'path';
 
 import { ToolFinder } from '../../tool_finder';
-import * as ffx from '../../ffx';
-import { describe, it } from 'mocha';
-import { createSandbox, SinonSandbox, createStubInstance } from 'sinon';
+import { describe, it, before, beforeEach, after } from 'mocha';
 
-const CONFIG_ROOT_NAME = 'fuchsia';
-const CONFIG_FFX_PATH = 'ffxPath';
-const HOME_PATH: string = '/usr/user1';
-const WORKSPACE_PATH: string = `${HOME_PATH}/workspace`;
-const WORKSPACE_HOME_PATH: string = '~/workspace';
-const WORKSPACE_ENV1_PATH: string = '${HOME}/workspace';
-const WORKSPACE_ENV2_PATH: string = '$HOME/workspace';
-const ARCH: string = 'x64';
+class WorkspaceDirs {
+  private baseDir: string;
+  path: string;
+  other: string;
+  home: string;
 
-const FFX_REL_PATH_AUTO: string = 'tools/ffx';
-const FFX_PATH_AUTO: string = `${WORKSPACE_PATH}/${FFX_REL_PATH_AUTO}`;
-const FFX_PATH_1: string = `${WORKSPACE_PATH}/tools/${ARCH}/ffx`;
-const FFX_PATH_2: string = `${WORKSPACE_PATH}/tools2/${ARCH}/ffx`;
-const FFX_PATH_ERR: string = `${WORKSPACE_PATH}/tools3/${ARCH}/ffx`;
 
-const FFX_HOME_PATH_1: string = `${WORKSPACE_HOME_PATH}/tools/${ARCH}/ffx`;
-const FFX_HOME_PATH_2: string = `${WORKSPACE_HOME_PATH}/tools2/${ARCH}/ffx`;
+  constructor() {
+    this.baseDir = path.join(vscode.workspace.workspaceFolders![0].uri.path, '..');
+    this.path = path.join(this.baseDir, 'workspace');
+    this.other = path.join(this.baseDir, 'other');
 
-const FFX_ENV1_PATH_1: string = `${WORKSPACE_ENV1_PATH}/tools/${ARCH}/ffx`;
-const FFX_ENV1_PATH_2: string = `${WORKSPACE_ENV1_PATH}/tools2/${ARCH}/ffx`;
-const FFX_ENV2_PATH_1: string = `${WORKSPACE_ENV2_PATH}/tools/${ARCH}/ffx`;
-const FFX_ENV2_PATH_2: string = `${WORKSPACE_ENV2_PATH}/tools2/${ARCH}/ffx`;
+    this.home = path.join(this.baseDir, 'home');
+    process.env.HOME = this.home;
+  }
 
-const FFX_REL1_PATH_1: string = `./tools/${ARCH}/ffx`;
-const FFX_REL1_PATH_2: string = `./tools2/${ARCH}/ffx`;
-const FFX_REL2_PATH_1: string = `tools/${ARCH}/ffx`;
-const FFX_REL2_PATH_2: string = `tools2/${ARCH}/ffx`;
+  async teardown() {
+  }
 
-const FFX_MIX1_PATH_1: string = './tools/${ARCH}/ffx';
-const FFX_MIX1_PATH_2: string = './tools2/${ARCH}/ffx';
-const FFX_MIX2_PATH_1: string = '~/workspace/tools/$ARCH/ffx';
-const FFX_MIX2_PATH_2: string = '~/workspace/tools2/$ARCH/ffx';
-
-const FFX_ENV_ERR_1: string = './tools/$ARCH}/ffx';
-const FFX_ENV_ERR_2: string = 'tools/${ARCH/ffx';
-const FFX_ENV_ERR_3: string = `${WORKSPACE_HOME_PATH}/tools/\$ARCH}/ffx`;
-const FFX_ENV_ERR_4: string = `${WORKSPACE_HOME_PATH}/tools/\${ARCH/ffx`;
-const FFX_ENV_ERR_5: string = `${WORKSPACE_PATH}/tools/\$ARCH}/ffx`;
-const FFX_ENV_ERR_6: string = `${WORKSPACE_PATH}/tools/\${ARCH/ffx`;
-const FFX_ENV_NO_ERR: string = `${WORKSPACE_PATH}/tools/\${ARCH}/ffx`;
-const FFX_ENV_ERR_7: string = '$HOME}/workspace/tools/${ARCH}/ffx';
-const FFX_ENV_ERR_8: string = '${HOME/workspace/tools/${ARCH}/ffx';
-const FFX_ENV_ERR_9: string = '${HOME/workspace/tools/ARCH}/ffx';
-
-class WorkspaceSim {
-  private log: vscode.OutputChannel;
-  private toolFinder: ToolFinder | undefined;
-  private eventChangeFfxPath: vscode.EventEmitter<vscode.ConfigurationChangeEvent>;
-  private workspacePath = 'invalidPath';
-  private ffxPath = 'invalidPath';
-  private ffxPathAsAFile = { val: true };
-  private ffxFake: sinon.SinonStubbedInstance<ffx.Ffx>;
-  private ffxPathEvent = new vscode.EventEmitter<void>();
-  private onSetFfxPath: vscode.Event<void>;
-  private savedFfxPath: any = undefined;
-
-  constructor(sandbox: SinonSandbox) {
-    //this.sandbox = sandbox;
-    this.log = sandbox.spy(vscode.window.createOutputChannel)('test_ffx');
-    this.onSetFfxPath = this.ffxPathEvent.event;
-
-    // stub vscode.workspace.workspaceFolders[]
-    sandbox.stub(vscode.workspace, 'workspaceFolders').get(() => [
-      { uri: { path: this.workspacePath } }
-    ]);
-
-    sandbox.stub(process, 'env').get(() => {
-      return {
-        'HOME': HOME_PATH, // eslint-disable-line @typescript-eslint/naming-convention
-        'ARCH': ARCH, // eslint-disable-line @typescript-eslint/naming-convention
-      };
-    });
-
-    // stub vscode.workspace.getConfiguration(CONFIG_ROOT_NAME).get('ffxPath');
-    sandbox.stub(vscode.workspace, 'getConfiguration').withArgs(CONFIG_ROOT_NAME).returns({
-      get: (path: string) => path === 'ffxPath' ? this.ffxPath : undefined,
-      has: () => false,
-      inspect: () => undefined,
-      update: (selection: string, value: any): Thenable<void> => {
-        if (selection === 'ffxPath') {
-          this.savedFfxPath = value;
+  async setFfxPath(newPath: string, tools: ToolFinder) {
+    // first, register to be notified when the config changes
+    // (needa do this before changing it so we don't race)...
+    let didChange: Promise<void> = new Promise((resolve, reject) => {
+      let handler = tools.onDidUpdateFfx((evt) => {
+        if (!evt.isInitial) {
+          handler.dispose();
+          resolve();
         }
-        return new Promise((resolve) => resolve());
-      },
-    });
-
-    this.ffxFake = createStubInstance(ffx.Ffx);
-    let pathEvent = this.ffxPathEvent;
-    this.ffxFake.setFfxPath.callsFake(function (ffxPath: string | undefined) {
-      pathEvent.fire();
-    });
-    sandbox.stub(ffx, 'Ffx').callsFake(() => {
-      return this.ffxFake;
-    });
-
-    let ffxPathAFile = this.ffxPathAsAFile;
-    sandbox.stub(fs.promises, 'stat').callsFake((path: fs.PathLike) => {
-      let statFake = createStubInstance(fs.Stats);
-      let verifyPathExists = () => {
-        if (![FFX_PATH_1, FFX_PATH_2, FFX_PATH_AUTO].includes(path.toString())) {
-          throw new TypeError(`ENOENT: no such file or directory, stat ${path}`);
-        }
-      };
-      statFake.isFile.callsFake(() => {
-        verifyPathExists();
-        return ffxPathAFile.val;
-      });
-      return new Promise<fs.Stats>((resolve, reject) => {
-        resolve(statFake);
       });
     });
 
-    sandbox.stub(fs.promises, 'access').callsFake((path: fs.PathLike, mode?: number) => {
-      return new Promise<void>((resolve, reject) => {
-        if (![FFX_PATH_1, FFX_PATH_2, FFX_PATH_AUTO].includes(path.toString())) {
-          throw new TypeError(`ENOENT: no such file or directory, stat ${path}`);
-        }
-        resolve();
-      });
-    });
+    // ...then, change the config...
+    await vscode.
+      workspace.
+      getConfiguration('fuchsia').
+      update('ffxPath', newPath);
 
-    this.eventChangeFfxPath = new vscode.EventEmitter<vscode.ConfigurationChangeEvent>();
-    sandbox.stub(vscode.workspace, 'onDidChangeConfiguration').get(
-      () => this.eventChangeFfxPath.event);
-
-    //define toolFinder in setup()
-    this.toolFinder = undefined;
+    // ... and finally wait till we register that it changes
+    await didChange;
   }
 
-  public getConfigurationSavedFfxPath() {
-    return this.savedFfxPath;
+  get extFfxPath() {
+    return path.join(this.other, 'tools', 'x64', 'ffx');
   }
 
-  public setFfxPathAsAFolder() {
-    this.ffxPathAsAFile.val = false;
-  }
-
-  private makePathPromise(): Promise<void> {
-    return new Promise<void>((resolve, reject) => {
-      this.onSetFfxPath(() => {
-        resolve();
-      });
-    });
-  }
-
-  public async setup(workspacePath: string, ffxPath: string) {
-    let pathPromise = this.makePathPromise();
-    this.ffxPath = ffxPath;
-    this.workspacePath = workspacePath;
-    this.toolFinder = new ToolFinder(this.log);
-    await pathPromise;
-  }
-
-  public async setFfxPath(ffxPath: string) {
-    let pathPromise = this.makePathPromise();
-    this.ffxPath = ffxPath;
-    this.eventChangeFfxPath.fire({
-      affectsConfiguration: (section: string, scope?: any): boolean => {
-        return section === `${CONFIG_ROOT_NAME}.${CONFIG_FFX_PATH}`;
-      }
-    });
-    await pathPromise;
-  }
-
-  public getFfxPath() {
-    return this.toolFinder?.getFfxPath();
+  get defaultFfx() {
+    return path.join(this.path, 'tools', 'ffx');
   }
 }
 
 describe('ToolFinder', function () {
-  const sandbox = createSandbox();
-  var workspace: WorkspaceSim;
+  let workspace: WorkspaceDirs;
+  let tools: ToolFinder;
+  let log: vscode.OutputChannel;
 
-  this.beforeEach(function () {
-    workspace = new WorkspaceSim(sandbox);
+  before(function () {
+    workspace = new WorkspaceDirs();
+    log = vscode.window.createOutputChannel('Tool Finder Tests');
   });
 
-  this.afterEach(function () {
-    sandbox.restore();
+  after(async function () {
+    await workspace.teardown();
   });
 
-  describe('#FFX Paths', function () {
-    it('Verify absolute path.', async () => {
-      await workspace.setup('', FFX_PATH_1);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
+  beforeEach(async function () {
+    // reset before creating to simulate a blank slate
+    // (change config, and wait to be notified that it changed)
+    if (vscode.workspace.getConfiguration('fuchsia').get('ffxPath')) {
+      // (only reset if it's set to speed things up)
+      let didChange: Promise<void> = new Promise((resolve) => {
+        let handler = vscode.workspace.onDidChangeConfiguration((evt) => {
+          if (vscode.workspace.getConfiguration('fuchsia').get('ffxPath') === '') {
+            handler.dispose(); // don't fire again
+            resolve();
+          }
+        });
+      });
+      await vscode.
+        workspace.
+        getConfiguration('fuchsia').
+        update('ffxPath', '');
 
-      await workspace.setFfxPath(FFX_PATH_2);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
+      await didChange;
+    }
 
-      await workspace.setFfxPath(FFX_PATH_ERR);
-      assert.strictEqual(workspace.getFfxPath(), undefined);
+    tools = new ToolFinder(log);
+  });
+
+  describe('for FFX', function () {
+    it('should accept present absolute paths', async function () {
+      await workspace.setFfxPath(workspace.extFfxPath, tools);
+      assert.strictEqual(tools.getFfxPath(), workspace.extFfxPath);
     });
 
-    it('Automatically set ffx path', async () => {
+    it('should reject non-existing absolute paths', async function () {
+      await workspace.setFfxPath('/this/path/is/unknown/ffx', tools);
+      assert.strictEqual(tools.getFfxPath(), undefined);
+    });
+
+    it('should set the initial path automatically', async function () {
       // Test that ffxpath is auto-set to FFX_PATH_AUTO and the relative path saved in the
       // configuration.
-      await workspace.setup(`${WORKSPACE_PATH}`, '');
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_AUTO);
-      //assert.strictEqual(workspace.getConfigurationSavedFfxPath(), FFX_REL_PATH_AUTO);
+
+      // gotta wait till we see that we went through the trouble of updating it first
+      await new Promise<void>((resolve) => {
+        let handler = tools.onDidUpdateFfx((evt) => {
+          if (evt.isInitial) {
+            handler.dispose();
+            resolve();
+          }
+        });
+      });
+      assert.strictEqual(tools.getFfxPath(), workspace.defaultFfx);
     });
 
-    it('Verify path is file', async () => {
-      // Since the path is a folder, setting the path to FFX_PATH_2 will not work = undefined.
-      workspace.setFfxPathAsAFolder();
-      await workspace.setup('', FFX_HOME_PATH_2);
-      assert.strictEqual(workspace.getFfxPath(), undefined);
+    it('should reject non-file paths', async function () {
+      // this sets it to a folder, which is not a file, and therefore doesn't work
+      await workspace.setFfxPath(path.dirname(workspace.extFfxPath), tools);
+      assert.strictEqual(tools.getFfxPath(), undefined);
     });
 
-    it('Verify home path.', async () => {
-      await workspace.setup('', FFX_HOME_PATH_2);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
-
-      await workspace.setFfxPath(FFX_HOME_PATH_1);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
+    it('should reject non-executable paths', async function () {
+      // this sets it to a folder, which is not a file, and therefore doesn't work
+      await workspace.setFfxPath(path.join(path.dirname(workspace.extFfxPath), 'not-ffx'), tools);
+      assert.strictEqual(tools.getFfxPath(), undefined);
     });
 
-    it('Verify env home path.', async () => {
-      await workspace.setup('', FFX_ENV1_PATH_1);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
-
-      await workspace.setFfxPath(FFX_ENV1_PATH_2);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
-
-      await workspace.setFfxPath(FFX_ENV2_PATH_1);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
-
-      await workspace.setFfxPath(FFX_ENV2_PATH_2);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
+    it('should expand ~/ to $HOME', async function () {
+      await workspace.setFfxPath('~/fuchsia-sdk/tools/x64/ffx', tools);
+      assert.strictEqual(tools.getFfxPath(), `${workspace.home}/fuchsia-sdk/tools/x64/ffx`);
+    });
+    it('should not expand ~foo/ to anything', async function () {
+      await workspace.setFfxPath('~foo/tools/x64/ffx', tools);
+      assert.strictEqual(tools.getFfxPath(), `${workspace.path}/~foo/tools/x64/ffx`);
     });
 
-    it('Verify relative path.', async () => {
-      await workspace.setup(`${WORKSPACE_PATH}`, FFX_REL1_PATH_1);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
-
-      await workspace.setFfxPath(FFX_REL1_PATH_2);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
-
-      await workspace.setFfxPath(FFX_REL2_PATH_1);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
-
-      await workspace.setFfxPath(FFX_REL2_PATH_2);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
+    it('should accept present relative paths starting with ./', async function () {
+      // leading ./
+      await workspace.setFfxPath('./tools/x64/ffx', tools);
+      assert.strictEqual(tools.getFfxPath(), `${workspace.path}/tools/x64/ffx`);
     });
 
-    it('Verify complex path using: relative path, env vars & home dir.', async () => {
-      await workspace.setup(`${WORKSPACE_PATH}`, FFX_MIX1_PATH_1);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
-
-      await workspace.setFfxPath(FFX_MIX1_PATH_2);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
-
-      await workspace.setFfxPath(FFX_MIX2_PATH_1);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
-
-      await workspace.setFfxPath(FFX_MIX2_PATH_2);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_2);
-    });
-
-    it('Verify env vars error in complex path.', async () => {
-      await workspace.setup(`${WORKSPACE_PATH}`, FFX_ENV_ERR_1);
-      assert.strictEqual(workspace.getFfxPath(), undefined);
-
-      await workspace.setFfxPath(FFX_ENV_ERR_2);
-      assert.strictEqual(workspace.getFfxPath(), undefined);
-
-      await workspace.setFfxPath(FFX_ENV_ERR_3);
-      assert.strictEqual(workspace.getFfxPath(), undefined);
-
-      await workspace.setFfxPath(FFX_ENV_ERR_4);
-      assert.strictEqual(workspace.getFfxPath(), undefined);
-
-      await workspace.setFfxPath(FFX_ENV_ERR_5);
-      assert.strictEqual(workspace.getFfxPath(), undefined);
-
-      await workspace.setFfxPath(FFX_ENV_ERR_6);
-      assert.strictEqual(workspace.getFfxPath(), undefined);
-
-      // Positive example to verify test logic and that the value is not stucked.
-      await workspace.setFfxPath(FFX_ENV_NO_ERR);
-      assert.strictEqual(workspace.getFfxPath(), FFX_PATH_1);
-
-      await workspace.setFfxPath(FFX_ENV_ERR_7);
-      assert.strictEqual(workspace.getFfxPath(), undefined);
-
-      await workspace.setFfxPath(FFX_ENV_ERR_8);
-      assert.strictEqual(workspace.getFfxPath(), undefined);
-
-      await workspace.setFfxPath(FFX_ENV_ERR_9);
-      assert.strictEqual(workspace.getFfxPath(), undefined);
+    it('should accept present relative paths starting with a directory name', async function () {
+      await workspace.setFfxPath('tools/x64/ffx', tools);
+      assert.strictEqual(tools.getFfxPath(), `${workspace.path}/tools/x64/ffx`);
     });
   });
 });

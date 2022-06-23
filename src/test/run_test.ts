@@ -16,11 +16,17 @@ async function main() {
   try {
     // The folder containing the Extension Manifest package.json
     // Passed to `--extensionDevelopmentPath`
-    const extensionDevelopmentPath = path.resolve(__dirname, '../../');
+    // NB(sollyross): this must resolve to the directory containing package.json.
+    // Since our tsconfig's rootDir is ${repo_root}, this file will end up
+    // (when built) in ./out/src/test/, this means that's
+    // ../../..
+    const extensionDevelopmentPath = path.resolve(__dirname, '../../../');
 
     // The path to test runner
     // Passed to --extensionTestsPath
     const extensionTestsPath = path.resolve(__dirname, './suite/index');
+
+    const workspaceDir = path.resolve(extensionDevelopmentPath, 'testdata/workspace');
 
     // Download VS Code, unzip it and run the integration test
     let settings = {
@@ -36,6 +42,7 @@ async function main() {
 
       // Use a silent reporter so that we don't spam CI logs
       reporter: process.env.ON_CI ? new SilentReporter() : undefined,
+      launchArgs: [workspaceDir],
     };
     await runTests(settings);
   } catch (err) {

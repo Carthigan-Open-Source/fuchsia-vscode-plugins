@@ -18,18 +18,28 @@ export class ToolFinder {
   private log: vscode.OutputChannel;
   private ffxPath: string | undefined;
   private ffx: Ffx;
+  private readonly onDidUpdateFfxEmitter = new vscode.EventEmitter<{ isInitial: boolean }>();
+
+  /**
+   * Occurs when the FFX instance is updated.
+   *
+   * Mainly useful for testing
+   */
+  public readonly onDidUpdateFfx = this.onDidUpdateFfxEmitter.event;
 
   constructor(log: vscode.OutputChannel) {
     this.log = log;
     const cwd = vscode.workspace.workspaceFolders?.map(folder => folder.uri.path)[0];
     this.ffx = new Ffx(log, cwd, undefined, this);
-    this.updateFfxPath();
+    this.updateFfxPath(true);
     vscode.workspace.onDidChangeConfiguration(event => {
       if (event.affectsConfiguration(`${CONFIG_ROOT_NAME}.ffxPath`)) {
-        this.updateFfxPath();
+        this.updateFfxPath(false);
       }
     });
   }
+
+  // TODO(sollyross): make these getters
 
   /**
    * Get the single Ffx class instance with an up-to-date path to the ffx binary.
@@ -49,31 +59,21 @@ export class ToolFinder {
 
   /**
    * Returns the full path to the ffx binary from a custom path. The custom path can be relative,
-   * contain environment variables, and/or use the shell expansion symbol ‘~’ (for $HOME).
+   * and/or start with `~/` (which means `$HOME`).
    * @param inputPath custom path to the ffx binary.
    * @param workspacePath the full path to the workspace.
    * @returns the full path to the ffx binary.
    */
   resolveAbsolutePath(inputPath: string, workspacePath: string | undefined): string {
+    // NB(sollyross): this mimics what VSCode itself does:
+    // https://github.com/microsoft/vscode/blob/8030b3ac7ace36d062109846b07643a651f4ce51/src/vs/base/common/labels.ts#L200
+    // Note, specifically, that we only handle `~` and not `~sollyross` or
+    // `~[omg:zsh]` or other shell- and os-specific variants
+    // (which is why `.startsWith('~')` is insufficient)
     let toolPath = inputPath;
-    if (inputPath.includes('$')) {
-      toolPath = inputPath.replace(/\$([A-Z_]+[A-Z0-9_]*)|\${([A-Z_]+[A-Z0-9_]*)}/ig,
-        (_, a, b) => {
-          if (typeof a === 'string') {
-            return process.env[a] || `\$${a}`;
-          } else if (typeof b === 'string') {
-            return process.env[b] || `\$\{${b}\}`;
-          }
-          return '';
-        });
-      if (toolPath.includes('$') || toolPath.includes('}')) {
-        throw new Error(`The ffx path is not valid. path = "${toolPath}".`);
-      }
-    }
-
-    if (toolPath.startsWith('~')) {
+    if (toolPath.match(/^~($|\/|\\)/) /* are we `~`, `~/` or `~\` */) {
       if (!process.env.HOME) {
-        throw new Error(`Could not evaluate the home path for ffx. path = "${toolPath}".`);
+        throw new Error(`Unable to locate $HOME to expand ~ in tool path. path = "${toolPath}".`);
       }
       return path.join(process.env.HOME, toolPath.substring(1)) as string;
     } else if (path.isAbsolute(toolPath)) {
@@ -133,7 +133,7 @@ export class ToolFinder {
    * Update the ffx binary path. This method is generally called when initializing, or when the
    * configuration path settings have changed.
    */
-  async updateFfxPath() {
+  async updateFfxPath(isInitial: boolean) {
     try {
       const workspacePath = vscode.workspace.workspaceFolders?.map(folder => folder.uri.path)[0];
       const configFfxPath = vscode.workspace.getConfiguration(CONFIG_ROOT_NAME).get('ffxPath');
@@ -146,7 +146,11 @@ export class ToolFinder {
 
       if (configFfxPath.length === 0) {
         ffxPath = await this.findFfxPath(workspacePath);
-        vscode.workspace.getConfiguration(CONFIG_ROOT_NAME).update('ffxPath', ffxPath);
+        // don't update here -- it's unexpected to change the user's configuration for them, and it
+        // makes it hard to adjust for changes in layout automatically in the future.
+        //
+        // Plus, it'd trigger an extra loop-around of updates, meaning an extra target list,
+        // extra messages, etc.
       } else {
         ffxPath = configFfxPath;
       }
@@ -158,13 +162,17 @@ export class ToolFinder {
     } catch (err) {
       if (err instanceof Error) {
         this.log.appendLine(`Error: ${err.message}`);
-        this.ffxPath = undefined;
+      } else {
+        this.log.appendLine(`Error: ${err}`);
       }
+      this.ffxPath = undefined;
     }
 
     this.ffx.setFfxPath(this.ffxPath);
     if (this.ffxPath) {
       this.log.appendLine(`FFX path set to '${this.ffxPath}'`);
     }
+
+    this.onDidUpdateFfxEmitter.fire({ isInitial });
   }
 }
