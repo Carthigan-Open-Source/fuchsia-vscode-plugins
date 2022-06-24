@@ -150,44 +150,44 @@
           }
         ],
         "variables": {
-          "PickProcess": "extension.zxdb.pickProcess",
-          "EnterLaunchCommand": "extension.zxdb.enterLaunchCommand"
+          "PickProcess": "fuchsia.zxdb.pickProcess",
+          "EnterLaunchCommand": "fuchsia.zxdb.enterLaunchCommand"
         }
       }
     ],
     "commands": [
       {
-        "command": "vscode-fuchsia.target_reboot",
+        "command": "fuchsia.target.reboot",
         "title": "Reboot Target",
         "category": "Fuchsia"
       },
       {
-        "command": "vscode-fuchsia.target_power_off",
+        "command": "fuchsia.target.powerOff",
         "title": "Power off Target",
         "category": "Fuchsia"
       },
       {
-        "command": "vscode-fuchsia.target_show",
+        "command": "fuchsia.target.show",
         "title": "Target Show",
         "category": "Fuchsia"
       },
       {
-        "command": "vscode-fuchsia.target_snapshot",
+        "command": "fuchsia.target.snapshot",
         "title": "Capture snapshot",
         "category": "Fuchsia"
       },
       {
-        "command": "vscode-fuchsia.send_feedback",
+        "command": "fuchsia.sendFeedback",
         "title": "Send Feedback",
         "category": "Fuchsia"
       },
       {
-        "command": "vscode-fuchsia.target_select",
+        "command": "fuchsia.target.select",
         "title": "Select default device",
         "category": "Fuchsia"
       },
       {
-        "command": "vscode-fuchsia.view_logs",
+        "command": "fuchsia.viewLogs",
         "title": "View Logs",
         "category": "Fuchsia"
       }

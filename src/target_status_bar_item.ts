@@ -7,7 +7,7 @@ import { Ffx, FfxEventType, FuchsiaDevice } from './ffx';
 
 const STATUS_BAR_PRIORITY = 0;
 // TODO(fxbug.dev/95634): Organize command ids across the extension.
-export const TARGET_SELECT_COMMAND_ID = 'vscode-fuchsia.target_select';
+export const TARGET_SELECT_COMMAND_ID = 'fuchsia.target.select';
 
 export const STATUS_PREFIX = '$(device-desktop)';
 
@@ -53,18 +53,18 @@ export class TargetStatusBarItem {
       if (device.isDefault) {
         // Add items to front of list.
         let deviceItem = new TargetPickAction(`Default target: ${key}`, device,
-          'vscode-fuchsia.target_set_default');
+          'fuchsia.target.setDefault');
         deviceItem.picked = true;
         let rebootItem = new TargetPickAction(`Reboot ${key}`, device,
-          'vscode-fuchsia.target_reboot');
+          'fuchsia.target.reboot');
         let poweroffItem = new TargetPickAction(`Power off ${key}`, device,
-          'vscode-fuchsia.target_power_off');
+          'fuchsia.target.powerOff');
         let logItem = new TargetPickAction(`Show log for ${key}`, device,
-          'vscode-fuchsia.view_logs');
+          'fuchsia.viewLogs');
         items = [deviceItem, logItem, rebootItem, poweroffItem, ...items];
       } else {
         items.push(new TargetPickAction(`Set ${key} as default`, device,
-          'vscode-fuchsia.target_set_default'));
+          'fuchsia.target.setDefault'));
       }
     }
     return items;

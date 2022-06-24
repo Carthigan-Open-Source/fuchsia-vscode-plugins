@@ -13,7 +13,6 @@ import { Ffx } from './ffx';
 import { TargetStatusBarItem } from './target_status_bar_item';
 import { FuchsiaDevice } from './ffx';
 import { zxdbConsole, startZxdbConsole } from './zxdb/zxdb';
-import * as zxdblog from './zxdb/log';
 
 import {
   ZxdbConfigurationProvider,
@@ -57,7 +56,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
   // TODO(fxbug.dev/98651): we're currently doing this every program
   // start -- we should find a better activation point
   ctx.subscriptions.push(
-    vscode.commands.registerCommand('vscode-fuchsia.send_feedback', () => {
+    vscode.commands.registerCommand('fuchsia.sendFeedback', () => {
       // The code you place here will be executed every time your command is executed
       vscode.env.openExternal(vscode.Uri.parse(
         'https://bugs.fuchsia.dev/p/fuchsia/issues/entry?template=Fuchsia+Editor+Tooling'));
@@ -91,7 +90,7 @@ function setUpLoggingView(ctx: vscode.ExtensionContext, setup: Setup) {
 
   // set up command-palette commands
   ctx.subscriptions.push(
-    vscode.commands.registerCommand('vscode-fuchsia.view_logs', (device?: FuchsiaDevice) => {
+    vscode.commands.registerCommand('fuchsia.viewLogs', (device?: FuchsiaDevice) => {
       loggingProvider.resetAndShowView(device);
     })
   );
@@ -117,22 +116,22 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
     );
   };
   // set up commands...
-  registerSimpleTargetCommand('vscode-fuchsia.target_reboot',
+  registerSimpleTargetCommand('fuchsia.target.reboot',
     setup.ffx.rebootTarget.bind(setup.ffx));
-  registerSimpleTargetCommand('vscode-fuchsia.target_show',
+  registerSimpleTargetCommand('fuchsia.target.show',
     setup.ffx.showTarget.bind(setup.ffx));
-  registerSimpleTargetCommand('vscode-fuchsia.target_power_off',
+  registerSimpleTargetCommand('fuchsia.target.powerOff',
     setup.ffx.poweroffTarget.bind(setup.ffx));
 
   ctx.subscriptions.push(
-    vscode.commands.registerCommand('vscode-fuchsia.target_snapshot',
+    vscode.commands.registerCommand('fuchsia.target.snapshot',
       (device?: FuchsiaDevice) => {
         vscode.window.showWarningMessage('snapshot not implemented...yet');
       })
   );
 
   ctx.subscriptions.push(
-    vscode.commands.registerCommand('vscode-fuchsia.target_set_default',
+    vscode.commands.registerCommand('fuchsia.target.setDefault',
       async (device?: FuchsiaDevice) => {
         if (!device) {
           vscode.window.showErrorMessage('A device must be selected to set as the default target.');
@@ -159,23 +158,9 @@ function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
   // TODO(fxbug.dev/100579): we should normalize this logging infrastructure so
   // we don't have multiple logging setups
   startZxdbConsole(setup.ffx);
-  ctx.subscriptions.push(
-    vscode.commands.registerCommand('extension.zxdb.TestCommand', () => {
-      zxdblog.info('Starting zxdb.command test', true);
-      zxdbConsole.createZxdbTerminal();
-      zxdbConsole.waitForZxdbConsole(10 * 60 * 1000)
-        .then(
-          value => {
-            zxdblog.info('zxdb.command test successful!', true);
-            zxdbConsole.destroyZxdbTerminal();
-          },
-          reason => {
-            zxdblog.error('zxdb.command test failed');
-          });
-    }));
 
   ctx.subscriptions.push(vscode.commands.registerCommand(
-    'extension.zxdb.pickProcess', (config) => {
+    'fuchsia.zxdb.pickProcess', (config) => {
       let promptText: string = '';
       if (config.request === 'launch') {
         promptText =
@@ -195,7 +180,7 @@ function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
     }));
 
   ctx.subscriptions.push(vscode.commands.registerCommand(
-    'extension.zxdb.enterLaunchCommand', (config) => {
+    'fuchsia.zxdb.enterLaunchCommand', (config) => {
       return vscode.window.showInputBox({
         placeHolder: '(e.g. fx test hello-world-test)',
         value: '',

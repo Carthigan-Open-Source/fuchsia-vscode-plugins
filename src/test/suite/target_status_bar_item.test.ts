@@ -142,11 +142,11 @@ describe('TargetStatusBarItemTest', function () {
           // Find newState and simulate user selection.
           if (state === Menu.targetSelectNoTarget) {
             selection = new TargetPickAction(`Default target: ${DEVICE_NAME_0}`,
-              device0, 'vscode-fuchsia.target_set_default');
+              device0, 'fuchsia.target.setDefault');
             newState = Menu.targetSelectReturnTarget;
           } else if (state === Menu.targetSelectReturnTarget) {
             selection = new TargetPickAction(`Set ${DEVICE_NAME_1} as default`,
-              device1, 'vscode-fuchsia.target_set_default');
+              device1, 'fuchsia.target.setDefault');
             newState = Menu.targetSelectReturnTarget;
           } else {
             throw new Error(`invalid state = ${state}`);
@@ -177,7 +177,7 @@ describe('TargetStatusBarItemTest', function () {
       commands[TARGET_SELECT_COMMAND_ID]();
       await new Promise(resolve => setTimeout(resolve, 50));
       assert.strictEqual(showQuickPickErrors, '');
-      assert.strictEqual(execStub.args[0][0], 'vscode-fuchsia.target_set_default');
+      assert.strictEqual(execStub.args[0][0], 'fuchsia.target.setDefault');
       assert.deepStrictEqual(execStub.args[0][1], device0);
 
       // Journey: [Default=NodeA] > Click status bar > Connect to target > NodeB
@@ -185,7 +185,7 @@ describe('TargetStatusBarItemTest', function () {
       commands[TARGET_SELECT_COMMAND_ID]();
       await new Promise(resolve => setTimeout(resolve, 50));
       assert.strictEqual(showQuickPickErrors, '');
-      assert.strictEqual(execStub.args[1][0], 'vscode-fuchsia.target_set_default');
+      assert.strictEqual(execStub.args[1][0], 'fuchsia.target.setDefault');
       assert.deepStrictEqual(execStub.args[1][1], device1);
 
     });
