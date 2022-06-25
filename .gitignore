@@ -8,3 +8,4 @@ webviews/logging/parsing/filters_parser.gen.js
 /vscode-fuchsia-*.vsix
 /vscode-fuchsia-*.zip
 prebuilt/
+resources/generated/

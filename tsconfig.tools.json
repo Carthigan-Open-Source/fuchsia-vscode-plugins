@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": [
+    "tools",
+  ],
+  "compilerOptions": {
+    "module": "commonjs",
+    "outDir": "out",
+    "lib": [
+      "es2020"
+    ]
+  }
+}

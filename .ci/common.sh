@@ -32,8 +32,19 @@ ensure-node() {
   )
 }
 
+setup-python() {
+  # Re-install python and set default version.
+  pyenv uninstall -f $1
+  pyenv install $1
+  pyenv global $1
+
+  echo "Using python version:"
+  python --version
+}
+
 ensure-all() {
   ensure-node
+  setup-python "3.6.1"
 
   if [[ -n "${ON_CI:-""}" ]]; then
     echo "installing testing OS deps..." >&2
