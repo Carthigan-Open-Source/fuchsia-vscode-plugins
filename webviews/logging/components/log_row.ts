@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import * as constant from '../src/constants';
+import { LogField } from '../src/fields';
 import {
   formatLogPayload, formatMalformedLog,
   formatTargetMonotonic, messageForEvent
@@ -53,7 +54,7 @@ export class LogRow {
    * @returns the inner html string with present fields filled.
    */
   private createLogInnerHtml(fields: Record<string, any>) {
-    let fieldKey: keyof typeof constant.LOGS_HEADERS;
+    let fieldKey: LogField;
     for (fieldKey in constant.LOGS_HEADERS) {
       let cell = document.createElement('td');
       let content = '';
@@ -93,7 +94,7 @@ export class LogRow {
     const attributes = createAttributes(log);
     this.createLogRowAttributes(attributes);
 
-    let header: keyof typeof constant.LOGS_HEADERS;
+    let header: LogField;
     for (header in constant.LOGS_HEADERS) {
       let field = header.toLowerCase();
       fields[field] = this.getLogCell(log, field);

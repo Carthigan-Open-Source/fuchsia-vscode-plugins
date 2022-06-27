@@ -14,6 +14,7 @@ import * as chai from 'chai';
 import { LogControl } from '../components/log_control';
 import { SEARCH_PLACEHOLDER } from '../src/constants';
 import * as assert from 'assert';
+import * as constant from '../src/constants';
 import { Filter, FilterExpression } from '../src/filter';
 
 before(function () {
@@ -48,6 +49,7 @@ describe('LogControl', () => {
       vscode.setState({
         version: CURRENT_VERSION,
         filter: filterText,
+        fields: constant.LOGS_HEADERS
       });
       state.reset();
       const logControl = new LogControl(state);
@@ -65,7 +67,7 @@ describe('LogControl', () => {
       const searchBox = el.querySelector('#search') as HTMLInputElement;
       const filterText = 'moniker:core/bar severity:info';
       searchBox.value = filterText;
-      searchBox.dispatchEvent(new KeyboardEvent('keypress', {'key':'Enter'}));
+      searchBox.dispatchEvent(new KeyboardEvent('keypress', { 'key': 'Enter' }));
       assert.deepStrictEqual(state.currentFilter, new FilterExpression([
         [
           new Filter({

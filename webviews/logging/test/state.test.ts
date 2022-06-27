@@ -2,25 +2,25 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-// See:  https://www.npmjs.com/package/jsdom-global#es2015
-import 'jsdom-global/register';
-
 import { describe, it } from 'mocha';
-
+import * as constant from '../src/constants';
 import { CURRENT_VERSION, State } from '../src/state';
 import * as assert from 'assert';
 import { FakeWebviewAPi } from './util';
+import { copyHeaderConst } from '../src/fields';
 import { Filter, FilterExpression } from '../src/filter';
 
-
 describe('LoggingState', function () {
-  let vscode : FakeWebviewAPi;
+  let vscode: FakeWebviewAPi;
+  let testFields = copyHeaderConst();
 
   this.beforeEach(() => {
     vscode = new FakeWebviewAPi();
+    testFields.timestamp.displayName = 'Uptime';
     vscode.setState({
       filter: 'moniker:foo',
       version: CURRENT_VERSION,
+      fields: testFields,
     });
   });
 
@@ -29,6 +29,7 @@ describe('LoggingState', function () {
       const state = new State(new FakeWebviewAPi());
       assert.deepStrictEqual(state.currentFilter, new FilterExpression([]));
       assert.deepStrictEqual(state.currentFilterText, '');
+      assert.deepStrictEqual(state.currentFields, constant.LOGS_HEADERS);
     });
 
     it('creates a new state from the persisted data', () => {
@@ -45,6 +46,7 @@ describe('LoggingState', function () {
         ]
       ]));
       assert.deepStrictEqual(state.currentFilterText, 'moniker:foo');
+      assert.deepStrictEqual(state.currentFields, testFields);
     });
 
     it('creates a new default state when the persisted data is invalid', () => {
@@ -54,16 +56,19 @@ describe('LoggingState', function () {
       const state = new State(vscode);
       assert.deepStrictEqual(state.currentFilterText, '');
       assert.deepStrictEqual(state.currentFilter, new FilterExpression([]));
+      assert.deepStrictEqual(state.currentFields, constant.LOGS_HEADERS);
     });
 
     it('checks the version when loading the state and loads an empty one if wrong', () => {
       vscode.setState({
         version: CURRENT_VERSION + 100,
         filter: 'core',
+        fields: testFields,
       });
       const state = new State(vscode);
       assert.deepStrictEqual(state.currentFilterText, '');
       assert.deepStrictEqual(state.currentFilter, new FilterExpression([]));
+      assert.deepStrictEqual(state.currentFields, constant.LOGS_HEADERS);
     });
   });
 
@@ -103,6 +108,7 @@ describe('LoggingState', function () {
       assert.deepStrictEqual(vscode.getState(), {
         version: CURRENT_VERSION,
         filter: filterText,
+        fields: testFields
       });
     });
   });
@@ -123,9 +129,12 @@ describe('LoggingState', function () {
       ]));
       assert.deepStrictEqual(state.currentFilterText, 'moniker:foo');
 
+      let testFields = constant.LOGS_HEADERS;
+      testFields.message.displayName = 'MSG';
       vscode.setState({
         filter: 'severity:info',
         version: CURRENT_VERSION,
+        fields: testFields,
       });
       state.reset();
       assert.deepStrictEqual(state.currentFilter, new FilterExpression([

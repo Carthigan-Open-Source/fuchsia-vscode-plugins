@@ -4,14 +4,18 @@
 
 import { describe, it, beforeEach } from 'mocha';
 import * as constant from '../src/constants';
+import { State } from '../src/state';
 import { LogHeader } from '../components/log_header';
+import { FakeWebviewAPi } from './util';
 
 describe('LogHeader', () => {
   const headers = Object.keys(constant.LOGS_HEADERS);
+  let state: State;
   let logHeader: LogHeader;
 
   beforeEach(() => {
-    logHeader = new LogHeader();
+    state = new State(new FakeWebviewAPi());
+    logHeader = new LogHeader(state);
   });
 
   describe('#constructor', () => {
@@ -28,7 +32,7 @@ describe('LogHeader', () => {
   describe('on mouse drag', () => {
     it('has the resizing class', () => {
       const monikerEl = logHeader.element.children[3] as HTMLElement;
-      const monikerWidth = constant.LOGS_HEADERS['moniker'].width;
+      const monikerWidth = state.currentFields['moniker'].width;
 
       window.getComputedStyle(monikerEl).width.should.equal(monikerWidth);
       monikerEl.children[0].classList.contains('resizing').should.equal(false);
@@ -38,7 +42,7 @@ describe('LogHeader', () => {
 
     it('resizes based on mouse move', () => {
       const monikerEl = logHeader.element.children[3] as HTMLElement;
-      const monikerWidth = constant.LOGS_HEADERS['moniker'].width;
+      const monikerWidth = state.currentFields['moniker'].width;
 
       window.getComputedStyle(monikerEl).width.should.equal(monikerWidth);
       monikerEl.children[0].dispatchEvent(new MouseEvent('mousedown', { clientX: 0 }));
@@ -50,11 +54,11 @@ describe('LogHeader', () => {
   describe('on mouse double click', () => {
     it('resizes column to stored size', () => {
       const monikerEl = logHeader.element.children[3] as HTMLElement;
-      const monikerWidth = constant.LOGS_HEADERS['moniker'].width;
+      const monikerWidth = state.currentFields['moniker'].width;
       const testWidth = 200;
 
       window.getComputedStyle(monikerEl).width.should.equal(monikerWidth);
-      constant.LOGS_HEADERS['moniker'].width = testWidth.toString();
+      logHeader.setMaxCellWidth('moniker', testWidth);
       monikerEl.children[0].dispatchEvent(new MouseEvent('dblclick'));
       window.getComputedStyle(monikerEl).width.should.equal(`${testWidth}px`);
     });

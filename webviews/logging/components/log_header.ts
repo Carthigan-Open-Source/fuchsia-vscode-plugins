@@ -3,24 +3,30 @@
 // found in the LICENSE file.
 
 import * as constant from '../src/constants';
+import { State } from '../src/state';
+import { LogField } from '../src/fields';
 
 export class LogHeader {
   private tableHeader: Element;
+  private maxWidths = {} as Record<string, number>;
 
-  constructor() {
+
+  constructor(private state: State) {
+    const fields = this.state.currentFields;
+    let header: LogField;
     this.tableHeader = this.initTableHeader();
-    let header: keyof typeof constant.LOGS_HEADERS;
-    for (header in constant.LOGS_HEADERS) {
+
+    for (header in fields) {
+      this.maxWidths[header] = 0;
       const headerCell = document.createElement('th');
       headerCell.id = header;
-      headerCell.innerText = constant.LOGS_HEADERS[header].name;
-      headerCell.style.width = constant.LOGS_HEADERS[header].width;
+      headerCell.style.width = fields[header].width;
+      headerCell.innerText = fields[header].displayName;
       this.tableHeader.appendChild(headerCell);
-
       const headerDiv = document.createElement('div');
       headerDiv.classList.add('column-resize');
       headerCell.appendChild(headerDiv);
-      createResizableColumn(header, headerCell, headerDiv);
+      createResizableColumn(this.state, this.maxWidths, headerCell, headerDiv);
     }
   }
 
@@ -41,6 +47,10 @@ export class LogHeader {
     tableHeader.id = 'logs-table-header';
     return tableHeader;
   }
+
+  public setMaxCellWidth(id: LogField, maxWidth: number): void {
+    this.maxWidths[id] = maxWidth;
+  };
 }
 
 /**
@@ -49,13 +59,16 @@ export class LogHeader {
  * @param cell header cell of the column.
  * @param resizer element in the header cell that handles the resizing.
  */
-function createResizableColumn(
-  header: keyof typeof constant.LOGS_HEADERS, cell: HTMLElement, resizer: HTMLElement) {
+function createResizableColumn(state: State, maxWidths: Record<string, number>,
+  cell: HTMLElement, resizer: HTMLElement) {
+
+  let header = cell.id as LogField;
   let w = 0;
   let x = 0;
 
   const mouseDoubleClickHandler = function () {
-    cell.style.width = constant.LOGS_HEADERS[header].width + 'px';
+    cell.style.width = `${maxWidths[header]}px`;
+    state.setHeaderWidth(header, cell.style.width);
   };
 
   const mouseDownHandler = function (e: MouseEvent) {
@@ -72,6 +85,7 @@ function createResizableColumn(
     const dx = e.clientX - x;
     if ((w + dx) > constant.COL_MINWIDTH) {
       cell.style.width = `${w + dx}px`;
+      state.setHeaderWidth(header, cell.style.width);
     }
   };
 

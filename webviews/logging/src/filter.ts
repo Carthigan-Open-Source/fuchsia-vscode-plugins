@@ -144,22 +144,22 @@ export class Filter {
       return false;
     }
     return this.values.length === 0
-        || this.values.some((value) => {
-          switch(this.operator) {
-            // Contains on severity works as "minimum severity" so the same as ">=".
-            case 'contains':
-            case 'greaterEq':
-              return severityMap[query] >= severityMap[value as string];
-            case 'lessEq':
-              return severityMap[query] <= severityMap[value as string];
-            case 'less':
-              return severityMap[query] < severityMap[value as string];
-            case 'greater':
-              return severityMap[query] > severityMap[value as string];
-            case 'equal':
-              return severityMap[query] === severityMap[value as string];
-          }
-        });
+      || this.values.some((value) => {
+        switch (this.operator) {
+          // Contains on severity works as "minimum severity" so the same as ">=".
+          case 'contains':
+          case 'greaterEq':
+            return severityMap[query] >= severityMap[value as string];
+          case 'lessEq':
+            return severityMap[query] <= severityMap[value as string];
+          case 'less':
+            return severityMap[query] < severityMap[value as string];
+          case 'greater':
+            return severityMap[query] > severityMap[value as string];
+          case 'equal':
+            return severityMap[query] === severityMap[value as string];
+        }
+      });
   }
 
   private evalAny(el: Element): boolean {
@@ -207,7 +207,7 @@ export class Filter {
     } else if (typeof this.values[0] === 'boolean') {
       return this.values.some(
         (value) => evalBoolOp(query === 'true', this.operator, value as boolean));
-    } else  if (typeof this.values[0] === 'number'){
+    } else if (typeof this.values[0] === 'number') {
       return this.values.some(
         (value) => evalNumberOp(parseInt(query), this.operator, value as number));
     } else {

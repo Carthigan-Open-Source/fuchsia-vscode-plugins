@@ -6,15 +6,21 @@ import * as constant from '../src/constants';
 import { LogHeader } from './log_header';
 import { LogRow } from './log_row';
 import { FfxLogData } from '../src/log_data';
+import { LogField } from '../src/fields';
 import { FilterExpression } from '../src/filter';
 import { State } from '../src/state';
 
 export class LogList {
   private logList: HTMLTableElement;
+  private logHeader: LogHeader;
   private hasPreviousLog: boolean = false;
+  private maxWidths: Array<number>;
 
   constructor(private state: State) {
+    this.maxWidths = new Array(Object.keys(this.state.currentFields).length).fill(0);
+    this.logHeader = new LogHeader(this.state);
     this.logList = this.initLogList();
+
     this.state.addEventListener('filterChange', (e) => {
       const event = e as CustomEvent;
       const filter: FilterExpression = event.detail.filter;
@@ -57,7 +63,7 @@ export class LogList {
    */
   public reset() {
     this.logList.innerHTML = '';
-    this.logList.appendChild(new LogHeader().element);
+    this.logList.appendChild(this.logHeader.element);
     this.hasPreviousLog = false;
   }
 
@@ -68,7 +74,7 @@ export class LogList {
    */
   private initLogList(): HTMLTableElement {
     let logList = document.createElement('table');
-    logList.appendChild(new LogHeader().element);
+    logList.appendChild(this.logHeader.element);
     logList.id = 'log-list';
     return logList;
   }
@@ -94,14 +100,15 @@ export class LogList {
   }
 
   private setMaxCellWidth(row: Element) {
-    for (const cell of row.children) {
-      let id = cell.id as keyof typeof constant.LOGS_HEADERS;
-      let width = constant.LOGS_HEADERS[id].width ? parseInt(constant.LOGS_HEADERS[id].width) : 0;
+    for (const cell in row.children) {
+      let id = row.children[cell].id as LogField;
+      let width = this.maxWidths[cell];
       if (id === 'message') {
         return;
       }
-      if (width < cell.scrollWidth) {
-        constant.LOGS_HEADERS[id].width = cell.scrollWidth.toString();
+      if (width < row.children[cell].scrollWidth) {
+        this.maxWidths[cell] = row.children[cell].scrollWidth + 2;
+        this.logHeader.setMaxCellWidth(id, this.maxWidths[cell]);
       }
     }
   }

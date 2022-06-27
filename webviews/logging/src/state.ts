@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import { WebviewApi } from 'vscode-webview';
+import { LogField, LogHeadersData, copyHeaderConst } from './fields';
 import { FilterExpression, parseFilter } from './filter';
 
 // Any non-backwards compatible change to PersistedState must increment this value.
@@ -11,6 +12,7 @@ export const CURRENT_VERSION = 1;
 export type PersistedState = {
   version: number;
   filter: string;
+  fields: LogHeadersData;
 };
 
 /**
@@ -21,6 +23,7 @@ export type PersistedState = {
 export class State extends EventTarget {
   private filter: FilterExpression = new FilterExpression([]);
   private filterText: string = '';
+  private fields = copyHeaderConst();
 
   /**
    * Create a new state object. This will load the previously set filters from storage.
@@ -28,6 +31,20 @@ export class State extends EventTarget {
   constructor(private vscode: WebviewApi<PersistedState>) {
     super();
     this.reset();
+  }
+
+  /**
+   * Keep track of width of the resized columns.
+   * @param field field of targeted column
+   * @param width attribute to be stored in state
+   */
+  public setHeaderWidth(header: LogField, width: string) {
+    this.fields[header].width = width;
+    this.vscode.setState({
+      version: CURRENT_VERSION,
+      filter: this.filterText,
+      fields: this.fields,
+    });
   }
 
   /**
@@ -40,12 +57,17 @@ export class State extends EventTarget {
     this.vscode.setState({
       version: CURRENT_VERSION,
       filter: filterText,
+      fields: this.fields,
     });
     this.dispatchEvent(new CustomEvent('filterChange', {
       detail: {
         filter: this.filter,
       }
     }));
+  }
+
+  get currentFields(): LogHeadersData {
+    return this.fields;
   }
 
   get currentFilter(): FilterExpression {
@@ -70,6 +92,11 @@ export class State extends EventTarget {
       this.filter = parseFilter(currentState.filter);
       this.filterText = currentState.filter;
     }
+    if (currentState.fields === undefined) {
+      this.fields = copyHeaderConst();
+    } else {
+      this.fields = currentState.fields;
+    }
   }
 
   _currentPersistentState(): PersistedState {
@@ -78,11 +105,13 @@ export class State extends EventTarget {
       return {
         version: CURRENT_VERSION,
         filter: '',
+        fields: copyHeaderConst(),
       };
     }
     return {
       version: state.version,
       filter: state.filter,
+      fields: state.fields ?? copyHeaderConst(),
     };
   }
 }
