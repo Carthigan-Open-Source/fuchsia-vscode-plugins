@@ -2,6 +2,7 @@
 src/
 out/
 webviews/
+docs/
 .vscode/
 
 tsconfig.json

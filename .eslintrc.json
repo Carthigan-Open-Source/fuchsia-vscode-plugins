@@ -31,7 +31,8 @@
       "warn",
       {
         "code": 100,
-        "ignoreComments": true
+        "ignoreComments": true,
+        "ignoreStrings": true
       }
     ],
     "no-throw-literal": "warn",
