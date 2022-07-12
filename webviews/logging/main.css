@@ -31,7 +31,8 @@ th {
   white-space: nowrap;
 }
 
-td:hover {
+.msg-cell:hover {
+  background: var(--vscode-list-hoverBackground);
   text-overflow: clip;
   white-space: normal;
 }

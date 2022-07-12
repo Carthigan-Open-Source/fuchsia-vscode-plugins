@@ -100,12 +100,9 @@ export class LogList {
   }
 
   private setMaxCellWidth(row: Element) {
-    for (const cell in row.children) {
+    for (const cell in Array.from(row.children)) {
       let id = row.children[cell].id as LogField;
       let width = this.maxWidths[cell];
-      if (id === 'message') {
-        return;
-      }
       if (width < row.children[cell].scrollWidth) {
         this.maxWidths[cell] = row.children[cell].scrollWidth + 2;
         this.logHeader.setMaxCellWidth(id, this.maxWidths[cell]);

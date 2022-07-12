@@ -43,6 +43,27 @@ function logDataForTest(payload: LogPayload): FfxLogData {
 
 describe('LogRow', () => {
   describe('#constructor', () => {
+    it('adds title to to non-message cells', () => {
+      const logRow = new LogRow(logDataForTest({
+        root: {
+          message: {
+            value: 'hello vscode',
+          },
+          keys: null,
+          printf: null,
+        }
+      }), false).element;
+      const testFields = ['000012.35', '123', '456', 'core/foo', 'bar,baz', 'Info', 'hello vscode'];
+      let field: keyof typeof testFields;
+      for (field in testFields) {
+        if (testFields[field] === 'hello vscode') {
+          return;
+        }
+        const logField = logRow.children[field] as HTMLElement;
+        logField.title.should.equal(testFields[field]);
+      }
+    });
+
     it('formats target logs', () => {
       const logRow = new LogRow(logDataForTest({
         root: {
@@ -57,7 +78,7 @@ describe('LogRow', () => {
       let field: keyof typeof testFields;
       for (field in testFields) {
         const logField = logRow.children[field] as HTMLElement;
-        logField.innerHTML.should.equal(testFields[field]);
+        logField.innerText.should.equal(testFields[field]);
       }
     });
 
@@ -80,7 +101,7 @@ describe('LogRow', () => {
       let field: keyof typeof testFields;
       for (field in testFields) {
         const logField = logRow.children[field] as HTMLElement;
-        logField.innerHTML.should.equal(testFields[field]);
+        logField.innerText.should.equal(testFields[field]);
       }
     });
 
@@ -100,7 +121,7 @@ describe('LogRow', () => {
       let field: keyof typeof testFields;
       for (field in testFields) {
         const logField = logRow.children[field] as HTMLElement;
-        logField.innerHTML.should.equal(testFields[field]);
+        logField.innerText.should.equal(testFields[field]);
       }
     });
 
@@ -119,61 +140,46 @@ describe('LogRow', () => {
       let field: keyof typeof testFields;
       for (field in testFields) {
         const logField = logRow.children[field] as HTMLElement;
-        logField.innerHTML.should.equal(testFields[field]);
+        logField.innerText.should.equal(testFields[field]);
       }
     });
-  });
 
-  it('formats logging started events', () => {
-    let logRow = new LogRow(ffxEventForTest('LoggingStarted'), false).element;
-    let moniker = constant.FFX_MONIKER.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    let msg = messageForEvent('LoggingStarted', false);
-    logRow.innerHTML.should.equal(
-      '<td id="timestamp"></td>' +
-      '<td id="pid"></td>' +
-      '<td id="tid"></td>' +
-      `<td id="moniker">${moniker}</td>` +
-      '<td id="tags"></td>' +
-      '<td id="severity"></td>' +
-      `<td id="message">${msg}</td>`);
-    logRow = new LogRow(ffxEventForTest('LoggingStarted'), true).element;
-    msg = messageForEvent('LoggingStarted', true);
-    logRow.innerHTML.should.equal(
-      '<td id="timestamp"></td>' +
-      '<td id="pid"></td>' +
-      '<td id="tid"></td>' +
-      `<td id="moniker">${moniker}</td>` +
-      '<td id="tags"></td>' +
-      '<td id="severity"></td>' +
-      `<td id="message">${msg}</td>`);
-  });
+    it('formats logging started events', () => {
+      let logRow = new LogRow(ffxEventForTest('LoggingStarted'), false).element;
+      let moniker = constant.FFX_MONIKER.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      let msg = messageForEvent('LoggingStarted', false);
+      let monikerEl = logRow.children[3] as HTMLElement;
+      let msgEl = logRow.children[6] as HTMLElement;
 
-  it('formats target disconnected events', () => {
-    const logRow = new LogRow(ffxEventForTest('TargetDisconnected'), false).element;
-    let moniker = constant.FFX_MONIKER.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    let msg = messageForEvent('TargetDisconnected', true);
-    logRow.innerHTML.should.equal(
-      '<td id="timestamp"></td>' +
-      '<td id="pid"></td>' +
-      '<td id="tid"></td>' +
-      `<td id="moniker">${moniker}</td>` +
-      '<td id="tags"></td>' +
-      '<td id="severity"></td>' +
-      `<td id="message">${msg}</td>`);
-  });
+      monikerEl.innerText.should.equal(moniker);
+      msgEl.innerText.should.equal(msg);
 
-  it('formats malformed log', () => {
-    const logRow = new LogRow(malformedLogForTest('hello world'), false).element;
-    let msg = 'Malformed target log: hello world';
-    logRow.innerHTML.should.equal(
-      '<td id="timestamp"></td>' +
-      '<td id="pid"></td>' +
-      '<td id="tid"></td>' +
-      '<td id="moniker"></td>' +
-      '<td id="tags"></td>' +
-      '<td id="severity"></td>' +
-      `<td id="message">${msg}</td>`);
-  });
+      logRow = new LogRow(ffxEventForTest('LoggingStarted'), true).element;
+      msg = messageForEvent('LoggingStarted', true);
+      monikerEl = logRow.children[3] as HTMLElement;
+      msgEl = logRow.children[6] as HTMLElement;
 
+      monikerEl.innerText.should.equal(moniker);
+      msgEl.innerText.should.equal(msg);
+    });
+
+    it('formats target disconnected events', () => {
+      const logRow = new LogRow(ffxEventForTest('TargetDisconnected'), false).element;
+      let moniker = constant.FFX_MONIKER.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      let msg = messageForEvent('TargetDisconnected', true);
+      let monikerEl = logRow.children[3] as HTMLElement;
+      let msgEl = logRow.children[6] as HTMLElement;
+
+      monikerEl.innerText.should.equal(moniker);
+      msgEl.innerText.should.equal(msg);
+    });
+
+    it('formats malformed log', () => {
+      const logRow = new LogRow(malformedLogForTest('hello world'), false).element;
+      let msg = 'Malformed target log: hello world';
+      let msgEl = logRow.children[6] as HTMLElement;
+      msgEl.innerText.should.equal(msg);
+    });
+
+  });
 });
-

@@ -61,7 +61,12 @@ export class LogRow {
       if (fields[fieldKey]) {
         content = fields[fieldKey].replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
-      cell.innerHTML = content;
+      if (fieldKey === 'message') {
+        cell.classList.add('msg-cell');
+      } else {
+        cell.title = content;
+      }
+      cell.innerText = content;
       cell.setAttribute('id', fieldKey);
       this.logRow.appendChild(cell);
     }

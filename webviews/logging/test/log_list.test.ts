@@ -58,9 +58,10 @@ describe('LogList', () => {
       let field: keyof typeof testFields;
       for (field in testFields) {
         const logField = logLine.children[field] as HTMLElement;
-        logField.innerHTML.should.equal(testFields[field]);
+        logField.innerText.should.equal(testFields[field]);
       }
     });
+
 
     it('hides the log if the filters require so', () => {
       const view = new LogList(state);
@@ -96,15 +97,12 @@ describe('LogList', () => {
       logLine.children.length.should.equal(7);
       logLine.should.have.class('log-entry');
       logLine.should.have.attr('data-moniker', '<ffx>');
-      logLine.innerHTML.should.equal(
-        '<td id="timestamp"></td>' +
-        '<td id="pid"></td>' +
-        '<td id="tid"></td>' +
-        `<td id="moniker">${moniker}</td>` +
-        '<td id="tags"></td>' +
-        '<td id="severity"></td>' +
-        `<td id="message">${msg}</td>`);
       logLine.hidden.should.be.false;
+
+      let monikerEl = logLine.children[3] as HTMLElement;
+      let msgEl = logLine.children[6] as HTMLElement;
+      monikerEl.innerText.should.equal(moniker);
+      msgEl.innerText.should.equal(msg);
     });
 
     it('handles malformed logs', () => {
@@ -120,14 +118,8 @@ describe('LogList', () => {
       logLine.children.length.should.equal(7);
       logLine.should.have.class('log-entry');
       logLine.hidden.should.be.false;
-      logLine.innerHTML.should.equal(
-        '<td id="timestamp"></td>' +
-        '<td id="pid"></td>' +
-        '<td id="tid"></td>' +
-        '<td id="moniker"></td>' +
-        '<td id="tags"></td>' +
-        '<td id="severity"></td>' +
-        `<td id="message">${msg}</td>`);
+      let msgEl = logLine.children[6] as HTMLElement;
+      msgEl.innerText.should.equal(msg);
     });
   });
 
