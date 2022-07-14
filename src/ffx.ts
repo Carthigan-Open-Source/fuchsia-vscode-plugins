@@ -207,8 +207,7 @@ export class Ffx {
    */
   public async getTargetList(): Promise<{ [key: string]: FuchsiaDevice }> {
 
-    // TODO(fxbug.dev/94633): change back to --machine json target list.
-    let args = ['target', 'list', '--format', 'json'];
+    let args = ['target', 'list', '--machine', 'json'];
     let output = await this.runFfx(args);
 
     if (output && output.length > 0) {

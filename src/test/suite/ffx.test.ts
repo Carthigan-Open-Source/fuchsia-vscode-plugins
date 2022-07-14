@@ -289,7 +289,7 @@ describe('Ffx', function () {
       }
     ];
 
-    const TARGET_LIST_ARGS = ['target', 'list', '--format', 'json'];
+    const TARGET_LIST_ARGS = ['target', 'list', '--machine', 'json'];
 
     it('gets a map of device name to FuchsiaDevice.', async () => {
       const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
