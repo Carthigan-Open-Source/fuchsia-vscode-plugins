@@ -4,6 +4,10 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+# NB(sollyross): if you're modifying this file, please make sure any "global" operations
+# (e.g. installing outside a tempdir, changing configuration files for the user, etc)
+# are gated behind an ON_CI flag.  If possible, prefer local-to-shell-instance operations.
+
 set -eo pipefail
 
 echo "figuring out common paths and such..." >&2
@@ -33,18 +37,16 @@ ensure-node() {
 }
 
 setup-python() {
-  # Re-install python and set default version.
-  pyenv uninstall -f $1
-  pyenv install $1
-  pyenv global $1
+  if [[ -n "${ON_CI:-""}" ]]; then
+    pyenv global 3.6.1
 
-  echo "Using python version:"
-  python --version
+    echo "Using python version: $(python --version)" >&2
+  fi
 }
 
 ensure-all() {
   ensure-node
-  setup-python "3.6.1"
+  setup-python
 
   if [[ -n "${ON_CI:-""}" ]]; then
     echo "installing testing OS deps..." >&2
