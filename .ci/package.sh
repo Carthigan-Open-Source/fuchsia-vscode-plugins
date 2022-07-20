@@ -26,6 +26,19 @@ cat >${PACKAGE_XML_OUTPUT} <<EOF
 EOF
 
 # run the test
+current_stable=$(npm version --json | jq --raw-output '."vscode-fuchsia"')
+if [[ ! "${current_stable}" =~ ([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
+  echo "current (stable) version was not X.Y.Z: ${current_stable}" >&2
+  exit 1
+fi
+major=${BASH_REMATCH[1]}
+minor=${BASH_REMATCH[2]}
+patch=${BASH_REMATCH[3]}
+
+if (( minor % 2 != 0 )); then
+  echo "stable version didn't have an even minor (Y) release: ${current_stable}" >&2
+  exit 1
+fi
 npx vsce package --baseContentUrl https://fuchsia.googlesource.com/vscode-plugins/+/refs/heads/main/ --out ${PLUGIN_OUT} &>${PACKAGE_LOG_OUTPUT} --no-git-tag-version
 
 # write success output if we passed!

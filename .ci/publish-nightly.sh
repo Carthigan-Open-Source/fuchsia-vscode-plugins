@@ -32,7 +32,7 @@ echo "preparing to publishing nightly..." >&2
 
 current_stable=$(npm version --json | jq --raw-output '."vscode-fuchsia"')
 if [[ ! "${current_stable}" =~ ([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
-  echo "current (stable) version was not X.Y.Z: ${current_version}" >&2
+  echo "current (stable) version was not X.Y.Z: ${current_stable}" >&2
   exit 1
 fi
 major=${BASH_REMATCH[1]}
@@ -42,6 +42,11 @@ minor=$(( current_minor + 1 ))
 # as per above
 disambig=${NIGHTLY_DISAMBIGUATOR:-00}
 patch="$(date +%Y%0m%0d)${disambig}"
+
+if (( minor % 2 != 1 )); then
+  echo "next nightly version didn't have an odd minor (Y) release: ${major}.${minor}.${patch}" >&2
+  exit 1
+fi
 
 # pre-write, assuming we fail
 cat >${PACKAGE_XML_OUTPUT} <<EOF
