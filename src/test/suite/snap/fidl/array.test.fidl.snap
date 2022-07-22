@@ -1,0 +1,49 @@
+>
+>type Arrays = struct {
+#^^^^ source.fidl meta.type.fidl keyword.control
+#    ^ source.fidl meta.type.fidl
+#     ^^^^^^ source.fidl meta.type.fidl entity.name.type
+#           ^ source.fidl meta.type.fidl
+#            ^ source.fidl meta.type.fidl punctuation.separator
+#             ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#              ^^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl keyword.control
+#                    ^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+>    // An array with 32 elements
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl comment.line.double-slash.fidl
+>    vector array<string, 32>;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl variable
+#          ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl
+#           ^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl meta.type-constructor-reference.fidl entity.name.type
+#                ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl meta.type-constructor-reference.fidl punctuation.bracket.angle
+#                 ^^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl meta.type-constructor-reference.fidl entity.name.type
+#                       ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl meta.type-constructor-reference.fidl punctuation.separator
+#                        ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl meta.type-constructor-reference.fidl
+#                         ^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl meta.type-constructor-reference.fidl constant.numeric
+#                           ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl meta.type-constructor-reference.fidl punctuation.bracket.angle
+#                            ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl punctuation.terminator
+>
+>    // A 640x480 byte matrix
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^^^^^^^^^^^^^^^^^^^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl comment.line.double-slash.fidl
+>    matrix array<array<uint8, 640>, 480>;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl variable
+#          ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl
+#           ^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl meta.type-constructor-reference.fidl entity.name.type
+#                ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl
+#                 ^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl meta.type-constructor-reference.fidl entity.name.type
+#                      ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl meta.type-constructor-reference.fidl punctuation.bracket.angle
+#                       ^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl meta.type-constructor-reference.fidl entity.name.type
+#                            ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl meta.type-constructor-reference.fidl punctuation.separator
+#                             ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl meta.type-constructor-reference.fidl
+#                              ^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl meta.type-constructor-reference.fidl constant.numeric
+#                                 ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl meta.type-constructor-reference.fidl punctuation.bracket.angle
+#                                  ^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl
+#                                    ^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl storage.type.operand.fidl constant.numeric
+#                                       ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl
+#                                        ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl punctuation.terminator
+>};
+#^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+# ^ source.fidl meta.type.fidl punctuation.terminator

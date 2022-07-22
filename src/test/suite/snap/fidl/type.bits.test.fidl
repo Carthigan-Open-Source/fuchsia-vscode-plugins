@@ -1,0 +1,14 @@
+
+type CarCapacity = strict bits : uint8 {
+    ONE = 0x01;
+    TWO = 0x02;
+    THREE = 0x04;
+};
+
+type Toppings = flexible bits {
+    PEPERONI = 0b001;
+    ONIONS = 0b010;
+    MUSHROOMS = 0b100;
+};
+
+const PIZZA_TOPPINGS Toppings = Toppings.PEPERONI | Toppings.ONIONS;

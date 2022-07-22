@@ -1,0 +1,36 @@
+>
+>alias StoryID = string:MAX;
+#^^^^^ source.fidl meta.type-alias.fidl keyword.control
+#     ^ source.fidl meta.type-alias.fidl
+#      ^^^^^^^ source.fidl meta.type-alias.fidl variable.alias
+#             ^ source.fidl meta.type-alias.fidl
+#              ^ source.fidl meta.type-alias.fidl punctuation.separator
+#               ^ source.fidl meta.type-alias.fidl
+#                ^^^^^^ source.fidl meta.type-alias.fidl entity.name.type
+#                      ^ source.fidl meta.type-alias.fidl meta.type-constraints-singleton.fidl
+#                       ^^^ source.fidl meta.type-alias.fidl meta.type-constraints-singleton.fidl storage.type.constraint
+#                          ^ source.fidl meta.type-alias.fidl punctuation.terminator
+>alias Chapters = vector<StoryID>:3;
+#^^^^^ source.fidl meta.type-alias.fidl keyword.control
+#     ^ source.fidl meta.type-alias.fidl
+#      ^^^^^^^^ source.fidl meta.type-alias.fidl variable.alias
+#              ^ source.fidl meta.type-alias.fidl
+#               ^ source.fidl meta.type-alias.fidl punctuation.separator
+#                ^ source.fidl meta.type-alias.fidl
+#                 ^^^^^^ source.fidl meta.type-alias.fidl entity.name.type
+#                       ^ source.fidl meta.type-alias.fidl
+#                        ^^^^^^^ source.fidl meta.type-alias.fidl meta.type-constructor-reference.fidl entity.name.type
+#                               ^ source.fidl meta.type-alias.fidl
+#                                ^ source.fidl meta.type-alias.fidl meta.type-constraints-singleton.fidl
+#                                 ^ source.fidl meta.type-alias.fidl meta.type-constraints-singleton.fidl storage.type.constraint constant.numeric
+#                                  ^ source.fidl meta.type-alias.fidl punctuation.terminator
+>alias byte = uint8;
+#^^^^^ source.fidl meta.type-alias.fidl keyword.control
+#     ^ source.fidl meta.type-alias.fidl
+#      ^^^^ source.fidl meta.type-alias.fidl variable.alias
+#          ^ source.fidl meta.type-alias.fidl
+#           ^ source.fidl meta.type-alias.fidl punctuation.separator
+#            ^ source.fidl meta.type-alias.fidl
+#             ^^^^^ source.fidl meta.type-alias.fidl entity.name.type
+#                  ^ source.fidl meta.type-alias.fidl punctuation.terminator
+>

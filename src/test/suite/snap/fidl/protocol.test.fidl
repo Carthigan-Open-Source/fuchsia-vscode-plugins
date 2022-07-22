@@ -1,0 +1,7 @@
+@discoverable
+protocol CrashReporter {
+    /// Files a crash `report`.
+    File(resource struct {
+        report CrashReport;
+    }) -> (struct {}) error zx.status;
+};

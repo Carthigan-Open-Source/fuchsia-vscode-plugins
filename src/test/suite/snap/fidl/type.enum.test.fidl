@@ -1,0 +1,16 @@
+
+type OneElement = enum { ONE = 1; };
+
+type Colors = flexible enum : uint8 {
+    RED = 0;
+    GREEN = 1;
+    BLUE = 2;
+    YELLOW = 3;
+};
+
+type Vessel = strict enum {
+    CUP = 0;
+    BOWL = 1;
+    TUREEN = 2;
+    JUG = 3;
+};

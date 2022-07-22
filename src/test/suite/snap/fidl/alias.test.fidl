@@ -1,0 +1,4 @@
+
+alias StoryID = string:MAX;
+alias Chapters = vector<StoryID>:3;
+alias byte = uint8;

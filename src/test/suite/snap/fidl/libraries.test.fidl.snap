@@ -1,0 +1,19 @@
+>library fuchsia.test;
+#^^^^^^^ source.fidl meta.library.fidl keyword.control
+#       ^ source.fidl meta.library.fidl
+#        ^^^^^^^^^^^^ source.fidl meta.library.fidl entity.name.type
+#                    ^ source.fidl meta.library.fidl punctuation.terminator
+>using fuchsia.mem as mem;
+#^^^^^ source.fidl meta.library.fidl keyword.control
+#     ^ source.fidl meta.library.fidl
+#      ^^^^^^^^^^^ source.fidl meta.library.fidl entity.name.type
+#                 ^ source.fidl meta.library.fidl
+#                  ^^ source.fidl meta.library.fidl keyword.control
+#                    ^ source.fidl meta.library.fidl
+#                     ^^^ source.fidl meta.library.fidl entity.name.type
+#                        ^ source.fidl meta.library.fidl punctuation.terminator
+>using zx;
+#^^^^^ source.fidl meta.library.fidl keyword.control
+#     ^ source.fidl meta.library.fidl
+#      ^^ source.fidl meta.library.fidl entity.name.type
+#        ^ source.fidl meta.library.fidl punctuation.terminator
