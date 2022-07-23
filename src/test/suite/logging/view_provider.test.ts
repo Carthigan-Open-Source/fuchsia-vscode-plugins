@@ -14,16 +14,17 @@ import { StubbedSpawn } from '../utils';
 
 describe('Logging view provider tests', function () {
   const sandbox = createSandbox();
-  let ffx : SinonStubbedInstance<Ffx>;
-  let uri : vscode.Uri;
+  let ffx: SinonStubbedInstance<Ffx>;
+  let uri: vscode.Uri;
   let provider: LoggingViewProvider;
-  let targetEventEmitter : vscode.EventEmitter<FuchsiaDevice | null>;
+  let targetEventEmitter: vscode.EventEmitter<FuchsiaDevice | null>;
   let log: vscode.OutputChannel;
+  let executeCommandStub: any;
 
   this.beforeEach(() => {
     let logger = sandbox.spy(vscode.window.createOutputChannel);
     log = logger('test_ffx');
-    sandbox.spy(vscode.commands);
+    executeCommandStub = sandbox.stub(vscode.commands, 'executeCommand');
     uri = vscode.Uri.file('/fake/file');
     targetEventEmitter = new vscode.EventEmitter<FuchsiaDevice | null>();
     ffx = createStubInstance(Ffx);
@@ -63,6 +64,15 @@ describe('Logging view provider tests', function () {
       // @ts-ignore: passing empty objects that we don't need.
       provider.resolveWebviewView(view, {}, {});
       emitter.fire();
+      assert.ok(ffx.runLog.calledOnce);
+      assert.deepStrictEqual(ffx.runLog.getCall(0).args[0], undefined);
+    });
+
+    it('spawns an ffx process when the view is resolved', () => {
+      let emitter = new vscode.EventEmitter<void>();
+      let view = fakeWebviewView(sandbox, true, emitter.event);
+      // @ts-ignore: passing empty objects that we don't need.
+      provider.resolveWebviewView(view, {}, {});
       assert.ok(ffx.runLog.calledOnce);
       assert.deepStrictEqual(ffx.runLog.getCall(0).args[0], undefined);
     });
@@ -120,13 +130,13 @@ describe('Logging view provider tests', function () {
         // @ts-ignore: sinon
         view.webview.postMessage.getCall(0).args[0],
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        { type: 'addLog', log: {data: {TargetLog: {payload: {message: 'foo\nbar'}}}}}
+        { type: 'addLog', log: { data: { TargetLog: { payload: { message: 'foo\nbar' } } } } }
       );
       assert.deepStrictEqual(
         // @ts-ignore: sinon
         view.webview.postMessage.getCall(1).args[0],
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        { type: 'addLog', log: {data: {TargetLog: {payload: {message: 'baz'}}}}}
+        { type: 'addLog', log: { data: { TargetLog: { payload: { message: 'baz' } } } } }
       );
     });
   });
@@ -136,10 +146,10 @@ describe('Logging view provider tests', function () {
       provider.resetAndShowView(undefined);
 
       // @ts-ignore: calledOnce comes from sinon
-      assert.ok(vscode.commands.executeCommand.calledOnce);
+      assert.ok(executeCommandStub.calledOnce);
       assert.strictEqual(
         // @ts-ignore: getCall comes from sinon
-        vscode.commands.executeCommand.getCall(0).args[0], TOGGLE_LOG_VIEW_COMMAND);
+        executeCommandStub.getCall(0).args[0], TOGGLE_LOG_VIEW_COMMAND);
     });
 
     it('changes the current device and toggles the view when no previous view', () => {
@@ -147,23 +157,25 @@ describe('Logging view provider tests', function () {
       provider.resetAndShowView(new FuchsiaDevice({ nodename: 'foo' }));
       assert.strictEqual(provider.currentTargetDevice, 'foo');
       // @ts-ignore: calledOnce comes from sinon
-      assert.ok(vscode.commands.executeCommand.calledOnce);
+      assert.ok(executeCommandStub.calledOnce);
       assert.strictEqual(
         // @ts-ignore: getCall comes from sinon
-        vscode.commands.executeCommand.getCall(0).args[0], TOGGLE_LOG_VIEW_COMMAND);
+        executeCommandStub.getCall(0).args[0], TOGGLE_LOG_VIEW_COMMAND);
     });
 
     it('resets the view when the device changes and the view is visible', () => {
       let view = fakeWebviewView(sandbox, true, new vscode.EventEmitter<any>().event);
       // @ts-ignore: passing empty objects that we don't need.
       provider.resolveWebviewView(view, {}, {});
+      assert.ok(ffx.runLog.calledOnce);
+      assert.deepStrictEqual(ffx.runLog.getCall(0).args[0], undefined);
       provider.resetAndShowView(new FuchsiaDevice({ nodename: 'foo' }));
       // @ts-ignore: calledOnce comes from sinon
       assert.ok(view.webview.postMessage.calledOnce);
       // @ts-ignore: getCall comes from sinon
       assert.deepStrictEqual(view.webview.postMessage.getCall(0).args[0], { type: 'reset' });
-      assert.ok(ffx.runLog.calledOnce);
-      assert.deepStrictEqual(ffx.runLog.getCall(0).args[0], 'foo');
+      assert.ok(ffx.runLog.calledTwice);
+      assert.deepStrictEqual(ffx.runLog.getCall(1).args[0], 'foo');
     });
 
     it('shows the view when the device changes and the view is not visible', () => {

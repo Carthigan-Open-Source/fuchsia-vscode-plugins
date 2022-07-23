@@ -13,6 +13,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
   private view?: vscode.WebviewView;
   private process?: FfxLog;
   private currentDevice?: string;
+  private lastVisibilitySeen: boolean = false;
 
   constructor(
     private readonly extensionUri: vscode.Uri,
@@ -38,6 +39,8 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     context: vscode.WebviewViewResolveContext<unknown>,
     token: vscode.CancellationToken
   ): void | Thenable<void> {
+    this.startListeningForLogs();
+
     this.view = webviewView;
 
     webviewView.webview.options = {
@@ -55,12 +58,16 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
       // No messages expected yet coming out of the webview.
     });
 
+    this.lastVisibilitySeen = this.view.visible;
     this.view.onDidChangeVisibility(() => {
-      // Changing visibility triggers reconstruction of the webview, so we re-run ffx.
-      if (this.view?.visible) {
-        this.startListeningForLogs();
-      } else {
+      if (!this.view?.visible) {
+        // If the view is hidden, we stop ffx.
+        this.lastVisibilitySeen = false;
         this.process?.stop();
+      } else if (!this.lastVisibilitySeen) {
+        // If the view was hidden and it becomes visible then we re-run ffx
+        this.lastVisibilitySeen = true;
+        this.startListeningForLogs();
       }
     });
   }
