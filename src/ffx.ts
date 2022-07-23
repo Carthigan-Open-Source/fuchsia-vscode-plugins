@@ -323,7 +323,7 @@ export type FfxLog = JsonStreamProcess;
 /**
  * A stream of JSON Data coming from a process.
  */
-class JsonStreamProcess {
+export class JsonStreamProcess {
   private parser: JsonParser;
 
   constructor(

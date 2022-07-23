@@ -95,10 +95,9 @@ describe('LoggingState', function () {
           }),
         ]
       ]);
-      let gotFilters = undefined;
-      state.addEventListener('filterChange', (event: Event) => {
-        // @ts-ignore
-        gotFilters = event.detail.filter;
+      let gotFilters;
+      state.addEventListener('filterChange', (event) => {
+        gotFilters = (event as CustomEvent).detail.filter;
       });
       let filterText = 'moniker:bar severity:info';
       state.registerFilter(filter, filterText);

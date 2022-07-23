@@ -6,18 +6,19 @@ import * as assert from 'assert';
 import * as vscode from 'vscode';
 
 import { describe, it } from 'mocha';
-import { createSandbox, createStubInstance, SinonSandbox, SinonStubbedInstance } from 'sinon';
+import { createSandbox, SinonSandbox, SinonStubbedInstance } from 'sinon';
 
 import { LoggingViewProvider, TOGGLE_LOG_VIEW_COMMAND } from '../../../logging/view_provider';
-import { Ffx, FuchsiaDevice } from '../../../ffx';
+import { Ffx, FuchsiaDevice, JsonStreamProcess } from '../../../ffx';
 import { StubbedSpawn } from '../utils';
+import { ChildProcessWithoutNullStreams } from 'child_process';
 
 describe('Logging view provider tests', function () {
   const sandbox = createSandbox();
   let ffx: SinonStubbedInstance<Ffx>;
   let uri: vscode.Uri;
   let provider: LoggingViewProvider;
-  let targetEventEmitter: vscode.EventEmitter<FuchsiaDevice | null>;
+  let targetEventEmitter: vscode.EventEmitter<FuchsiaDevice>;
   let log: vscode.OutputChannel;
   let executeCommandStub: any;
 
@@ -26,10 +27,9 @@ describe('Logging view provider tests', function () {
     log = logger('test_ffx');
     executeCommandStub = sandbox.stub(vscode.commands, 'executeCommand');
     uri = vscode.Uri.file('/fake/file');
-    targetEventEmitter = new vscode.EventEmitter<FuchsiaDevice | null>();
-    ffx = createStubInstance(Ffx);
-    // @ts-ignore
-    ffx.onSetTarget = targetEventEmitter.event;
+    targetEventEmitter = new vscode.EventEmitter<FuchsiaDevice>();
+    ffx = sandbox.createStubInstance(Ffx);
+    (ffx as Ffx).onSetTarget = targetEventEmitter.event;
     provider = new LoggingViewProvider(uri, ffx);
   });
 
@@ -39,21 +39,22 @@ describe('Logging view provider tests', function () {
 
   describe('visibility changes', () => {
     it('stops the ffx process when the view is hidden', () => {
-      let fakeProcess = { stop: sandbox.spy() };
-
-      // @ts-ignore
+      let fakeProcess = sandbox.createStubInstance(JsonStreamProcess);
       ffx.runLog.returns(fakeProcess);
       let provider = new LoggingViewProvider(uri, ffx);
       let emitter = new vscode.EventEmitter<void>();
       let view = fakeWebviewView(sandbox, true, emitter.event);
-      // @ts-ignore: passing empty objects that we don't need.
-      provider.resolveWebviewView(view, {}, {});
+      provider.resolveWebviewView(view, {
+        state: undefined
+      }, {
+        isCancellationRequested: false,
+        onCancellationRequested: sandbox.stub()
+      });
 
       // This should trigger the creation of a process.
       emitter.fire();
 
-      // @ts-ignore: readonly field, but set it for testing purposes.
-      view.visible = false;
+      (view as any).visible = false;
       emitter.fire();
       assert.ok(fakeProcess.stop.calledOnce);
     });
@@ -61,8 +62,12 @@ describe('Logging view provider tests', function () {
     it('spawns an ffx process when the view appears', () => {
       let emitter = new vscode.EventEmitter<void>();
       let view = fakeWebviewView(sandbox, true, emitter.event);
-      // @ts-ignore: passing empty objects that we don't need.
-      provider.resolveWebviewView(view, {}, {});
+      provider.resolveWebviewView(view, {
+        state: undefined
+      }, {
+        isCancellationRequested: false,
+        onCancellationRequested: sandbox.stub()
+      });
       emitter.fire();
       assert.ok(ffx.runLog.calledOnce);
       assert.deepStrictEqual(ffx.runLog.getCall(0).args[0], undefined);
@@ -71,8 +76,12 @@ describe('Logging view provider tests', function () {
     it('spawns an ffx process when the view is resolved', () => {
       let emitter = new vscode.EventEmitter<void>();
       let view = fakeWebviewView(sandbox, true, emitter.event);
-      // @ts-ignore: passing empty objects that we don't need.
-      provider.resolveWebviewView(view, {}, {});
+      provider.resolveWebviewView(view, {
+        state: undefined
+      }, {
+        isCancellationRequested: false,
+        onCancellationRequested: sandbox.stub()
+      });
       assert.ok(ffx.runLog.calledOnce);
       assert.deepStrictEqual(ffx.runLog.getCall(0).args[0], undefined);
     });
@@ -82,14 +91,17 @@ describe('Logging view provider tests', function () {
     it('pushes a log to the webview when received', () => {
       let process = new StubbedSpawn(sandbox);
       let ffx = new Ffx(log, 'foo');
-      // @ts-ignore: fake process
-      sandbox.stub(ffx, 'spawn').returns(process.spawnEvent);
+      sandbox.stub(ffx, 'spawn').returns(process.spawnEvent as ChildProcessWithoutNullStreams);
       let provider = new LoggingViewProvider(uri, ffx);
 
       let emitter = new vscode.EventEmitter<void>();
       let view = fakeWebviewView(sandbox, true, emitter.event);
-      // @ts-ignore: passing empty objects that we don't need.
-      provider.resolveWebviewView(view, {}, {});
+      provider.resolveWebviewView(view, {
+        state: undefined
+      }, {
+        isCancellationRequested: false,
+        onCancellationRequested: sandbox.stub()
+      });
 
       // The view should be visible now.
       emitter.fire();
@@ -97,11 +109,10 @@ describe('Logging view provider tests', function () {
       const data = '{"data":{"TargetLog": {}}}';
       process.spawnEvent.stdout?.emit('data', data);
 
-      // @ts-ignore: sinon
-      assert.ok(view.webview.postMessage.calledOnce);
+      let webview = view.webview as sinon.SinonStubbedInstance<FakeWebview>;
+      assert.ok(webview.postMessage.calledOnce);
       assert.deepStrictEqual(
-        // @ts-ignore: sinon
-        view.webview.postMessage.getCall(0).args[0],
+        webview.postMessage.getCall(0).args[0],
         { type: 'addLog', log: JSON.parse(data) }
       );
     });
@@ -109,14 +120,17 @@ describe('Logging view provider tests', function () {
     it('handles logs that contain new lines', () => {
       let process = new StubbedSpawn(sandbox);
       let ffx = new Ffx(log, 'foo');
-      // @ts-ignore: fake process
-      sandbox.stub(ffx, 'spawn').returns(process.spawnEvent);
+      sandbox.stub(ffx, 'spawn').returns(process.spawnEvent as ChildProcessWithoutNullStreams);
       let provider = new LoggingViewProvider(uri, ffx);
 
       let emitter = new vscode.EventEmitter<void>();
       let view = fakeWebviewView(sandbox, true, emitter.event);
-      // @ts-ignore: passing empty objects that we don't need.
-      provider.resolveWebviewView(view, {}, {});
+      provider.resolveWebviewView(view, {
+        state: undefined
+      }, {
+        isCancellationRequested: false,
+        onCancellationRequested: sandbox.stub()
+      });
 
       // Creates the process
       emitter.fire();
@@ -124,17 +138,15 @@ describe('Logging view provider tests', function () {
       const data = `{"data":{"TargetLog": {"payload": {"message": "foo\\nbar"}}}}
       {"data": {"TargetLog": {"payload": {"message": "baz"}}}}`;
       process.stdout.emit('data', data);
-      // @ts-ignore: sinon
-      assert.ok(view.webview.postMessage.calledTwice);
+      let webview = view.webview as SinonStubbedInstance<FakeWebview>;
+      assert.ok(webview.postMessage.calledTwice);
       assert.deepStrictEqual(
-        // @ts-ignore: sinon
-        view.webview.postMessage.getCall(0).args[0],
+        webview.postMessage.getCall(0).args[0],
         // eslint-disable-next-line @typescript-eslint/naming-convention
         { type: 'addLog', log: { data: { TargetLog: { payload: { message: 'foo\nbar' } } } } }
       );
       assert.deepStrictEqual(
-        // @ts-ignore: sinon
-        view.webview.postMessage.getCall(1).args[0],
+        webview.postMessage.getCall(1).args[0],
         // eslint-disable-next-line @typescript-eslint/naming-convention
         { type: 'addLog', log: { data: { TargetLog: { payload: { message: 'baz' } } } } }
       );
@@ -145,10 +157,8 @@ describe('Logging view provider tests', function () {
     it('toggles the view when there is no previous view', () => {
       provider.resetAndShowView(undefined);
 
-      // @ts-ignore: calledOnce comes from sinon
       assert.ok(executeCommandStub.calledOnce);
       assert.strictEqual(
-        // @ts-ignore: getCall comes from sinon
         executeCommandStub.getCall(0).args[0], TOGGLE_LOG_VIEW_COMMAND);
     });
 
@@ -156,76 +166,90 @@ describe('Logging view provider tests', function () {
       assert.strictEqual(provider.currentTargetDevice, undefined);
       provider.resetAndShowView(new FuchsiaDevice({ nodename: 'foo' }));
       assert.strictEqual(provider.currentTargetDevice, 'foo');
-      // @ts-ignore: calledOnce comes from sinon
       assert.ok(executeCommandStub.calledOnce);
       assert.strictEqual(
-        // @ts-ignore: getCall comes from sinon
         executeCommandStub.getCall(0).args[0], TOGGLE_LOG_VIEW_COMMAND);
     });
 
     it('resets the view when the device changes and the view is visible', () => {
       let view = fakeWebviewView(sandbox, true, new vscode.EventEmitter<any>().event);
-      // @ts-ignore: passing empty objects that we don't need.
-      provider.resolveWebviewView(view, {}, {});
+      provider.resolveWebviewView(view, {
+        state: undefined
+      }, {
+        isCancellationRequested: false,
+        onCancellationRequested: sandbox.stub()
+      });
       assert.ok(ffx.runLog.calledOnce);
       assert.deepStrictEqual(ffx.runLog.getCall(0).args[0], undefined);
       provider.resetAndShowView(new FuchsiaDevice({ nodename: 'foo' }));
-      // @ts-ignore: calledOnce comes from sinon
-      assert.ok(view.webview.postMessage.calledOnce);
-      // @ts-ignore: getCall comes from sinon
-      assert.deepStrictEqual(view.webview.postMessage.getCall(0).args[0], { type: 'reset' });
+      let webview = view.webview as SinonStubbedInstance<FakeWebview>;
+      assert.ok(webview.postMessage.calledOnce);
+      assert.deepStrictEqual(webview.postMessage.getCall(0).args[0], { type: 'reset' });
       assert.ok(ffx.runLog.calledTwice);
       assert.deepStrictEqual(ffx.runLog.getCall(1).args[0], 'foo');
     });
 
     it('shows the view when the device changes and the view is not visible', () => {
       let view = fakeWebviewView(sandbox, false, new vscode.EventEmitter<any>().event);
-      // @ts-ignore: passing empty objects that we don't need.
-      provider.resolveWebviewView(view, {}, {});
+      provider.resolveWebviewView(view, {
+        state: undefined
+      }, {
+        isCancellationRequested: false,
+        onCancellationRequested: sandbox.stub()
+      });
       provider.resetAndShowView(new FuchsiaDevice({ nodename: 'foo' }));
-      // @ts-ignore: calledOnce comes from sinon
-      assert.ok(view.show.calledOnce);
+      assert.ok((view as any).show.calledOnce);
     });
   });
 
   describe('on default target change', () => {
     it('changes the current device and resets the view when visible', () => {
       let view = fakeWebviewView(sandbox, true, new vscode.EventEmitter<any>().event);
-      // @ts-ignore: passing empty objects that we don't need.
-      provider.resolveWebviewView(view, {}, {});
+      provider.resolveWebviewView(view, {
+        state: undefined
+      }, {
+        isCancellationRequested: false,
+        onCancellationRequested: sandbox.stub()
+      });
 
       targetEventEmitter.fire(new FuchsiaDevice({ nodename: 'bar' }));
       assert.strictEqual(provider.currentTargetDevice, 'bar');
 
-      // @ts-ignore: calledOnce comes from sinon
-      assert.ok(view.webview.postMessage.calledOnce);
-      // @ts-ignore: getCall comes from sinon
-      assert.deepStrictEqual(view.webview.postMessage.getCall(0).args[0], { type: 'reset' });
+      let webview = view.webview as SinonStubbedInstance<FakeWebview>;
+      assert.deepStrictEqual(webview.postMessage.getCall(0).args[0], { type: 'reset' });
     });
 
     it('changes the current device when the view is not visible', () => {
       let view = fakeWebviewView(sandbox, false, new vscode.EventEmitter<any>().event);
-      // @ts-ignore: passing empty objects that we don't need.
-      provider.resolveWebviewView(view, {}, {});
+      provider.resolveWebviewView(view, {
+        state: undefined
+      }, {
+        isCancellationRequested: false,
+        onCancellationRequested: sandbox.stub()
+      });
 
       targetEventEmitter.fire(new FuchsiaDevice({ nodename: 'bar' }));
       assert.strictEqual(provider.currentTargetDevice, 'bar');
 
-      // @ts-ignore: calledOnce comes from sinon
-      assert.ok(!view.webview.postMessage.calledOnce);
+      let webview = view.webview as SinonStubbedInstance<FakeWebview>;
+      assert.ok(!webview.postMessage.calledOnce);
     });
 
     it('does nothing when the device is the same', () => {
       let view = fakeWebviewView(sandbox, false, new vscode.EventEmitter<any>().event);
-      // @ts-ignore: passing empty objects that we don't need.
-      provider.resolveWebviewView(view, {}, {});
+      provider.resolveWebviewView(view, {
+        state: undefined
+      }, {
+        isCancellationRequested: false,
+        onCancellationRequested: sandbox.stub()
+      });
       provider.resetAndShowView(new FuchsiaDevice({ nodename: 'foo' }));
 
       targetEventEmitter.fire(new FuchsiaDevice({ nodename: 'foo' }));
       assert.strictEqual(provider.currentTargetDevice, 'foo');
 
-      // @ts-ignore: calledOnce comes from sinon
-      assert.ok(!view.webview.postMessage.calledOnce);
+      let webview = view.webview as SinonStubbedInstance<FakeWebview>;
+      assert.ok(!webview.postMessage.calledOnce);
     });
   });
 });
@@ -242,17 +266,19 @@ function fakeWebviewView(
   sandbox: SinonSandbox, visible: boolean,
   onDidChangeVisibility: vscode.Event<any>,
 ): vscode.WebviewView {
-  let webview = createStubInstance(FakeWebview);
+  let webview = sandbox.createStubInstance(FakeWebview);
   webview.onDidReceiveMessage = sandbox.stub();
+  webview.postMessage = sandbox.stub();
   webview.asWebviewUri.returns(vscode.Uri.file('/fake/file'));
   sandbox.spy(webview.onDidReceiveMessage);
 
   let view = <vscode.WebviewView>{ visible };
-  // @ts-ignore: readonly, but we need to call it.
-  view.onDidChangeVisibility = onDidChangeVisibility;
-  view.show = sandbox.spy();
-  // @ts-ignore: readonly, but we fake it.
-  view.webview = webview;
+  // These exist in the WebviewView interface, but when doing
+  // `sandbox.stub(view, 'prop')`, sinon claims they don't exist. When attempting to
+  // assign directly, tsc correctly complains that they are readonly properties.
+  (view as any).onDidChangeVisibility = onDidChangeVisibility;
+  (view as any).show = sandbox.stub();
+  (view as any).webview = webview;
   return view;
 }
 

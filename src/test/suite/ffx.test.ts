@@ -422,7 +422,7 @@ describe('Ffx', function () {
     });
 
     it('parses stdout and sends it to the callback', () => {
-      let received = undefined;
+      let received;
       const TEST_DATA: Object = { 'foo': 'bar' };
       stubbedSpawn.spawnStubInfo.callsFake(() => stubbedSpawn.spawnEvent);
       ffx.runLog('foo', (data) => {
@@ -436,19 +436,17 @@ describe('Ffx', function () {
     });
 
     it('sends stderr to the log', () => {
-      sandbox.spy(log, 'appendLine');
+      let appendLine = sandbox.stub();
+      log.appendLine = appendLine;
       stubbedSpawn.spawnStubInfo.callsFake(() => stubbedSpawn.spawnEvent);
       ffx.runLog('foo', (_) => { });
       stubbedSpawn.spawnEvent.stderr?.emit('data', 'oh no');
-      // @ts-ignore: sinon
-      assert.ok(log.appendLine.calledTwice);
+      assert.ok((appendLine as any).calledTwice);
       assert.deepStrictEqual(
-        // @ts-ignore: sinon
-        log.appendLine.getCall(0).args[0],
+        appendLine.getCall(0).args[0],
         `Running: /path/to/ffx ${LOG_ARGS.join(' ')}`);
       assert.deepStrictEqual(
-        // @ts-ignore: sinon
-        log.appendLine.getCall(1).args[0],
+        appendLine.getCall(1).args[0],
         `Error [/path/to/ffx ${LOG_ARGS.join(' ')}]: oh no`);
     });
   });
