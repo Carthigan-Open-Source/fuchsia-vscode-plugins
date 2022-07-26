@@ -59,7 +59,7 @@ export class LogRow {
       let cell = document.createElement('td');
       let content = '';
       if (fields[fieldKey]) {
-        content = fields[fieldKey].replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        content = fields[fieldKey];
       }
       if (fieldKey === 'message') {
         cell.classList.add('msg-cell');

@@ -9,7 +9,6 @@ import { LogHeader } from '../components/log_header';
 import { FakeWebviewAPi } from './util';
 
 describe('LogHeader', () => {
-  const headers = Object.keys(constant.LOGS_HEADERS);
   let state: State;
   let logHeader: LogHeader;
 
@@ -20,11 +19,16 @@ describe('LogHeader', () => {
 
   describe('#constructor', () => {
     it('creates header cells for table with resize div', () => {
-      const el = logHeader.element;
+      const headers = Object.keys(constant.LOGS_HEADERS);
+      const el = logHeader.element as HTMLElement;
       el.children.length.should.equal(7);
-      for (let i in headers) {
+      for (let i = 0; i < el.children.length; i++) {
         el.children[i].id.should.equal(headers[i]);
-        el.children[i].innerHTML.should.equal('<div class="column-resize"></div>');
+        if (i === el.children.length - 1) {
+          el.children[i].innerHTML.should.equal('');
+        } else {
+          el.children[i].innerHTML.should.equal('<div class="column-resize"></div>');
+        }
       }
     });
   });

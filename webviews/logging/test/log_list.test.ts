@@ -84,7 +84,7 @@ describe('LogList', () => {
 
     it('handles ffx events', () => {
       const view = new LogList(state);
-      let moniker = constant.FFX_MONIKER.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      let moniker = constant.FFX_MONIKER;
       const msg = 'Logger lost connection to target. Retrying...';
       view.addLog(ffxEventForTest('TargetDisconnected'));
 

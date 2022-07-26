@@ -10,19 +10,21 @@ export class LogHeader {
   private tableHeader: Element;
   private maxWidths = {} as Record<string, number>;
 
-
   constructor(private state: State) {
     const fields = this.state.currentFields;
-    let header: LogField;
+    const keys = Object.keys(fields);
     this.tableHeader = this.initTableHeader();
-
-    for (header in fields) {
-      this.maxWidths[header] = 0;
+    for (let i = 0; i < keys.length; i++) {
+      const header = keys[i] as LogField;
       const headerCell = document.createElement('th');
+      this.maxWidths[header] = 0;
       headerCell.id = header;
       headerCell.style.width = fields[header].width;
       headerCell.innerText = fields[header].displayName;
       this.tableHeader.appendChild(headerCell);
+      if (i === keys.length - 1) {
+        break;
+      }
       const headerDiv = document.createElement('div');
       headerDiv.classList.add('column-resize');
       headerCell.appendChild(headerDiv);

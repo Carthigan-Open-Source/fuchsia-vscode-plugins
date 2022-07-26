@@ -17,11 +17,11 @@ export class LogList {
   private maxWidths: Array<number>;
 
   constructor(private state: State) {
-    this.maxWidths = new Array(Object.keys(this.state.currentFields).length).fill(0);
-    this.logHeader = new LogHeader(this.state);
+    this.maxWidths = new Array(Object.keys(state.currentFields).length).fill(0);
+    this.logHeader = new LogHeader(state);
     this.logList = this.initLogList();
 
-    this.state.addEventListener('filterChange', (e) => {
+    state.addEventListener('filterChange', (e) => {
       const event = e as CustomEvent;
       const filter: FilterExpression = event.detail.filter;
       const logRows = Array.from(this.logList.children).slice(1);
@@ -104,7 +104,7 @@ export class LogList {
       let id = row.children[cell].id as LogField;
       let width = this.maxWidths[cell];
       if (width < row.children[cell].scrollWidth) {
-        this.maxWidths[cell] = row.children[cell].scrollWidth + 2;
+        this.maxWidths[cell] = row.children[cell].scrollWidth;
         this.logHeader.setMaxCellWidth(id, this.maxWidths[cell]);
       }
     }

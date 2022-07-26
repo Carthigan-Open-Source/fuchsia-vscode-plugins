@@ -146,7 +146,7 @@ describe('LogRow', () => {
 
     it('formats logging started events', () => {
       let logRow = new LogRow(ffxEventForTest('LoggingStarted'), false).element;
-      let moniker = constant.FFX_MONIKER.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      let moniker = constant.FFX_MONIKER;
       let msg = messageForEvent('LoggingStarted', false);
       let monikerEl = logRow.children[3] as HTMLElement;
       let msgEl = logRow.children[6] as HTMLElement;
@@ -165,7 +165,7 @@ describe('LogRow', () => {
 
     it('formats target disconnected events', () => {
       const logRow = new LogRow(ffxEventForTest('TargetDisconnected'), false).element;
-      let moniker = constant.FFX_MONIKER.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      let moniker = constant.FFX_MONIKER;
       let msg = messageForEvent('TargetDisconnected', true);
       let monikerEl = logRow.children[3] as HTMLElement;
       let msgEl = logRow.children[6] as HTMLElement;
