@@ -36,8 +36,7 @@ class Setup {
 
   constructor(ctx: vscode.ExtensionContext) {
     this.log = vscode.window.createOutputChannel('Fuchsia SDK');
-    this.log.show(true /* preserve existing focus */);
-
+ 
     const toolFinder = new ToolFinder(this.log);
     this.ffx = toolFinder.ffx;
   }
