@@ -1,4 +1,6 @@
-# Prerequisites
+# Building instructions
+
+## Prerequisites
 
 VS Code extension development requires [Node.js][node-official].
 Our development workflow has been tested with 1.17.9, but newer versions should
@@ -15,9 +17,9 @@ c. Downloading Node from [CIPD][node-cipd] and placing it on your `PATH`
 [node-cipd]: https://chrome-infra-packages.appspot.com/p/infra/3pp/tools/nodejs/linux-amd64/+/latest
 
 Read about extensions, concepts and guides:
-https://code.visualstudio.com/api/get-started/extension-anatomy.
+[Extension Anatomy](https://code.visualstudio.com/api/get-started/extension-anatomy).
 
-# Building
+## Building
 
 To run the extension:
 
@@ -25,7 +27,7 @@ To run the extension:
 * Open the terminal window and run `npm install vsce`
 * Click "Run". This will open another instance with the extension installed.
 
-# Packaging the extension
+## Packaging the extension
 
 * cd to vscode-plugins (This directory).
 * `git clean -xdf` [^3] (WARNING: this will delete ***everything*** not tracked by git)
@@ -35,8 +37,9 @@ To run the extension:
 
 [^1]: `npm ci` is like `npm install`, except that it re-downloads a clean copy of the
       `node_modules` directory *using `package-lock.json`* and errors out if
-	  `package-lock.json` ii out of sync with `package.json`
+      `package-lock.json` ii out of sync with `package.json`
 
 [^2]: `npx` runs commands from npm packages without having to globally install them
 
-[^3]: this cleans out any files that are not tracked by git, to ensure we have a clean build,      in case we missed anything in our `.vscodeignore`
+[^3]: this cleans out any files that are not tracked by git, to ensure we have a clean build,
+      in case we missed anything in our `.vscodeignore`
