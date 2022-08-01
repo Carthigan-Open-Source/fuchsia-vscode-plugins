@@ -20,6 +20,7 @@ import { DebugProtocol } from '@vscode/debugprotocol';
 import { DEFAULT_SERVER_PORT, ZxdbConsole } from './console';
 import * as log from './log';
 import { Ffx } from '../ffx';
+import { Setup } from '../extension';
 
 export let zxdbConsole: ZxdbConsole;
 
@@ -27,8 +28,71 @@ export let zxdbConsole: ZxdbConsole;
  * Initialize the singleton zxdbConsole instance.
  * @param ffx instance to interact with ffx.
  */
-export function startZxdbConsole(ffx: Ffx) {
+function startZxdbConsole(ffx: Ffx) {
   zxdbConsole = new ZxdbConsole(ffx);
+}
+
+/**
+ * register the zxdb DAP implementation and related commands
+ */
+export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
+  // TODO(fxbug.dev/100579): we should normalize this logging infrastructure so
+  // we don't have multiple logging setups.
+
+  // As an intermediate step the zxdb output channel is replaced with the
+  // extension's "Fuchsia SDK" output channel for logging.
+  log.setOutputChannel(setup.log);
+  
+  startZxdbConsole(setup.ffx);
+
+  ctx.subscriptions.push(vscode.commands.registerCommand(
+    'fuchsia.zxdb.pickProcess', (config) => {
+      let promptText: string = '';
+      if (config.request === 'launch') {
+        promptText =
+          'Launch(zxdb): Enter name of the process that will be launched.' +
+          ' Hint: For components, it\'s usually the component name.';
+      } else {
+        promptText = 'Attach(zxdb): Enter name of the process to debug.' +
+          ' The process should already be running or should be started separately.';
+      }
+      // TODO(fxbug.dev/100581): add code to run ps and give a list of process
+      // to pick from.
+      return vscode.window.showInputBox({
+        placeHolder: '(e.g. hello-world-test)',
+        value: '',
+        prompt: promptText
+      });
+    }));
+
+  ctx.subscriptions.push(vscode.commands.registerCommand(
+    'fuchsia.zxdb.enterLaunchCommand', (config) => {
+      return vscode.window.showInputBox({
+        placeHolder: '(e.g. fx test hello-world-test)',
+        value: '',
+        prompt:
+          'Launch(zxdb): Enter launch command. This will be run in the vscode terminal.'
+      });
+    }));
+
+
+  vscode.window.onDidCloseTerminal((t) => {
+    zxdbConsole.closeTerminal(t);
+  });
+
+  // register a configuration provider for 'zxdb' debug type
+  const provider = new ZxdbConfigurationProvider();
+  ctx.subscriptions.push(
+    vscode.debug.registerDebugConfigurationProvider('zxdb', provider));
+
+  let factory = new ZxdbDebugAdapterFactory();
+  ctx.subscriptions.push(vscode.Disposable.from(
+    vscode.debug.registerDebugAdapterDescriptorFactory('zxdb', factory)));
+
+  let logger = new ZxdbDebugAdapterTrackerFactory();
+  ctx.subscriptions.push(vscode.Disposable.from(
+    vscode.debug.registerDebugAdapterTrackerFactory('zxdb', logger)));
+
 }
 
 /**

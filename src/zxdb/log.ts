@@ -9,7 +9,15 @@ import * as vscode from 'vscode';
 
 export const DEBUG =
   vscode.workspace.getConfiguration().get('zxdb.debug') ?? false;
-const zxdbOutput = vscode.window.createOutputChannel('zxdb');
+
+// This is the output channel for printing to the log for the extension.
+// It is set using  setOutputChannel(), so it can be initialized, but not not be global.
+var logChannel: vscode.OutputChannel;
+
+/** Sets the output channel to use for displaying messages to the user in the Output tab. */
+export function setOutputChannel(channel: vscode.OutputChannel) {
+  logChannel = channel;
+}
 
 /**
  * Base function to send an error of any type. The types are defined in the log functions defined
@@ -20,7 +28,7 @@ const zxdbOutput = vscode.window.createOutputChannel('zxdb');
 function log(type: string, message: string) {
   let logMessage = `[${new Date().toISOString()}] ${type} (zxdb): ${message}`;
   console.log(logMessage);
-  zxdbOutput.appendLine(logMessage);
+  logChannel.appendLine(logMessage);
 }
 
 /**
