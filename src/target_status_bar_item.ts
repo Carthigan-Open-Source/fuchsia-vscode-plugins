@@ -93,7 +93,10 @@ export class TargetStatusBarItem {
             vscode.window.showWarningMessage('No targets found');
             log.appendLine('Warning: No targets found');
           }
-        });
+        })
+        // If there is a problem getting the list, just log it. The quickpick
+        // will be empty.
+          .catch(err => { log.appendLine('Could not build target list: ' + err); });
       })
     );
 

@@ -14,7 +14,7 @@ function findSnapTests(): Promise<string[]> {
     const snapRoot = path.join(vscode.workspace.workspaceFolders![0].uri.path, 'snap');
     glob('**/**.test.**', { cwd: snapRoot }, (err, files) => {
       if (err) {
-        return reject(err);
+        reject(err);
       }
       resolve(files.map(f => path.resolve(snapRoot, f)));
     });

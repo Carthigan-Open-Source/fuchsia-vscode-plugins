@@ -20,7 +20,7 @@ describe('Analytics persistent status', function () {
 
   // Running tests in a folder independent of user's actual XDG_DATA_HOME
   before(async function () {
-    tmpPath = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-fuchsia-'));
+    tmpPath = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-fuchsia-')).catch(e => { assert.fail('Exception ' + e); });
     realXdgDataHome = process.env['XDG_DATA_HOME'];
     process.env['XDG_DATA_HOME'] = tmpPath;
   });
@@ -31,27 +31,27 @@ describe('Analytics persistent status', function () {
     } else {
       process.env['XDG_DATA_HOME'] = realXdgDataHome;
     }
-    await fs.rm(tmpPath, { force: true, recursive: true });
+    await fs.rm(tmpPath, { force: true, recursive: true }).catch(e => { assert.fail('Exception ' + e); });
   });
 
   it('works as intended', async function () {
     const persistentStatus = new PersistentStatus('vscode-fuchsia');
 
-    assert.strictEqual(await persistentStatus.isFirstLaunchOfFirstTool(), true);
+    assert.strictEqual(await persistentStatus.isFirstLaunchOfFirstTool().catch(e => { assert.fail('Exception ' + e); }), true);
 
-    await persistentStatus.enable();
-    assert.strictEqual(await persistentStatus.isEnabled(), true);
+    await persistentStatus.enable().catch(e => { assert.fail('Exception ' + e); });
+    assert.strictEqual(await persistentStatus.isEnabled().catch(e => { assert.fail('Exception ' + e); }), true);
     assert.strictEqual(await persistentStatus.isFirstLaunchOfFirstTool(), false);
-    assert.strictEqual(await metric_properties.exists('uuid'), true);
-    assert.strictEqual(uuidv4Validator.test(await persistentStatus.getUuid() ?? ''), true);
+    assert.strictEqual(await metric_properties.exists('uuid').catch(e => { assert.fail('Exception ' + e); }), true);
+    assert.strictEqual(uuidv4Validator.test(await persistentStatus.getUuid().catch(e => { assert.fail('Exception ' + e); }) ?? ''), true);
 
-    await persistentStatus.disable();
-    assert.strictEqual(await persistentStatus.isEnabled(), false);
-    assert.strictEqual(await persistentStatus.isFirstLaunchOfFirstTool(), false);
-    assert.strictEqual(await metric_properties.exists('uuid'), false);
+    await persistentStatus.disable().catch(e => { assert.fail('Exception ' + e); });
+    assert.strictEqual(await persistentStatus.isEnabled().catch(e => { assert.fail('Exception ' + e); }), false);
+    assert.strictEqual(await persistentStatus.isFirstLaunchOfFirstTool().catch(e => { assert.fail('Exception ' + e); }), false);
+    assert.strictEqual(await metric_properties.exists('uuid').catch(e => { assert.fail('Exception ' + e); }), false);
 
-    assert.strictEqual(await persistentStatus.isFirstDirectLaunch(), true);
-    await persistentStatus.markAsDirectlyLaunched();
-    assert.strictEqual(await persistentStatus.isFirstDirectLaunch(), false);
+    assert.strictEqual(await persistentStatus.isFirstDirectLaunch().catch(e => { assert.fail('Exception ' + e); }), true);
+    await persistentStatus.markAsDirectlyLaunched().catch(e => { assert.fail('Exception ' + e); });
+    assert.strictEqual(await persistentStatus.isFirstDirectLaunch().catch(e => { assert.fail('Exception ' + e); }), false);
   });
 });

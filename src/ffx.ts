@@ -105,7 +105,11 @@ export class Ffx {
       this.ffxEvent.fire(FfxEventType.ffxPathReset);
     } else {
       this.ffxEvent.fire(FfxEventType.ffxPathSet);
-      this.getTargetList();
+      // This causes the target list to be refreshed using the instance
+      // of ffx being set. Any errors are just logged since the developer
+      // is not really expecting any errors, and if this is a recurring error,
+      // it will be surfaced elsewhere.
+      this.getTargetList().catch(err => { this.log.appendLine('Updating target list: ' + err); });
     }
   }
 
@@ -191,9 +195,16 @@ export class Ffx {
 
     args.push('target', 'default', 'set', device.nodeName);
 
+    // Invoke ffx and await the completion. This is done so when
+    // the target list is refreshed, it will contain the expected
+    // default target.
     const result = await this.runFfx(args, 1 * 60 * 1000);
-    // indirectly refresh the default target.
-    this.getTargetList();
+
+    // Refresh the default target.
+    // Any errors are just logged since the developer
+    // is not really expecting any errors, and if this is a recurring error,
+    // it will be surfaced elsewhere.
+    this.getTargetList().catch(err => { this.log.appendLine('getTargetList error: ' + err); });
     return result;
   }
 
@@ -208,18 +219,26 @@ export class Ffx {
   public async getTargetList(): Promise<{ [key: string]: FuchsiaDevice }> {
 
     let args = ['--machine', 'json', 'target', 'list'];
-    let output = await this.runFfx(args);
+    let output: string;
 
-    if (output && output.length > 0) {
-      for (let obj of JSON.parse(output)) {
-        let device = new FuchsiaDevice(obj);
-        this.deviceMap[device.nodeName] = device;
-        if (device.isDefault) {
-          this.setDefaultTarget(device);
+    try {
+      output = await this.runFfx(args);
+
+      if (output && output.length > 0) {
+        for (let obj of JSON.parse(output)) {
+          let device = new FuchsiaDevice(obj);
+          this.deviceMap[device.nodeName] = device;
+          if (device.isDefault) {
+            this.setDefaultTarget(device);
+          }
         }
+      } else {
+        this.deviceMap = {};
       }
-    } else {
-      this.deviceMap = {};
+    } catch (err) {
+      return new Promise<{ [key: string]: FuchsiaDevice }>((resolve, reject) => {
+        return reject('Error listing devices: ' + err);
+      });
     }
 
     let keys = Object.keys(this.deviceMap);
