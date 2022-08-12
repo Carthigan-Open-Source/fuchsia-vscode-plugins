@@ -5,7 +5,7 @@
 import * as vscode from 'vscode';
 import { Ffx, FfxEventType, FuchsiaDevice } from './ffx';
 import * as logger from './logger';
-import { COMMAND_TARGET_SELECT_ID } from './constants';
+import { COMMAND_TARGET_SELECT_ID } from './common-config';
 
 const STATUS_BAR_PRIORITY = 0;
 

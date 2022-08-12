@@ -4,7 +4,8 @@
 
 
 /**
- * Constants used in this extension.
+ * Constants to consistently refer to configuration parameters configured in
+ * package.json.
  */
 
 
@@ -18,6 +19,10 @@ export const CONFIG_ROOT_NAME = 'fuchsia';
  */
 export const CONFIG_DEBUG_FLAG = `${CONFIG_ROOT_NAME}.debug`;
 
+/**
+ * Timeout for waiting for responses and connections.
+ */
+export const CONFIG_CONNECT_TIMEOUT = `${CONFIG_ROOT_NAME}.timeout`;
 
 
 /**

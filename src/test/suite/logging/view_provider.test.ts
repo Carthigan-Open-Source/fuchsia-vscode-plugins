@@ -88,7 +88,7 @@ describe('Logging view provider tests', function () {
     it('pushes a log to the webview when received', () => {
       let process = new StubbedSpawn(sandbox);
       let ffx = new Ffx('foo');
-      sandbox.stub(ffx, 'spawn').returns(process.spawnEvent as ChildProcessWithoutNullStreams);
+      sandbox.stub(ffx, 'runFfxStreaming').returns(process.spawnEvent as ChildProcessWithoutNullStreams);
       let provider = new LoggingViewProvider(uri, ffx);
 
       let emitter = new vscode.EventEmitter<void>();
@@ -117,7 +117,7 @@ describe('Logging view provider tests', function () {
     it('handles logs that contain new lines', () => {
       let process = new StubbedSpawn(sandbox);
       let ffx = new Ffx('foo');
-      sandbox.stub(ffx, 'spawn').returns(process.spawnEvent as ChildProcessWithoutNullStreams);
+      sandbox.stub(ffx, 'runFfxStreaming').returns(process.spawnEvent as ChildProcessWithoutNullStreams);
       let provider = new LoggingViewProvider(uri, ffx);
 
       let emitter = new vscode.EventEmitter<void>();

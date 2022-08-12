@@ -15,7 +15,6 @@ import { TargetStatusBarItem } from './target_status_bar_item';
 import { FuchsiaDevice } from './ffx';
 import { setUpZxdb } from './zxdb/zxdb';
 
-
 /**
  * contains common bits needed by the various setup functions below
  */

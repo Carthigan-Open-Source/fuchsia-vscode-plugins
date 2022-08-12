@@ -7,19 +7,27 @@
 
 import * as Net from 'net';
 import * as vscode from 'vscode';
+import { CONFIG_CONNECT_TIMEOUT } from '../common-config';
 import { Ffx } from '../ffx';
-import * as log from '../logger';
+import * as logger from '../logger';
+import { ChildProcessWithoutNullStreams } from 'child_process';
 
-export const ZXDB_COMMAND_OPT = 'debug connect -- --enable-debug-adapter';
+
+const ZXDB_COMMAND_OPT = ['debug', 'connect', '--', '--enable-debug-adapter'];
 // 5 seconds. Usually "ffx debug connect" takes less than 1 second.
-export const DEFAULT_ZXDB_TIMEOUT = 5000;
+const DEFAULT_ZXDB_TIMEOUT = 5000;
 export const DEFAULT_SERVER_PORT = 15678;
 type TimerCallback = () => void;
 
 /**
  * Manage the zxdb console terminal and the underlying zxdb process (`ffx debug`).
+ * This creates a terminal window which allows the developer to interact with
+ * zxdb directly on the command line with the same instance that is providing
+ * the debugger adapter to the IDE.
  */
 export class ZxdbConsole {
+  process: ChildProcessWithoutNullStreams | undefined;
+  session: vscode.DebugSession | undefined;
   terminal: vscode.Terminal | undefined;
   terminalPID: number | undefined;
   timer: NodeJS.Timeout | undefined;
@@ -30,31 +38,29 @@ export class ZxdbConsole {
     this.ffx = ffx;
   }
 
-  public createZxdbTerminal() {
+  public createZxdbTerminal(session: vscode.DebugSession) {
     if (this.terminal) {
+      logger.debug(`terminal already created pid: ${this.terminalPID}`);
       return;
     }
+    this.session = session;
     try {
-      this.terminal = vscode.window.createTerminal('zxdb console');
-      let ffxPath = this.ffx.path ?? 'ffx';
-      let command = ffxPath + ' ' + ZXDB_COMMAND_OPT;
-      this.terminal.sendText(command);
-      this.terminal.show(true);
-      this.terminal.processId.then((id) => {
-        this.terminalPID = id;
-        if (this.terminal) {
-          log.info(
-            `${this.terminal.name} launched with pid ${this.terminalPID}`);
-        }
-      });
-    } catch (e) {
-      let errMsg = '';
-      if (typeof e === 'string') {
-        errMsg = e;
-      } else if (e instanceof Error) {
-        errMsg = e.message;
+
+      logger.debug('Starting new debug connection', 'zxdb-console');
+      this.process = this.ffx.runFfxStreaming(ZXDB_COMMAND_OPT);
+      if (!this.process) {
+        logger.warn('Cannot start zxdb, no path to ffx');
+        return;
       }
-      vscode.window.showErrorMessage(errMsg);
+
+      this.process.stdout.on('data', (data) => { this.processOutput('stdout', data); });
+      this.process.stderr.on('data', (data) => { this.processOutput('stderr', data); });
+      this.process.on('close', (code) => { this.handleOnClose(code); });
+
+    } catch (e) {
+      logger.error('Cannot start zxdb console: ', 'zxdb-console', e);
+      vscode.window.showErrorMessage(
+        `Cannot start console: ${(e instanceof Error) ? e.message : e}`);
     }
   }
 
@@ -62,6 +68,18 @@ export class ZxdbConsole {
     return new Promise((resolve) => {
       setTimeout(resolve, ms);
     });
+  }
+
+  private processOutput(source: string, data: string) {
+    if (this.session?.id === vscode.debug.activeDebugSession?.id) {
+      vscode.debug.activeDebugConsole.appendLine(`${source}: ${data}`);
+    } else {
+      logger.warn(`${source}: ${data}`, 'zxdb');
+    }
+  }
+
+  private handleOnClose(code: number | null) {
+    logger.warn(`debugger connection closed: ${code}`, 'zxdb');
   }
 
   /**
@@ -75,12 +93,9 @@ export class ZxdbConsole {
       // We check when the zxdb console is ready by connecting to the debug adapter server port.
       // Once the connection succeeds, it means that the server is ready. We then disconnect and
       // continue debugging.
-      let timeout: number =
-        vscode.workspace.getConfiguration().get('zxdb.timeout') ??
-        DEFAULT_ZXDB_TIMEOUT;
-      if (timeoutOverride) {
-        timeout = timeoutOverride;
-      }
+      let timeout: number = timeoutOverride ??
+        vscode.workspace.getConfiguration().get(CONFIG_CONNECT_TIMEOUT, DEFAULT_ZXDB_TIMEOUT);
+
       let socket: Net.Socket;
       let connected = false;
       let retry = true;
@@ -88,9 +103,10 @@ export class ZxdbConsole {
         socket = new Net.Socket();
         socket.connect(DEFAULT_SERVER_PORT, 'localhost');
 
+        logger.debug(`attempting to connect to localhost:${DEFAULT_SERVER_PORT}`);
         socket.on('connect', () => {
           connected = true;
-          log.info('zxdb console has started.');
+          logger.info('zxdb console has started.');
           socket.destroy();
           resolve();
         });
@@ -104,20 +120,21 @@ export class ZxdbConsole {
         };
 
         socket.on('error', (err) => {
-          log.debug('socket error - ' + err);
+          logger.debug(`socket error - ${err}`);
           retryConnect();
         });
       };
 
       connect();
       this.timerCallback = () => {
+        logger.debug('timeout expired', 'zxdb');
         retry = false;
         if (socket) {
           socket.destroy();
         }
         if (!connected) {
           this.destroyZxdbTerminal();
-          log.info('Timeout starting zxdb console.');
+          logger.info('Timeout starting zxdb console.');
           reject(
             'Timeout starting zxdb console. See https://fuchsia.googlesource.com/vscode-plugins/+/refs/heads/main/TROUBLESHOOTING_ZXDB.md');
         }
@@ -131,7 +148,7 @@ export class ZxdbConsole {
    * Kill zxdb process and close the terminal window.
    */
   public destroyZxdbTerminal() {
-    log.info('zxdb console is destroyed.');
+    logger.info('zxdb console is destroyed.');
     if (this.terminalPID) {
       process.kill(-this.terminalPID);
       this.terminalPID = undefined;

@@ -127,6 +127,7 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
       logger.warn(
         `Process name [${config.process}] too long. ` +
         `Trimmed to ${config.process.substring(0, this.maxFilterNameLength)}`);
+
       config.process = config.process.substring(0, this.maxFilterNameLength);
 
       vscode.window.showWarningMessage(`Process name too long. Trimmed to ${config.process}`);
@@ -156,16 +157,17 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
 }
 
 export class ZxdbDebugAdapterFactory implements vscode.DebugAdapterDescriptorFactory {
-  createDebugAdapterDescriptor(_session: vscode.DebugSession):
+  createDebugAdapterDescriptor(session: vscode.DebugSession):
     ProviderResult<vscode.DebugAdapterDescriptor> {
     // Start zxdb console and wait for it to be ready.
     // Then create a client to start debugging in vscode.
-    zxdbConsole.createZxdbTerminal();
+
+    zxdbConsole.createZxdbTerminal(session);
     return zxdbConsole.waitForZxdbConsole().then(() => {
       logger.info('Creating debug adapter client.');
       let client = new vscode.DebugAdapterServer(DEFAULT_SERVER_PORT);
       return client;
-    });
+    }).catch(err => { logger.error(`Error starting debugger: ${err}`); return undefined; });
   }
 }
 
@@ -178,9 +180,11 @@ class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
   ignoreError: boolean = false;
   restart: boolean = false;
   launchPID: number | undefined = undefined;
-  constructor(private readonly session: vscode.DebugSession) { }
+  constructor(private readonly session: vscode.DebugSession) { this.session = session; }
 
   public onWillStartSession() {
+
+    vscode.debug.activeDebugConsole.appendLine('will start session');
     this.ignoreError = false;
     logger.debug('Starting debug session:', 'dap-tracker', this.session.configuration);
   }

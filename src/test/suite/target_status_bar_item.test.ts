@@ -6,7 +6,7 @@ import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
 import { createSandbox, createStubInstance } from 'sinon';
 
-import { COMMAND_TARGET_SELECT_ID } from '../../constants';
+import { COMMAND_TARGET_SELECT_ID } from '../../common-config';
 
 import { TargetStatusBarItem, TargetPickAction, STATUS_PREFIX }
   from '../../target_status_bar_item';

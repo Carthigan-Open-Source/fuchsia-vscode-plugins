@@ -272,6 +272,30 @@ export class Ffx {
   }
 
   /**
+   * Builds the ffx commandline including the path to ffx and the appropriate
+   * configuration flags as needed. Please use this method if a command line
+   * for ffx is needed outside this class. This allows all ffx invocations from the extension
+   * to be consistently formed and correctly identified for analytics.
+   *
+   * The args array is unchanged.
+   *
+   * This can be executed with:
+   *
+   *  const cmd = ffx.buildCommandLine(myargs);
+   *  spawn(cmd.cmd, cmd.args);
+   *
+   * @param args: command line args to ffx
+   * @returns object with cmd: the path to ffx, and args, the array of arguments.
+   */
+  private buildCommandLine(args: string[]): { cmd: string, args: string[] } | undefined {
+    if (this.path === undefined) {
+      return undefined;
+    }
+    return { cmd: this.path, args: ['--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia', ...args] };
+  }
+
+
+  /**
    * Runs ffx --target [device] --machine json log
    *
    * @param device the name of the target device to use on ffx log
@@ -282,7 +306,7 @@ export class Ffx {
     let args = (device) ? ['--target', device] : [];
     args = args.concat(['--machine', 'json', 'log']);
     return new JsonStreamProcess(
-      this.spawn(args),
+      this.runFfxStreaming(args),
       onData,
       (data) => {
         logger.warn(`Error [${this.path} ${args}]: ${data}`);
@@ -295,14 +319,15 @@ export class Ffx {
    * @param args command line arguments to ffx.
    * @returns The ChildProcess is returned or undefined if there was a problem.
    */
-  spawn(args: string[]): ChildProcessWithoutNullStreams | undefined {
-    if (this.path === undefined) {
+  public runFfxStreaming(args: string[]): ChildProcessWithoutNullStreams | undefined {
+    const fullargs = this.buildCommandLine(args);
+    if (!fullargs) {
       return undefined;
     }
-    args.unshift('--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia');
-    this._onFfxInvocation.fire({ args });
-    logger.debug(`Running: ${this.path}`, 'ffx', args);
-    const process = spawn(this.path, args, this.spawnOptions);
+
+    this._onFfxInvocation.fire({ args: fullargs.args });
+    logger.debug(`Running: ${fullargs.cmd}`, 'ffx', fullargs);
+    const process = spawn(fullargs.cmd, fullargs.args, this.spawnOptions);
     return process;
   }
 
@@ -322,7 +347,7 @@ export class Ffx {
         return reject('ffx command not found');
       }
 
-      const cmd = this.spawn(args);
+      const cmd = this.runFfxStreaming(args);
       if (timeoutMillis) {
         logger.debug(`Waiting ${timeoutMillis} for result.`);
         setTimeout(() => { cmd?.kill(); }, timeoutMillis);

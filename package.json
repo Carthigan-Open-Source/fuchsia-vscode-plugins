@@ -199,17 +199,17 @@
           "type": "string",
           "description": "The path to the FFX executable to use with this project."
         },
-        "zxdb.debug": {
+        "fuchsia.debug": {
           "scope": "window",
           "type": "boolean",
           "default": false,
           "description": "Enable logging of debug messages."
         },
-        "zxdb.timeout": {
+        "fuchsia.timeout": {
           "scope": "window",
           "type": "number",
           "default": 30000,
-          "description": "Timeout in milliseconds for waiting on zxdb console to start."
+          "description": "Timeout in milliseconds for waiting on ffx and related tools to respond."
         }
       }
     },

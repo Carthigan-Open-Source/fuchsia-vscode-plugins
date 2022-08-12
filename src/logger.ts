@@ -22,8 +22,7 @@
 
 
 import * as vscode from 'vscode';
-import { CONFIG_DEBUG_FLAG } from './constants';
-
+import { CONFIG_DEBUG_FLAG } from './common-config';
 
 /**
  * Internal enum for tagging messages.
