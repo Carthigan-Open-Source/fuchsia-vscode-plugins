@@ -4,11 +4,12 @@
 
 import * as vscode from 'vscode';
 import { Ffx, FfxEventType, FuchsiaDevice } from './ffx';
+import * as logger from './logger';
+import { COMMAND_TARGET_SELECT_ID } from './constants';
 
 const STATUS_BAR_PRIORITY = 0;
-// TODO(fxbug.dev/95634): Organize command ids across the extension.
-export const TARGET_SELECT_COMMAND_ID = 'fuchsia.target.select';
 
+// Exported so it is accessible in the test module.
 export const STATUS_PREFIX = '$(device-desktop)';
 
 /**
@@ -70,13 +71,12 @@ export class TargetStatusBarItem {
     return items;
   }
 
-  constructor(readonly contextSubscriptions: { dispose(): any }[], ffxTools: Ffx,
-    log: vscode.OutputChannel) {
+  constructor(readonly contextSubscriptions: { dispose(): any }[], ffxTools: Ffx) {
     this.ffxTools = ffxTools;
 
     // Menu for target actions
     contextSubscriptions.push(
-      vscode.commands.registerCommand(TARGET_SELECT_COMMAND_ID, async () => {
+      vscode.commands.registerCommand(COMMAND_TARGET_SELECT_ID, async () => {
         // Try to find the ffx path again if it is not set.
         if (this.ffxTools.hasValidFfxPath() === false) {
           await this.ffxTools.toolFinder?.updateFfxPath(false);
@@ -90,20 +90,20 @@ export class TargetStatusBarItem {
             }
             vscode.commands.executeCommand(action.command, action.device);
           } else {
-            vscode.window.showWarningMessage('No targets found');
-            log.appendLine('Warning: No targets found');
+            logger.warn('No devices found');
+            vscode.window.showWarningMessage('No devices found.');
           }
         })
-        // If there is a problem getting the list, just log it. The quickpick
-        // will be empty.
-          .catch(err => { log.appendLine('Could not build target list: ' + err); });
+          // If there is a problem getting the list, just log it. The quickpick
+          // will be empty.
+          .catch(err => { logger.info(`Could not build target list: ${err}`); });
       })
     );
 
     // Target status-bar item
     this.fuchsiaStatusBarItem = vscode.window
       .createStatusBarItem(vscode.StatusBarAlignment.Left, STATUS_BAR_PRIORITY);
-    this.fuchsiaStatusBarItem.command = TARGET_SELECT_COMMAND_ID;
+    this.fuchsiaStatusBarItem.command = COMMAND_TARGET_SELECT_ID;
     this.fuchsiaStatusBarItem.tooltip = 'Fuchsia target device.';
     contextSubscriptions.push(this.fuchsiaStatusBarItem);
     this.setBarItemText(undefined);
@@ -120,7 +120,7 @@ export class TargetStatusBarItem {
 
     // When the default target is set, update the item text.
     this.ffxTools.onSetTarget(target => {
-      this.setBarItemText(target.nodeName);
+      this.setBarItemText(target?.nodeName);
     });
   }
 }

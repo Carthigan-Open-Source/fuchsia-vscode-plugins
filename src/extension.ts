@@ -10,6 +10,7 @@ import { disposeAnalytics, initAnalytics, setUpAnalyticsEvents } from './analyti
 import { LoggingViewProvider } from './logging/view_provider';
 import { ToolFinder } from './tool_finder';
 import { Ffx } from './ffx';
+import * as logger from './logger';
 import { TargetStatusBarItem } from './target_status_bar_item';
 import { FuchsiaDevice } from './ffx';
 import { setUpZxdb } from './zxdb/zxdb';
@@ -19,10 +20,6 @@ import { setUpZxdb } from './zxdb/zxdb';
  * contains common bits needed by the various setup functions below
  */
 export class Setup {
-  /**
-   * the main plugin output channel
-   */
-  log: vscode.OutputChannel;
 
   /**
    * a handle to interact with ffx
@@ -30,9 +27,8 @@ export class Setup {
   ffx: Ffx;
 
   constructor(ctx: vscode.ExtensionContext) {
-    this.log = vscode.window.createOutputChannel('Fuchsia SDK');
 
-    const toolFinder = new ToolFinder(this.log);
+    const toolFinder = new ToolFinder();
     this.ffx = toolFinder.ffx;
   }
 }
@@ -42,6 +38,11 @@ export class Setup {
  * (see package.json for activation points)
  */
 export async function activate(ctx: vscode.ExtensionContext) {
+
+  // Initialize the logging first so it can be used by all other code.
+  const log = vscode.window.createOutputChannel('Fuchsia SDK');
+  logger.initLogger(log);
+
   // Init analytics before possible calls to other Fuchsia tools (e.g. ffx),
   // such that the extension could display the analytics notices properly.
   await initAnalytics(ctx).catch((err) => { vscode.window.showErrorMessage('Error initializing analytics: ' + err); });
@@ -102,7 +103,7 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
         async (device?: FuchsiaDevice) => {
           try {
             let output = await command(device);
-            setup.log.appendLine(output);
+            logger.info(output, 'fuchsia');
           } catch (err: any) {
             vscode.window.showErrorMessage(err);
           }
@@ -134,7 +135,7 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
 
         try {
           let output = await setup.ffx.defaultTarget(device);
-          setup.log.appendLine(output);
+          logger.debug(`Result from setting default target: ${output}`);
         } catch (err: any) {
           vscode.window.showErrorMessage(err);
         }
@@ -142,6 +143,6 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
   );
 
   // ...and the status bar item
-  new TargetStatusBarItem(ctx.subscriptions, setup.ffx, setup.log);
+  new TargetStatusBarItem(ctx.subscriptions, setup.ffx);
 }
 

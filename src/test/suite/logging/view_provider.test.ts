@@ -19,12 +19,9 @@ describe('Logging view provider tests', function () {
   let uri: vscode.Uri;
   let provider: LoggingViewProvider;
   let targetEventEmitter: vscode.EventEmitter<FuchsiaDevice>;
-  let log: vscode.OutputChannel;
   let executeCommandStub: any;
 
   this.beforeEach(() => {
-    let logger = sandbox.spy(vscode.window.createOutputChannel);
-    log = logger('test_ffx');
     executeCommandStub = sandbox.stub(vscode.commands, 'executeCommand');
     uri = vscode.Uri.file('/fake/file');
     targetEventEmitter = new vscode.EventEmitter<FuchsiaDevice>();
@@ -90,7 +87,7 @@ describe('Logging view provider tests', function () {
   describe('add a log', () => {
     it('pushes a log to the webview when received', () => {
       let process = new StubbedSpawn(sandbox);
-      let ffx = new Ffx(log, 'foo');
+      let ffx = new Ffx('foo');
       sandbox.stub(ffx, 'spawn').returns(process.spawnEvent as ChildProcessWithoutNullStreams);
       let provider = new LoggingViewProvider(uri, ffx);
 
@@ -119,7 +116,7 @@ describe('Logging view provider tests', function () {
 
     it('handles logs that contain new lines', () => {
       let process = new StubbedSpawn(sandbox);
-      let ffx = new Ffx(log, 'foo');
+      let ffx = new Ffx('foo');
       sandbox.stub(ffx, 'spawn').returns(process.spawnEvent as ChildProcessWithoutNullStreams);
       let provider = new LoggingViewProvider(uri, ffx);
 

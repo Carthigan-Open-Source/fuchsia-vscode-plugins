@@ -4,6 +4,7 @@
 
 import * as vscode from 'vscode';
 import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
+import * as logger from './logger';
 // @ts-ignore: no @types/jsonparse available.
 import * as JsonParser from 'jsonparse';
 import { ToolFinder } from './tool_finder';
@@ -19,7 +20,7 @@ export class FuchsiaDevice {
   public readonly targetType: string;
   public readonly targetState: string;
   public readonly addresses: Array<string>;
-  public /* not readonly for testing */ isDefault: boolean = false;
+  public isDefault: boolean = false;
 
   constructor(data: { [key: string]: any }) {
     this.nodeName = data['nodename'] ?? '<not set>!';
@@ -53,24 +54,22 @@ export interface FfxInvocationEvent {
  * devices running Fuchsia.
  */
 export class Ffx {
-  private log: vscode.OutputChannel;
   private spawnOptions: SpawnOptions;
   private pathInternal: string | undefined;
   private deviceMap: { [key: string]: FuchsiaDevice };
   private ffxEvent: vscode.EventEmitter<FfxEventType>;
-  private defaultTargetEvent = new vscode.EventEmitter<FuchsiaDevice>();
+  private defaultTargetEvent = new vscode.EventEmitter<FuchsiaDevice | null>();
   private lastDefaultTarget: FuchsiaDevice | null = null;
 
   onDidChangeConfiguration: vscode.Event<FfxEventType>;
-  onSetTarget: vscode.Event<FuchsiaDevice>;
+  onSetTarget: vscode.Event<FuchsiaDevice | null>;
   toolFinder: ToolFinder | undefined;
 
   private readonly _onFfxInvocation = new vscode.EventEmitter<FfxInvocationEvent>();
   readonly onFfxInvocation = this._onFfxInvocation.event;
 
-  constructor(log: vscode.OutputChannel, cwd: string | undefined, ffxPath?: string,
+  constructor(cwd: string | undefined, ffxPath?: string,
     toolFinder?: ToolFinder) {
-    this.log = log;
     this.spawnOptions = cwd ? { cwd: cwd } : {};
     this.pathInternal = ffxPath;
     this.deviceMap = {};
@@ -80,19 +79,37 @@ export class Ffx {
     this.toolFinder = toolFinder;
   }
 
-  // Note: we can’t add the static modifier to this method because that would break test isolation:
-  // the method’s state will conflict with the running instance, and each test won’t automatically
-  // reset this state.
   /**
    * Set the default fuchsia target. Subscribers to 'onSetTarget' will get notified if the default
    * target has been changed.
+   *
+   * This is not a setter for the targetDeviceProperty since it should only be called by this
+   * class, and not public.  Typescript does not allow for different visibility for getters
+   *
+   * and setters for a property.
    * @param target
    */
-  private setDefaultTarget(target: FuchsiaDevice) {
-    if (this.lastDefaultTarget === null || target.nodeName !== this.lastDefaultTarget.nodeName) {
+  private setTargetDevice(target: FuchsiaDevice | null) {
+    if (this.lastDefaultTarget === null || target?.nodeName !== this.lastDefaultTarget.nodeName) {
       this.lastDefaultTarget = target;
       this.defaultTargetEvent.fire(target);
     }
+  }
+
+  /**
+   * Gets the target device information.
+   * @returns the target device used when running ffx commands.
+   *     undefined if there is no default device configured.
+   */
+  public get targetDevice(): FuchsiaDevice | null {
+
+    for (let key in this.deviceMap) {
+      let device = this.deviceMap[key];
+      if (device.isDefault) {
+        return device;
+      }
+    }
+    return null;
   }
 
   /**
@@ -109,7 +126,7 @@ export class Ffx {
       // of ffx being set. Any errors are just logged since the developer
       // is not really expecting any errors, and if this is a recurring error,
       // it will be surfaced elsewhere.
-      this.getTargetList().catch(err => { this.log.appendLine('Updating target list: ' + err); });
+      this.getTargetList().catch(err => { logger.warn(`Updating target list: ${err}`); });
     }
   }
 
@@ -204,7 +221,9 @@ export class Ffx {
     // Any errors are just logged since the developer
     // is not really expecting any errors, and if this is a recurring error,
     // it will be surfaced elsewhere.
-    this.getTargetList().catch(err => { this.log.appendLine('getTargetList error: ' + err); });
+    this.getTargetList().catch(err => {
+      logger.info(`getTargetList error: ${err}`);
+    });
     return result;
   }
 
@@ -229,7 +248,7 @@ export class Ffx {
           let device = new FuchsiaDevice(obj);
           this.deviceMap[device.nodeName] = device;
           if (device.isDefault) {
-            this.setDefaultTarget(device);
+            this.setTargetDevice(device);
           }
         }
       } else {
@@ -237,15 +256,17 @@ export class Ffx {
       }
     } catch (err) {
       return new Promise<{ [key: string]: FuchsiaDevice }>((resolve, reject) => {
-        return reject('Error listing devices: ' + err);
+        return reject(`Error listing devices: ${err}`);
       });
     }
 
     let keys = Object.keys(this.deviceMap);
     if (keys.length === 1) {
-      this.setDefaultTarget(this.deviceMap[keys[0]]);
+      this.setTargetDevice(this.deviceMap[keys[0]]);
     }
-    this.log.appendLine(JSON.stringify(this.deviceMap));
+    logger.debug('Target list result:', 'ffx', this.deviceMap);
+
+
 
     return this.deviceMap;
   }
@@ -260,12 +281,11 @@ export class Ffx {
   public runLog(device: string | undefined, onData: (data: Object) => void): FfxLog {
     let args = (device) ? ['--target', device] : [];
     args = args.concat(['--machine', 'json', 'log']);
-    let cmd = `${this.path} ${args.join(' ')}`;
     return new JsonStreamProcess(
       this.spawn(args),
       onData,
       (data) => {
-        this.log.appendLine(`Error [${cmd}]: ${data}`);
+        logger.warn(`Error [${this.path} ${args}]: ${data}`);
       });
   }
 
@@ -279,9 +299,9 @@ export class Ffx {
     if (this.path === undefined) {
       return undefined;
     }
-    this._onFfxInvocation.fire({ args });
-    this.log.appendLine(`Running: ${this.path} ${args.join(' ')}`);
     args.unshift('--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia');
+    this._onFfxInvocation.fire({ args });
+    logger.debug(`Running: ${this.path}`, 'ffx', args);
     const process = spawn(this.path, args, this.spawnOptions);
     return process;
   }
@@ -297,36 +317,30 @@ export class Ffx {
   runFfx(args: string[], timeoutMillis?: number): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       if (!this.path) {
-        this.log.appendLine('The ffx path was not found');
+        logger.info('The ffx path was not found');
+        // Don't show a message to the user, let the caller do that.
         return reject('ffx command not found');
       }
 
-      this._onFfxInvocation.fire({ args });
-      this.log.append(`Running: ${this.path} ${args}`);
-      args.unshift('--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia');
-
-      const cmd = spawn(this.path, args, this.spawnOptions);
-
+      const cmd = this.spawn(args);
       if (timeoutMillis) {
-        this.log.appendLine(` with timeout = ${timeoutMillis}ms`);
-        setTimeout(() => { cmd.kill(); }, timeoutMillis);
-      } else {
-        this.log.appendLine('');
+        logger.debug(`Waiting ${timeoutMillis} for result.`);
+        setTimeout(() => { cmd?.kill(); }, timeoutMillis);
       }
 
       let output = '';
-      cmd.stdout.on('data', (data) => { output += data; });
+      cmd?.stdout.on('data', (data) => { output += data; });
 
       let errorOutput = '';
-      cmd.stderr.on('data', (data) => { errorOutput += data; });
+      cmd?.stderr.on('data', (data) => { errorOutput += data; });
 
-      cmd.on('error', err => {
-        this.log.appendLine(`exit: ${err}`);
+      cmd?.on('error', err => {
+        logger.warn(`exit: ${err}`, 'ffx');
         return reject(`Error: ${err}`);
       });
 
-      cmd.on('exit', (code, signal) => {
-        this.log.appendLine(`exit: ${code}: ${signal}`);
+      cmd?.on('exit', (code, signal) => {
+        logger.debug(`exit: ${code}: ${signal}`, 'ffx');
         if (code === 0) {
           return resolve(output);
         } else {

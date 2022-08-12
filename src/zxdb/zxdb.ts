@@ -18,7 +18,7 @@ import {
 import { DebugProtocol } from '@vscode/debugprotocol';
 
 import { DEFAULT_SERVER_PORT, ZxdbConsole } from './console';
-import * as log from './log';
+import * as logger from '../logger';
 import { Ffx } from '../ffx';
 import { Setup } from '../extension';
 
@@ -39,10 +39,6 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
   // TODO(fxbug.dev/100579): we should normalize this logging infrastructure so
   // we don't have multiple logging setups.
 
-  // As an intermediate step the zxdb output channel is replaced with the
-  // extension's "Fuchsia SDK" output channel for logging.
-  log.setOutputChannel(setup.log);
-  
   startZxdbConsole(setup.ffx);
 
   ctx.subscriptions.push(vscode.commands.registerCommand(
@@ -81,7 +77,7 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
   });
 
   // register a configuration provider for 'zxdb' debug type
-  const provider = new ZxdbConfigurationProvider();
+  const provider = new ZxdbConfigurationProvider(setup.ffx);
   ctx.subscriptions.push(
     vscode.debug.registerDebugConfigurationProvider('zxdb', provider));
 
@@ -89,9 +85,9 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
   ctx.subscriptions.push(vscode.Disposable.from(
     vscode.debug.registerDebugAdapterDescriptorFactory('zxdb', factory)));
 
-  let logger = new ZxdbDebugAdapterTrackerFactory();
+  let dapLogger = new ZxdbDebugAdapterTrackerFactory();
   ctx.subscriptions.push(vscode.Disposable.from(
-    vscode.debug.registerDebugAdapterTrackerFactory('zxdb', logger)));
+    vscode.debug.registerDebugAdapterTrackerFactory('zxdb', dapLogger)));
 
 }
 
@@ -101,14 +97,25 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
  */
 export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvider {
   maxFilterNameLength = 32;
-  // This method is called just before launching debug session.
-  // Final updates to debug configuration can be done here.
+
+
+  private ffx: Ffx;
+
+  constructor(ffx: Ffx) {
+    this.ffx = ffx;
+  }
+
+  /* This method is called just before launching debug session.
+  Final updates to debug configuration can be done here.
+  */
+
   resolveDebugConfigurationWithSubstitutedVariables(
     folder: WorkspaceFolder | undefined, config: DebugConfiguration,
     token?: CancellationToken): ProviderResult<DebugConfiguration> {
     // Return null if launch.json is empty or missing.
     if (!config.type && !config.request && !config.name) {
-      log.error(
+      logger.error('launch not configured correctly:', 'zxdb', config);
+      vscode.window.showErrorMessage(
         'launch.json does not have any zxdb configuration. Initial configurations will be ' +
         'added automatically, if not add it manually (Hint: Add Configuration -> zxdb...).\n' +
         'Next, pick a configuration in the launch configuration dropdown to start debugging.');
@@ -117,21 +124,30 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
 
     // Trim the process name if it is too long.
     if (config.process.length > this.maxFilterNameLength) {
+      logger.warn(
+        `Process name [${config.process}] too long. ` +
+        `Trimmed to ${config.process.substring(0, this.maxFilterNameLength)}`);
       config.process = config.process.substring(0, this.maxFilterNameLength);
-      log.warn(
-        'Process name too long. It will be trimmed to "' + config.process +
-        '"');
+
+      vscode.window.showWarningMessage(`Process name too long. Trimmed to ${config.process}`);
+    }
+
+    // Check for a target device before attempting to attach or launch.
+    if (!this.ffx.targetDevice) {
+      logger.error('No device selected, launching failed');
+      vscode.window.showErrorMessage(
+        'No target device selected. Please select a target device');
+      return null;
     }
 
     // Verify that the request is either 'attach' or 'launch'.
     if (config.request === 'attach') {
-      log.info('Attaching to ' + config.process);
+      logger.info(`Attaching to ${config.process}`);
     } else if (config.request === 'launch') {
-      log.info(
-        'Launching process ' + config.process + ' with command "' +
-        config.launchCommand + '"');
+      logger.info(`Launching process ${config.process}`, 'zxdb', config);
     } else {
-      log.error('Unknown launch config');
+      logger.error('Unknown launch config', 'zxdb', config);
+      vscode.window.showErrorMessage('Unknown launch configuration.');
       return null;
     }
 
@@ -146,7 +162,7 @@ export class ZxdbDebugAdapterFactory implements vscode.DebugAdapterDescriptorFac
     // Then create a client to start debugging in vscode.
     zxdbConsole.createZxdbTerminal();
     return zxdbConsole.waitForZxdbConsole().then(() => {
-      log.info('Creating debug adapter client.');
+      logger.info('Creating debug adapter client.');
       let client = new vscode.DebugAdapterServer(DEFAULT_SERVER_PORT);
       return client;
     });
@@ -164,13 +180,9 @@ class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
   launchPID: number | undefined = undefined;
   constructor(private readonly session: vscode.DebugSession) { }
 
-  private toString(data: DebugProtocol.Message | Error | DebugConfiguration) {
-    return JSON.stringify(data, null, 2);
-  }
-
   public onWillStartSession() {
     this.ignoreError = false;
-    log.info(`Starting debug session:\n${this.toString(this.session.configuration)}\n`);
+    logger.debug('Starting debug session:', 'dap-tracker', this.session.configuration);
   }
 
   public onWillReceiveMessage(message: any) {
@@ -191,15 +203,16 @@ class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
         this.launchPID = response.body.processId;
       }
     }
-    log.debug(`Sent:\n${this.toString(message)}\n`);
+    logger.debug('onWillReceiveMessage:', 'dap-tracker', message);
   }
 
   public onDidSendMessage(message: DebugProtocol.Message) {
-    log.debug(`Received:\n${this.toString(message)}\n`);
+    logger.debug('onDidSendMessage', 'dap-tracker', message);
   }
 
   public onWillStopSession() {
-    log.info('Stopping debug Session.\n');
+    logger.debug('onWillStopSession', 'dap-tracker');
+
     if (!this.restart) {
       zxdbConsole.destroyZxdbTerminal();
     }
@@ -208,22 +221,16 @@ class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
   }
 
   public onError(error: Error) {
-    let logFunction = log.error;
 
-    // If error should not be shown to user, log it as info to the output.
-    if (this.ignoreError) {
-      logFunction = log.info;
-    }
+    logger.error('onError', 'dap-tracker', error);
 
-    if (error.stack) {
-      logFunction(`zxdb ${error.stack}\n`);
-    } else {
-      logFunction(`zxdb ${error.name}:${error.message}\n`);
+    if (!this.ignoreError) {
+      vscode.window.showErrorMessage(`Error: ${error.message}`);
     }
   }
 
   public onExit(code: number | undefined, signal: string | undefined) {
-    log.info(`Debug adapter exited! Exit code: ${code}, signal: ${signal}.\n`);
+    logger.info('onExit', 'dap-tracker', code, signal);
   }
 }
 
@@ -245,7 +252,7 @@ function getChildPID(pid: number): number | undefined {
   if (process.platform !== 'win32') {
     childPID =
       Number(require('child_process').execSync(`pgrep -P ${pid}`) + '');
-    log.debug(`Child process ID: ${childPID}`);
+    logger.debug(`Child process ID: ${childPID}`);
   }
   return childPID;
 }
@@ -256,7 +263,7 @@ function getChildPID(pid: number): number | undefined {
  */
 function destroyZxdbLaunch(pid: number | undefined) {
   if (pid) {
-    log.info(`zxdb launch (PID:${pid}) is destroyed.`);
+    logger.info(`zxdb launch (PID:${pid}) is destroyed.`);
     process.kill(-pid, 2);  // SIGINT
   }
 }

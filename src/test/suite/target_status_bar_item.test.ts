@@ -6,7 +6,9 @@ import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
 import { createSandbox, createStubInstance } from 'sinon';
 
-import { TargetStatusBarItem, TargetPickAction, TARGET_SELECT_COMMAND_ID, STATUS_PREFIX }
+import { COMMAND_TARGET_SELECT_ID } from '../../constants';
+
+import { TargetStatusBarItem, TargetPickAction, STATUS_PREFIX }
   from '../../target_status_bar_item';
 import { Ffx, FfxEventType, FuchsiaDevice } from '../../ffx';
 import { ToolFinder } from '../../tool_finder';
@@ -24,7 +26,6 @@ describe('TargetStatusBarItemTest', function () {
   let subscriptions: { dispose(): any }[];
   let targetList: { [key: string]: FuchsiaDevice; };
   let commands: { [key: string]: (...args: any[]) => any; };
-  var log: vscode.OutputChannel;
 
   this.beforeEach(function () {
     subscriptions = [];
@@ -78,7 +79,7 @@ describe('TargetStatusBarItemTest', function () {
 
   describe('#constructor', function () {
     it('creates an instance of TargetStatusBarItem', function () {
-      new TargetStatusBarItem(subscriptions, ffxTools, log);
+      new TargetStatusBarItem(subscriptions, ffxTools);
     });
   });
 
@@ -91,7 +92,7 @@ describe('TargetStatusBarItemTest', function () {
       });
 
       // FFX path not set / invalid.
-      new TargetStatusBarItem(subscriptions, ffxTools, log);
+      new TargetStatusBarItem(subscriptions, ffxTools);
       assert.strictEqual(statusBarItem.text, `${STATUS_PREFIX} No Target Selected`);
 
       // Default target = ${DEVICE_NAME_0}
@@ -115,7 +116,7 @@ describe('TargetStatusBarItemTest', function () {
         return statusBarItem;
       });
       let execStub = sandbox.stub(vscode.commands, 'executeCommand');
-      new TargetStatusBarItem(subscriptions, ffxTools, log);
+      new TargetStatusBarItem(subscriptions, ffxTools);
 
       // FFX event ffxPathSet, no default target
       ffxTools.hasValidFfxPath.callsFake(() => true);
@@ -173,16 +174,16 @@ describe('TargetStatusBarItemTest', function () {
         });
 
       // Journey: [No Default] > Click status bar > Connect to target > NodeA
-      assert.strictEqual(TARGET_SELECT_COMMAND_ID in commands, true);
-      commands[TARGET_SELECT_COMMAND_ID]();
+      assert.strictEqual(COMMAND_TARGET_SELECT_ID in commands, true);
+      commands[COMMAND_TARGET_SELECT_ID]();
       await new Promise(resolve => setTimeout(resolve, 50));
       assert.strictEqual(showQuickPickErrors, '');
       assert.strictEqual(execStub.args[0][0], 'fuchsia.target.setDefault');
       assert.deepStrictEqual(execStub.args[0][1], device0);
 
       // Journey: [Default=NodeA] > Click status bar > Connect to target > NodeB
-      assert.strictEqual(TARGET_SELECT_COMMAND_ID in commands, true);
-      commands[TARGET_SELECT_COMMAND_ID]();
+      assert.strictEqual(COMMAND_TARGET_SELECT_ID in commands, true);
+      commands[COMMAND_TARGET_SELECT_ID]();
       await new Promise(resolve => setTimeout(resolve, 50));
       assert.strictEqual(showQuickPickErrors, '');
       assert.strictEqual(execStub.args[1][0], 'fuchsia.target.setDefault');
@@ -196,14 +197,14 @@ describe('TargetStatusBarItemTest', function () {
         return statusBarItem;
       });
 
-      new TargetStatusBarItem(subscriptions, ffxTools, log);
+      new TargetStatusBarItem(subscriptions, ffxTools);
       ffxTools.hasValidFfxPath.callsFake(() => false);
 
       let toolFinder = createStubInstance(ToolFinder);
       ffxTools.toolFinder = toolFinder;
 
-      assert.strictEqual(TARGET_SELECT_COMMAND_ID in commands, true);
-      commands[TARGET_SELECT_COMMAND_ID]();
+      assert.strictEqual(COMMAND_TARGET_SELECT_ID in commands, true);
+      commands[COMMAND_TARGET_SELECT_ID]();
       assert(toolFinder.updateFfxPath.calledOnce);
     });
   });

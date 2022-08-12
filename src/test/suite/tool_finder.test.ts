@@ -9,6 +9,7 @@ import * as path from 'path';
 import { ToolFinder } from '../../tool_finder';
 import { anEventOf } from './utils';
 import { describe, it, before, beforeEach, after } from 'mocha';
+import * as logger from '../../logger';
 
 class WorkspaceDirs {
   private baseDir: string;
@@ -56,11 +57,11 @@ class WorkspaceDirs {
 describe('ToolFinder', function () {
   let workspace: WorkspaceDirs;
   let tools: ToolFinder;
-  let log: vscode.OutputChannel;
 
   before(function () {
     workspace = new WorkspaceDirs();
-    log = vscode.window.createOutputChannel('Tool Finder Tests');
+    const log = vscode.window.createOutputChannel('tool_finder.test');
+    logger.initLogger(log);
   });
 
   after(async function () {
@@ -86,7 +87,7 @@ describe('ToolFinder', function () {
       } catch (e) { assert.fail('Unexpected error: ' + e); }
     }
 
-    tools = new ToolFinder(log);
+    tools = new ToolFinder();
   });
 
   describe('for FFX', function () {

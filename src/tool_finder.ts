@@ -5,6 +5,7 @@
 
 import * as vscode from 'vscode';
 import * as fs from 'fs';
+import * as logger from './logger';
 import * as path from 'path';
 import { Ffx } from './ffx';
 
@@ -15,7 +16,6 @@ const CONFIG_ROOT_NAME = 'fuchsia';
  * binary.
  */
 export class ToolFinder {
-  private log: vscode.OutputChannel;
   private ffxPathInternal: string | undefined;
   private ffxInternal: Ffx;
   private readonly onDidUpdateFfxEmitter = new vscode.EventEmitter<{ isInitial: boolean }>();
@@ -27,10 +27,9 @@ export class ToolFinder {
    */
   public readonly onDidUpdateFfx = this.onDidUpdateFfxEmitter.event;
 
-  constructor(log: vscode.OutputChannel) {
-    this.log = log;
+  constructor() {
     const cwd = vscode.workspace.workspaceFolders?.map(folder => folder.uri.path)[0];
-    this.ffxInternal = new Ffx(log, cwd, undefined, this);
+    this.ffxInternal = new Ffx(cwd, undefined, this);
     this.updateFfxPath(true);
     vscode.workspace.onDidChangeConfiguration(event => {
       if (event.affectsConfiguration(`${CONFIG_ROOT_NAME}.ffxPath`)) {
@@ -120,7 +119,7 @@ export class ToolFinder {
         return ffxPath;
       } catch (err) {
         if (err instanceof Error) {
-          this.log.appendLine(`Warning: ${err.message}`);
+          logger.debug(err.message, 'tool_finder');
         }
       }
     }
@@ -158,17 +157,14 @@ export class ToolFinder {
 
       this.ffxPathInternal = ffxPath;
     } catch (err) {
-      if (err instanceof Error) {
-        this.log.appendLine(`Error: ${err.message}`);
-      } else {
-        this.log.appendLine(`Error: ${err}`);
-      }
+      logger.error('Error updating ffx path', 'tool_finder', err);
+      vscode.window.showErrorMessage(`Error updating ffx path: ${(err instanceof Error) ? err.message : ''}`);
       this.ffxPathInternal = undefined;
     }
 
     this.ffxInternal.path = this.ffxPathInternal;
     if (this.ffxPathInternal) {
-      this.log.appendLine(`FFX path set to '${this.ffxPathInternal}'`);
+      logger.debug(`FFX path set to '${this.ffxPathInternal}'`);
     }
 
     this.onDidUpdateFfxEmitter.fire({ isInitial });

@@ -8,7 +8,7 @@
 import * as Net from 'net';
 import * as vscode from 'vscode';
 import { Ffx } from '../ffx';
-import * as log from './log';
+import * as log from '../logger';
 
 export const ZXDB_COMMAND_OPT = 'debug connect -- --enable-debug-adapter';
 // 5 seconds. Usually "ffx debug connect" takes less than 1 second.

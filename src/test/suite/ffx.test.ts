@@ -2,11 +2,12 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 import * as assert from 'assert';
+import * as vscode from 'vscode';
 import { beforeEach, describe, it } from 'mocha';
 import { createSandbox } from 'sinon';
-import * as vscode from 'vscode';
 
 import { Ffx, FfxEventType, FuchsiaDevice } from '../../ffx';
+import * as logger from '../../logger';
 
 import { StubbedSpawn } from './utils';
 
@@ -46,13 +47,12 @@ describe('Ffx', function () {
   const TEST_FFX = '/path/to/ffx';
   const TEST_CWD = '/path/to/workspace';
   const ANALYTICS_FLAG = ['--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia'];
-  var log: vscode.OutputChannel;
   var stubbedSpawn: StubbedSpawn;
 
   this.beforeEach(function () {
-    let logger = sandbox.spy(vscode.window.createOutputChannel);
-    log = logger('test_ffx');
     stubbedSpawn = new StubbedSpawn(sandbox);
+    const log = vscode.window.createOutputChannel('tool_finder.test');
+    logger.initLogger(log);
   });
 
   this.afterEach(function () {
@@ -60,13 +60,13 @@ describe('Ffx', function () {
   });
   describe('#constructor', function () {
     it('creates an instance of ffx', function () {
-      new Ffx(log, TEST_CWD, TEST_FFX);
+      new Ffx(TEST_CWD, TEST_FFX);
     });
   });
 
   describe('#rebootTarget', function () {
     it('calls ffx target reboot for the default device successfully', async () => {
-      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       try {
         let promise = ffx.rebootTarget();
@@ -82,7 +82,7 @@ describe('Ffx', function () {
     });
 
     it('calls ffx target reboot for the default device and fails', async () => {
-      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       const errorMessage = 'Cannot reboot device';
 
@@ -97,7 +97,7 @@ describe('Ffx', function () {
     });
 
     it('calls ffx target reboot the specified device', async () => {
-      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       let device = new FuchsiaDevice({ 'nodename': 'test-device' });
       try {
@@ -118,7 +118,7 @@ describe('Ffx', function () {
 
   describe('#PoweroffTarget', function () {
     it('calls ffx target off for the default device successfully', async () => {
-      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       try {
         let promise = ffx.poweroffTarget();
@@ -134,7 +134,7 @@ describe('Ffx', function () {
     });
 
     it('calls ffx target off for the default device and fails', async () => {
-      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       const errorMessage = 'Cannot power off the device';
 
@@ -149,7 +149,7 @@ describe('Ffx', function () {
     });
 
     it('calls ffx target off the specified device', async () => {
-      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       let device = new FuchsiaDevice({ 'nodename': 'test-device' });
       try {
@@ -171,7 +171,7 @@ describe('Ffx', function () {
 
   describe('#showTarget', function () {
     it('calls ffx target show for the default device successfully', async () => {
-      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       try {
         let promise = ffx.rebootTarget();
@@ -190,7 +190,7 @@ describe('Ffx', function () {
     });
 
     it('calls ffx target reboot for the default device and fails', async () => {
-      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       const errorMessage = 'Cannot reboot device';
 
@@ -206,7 +206,7 @@ describe('Ffx', function () {
     });
 
     it('calls ffx target reboot the specified device', async () => {
-      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       try {
         let device = new FuchsiaDevice({ 'nodename': 'test-device' });
@@ -226,7 +226,7 @@ describe('Ffx', function () {
 
   describe('#defaultTarget', function () {
     it('sets the specified device to be the default target', async () => {
-      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
       let device = new FuchsiaDevice({ 'nodename': 'test-device' });
       try {
         let promise = ffx.defaultTarget(device);
@@ -245,7 +245,7 @@ describe('Ffx', function () {
 
   describe('#events', function () {
     it('Verify set path events', () => {
-      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
       let lastEvent: FfxEventType | undefined;
       ffx.onDidChangeConfiguration(event => {
         lastEvent = event;
@@ -292,7 +292,7 @@ describe('Ffx', function () {
     const TARGET_LIST_ARGS = ['--machine', 'json', 'target', 'list'];
 
     it('gets a map of device name to FuchsiaDevice.', async () => {
-      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       stubbedSpawn.spawnStubInfo.callsFake(function () {
         setTimeout(() => {
@@ -318,7 +318,7 @@ describe('Ffx', function () {
     });
 
     it('Reset device list', async () => {
-      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       let emptyTargetListData = false;
       stubbedSpawn.spawnStubInfo.callsFake(function () {
@@ -357,7 +357,7 @@ describe('Ffx', function () {
     });
 
     it('gets a map of device name to FuchsiaDevice and gets the default.', async () => {
-      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       stubbedSpawn.spawnStubInfo.callsFake(function () {
         setTimeout(() => {
@@ -387,7 +387,7 @@ describe('Ffx', function () {
     });
 
     it('Verify set target event', async () => {
-      const ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       stubbedSpawn.spawnStubInfo.callsFake(function () {
         setTimeout(() => {
@@ -411,14 +411,10 @@ describe('Ffx', function () {
 
   describe('#runLog', () => {
     let ffx: Ffx;
-    let log: vscode.OutputChannel;
 
     const LOG_ARGS = ['--target', 'foo', '--machine', 'json', 'log'];
-
     beforeEach(() => {
-      let logger = sandbox.spy(vscode.window.createOutputChannel);
-      log = logger('test_ffx');
-      ffx = new Ffx(log, TEST_CWD, TEST_FFX);
+      ffx = new Ffx(TEST_CWD, TEST_FFX);
     });
 
     it('parses stdout and sends it to the callback', () => {
@@ -436,18 +432,13 @@ describe('Ffx', function () {
     });
 
     it('sends stderr to the log', () => {
-      let appendLine = sandbox.stub();
-      log.appendLine = appendLine;
       stubbedSpawn.spawnStubInfo.callsFake(() => stubbedSpawn.spawnEvent);
+      let spiedWarn = sandbox.spy(logger, 'warn');
       ffx.runLog('foo', (_) => { });
       stubbedSpawn.spawnEvent.stderr?.emit('data', 'oh no');
-      assert.ok((appendLine as any).calledTwice);
-      assert.deepStrictEqual(
-        appendLine.getCall(0).args[0],
-        `Running: /path/to/ffx ${LOG_ARGS.join(' ')}`);
-      assert.deepStrictEqual(
-        appendLine.getCall(1).args[0],
-        `Error [/path/to/ffx ${LOG_ARGS.join(' ')}]: oh no`);
+      assert(spiedWarn.calledOnce);
+      assert(
+        spiedWarn.getCall(0).args[0].endsWith('oh no'));
     });
   });
 });
