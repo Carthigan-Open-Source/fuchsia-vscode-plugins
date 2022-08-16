@@ -126,7 +126,7 @@ export class Ffx {
       // of ffx being set. Any errors are just logged since the developer
       // is not really expecting any errors, and if this is a recurring error,
       // it will be surfaced elsewhere.
-      this.getTargetList().catch(err => { logger.warn(`Updating target list: ${err}`); });
+      this.getTargetList().catch(err => { logger.warn(`Unable to refresh target list: ${err}`); });
     }
   }
 
@@ -206,7 +206,7 @@ export class Ffx {
     let args = [];
     if (!device) {
       return new Promise<string>((resolve, reject) => {
-        return reject('device name not known');
+        return reject(new Error('device name not known'));
       });
     }
 
@@ -222,7 +222,7 @@ export class Ffx {
     // is not really expecting any errors, and if this is a recurring error,
     // it will be surfaced elsewhere.
     this.getTargetList().catch(err => {
-      logger.info(`getTargetList error: ${err}`);
+      logger.info(`Unable to refresh target list: ${err}`);
     });
     return result;
   }
@@ -256,7 +256,7 @@ export class Ffx {
       }
     } catch (err) {
       return new Promise<{ [key: string]: FuchsiaDevice }>((resolve, reject) => {
-        return reject(`Error listing devices: ${err}`);
+        return reject(new Error(`unable to list devices: ${err}`));
       });
     }
 
@@ -344,7 +344,7 @@ export class Ffx {
       if (!this.path) {
         logger.info('The ffx path was not found');
         // Don't show a message to the user, let the caller do that.
-        return reject('ffx command not found');
+        return reject(new Error('ffx command not found'));
       }
 
       const cmd = this.runFfxStreaming(args);
@@ -361,7 +361,7 @@ export class Ffx {
 
       cmd?.on('error', err => {
         logger.warn(`exit: ${err}`, 'ffx');
-        return reject(`Error: ${err}`);
+        return reject(err);
       });
 
       cmd?.on('exit', (code, signal) => {
@@ -369,7 +369,7 @@ export class Ffx {
         if (code === 0) {
           return resolve(output);
         } else {
-          return reject(`Error ${code}: ${errorOutput}`);
+          return reject(new Error(`ffx returned with non-zero exit code ${code}: ${errorOutput}`));
         }
       });
     });

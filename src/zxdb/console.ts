@@ -136,7 +136,7 @@ export class ZxdbConsole {
           this.destroyZxdbTerminal();
           logger.info('Timeout starting zxdb console.');
           reject(
-            'Timeout starting zxdb console. See https://fuchsia.googlesource.com/vscode-plugins/+/refs/heads/main/TROUBLESHOOTING_ZXDB.md');
+            new Error('Timeout starting zxdb console. See https://fuchsia.googlesource.com/vscode-plugins/+/refs/heads/main/TROUBLESHOOTING_ZXDB.md'));
         }
       };
 

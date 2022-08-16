@@ -68,17 +68,13 @@ describe('Ffx', function () {
     it('calls ffx target reboot for the default device successfully', async () => {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
-      try {
-        let promise = ffx.rebootTarget();
-        stubbedSpawn.spawnEvent.emit('exit', 0);
-        let output = await promise;
-        assert.strictEqual(output, '');
-        assert.deepStrictEqual(
-          stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'reboot'], { cwd: TEST_CWD }]);
-      } catch (err) {
-        assert.fail(`unexpected exception: ${err}`);
-      }
+      let promise = ffx.rebootTarget();
+      stubbedSpawn.spawnEvent.emit('exit', 0);
+      let output = await promise;
+      assert.strictEqual(output, '');
+      assert.deepStrictEqual(
+        stubbedSpawn.spawnStubInfo.getCall(0).args,
+        [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'reboot'], { cwd: TEST_CWD }]);
     });
 
     it('calls ffx target reboot for the default device and fails', async () => {
@@ -86,33 +82,26 @@ describe('Ffx', function () {
 
       const errorMessage = 'Cannot reboot device';
 
-      try {
+      await assert.rejects(async () => {
         let promise = ffx.rebootTarget();
         stubbedSpawn.spawnEvent.stderr?.emit('data', errorMessage);
         stubbedSpawn.spawnEvent.emit('exit', 1);
         await promise;
-      } catch (err) {
-        assert.strictEqual(`Error 1: ${errorMessage}`, err);
-      }
+      }, new Error(`ffx returned with non-zero exit code 1: ${errorMessage}`));
     });
 
     it('calls ffx target reboot the specified device', async () => {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       let device = new FuchsiaDevice({ 'nodename': 'test-device' });
-      try {
-        let promise = ffx.rebootTarget(device);
-        stubbedSpawn.spawnEvent.emit('exit', 0);
-        let output = await promise;
-        assert.strictEqual(output, '');
-        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
-          TEST_FFX, [...ANALYTICS_FLAG, '--target', 'test-device', 'target', 'reboot'],
-          { cwd: TEST_CWD }
-        ]);
-
-      } catch (err) {
-        assert.fail(`unexpected error: ${err}`);
-      }
+      let promise = ffx.rebootTarget(device);
+      stubbedSpawn.spawnEvent.emit('exit', 0);
+      let output = await promise;
+      assert.strictEqual(output, '');
+      assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
+        TEST_FFX, [...ANALYTICS_FLAG, '--target', 'test-device', 'target', 'reboot'],
+        { cwd: TEST_CWD }
+      ]);
     });
   });
 
@@ -120,17 +109,13 @@ describe('Ffx', function () {
     it('calls ffx target off for the default device successfully', async () => {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
-      try {
-        let promise = ffx.poweroffTarget();
-        stubbedSpawn.spawnEvent.emit('exit', 0);
-        let output = await promise;
-        assert.strictEqual(output, '');
-        assert.deepStrictEqual(
-          stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'off'], { cwd: TEST_CWD }]);
-      } catch (err) {
-        assert.fail(`unexpected exception: ${err}`);
-      }
+      let promise = ffx.poweroffTarget();
+      stubbedSpawn.spawnEvent.emit('exit', 0);
+      let output = await promise;
+      assert.strictEqual(output, '');
+      assert.deepStrictEqual(
+        stubbedSpawn.spawnStubInfo.getCall(0).args,
+        [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'off'], { cwd: TEST_CWD }]);
     });
 
     it('calls ffx target off for the default device and fails', async () => {
@@ -138,33 +123,26 @@ describe('Ffx', function () {
 
       const errorMessage = 'Cannot power off the device';
 
-      try {
+      await assert.rejects(async () => {
         let promise = ffx.poweroffTarget();
         stubbedSpawn.spawnEvent.stderr?.emit('data', errorMessage);
         stubbedSpawn.spawnEvent.emit('exit', 1);
         await promise;
-      } catch (err) {
-        assert.strictEqual(`Error 1: ${errorMessage}`, err);
-      }
+      }, new Error(`ffx returned with non-zero exit code 1: ${errorMessage}`));
     });
 
     it('calls ffx target off the specified device', async () => {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       let device = new FuchsiaDevice({ 'nodename': 'test-device' });
-      try {
-        let promise = ffx.poweroffTarget(device);
-        stubbedSpawn.spawnEvent.emit('exit', 0);
-        let output = await promise;
-        assert.strictEqual(output, '');
-        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
-          TEST_FFX, [...ANALYTICS_FLAG, '--target', 'test-device', 'target', 'off'],
-          { cwd: TEST_CWD }
-        ]);
-
-      } catch (err) {
-        assert.fail(`unexpected error: ${err}`);
-      }
+      let promise = ffx.poweroffTarget(device);
+      stubbedSpawn.spawnEvent.emit('exit', 0);
+      let output = await promise;
+      assert.strictEqual(output, '');
+      assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
+        TEST_FFX, [...ANALYTICS_FLAG, '--target', 'test-device', 'target', 'off'],
+        { cwd: TEST_CWD }
+      ]);
     });
   });
 
@@ -173,20 +151,15 @@ describe('Ffx', function () {
     it('calls ffx target show for the default device successfully', async () => {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
-      try {
-        let promise = ffx.rebootTarget();
-        // normal exit, no output.
-        stubbedSpawn.spawnEvent.emit('exit', 0);
-        let output = await promise;
+      let promise = ffx.rebootTarget();
+      // normal exit, no output.
+      stubbedSpawn.spawnEvent.emit('exit', 0);
+      let output = await promise;
 
-        assert.strictEqual(output, '');
-        assert.deepStrictEqual(
-          stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'reboot'], { cwd: TEST_CWD }]);
-
-      } catch (err) {
-        assert.fail(`unexpected error: ${err}`);
-      }
+      assert.strictEqual(output, '');
+      assert.deepStrictEqual(
+        stubbedSpawn.spawnStubInfo.getCall(0).args,
+        [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'reboot'], { cwd: TEST_CWD }]);
     });
 
     it('calls ffx target reboot for the default device and fails', async () => {
@@ -194,33 +167,26 @@ describe('Ffx', function () {
 
       const errorMessage = 'Cannot reboot device';
 
-      try {
+      await assert.rejects(async () => {
         let promise = ffx.rebootTarget();
         stubbedSpawn.spawnEvent.stderr?.emit('data', errorMessage);
         stubbedSpawn.spawnEvent.emit('exit', 1);
         await promise;
-
-      } catch (err) {
-        assert.strictEqual(`Error 1: ${errorMessage}`, err);
-      }
+      }, new Error(`ffx returned with non-zero exit code 1: ${errorMessage}`));
     });
 
     it('calls ffx target reboot the specified device', async () => {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
-      try {
-        let device = new FuchsiaDevice({ 'nodename': 'test-device' });
-        let promise = ffx.rebootTarget(device);
-        stubbedSpawn.spawnEvent.emit('exit', 0);
-        let output = await promise;
-        assert.strictEqual(output, '');
-        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
-          TEST_FFX, [...ANALYTICS_FLAG, '--target', 'test-device', 'target', 'reboot'],
-          { cwd: TEST_CWD }
-        ]);
-      } catch (err) {
-        assert.fail(`unexpected error: ${err}`);
-      }
+      let device = new FuchsiaDevice({ 'nodename': 'test-device' });
+      let promise = ffx.rebootTarget(device);
+      stubbedSpawn.spawnEvent.emit('exit', 0);
+      let output = await promise;
+      assert.strictEqual(output, '');
+      assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
+        TEST_FFX, [...ANALYTICS_FLAG, '--target', 'test-device', 'target', 'reboot'],
+        { cwd: TEST_CWD }
+      ]);
     });
   });
 
@@ -228,18 +194,14 @@ describe('Ffx', function () {
     it('sets the specified device to be the default target', async () => {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
       let device = new FuchsiaDevice({ 'nodename': 'test-device' });
-      try {
-        let promise = ffx.defaultTarget(device);
-        stubbedSpawn.spawnEvent.emit('exit', 0);
-        let output = await promise;
-        assert.strictEqual(output, '');
-        assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
-          TEST_FFX,
-          [...ANALYTICS_FLAG, 'target', 'default', 'set', 'test-device'], { cwd: TEST_CWD }
-        ]);
-      } catch (err) {
-        assert.fail(`unexpected error: ${err}`);
-      }
+      let promise = ffx.defaultTarget(device);
+      stubbedSpawn.spawnEvent.emit('exit', 0);
+      let output = await promise;
+      assert.strictEqual(output, '');
+      assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
+        TEST_FFX,
+        [...ANALYTICS_FLAG, 'target', 'default', 'set', 'test-device'], { cwd: TEST_CWD }
+      ]);
     });
   });
 
@@ -302,19 +264,14 @@ describe('Ffx', function () {
         return stubbedSpawn.spawnEvent;
       });
 
-      try {
-        let deviceList = await ffx.getTargetList();
+      let deviceList = await ffx.getTargetList();
 
-        assert.deepStrictEqual(
-          stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD }]);
+      assert.deepStrictEqual(
+        stubbedSpawn.spawnStubInfo.getCall(0).args,
+        [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD }]);
 
-        // check number of devices
-        assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
-
-      } catch (err) {
-        assert.fail(`unexpected error: ${err}`);
-      }
+      // check number of devices
+      assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
     });
 
     it('Reset device list', async () => {
@@ -330,30 +287,25 @@ describe('Ffx', function () {
         return stubbedSpawn.spawnEvent;
       });
 
-      try {
-        let deviceList = await ffx.getTargetList();
+      let deviceList = await ffx.getTargetList();
 
-        assert.deepStrictEqual(
-          stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD }]);
+      assert.deepStrictEqual(
+        stubbedSpawn.spawnStubInfo.getCall(0).args,
+        [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD }]);
 
-        // check number of devices
-        assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
+      // check number of devices
+      assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
 
-        //No devices connected on second call
-        emptyTargetListData = true;
-        deviceList = await ffx.getTargetList();
+      //No devices connected on second call
+      emptyTargetListData = true;
+      deviceList = await ffx.getTargetList();
 
-        assert.deepStrictEqual(
-          stubbedSpawn.spawnStubInfo.getCall(1).args,
-          [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD }]);
+      assert.deepStrictEqual(
+        stubbedSpawn.spawnStubInfo.getCall(1).args,
+        [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD }]);
 
-        // check number of devices
-        assert.strictEqual(Object.keys(deviceList).length, 0);
-
-      } catch (err) {
-        assert.fail(`unexpected error: ${err}`);
-      }
+      // check number of devices
+      assert.strictEqual(Object.keys(deviceList).length, 0);
     });
 
     it('gets a map of device name to FuchsiaDevice and gets the default.', async () => {
@@ -367,22 +319,18 @@ describe('Ffx', function () {
         return stubbedSpawn.spawnEvent;
       });
 
-      try {
-        let deviceList = await ffx.getTargetList();
-        assert.deepStrictEqual(
-          stubbedSpawn.spawnStubInfo.getCall(0).args,
-          [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD }]);
+      let deviceList = await ffx.getTargetList();
+      assert.deepStrictEqual(
+        stubbedSpawn.spawnStubInfo.getCall(0).args,
+        [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD }]);
 
-        // check number of devices
-        assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
+      // check number of devices
+      assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
 
-        // check there is no default.
-        for (let name in deviceList) {
-          assert.strictEqual(
-            deviceList[name].isDefault, deviceList[name].nodeName === 'another-device');
-        }
-      } catch (err) {
-        assert.fail(`unexpected error: ${err}`);
+      // check there is no default.
+      for (let name in deviceList) {
+        assert.strictEqual(
+          deviceList[name].isDefault, deviceList[name].nodeName === 'another-device');
       }
     });
 

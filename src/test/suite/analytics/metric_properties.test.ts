@@ -17,7 +17,7 @@ describe('Analytics properties', function () {
 
   // Running tests in a folder independent of user's actual XDG_DATA_HOME
   before(async function () {
-    tmpPath = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-fuchsia-')).catch(e => { assert.fail('Exception ' + e); });
+    tmpPath = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-fuchsia-'));
     realXdgDataHome = process.env['XDG_DATA_HOME'];
     process.env['XDG_DATA_HOME'] = tmpPath;
   });
@@ -28,49 +28,49 @@ describe('Analytics properties', function () {
     } else {
       process.env['XDG_DATA_HOME'] = realXdgDataHome;
     }
-    await fs.rm(tmpPath, { force: true, recursive: true }).catch(e => { assert.fail('Exception ' + e); });
+    await fs.rm(tmpPath, { force: true, recursive: true });
   });
 
   describe('Non-existent property', function () {
     it('does not exist', async function () {
-      assert.strictEqual(await metric_properties.exists('not-created').catch(e => { assert.fail('Exception ' + e); }), false);
+      assert.strictEqual(await metric_properties.exists('not-created'), false);
     });
     it('has no value', async function () {
-      assert.strictEqual(await metric_properties.get('not-created').catch(e => { assert.fail('Exception ' + e); }), undefined);
+      assert.strictEqual(await metric_properties.get('not-created'), undefined);
     });
     it('has no boolean value', async function () {
-      assert.strictEqual(await metric_properties.getBoolean('not-created').catch(e => { assert.fail('Exception ' + e); }), undefined);
+      assert.strictEqual(await metric_properties.getBoolean('not-created'), undefined);
     });
     it('can be deleted as no-op', async function () {
-      await metric_properties.deleteProperty('not-created').catch(e => { assert.fail('Exception ' + e); });
+      await metric_properties.deleteProperty('not-created');
     });
   });
 
   describe('set(), exists(),  get() and deleteProperty()', function () {
     it('work as intended', async function () {
-      await metric_properties.set('property', 'value').catch(e => { assert.fail('Exception ' + e); });
-      assert.strictEqual(await metric_properties.exists('property').catch(e => { assert.fail('Exception ' + e); }), true);
-      assert.strictEqual(await metric_properties.get('property').catch(e => { assert.fail('Exception ' + e); }), 'value');
+      await metric_properties.set('property', 'value');
+      assert.strictEqual(await metric_properties.exists('property'), true);
+      assert.strictEqual(await metric_properties.get('property'), 'value');
 
       await metric_properties.set('property', 'new');
-      assert.strictEqual(await metric_properties.get('property').catch(e => { assert.fail('Exception ' + e); }), 'new');
+      assert.strictEqual(await metric_properties.get('property'), 'new');
 
-      await metric_properties.deleteProperty('property').catch(e => { assert.fail('Exception ' + e); });
-      assert.strictEqual(await metric_properties.exists('property').catch(e => { assert.fail('Exception ' + e); }), false);
+      await metric_properties.deleteProperty('property');
+      assert.strictEqual(await metric_properties.exists('property'), false);
     });
   });
 
 
   describe('getBoolean() and setBoolean()', function () {
     it('work as intended', async function () {
-      await metric_properties.setBoolean('true', true).catch(e => { assert.fail('Exception ' + e); });
-      assert.strictEqual(await metric_properties.getBoolean('true').catch(e => { assert.fail('Exception ' + e); }), true);
+      await metric_properties.setBoolean('true', true);
+      assert.strictEqual(await metric_properties.getBoolean('true'), true);
 
-      await metric_properties.setBoolean('false', false).catch(e => { assert.fail('Exception ' + e); });
-      assert.strictEqual(await metric_properties.getBoolean('false').catch(e => { assert.fail('Exception ' + e); }), false);
+      await metric_properties.setBoolean('false', false);
+      assert.strictEqual(await metric_properties.getBoolean('false'), false);
 
-      await metric_properties.deleteProperty('true').catch(e => { assert.fail('Exception ' + e); });
-      await metric_properties.deleteProperty('false').catch(e => { assert.fail('Exception ' + e); });
+      await metric_properties.deleteProperty('true');
+      await metric_properties.deleteProperty('false');
     });
   });
 });

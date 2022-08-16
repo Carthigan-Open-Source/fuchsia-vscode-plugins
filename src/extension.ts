@@ -44,9 +44,13 @@ export async function activate(ctx: vscode.ExtensionContext) {
 
   // Init analytics before possible calls to other Fuchsia tools (e.g. ffx),
   // such that the extension could display the analytics notices properly.
-  await initAnalytics(ctx).catch((err) => {
-    void /* in bg */ vscode.window.showErrorMessage('Error initializing analytics: ' + err);
-  });
+  try {
+    await initAnalytics(ctx);
+  } catch (err) {
+    // if analytics fails to initialize, it's not catastrophic,
+    // so just continue on after logging
+    logger.error('Unable to set up analytics, boldly continuing', undefined, err);
+  };
   let setup = new Setup(ctx);
 
   // TODO(fxbug.dev/98651): we're currently doing this every program
