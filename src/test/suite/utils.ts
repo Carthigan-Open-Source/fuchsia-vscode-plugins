@@ -2,7 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import * as child_process from 'child_process';
+import type * as child_process from 'child_process'; // needed b/c we require below
+
 import { EventEmitter } from 'events';
 import { SinonSandbox, SinonStub } from 'sinon';
 import { Readable } from 'stream';
@@ -17,7 +18,19 @@ export class StubbedSpawn {
   constructor(sandbox: SinonSandbox) {
     this.spawnEvent.stdout = new EventEmitter() as Readable;
     this.spawnEvent.stderr = new EventEmitter() as Readable;
-    this.spawnStubInfo = sandbox.stub(child_process, 'spawn').returns(this.spawnEvent);
+    // esm imports are *supposed* to be read-only, so use old-school
+    // imports.  this is a teeensy bit janky, but we're on thin
+    // ice with runtime stubs anyway.  we should prob use something
+    // like jest or esbuild's module-replacing functionality
+    const mutableChildProcess = require('child_process');
+    this.spawnStubInfo = sandbox.
+      stub(mutableChildProcess, 'spawn').
+      returns(this.spawnEvent) as 
+        SinonStub<[
+            command: string,
+            args: readonly string[],
+            options: child_process.SpawnOptions],
+          child_process.ChildProcess>;
   }
 
   get stdout(): EventEmitter {

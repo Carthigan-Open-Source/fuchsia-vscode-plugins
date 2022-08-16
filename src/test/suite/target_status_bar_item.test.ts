@@ -1,7 +1,7 @@
 // Copyright 2022 The Fuchsia Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
-import * as assert from 'assert';
+import assert from 'assert'; // not esm
 import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
 import { createSandbox, createStubInstance } from 'sinon';

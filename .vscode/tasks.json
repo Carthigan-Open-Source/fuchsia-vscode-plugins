@@ -5,16 +5,45 @@
   "tasks": [
     {
       "type": "npm",
-      "script": "webpack",
-      "problemMatcher": "$tsc-watch",
-      "isBackground": true,
+      "script": "build",
+      "options": {
+        "env": {
+          "MACHINE": "true"
+        }
+      },
+      "problemMatcher": {
+        "owner": "esbuild",
+        "fileLocation": [
+          "relative",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.*)\\((\\d*),(\\d*)\\):(warning|error):(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        },
+      },
+      "isBackground": false,
       "presentation": {
         "reveal": "never"
       },
       "group": {
         "kind": "build",
         "isDefault": true
-      }
+      },
+      "label": "npm: build",
+      "detail": "node build.mjs"
+    },
+    {
+      "type": "npm",
+      "script": "typecheck:watch",
+      "group": "build",
+      "problemMatcher": "$tsc-watch",
+      "label": "npm: typecheck:watch",
+      "detail": "npx tsc --watch"
     }
   ]
 }

@@ -5,7 +5,6 @@
 // This generates a language definition file because writing it by hand is too hard.
 
 import { OnigRegExp } from 'oniguruma';
-import * as fs from 'fs';
 
 // Format of language definition JSON
 const tmSchema =
@@ -708,16 +707,4 @@ const tmLanguage: TmLanguage = {
     },
   },
 };
-
-/**
- * Save fidl syntax at the specified path.
- * @param filePath full path to save fidl json file.
- */
-export function saveFidlSyntax(filePath: string) {
-  let jsonData = JSON.stringify(tmLanguage, null, '    ');
-  fs.writeFile(filePath, jsonData, (err) => {
-    if (err) {
-      throw new TypeError(`Error: could not write fidl syntax to $(filePath), reason: '${err}'`);
-    }
-  });
-}
+export default tmLanguage;

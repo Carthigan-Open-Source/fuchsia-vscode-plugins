@@ -1,6 +1,10 @@
-import * as assert from 'assert';
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+import assert from 'assert'; // not esm
+import glob from 'glob'; // not esm
 import * as path from 'path';
-import * as glob from 'glob';
 import * as vscode from 'vscode';
 import { exec } from 'child_process';
 import { describe, it } from 'mocha';

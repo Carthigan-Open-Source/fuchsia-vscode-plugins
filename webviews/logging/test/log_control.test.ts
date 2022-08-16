@@ -9,8 +9,8 @@ import { describe, it, before, beforeEach } from 'mocha';
 import { CURRENT_VERSION, State } from '../src/state';
 import { FakeWebviewAPi } from './util';
 import { JSDOM } from 'jsdom';
-import * as chaiDom from 'chai-dom';
-import * as chai from 'chai';
+import chaiDom from 'chai-dom'; // not esm
+import chai from 'chai'; // not esm
 import { LogControl } from '../components/log_control';
 import { SEARCH_PLACEHOLDER } from '../src/constants';
 import * as assert from 'assert';

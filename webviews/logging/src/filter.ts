@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // @ts-ignore: auto-generated. Run `npm run webpack` or `npm run test`.
-import * as parser from '../parsing/filters_parser.gen.js';
+import * as parser from '../parsing/filters.pegjs';
 
 // NOTE: this type must match the definitions in the PEG.js parser.
 export type Category

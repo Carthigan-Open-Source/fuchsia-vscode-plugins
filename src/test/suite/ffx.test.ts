@@ -1,7 +1,7 @@
 // Copyright 2022 The Fuchsia Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
-import * as assert from 'assert';
+import assert from 'assert'; // not esm
 import * as vscode from 'vscode';
 import { beforeEach, describe, it } from 'mocha';
 import { createSandbox } from 'sinon';
@@ -433,7 +433,9 @@ describe('Ffx', function () {
 
     it('sends stderr to the log', () => {
       stubbedSpawn.spawnStubInfo.callsFake(() => stubbedSpawn.spawnEvent);
-      let spiedWarn = sandbox.spy(logger, 'warn');
+      // spy on the singleton instead of the module method, since we can't
+      // modify singletons and such with ESM
+      let spiedWarn = sandbox.spy(logger.logger, 'warn');
       ffx.runLog('foo', (_) => { });
       stubbedSpawn.spawnEvent.stderr?.emit('data', 'oh no');
       assert(spiedWarn.calledOnce);

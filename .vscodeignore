@@ -1,19 +1,21 @@
 .gitignore
 src/
-out/
 webviews/
 docs/
+syntax/
 .vscode/
+test-dist
 
 tsconfig.json
-tsconfig.*.json
 .eslintrc.json
-webpack.config.js
+build.mjs
+build-helpers.mjs
 **/*.map
 **/*.ts
 *.vsix
 .*
 third_party/.*
+*.tsbuildinfo
 
 .ci/
 .kokoro/

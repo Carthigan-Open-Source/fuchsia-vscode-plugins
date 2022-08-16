@@ -8,8 +8,8 @@ import 'jsdom-global/register';
 import { describe, it, before, beforeEach } from 'mocha';
 import { State } from '../src/state';
 import { FakeWebviewAPi, initDom, logDataForTest } from './util';
-import * as chaiDom from 'chai-dom';
-import * as chai from 'chai';
+import chaiDom from 'chai-dom'; // not esm
+import chai from 'chai'; // not esm
 import { LogViewActions } from '../components/log_view_actions';
 import { LogList } from '../components/log_list';
 

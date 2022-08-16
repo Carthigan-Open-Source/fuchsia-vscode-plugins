@@ -6,7 +6,7 @@ import * as vscode from 'vscode';
 import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
 import * as logger from './logger';
 // @ts-ignore: no @types/jsonparse available.
-import * as JsonParser from 'jsonparse';
+import JsonParser from 'jsonparse';
 import { ToolFinder } from './tool_finder';
 
 /**

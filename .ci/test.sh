@@ -13,7 +13,10 @@ cd ${root_dir:?unable to find root dir}
 
 # run tests & lints
 
-# run tests & lint separately for better output
+# run tests & lint & typecheck separately for better output
+echo "running typecheck..." >&2
+npm run typecheck
+
 echo "running lints..." >&2
 # run this, but continue on because we almost never want to stop from running
 # the tests if we fail lints

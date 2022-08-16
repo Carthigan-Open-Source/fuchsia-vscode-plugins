@@ -1,8 +1,27 @@
 {
-  "extends": "./tsconfig.base.json",
-  "exclude": [
-    "src/test",
+  "compilerOptions": {
+    "forceConsistentCasingInFileNames": true,
+    "lib": [
+      "es2020"
+    ],
+    "esModuleInterop": true,
+    "moduleResolution": "node",
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "rootDir": ".",
+    "sourceMap": false,
+    "strict": true,
+    "target": "es2020",
+    "skipLibCheck": true,
+    "noEmit": true,
+    "incremental": true,
+  },
+  "include": [
+    "src",
     "webviews",
+  ],
+  "exclude": [
     "node_modules",
     ".vscode-test"
   ]

@@ -34,10 +34,96 @@ enum LogLevel {
   error = 'ERROR'
 }
 
-// This is the output channel for printing to the log for the extension.
-// It is set using  setOutputChannel(), so it can be initialized, but not not be global.
-let logChannel: vscode.OutputChannel;
 
+/**
+  * Logging class.
+  *
+  * Use the exported methods from this module unless you're in a test doing ~~things~~.
+  *
+  * This exists (as opposed to a singleton output channel) because provides *readonly* view
+  * of the exports, so things like sinon.spy will break if we try to spy on module methods.
+  * Instead, we can spy on the instance of this.
+  */
+class Logger {
+  /// the output channel to which this logger writes
+  private output: vscode.OutputChannel;
+
+  constructor(output: vscode.OutputChannel) {
+    this.output = output;
+  }
+
+  /**
+   * Base to send an error of any type. The types are defined in the log functions defined
+   * below.
+   * @param type of log message = {'DEBUG', 'INFO', etc.}
+   * @param message data for the log message.
+   */
+  log(type: LogLevel, message: string, category?: string, ...args: any[]) {
+    if (type !== LogLevel.debug || isDebugEnabled()) {
+      const categoryStr = category ? `(${category})` : '';
+      const logMessage = `${type} ${categoryStr} ${message}`;
+      this.output.append(logMessage);
+      for (let value of args) {
+        if (typeof value === 'string' || value instanceof String) {
+          this.output.append(`, ${value}`);
+        } else {
+          this.output.append(`, ${JSON.stringify(value)}`);
+        }
+      }
+      this.output.appendLine('');
+    }
+  }
+
+  /**
+   * Log a message at the LogLevel.debug.
+   * @param message data.
+   * @param category optional category for the message.
+   */
+  debug(message: string, category?: string, ...args: any[]) {
+    this.log(LogLevel.debug, message, category, args);
+  }
+
+  /**
+   * Display info log. If show is true, show alert message.
+   * @param message data.
+   * @param show alert if true, default = false.
+   * @param category optional category for the message.
+   */
+  info(message: string, category?: string, ...args: any[]) {
+    this.log(LogLevel.info, message, category, args);
+  }
+
+
+  /**
+   * Log warning message.
+   * @param message data.
+   * @param category optional category for the message.
+   */
+  warn(message: string, category?: string, ...args: any[]) {
+    this.log(LogLevel.warn, message, category, args);
+  }
+
+
+  /**
+   * Log error message.
+   * @param message data.
+   * @param category optional category for the message.
+   */
+  error(message: string, category?: string, ...args: any[]) {
+    this.log(LogLevel.error, message, category, args);
+  }
+}
+
+/**
+  * Logging instance.
+  *
+  * Use the exported methods from this module unless you're in a test doing ~~things~~.
+  *
+  * This exists (as opposed to a singleton output channel) because provides *readonly* view
+  * of the exports, so things like sinon.spy will break if we try to spy on module methods.
+  * Instead, we can spy on the instance of this.
+  */
+export let logger: Logger;
 
 // Cached value of CONFIG_DEBUG_FLAG. A listener for configuration changes
 // is install in `initLogger()`.
@@ -45,7 +131,7 @@ let debugEnabled: boolean = vscode.workspace.getConfiguration().get(CONFIG_DEBUG
 
 /** Intializes the logger output channel to use for displaying messages to the user in the Output tab. */
 export function initLogger(channel: vscode.OutputChannel) {
-  logChannel = channel;
+  logger = new Logger(channel);
   vscode.workspace.onDidChangeConfiguration(event => {
     if (event.affectsConfiguration(CONFIG_DEBUG_FLAG)) {
       debugEnabled = vscode.workspace.getConfiguration().get(CONFIG_DEBUG_FLAG, false);
@@ -63,34 +149,12 @@ export function isDebugEnabled(): boolean {
 }
 
 /**
- * Base function to send an error of any type. The types are defined in the log functions defined
- * below.
- * @param type of log message = {'DEBUG', 'INFO', etc.}
- * @param message data for the log message.
- */
-function log(type: LogLevel, message: string, category?: string, ...args: any[]) {
-  if (type !== LogLevel.debug || isDebugEnabled()) {
-    const categoryStr = category ? `(${category})` : '';
-    const logMessage = `${type} ${categoryStr} ${message}`;
-    logChannel.append(logMessage);
-    for (let value of args) {
-      if (typeof value === 'string' || value instanceof String) {
-        logChannel.append(`, ${value}`);
-      } else {
-        logChannel.append(`, ${JSON.stringify(value)}`);
-      }
-    }
-    logChannel.appendLine('');
-  }
-}
-
-/**
  * Log a message at the LogLevel.debug.
  * @param message data.
  * @param category optional category for the message.
  */
 export function debug(message: string, category?: string, ...args: any[]) {
-  log(LogLevel.debug, message, category, args);
+  logger.debug(message, category, ...args);
 }
 
 /**
@@ -100,7 +164,7 @@ export function debug(message: string, category?: string, ...args: any[]) {
  * @param category optional category for the message.
  */
 export function info(message: string, category?: string, ...args: any[]) {
-  log(LogLevel.info, message, category, args);
+  logger.info(message, category, ...args);
 }
 
 
@@ -110,7 +174,7 @@ export function info(message: string, category?: string, ...args: any[]) {
  * @param category optional category for the message.
  */
 export function warn(message: string, category?: string, ...args: any[]) {
-  log(LogLevel.warn, message, category, args);
+  logger.warn(message, category, ...args);
 }
 
 
@@ -120,5 +184,5 @@ export function warn(message: string, category?: string, ...args: any[]) {
  * @param category optional category for the message.
  */
 export function error(message: string, category?: string, ...args: any[]) {
-  log(LogLevel.error, message, category, args);
+  logger.error(message, category, ...args);
 }

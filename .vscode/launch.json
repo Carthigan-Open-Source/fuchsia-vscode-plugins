@@ -24,13 +24,13 @@
       "runtimeExecutable": "${execPath}",
       "args": [
         "--extensionDevelopmentPath=${workspaceFolder}",
-        "--extensionTestsPath=${workspaceFolder}/out/src/test/suite/index",
+        "--extensionTestsPath=${workspaceFolder}/test-dist/src/test/suite/index",
         "${workspaceFolder}/testdata/workspace"
       ],
       "outFiles": [
         "${workspaceFolder}/out/src/test/**/*.js"
       ],
-      "preLaunchTask": "npm: compile:test"
+      "preLaunchTask": "npm: build"
     }
   ]
 }

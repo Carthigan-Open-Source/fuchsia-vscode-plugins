@@ -10,8 +10,8 @@ import { State } from '../src/state';
 import { FakeWebviewAPi } from './util';
 import { LoggingView } from '../components/view';
 import { JSDOM } from 'jsdom';
-import * as chaiDom from 'chai-dom';
-import * as chai from 'chai';
+import chaiDom from 'chai-dom'; // not esm
+import chai from 'chai'; // not esm
 
 before(function () {
   chai.should();

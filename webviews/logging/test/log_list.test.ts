@@ -5,8 +5,8 @@
 // See:  https://www.npmjs.com/package/jsdom-global#es2015
 import 'jsdom-global/register';
 
-import * as chai from 'chai';
-import * as chaiDom from 'chai-dom';
+import chai from 'chai'; // not esm
+import chaiDom from 'chai-dom'; // not esm
 import * as constant from '../src/constants';
 import { describe, it, before, beforeEach } from 'mocha';
 import { FakeWebviewAPi, ffxEventForTest, initDom, logDataForTest, malformedLogForTest }
