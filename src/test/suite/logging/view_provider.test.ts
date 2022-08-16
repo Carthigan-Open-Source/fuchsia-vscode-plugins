@@ -151,24 +151,24 @@ describe('Logging view provider tests', function () {
   });
 
   describe('#resetAndShowView', () => {
-    it('toggles the view when there is no previous view', () => {
-      provider.resetAndShowView(undefined);
+    it('toggles the view when there is no previous view', async () => {
+      await provider.resetAndShowView(undefined);
 
       assert.ok(executeCommandStub.calledOnce);
       assert.strictEqual(
         executeCommandStub.getCall(0).args[0], TOGGLE_LOG_VIEW_COMMAND);
     });
 
-    it('changes the current device and toggles the view when no previous view', () => {
+    it('changes the current device and toggles the view when no previous view', async () => {
       assert.strictEqual(provider.currentTargetDevice, undefined);
-      provider.resetAndShowView(new FuchsiaDevice({ nodename: 'foo' }));
+      await provider.resetAndShowView(new FuchsiaDevice({ nodename: 'foo' }));
       assert.strictEqual(provider.currentTargetDevice, 'foo');
       assert.ok(executeCommandStub.calledOnce);
       assert.strictEqual(
         executeCommandStub.getCall(0).args[0], TOGGLE_LOG_VIEW_COMMAND);
     });
 
-    it('resets the view when the device changes and the view is visible', () => {
+    it('resets the view when the device changes and the view is visible', async () => {
       let view = fakeWebviewView(sandbox, true, new vscode.EventEmitter<any>().event);
       provider.resolveWebviewView(view, {
         state: undefined
@@ -178,7 +178,7 @@ describe('Logging view provider tests', function () {
       });
       assert.ok(ffx.runLog.calledOnce);
       assert.deepStrictEqual(ffx.runLog.getCall(0).args[0], undefined);
-      provider.resetAndShowView(new FuchsiaDevice({ nodename: 'foo' }));
+      await provider.resetAndShowView(new FuchsiaDevice({ nodename: 'foo' }));
       let webview = view.webview as SinonStubbedInstance<FakeWebview>;
       assert.ok(webview.postMessage.calledOnce);
       assert.deepStrictEqual(webview.postMessage.getCall(0).args[0], { type: 'reset' });
@@ -186,7 +186,7 @@ describe('Logging view provider tests', function () {
       assert.deepStrictEqual(ffx.runLog.getCall(1).args[0], 'foo');
     });
 
-    it('shows the view when the device changes and the view is not visible', () => {
+    it('shows the view when the device changes and the view is not visible', async () => {
       let view = fakeWebviewView(sandbox, false, new vscode.EventEmitter<any>().event);
       provider.resolveWebviewView(view, {
         state: undefined
@@ -194,7 +194,7 @@ describe('Logging view provider tests', function () {
         isCancellationRequested: false,
         onCancellationRequested: sandbox.stub()
       });
-      provider.resetAndShowView(new FuchsiaDevice({ nodename: 'foo' }));
+      await provider.resetAndShowView(new FuchsiaDevice({ nodename: 'foo' }));
       assert.ok((view as any).show.calledOnce);
     });
   });
@@ -232,7 +232,7 @@ describe('Logging view provider tests', function () {
       assert.ok(!webview.postMessage.calledOnce);
     });
 
-    it('does nothing when the device is the same', () => {
+    it('does nothing when the device is the same', async () => {
       let view = fakeWebviewView(sandbox, false, new vscode.EventEmitter<any>().event);
       provider.resolveWebviewView(view, {
         state: undefined
@@ -240,7 +240,7 @@ describe('Logging view provider tests', function () {
         isCancellationRequested: false,
         onCancellationRequested: sandbox.stub()
       });
-      provider.resetAndShowView(new FuchsiaDevice({ nodename: 'foo' }));
+      await provider.resetAndShowView(new FuchsiaDevice({ nodename: 'foo' }));
 
       targetEventEmitter.fire(new FuchsiaDevice({ nodename: 'foo' }));
       assert.strictEqual(provider.currentTargetDevice, 'foo');

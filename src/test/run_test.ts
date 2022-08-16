@@ -51,4 +51,4 @@ async function main() {
   }
 }
 
-main();
+void /* cause cjs prevents top-level await */ main();

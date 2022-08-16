@@ -115,7 +115,7 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
     // Return null if launch.json is empty or missing.
     if (!config.type && !config.request && !config.name) {
       logger.error('launch not configured correctly:', 'zxdb', config);
-      vscode.window.showErrorMessage(
+      void vscode.window.showErrorMessage(
         'launch.json does not have any zxdb configuration. Initial configurations will be ' +
         'added automatically, if not add it manually (Hint: Add Configuration -> zxdb...).\n' +
         'Next, pick a configuration in the launch configuration dropdown to start debugging.');
@@ -130,13 +130,13 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
 
       config.process = config.process.substring(0, this.maxFilterNameLength);
 
-      vscode.window.showWarningMessage(`Process name too long. Trimmed to ${config.process}`);
+      void vscode.window.showWarningMessage(`Process name too long. Trimmed to ${config.process}`);
     }
 
     // Check for a target device before attempting to attach or launch.
     if (!this.ffx.targetDevice) {
       logger.error('No device selected, launching failed');
-      vscode.window.showErrorMessage(
+      void vscode.window.showErrorMessage(
         'No target device selected. Please select a target device');
       return null;
     }
@@ -148,7 +148,7 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
       logger.info(`Launching process ${config.process}`, 'zxdb', config);
     } else {
       logger.error('Unknown launch config', 'zxdb', config);
-      vscode.window.showErrorMessage('Unknown launch configuration.');
+      void vscode.window.showErrorMessage('Unknown launch configuration.');
       return null;
     }
 
@@ -229,7 +229,7 @@ class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
     logger.error('onError', 'dap-tracker', error);
 
     if (!this.ignoreError) {
-      vscode.window.showErrorMessage(`Error: ${error.message}`);
+      void vscode.window.showErrorMessage(`Error: ${error.message}`);
     }
   }
 

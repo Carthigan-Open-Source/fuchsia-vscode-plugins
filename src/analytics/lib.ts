@@ -331,7 +331,7 @@ export class Analytics {
   }
 
   private showMessage(message: string): void {
-    vscode.window.showInformationMessage(message, { modal: true });
+    void vscode.window.showInformationMessage(message, { modal: true });
   }
 
   private async initFirstRunOfFirstTool(persistentStatus: PersistentStatus): Promise<void> {

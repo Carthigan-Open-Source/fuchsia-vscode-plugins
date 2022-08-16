@@ -30,10 +30,10 @@ export class ToolFinder {
   constructor() {
     const cwd = vscode.workspace.workspaceFolders?.map(folder => folder.uri.path)[0];
     this.ffxInternal = new Ffx(cwd, undefined, this);
-    this.updateFfxPath(true);
+    this.updateFfxPath(true).catch((err) => logger.error('unable to configure initial ffx location', undefined, err));
     vscode.workspace.onDidChangeConfiguration(event => {
       if (event.affectsConfiguration(`${CONFIG_ROOT_NAME}.ffxPath`)) {
-        this.updateFfxPath(false);
+        this.updateFfxPath(false).catch((err) => logger.error('unable to reconfigure ffx location', undefined, err));
       }
     });
   }
@@ -158,7 +158,7 @@ export class ToolFinder {
       this.ffxPathInternal = ffxPath;
     } catch (err) {
       logger.error('Error updating ffx path', 'tool_finder', err);
-      vscode.window.showErrorMessage(`Error updating ffx path: ${(err instanceof Error) ? err.message : ''}`);
+      void vscode.window.showErrorMessage(`Error updating ffx path: ${(err instanceof Error) ? err.message : ''}`);
       this.ffxPathInternal = undefined;
     }
 

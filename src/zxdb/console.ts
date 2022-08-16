@@ -59,7 +59,7 @@ export class ZxdbConsole {
 
     } catch (e) {
       logger.error('Cannot start zxdb console: ', 'zxdb-console', e);
-      vscode.window.showErrorMessage(
+      void vscode.window.showErrorMessage(
         `Cannot start console: ${(e instanceof Error) ? e.message : e}`);
     }
   }
@@ -121,7 +121,7 @@ export class ZxdbConsole {
 
         socket.on('error', (err) => {
           logger.debug(`socket error - ${err}`);
-          retryConnect();
+          void /* in bg */ retryConnect();
         });
       };
 

@@ -44,7 +44,9 @@ export async function activate(ctx: vscode.ExtensionContext) {
 
   // Init analytics before possible calls to other Fuchsia tools (e.g. ffx),
   // such that the extension could display the analytics notices properly.
-  await initAnalytics(ctx).catch((err) => { vscode.window.showErrorMessage('Error initializing analytics: ' + err); });
+  await initAnalytics(ctx).catch((err) => {
+    void /* in bg */ vscode.window.showErrorMessage('Error initializing analytics: ' + err);
+  });
   let setup = new Setup(ctx);
 
   // TODO(fxbug.dev/98651): we're currently doing this every program
@@ -52,7 +54,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
   ctx.subscriptions.push(
     vscode.commands.registerCommand('fuchsia.sendFeedback', () => {
       // The code you place here will be executed every time your command is executed
-      vscode.env.openExternal(vscode.Uri.parse(
+      void /* in bg */ vscode.env.openExternal(vscode.Uri.parse(
         'https://bugs.fuchsia.dev/p/fuchsia/issues/entry?template=Fuchsia+Editor+Tooling'));
     }),
   );
@@ -85,7 +87,7 @@ function setUpLoggingView(ctx: vscode.ExtensionContext, setup: Setup) {
   // set up command-palette commands
   ctx.subscriptions.push(
     vscode.commands.registerCommand('fuchsia.viewLogs', (device?: FuchsiaDevice) => {
-      loggingProvider.resetAndShowView(device);
+      void /* in bg */ loggingProvider.resetAndShowView(device);
     })
   );
 }
@@ -104,7 +106,7 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
             let output = await command(device);
             logger.info(output, 'fuchsia');
           } catch (err: any) {
-            vscode.window.showErrorMessage(err);
+            void vscode.window.showErrorMessage(err);
           }
         })
     );
@@ -120,7 +122,7 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
   ctx.subscriptions.push(
     vscode.commands.registerCommand('fuchsia.target.snapshot',
       (device?: FuchsiaDevice) => {
-        vscode.window.showWarningMessage('snapshot not implemented...yet');
+        void vscode.window.showWarningMessage('snapshot not implemented...yet');
       })
   );
 
@@ -128,7 +130,7 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
     vscode.commands.registerCommand('fuchsia.target.setDefault',
       async (device?: FuchsiaDevice) => {
         if (!device) {
-          vscode.window.showErrorMessage('A device must be selected to set as the default target.');
+          void vscode.window.showErrorMessage('A device must be selected to set as the default target.');
           return;
         }
 
@@ -136,7 +138,7 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
           let output = await setup.ffx.defaultTarget(device);
           logger.debug(`Result from setting default target: ${output}`);
         } catch (err: any) {
-          vscode.window.showErrorMessage(err);
+          void vscode.window.showErrorMessage(err);
         }
       })
   );

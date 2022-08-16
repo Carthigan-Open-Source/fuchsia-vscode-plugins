@@ -88,10 +88,10 @@ export class TargetStatusBarItem {
             if (action === undefined) {
               return;
             }
-            vscode.commands.executeCommand(action.command, action.device);
+            await vscode.commands.executeCommand(action.command, action.device);
           } else {
             logger.warn('No devices found');
-            vscode.window.showWarningMessage('No devices found.');
+            void vscode.window.showWarningMessage('No devices found.');
           }
         })
           // If there is a problem getting the list, just log it. The quickpick

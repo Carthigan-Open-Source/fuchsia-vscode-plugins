@@ -4,6 +4,7 @@
 
 import * as vscode from 'vscode';
 import { Ffx, FfxLog, FuchsiaDevice } from '../ffx';
+import * as logger from '../logger';
 
 export const TOGGLE_LOG_VIEW_COMMAND = 'workbench.view.extension.fuchsia-logging';
 
@@ -19,11 +20,15 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     private readonly extensionUri: vscode.Uri,
     private readonly ffx: Ffx,
   ) {
-    this.ffx.onSetTarget(device => {
+    // NB: we're explicitly using an async closure here
+    // event tho onSetTarget isn't expecting it.  We're doing
+    // UI operations in response to events, it's fine to run
+    // "in the background"
+    this.ffx.onSetTarget(async (device) => {
       if (this.currentDevice !== device?.nodeName) {
         this.currentDevice = device?.nodeName;
         if (this.view?.visible) {
-          this.resetView();
+          await this.resetView();
           this.startListeningForLogs();
         }
       }
@@ -38,7 +43,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     webviewView: vscode.WebviewView,
     context: vscode.WebviewViewResolveContext<unknown>,
     token: vscode.CancellationToken
-  ): void | Thenable<void> {
+  ): void {
     this.startListeningForLogs();
 
     this.view = webviewView;
@@ -72,7 +77,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     });
   }
 
-  public resetAndShowView(device: FuchsiaDevice | undefined) {
+  public async resetAndShowView(device: FuchsiaDevice | undefined) {
     // If the device changed, update it.
     if (this.currentDevice !== device?.nodeName) {
       this.currentDevice = device?.nodeName;
@@ -80,7 +85,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
       // If the device changed and the view was already visible, clear it and start
       // streaming logs from the new device.
       if (this.view?.visible) {
-        this.resetView();
+        await this.resetView();
         this.startListeningForLogs();
         return;
       }
@@ -88,7 +93,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
 
     // If we don't have a webview, make sure to create one.
     if (this.view === undefined) {
-      vscode.commands.executeCommand(TOGGLE_LOG_VIEW_COMMAND);
+      await vscode.commands.executeCommand(TOGGLE_LOG_VIEW_COMMAND);
     }
 
     // If the view wasn't visible, make it visible. This will result in streaming logs for the
@@ -98,18 +103,20 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     }
   }
 
-  private addLog(log: Object) {
-    this.view?.webview.postMessage({ type: 'addLog', log });
+  private async addLog(log: Object) {
+    await this.view?.webview.postMessage({ type: 'addLog', log });
   }
 
-  private resetView() {
-    this.view?.webview.postMessage({ type: 'reset' });
+  private async resetView() {
+    await this.view?.webview.postMessage({ type: 'reset' });
   }
 
   private startListeningForLogs() {
     this.process?.stop();
     this.process = this.ffx.runLog(this.currentDevice, (data: Object) => {
-      this.addLog(data);
+      // this was... not marked async before, but postMessage is an async operation
+      // so there's not much to do about this here.  We've gotta just go async & hope.
+      this.addLog(data).catch((err) => logger.error('unable to show log line', undefined, err));
     });
   }
 

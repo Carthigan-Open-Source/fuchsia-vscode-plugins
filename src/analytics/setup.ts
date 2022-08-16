@@ -26,7 +26,7 @@ export function setUpAnalyticsEvents(ffx: Ffx) {
   const analytics = Analytics.instance;
 
   analytics.registerDisposable(ffx.onFfxInvocation((event) => {
-    analytics.addEvent({ category: 'ffx-invocation', action: 'not-reported' });
+    void /* in bg */ analytics.addEvent({ category: 'ffx-invocation', action: 'not-reported' });
   }));
 }
 
