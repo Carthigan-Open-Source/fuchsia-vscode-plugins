@@ -15,7 +15,7 @@ cd ${root_dir:?unable to find root dir}
 
 # run tests & lint & typecheck separately for better output
 echo "running typecheck..." >&2
-npm run typecheck
+node ${ci_dir}/ci-tsc.mjs &>${TYPECHECK_LOG_OUTPUT}
 
 echo "running lints..." >&2
 # run this, but continue on because we almost never want to stop from running

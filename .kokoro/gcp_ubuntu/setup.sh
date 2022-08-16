@@ -24,6 +24,10 @@ mkdir -p ${KOKORO_ARTIFACTS_DIR}/output/build
 export BUILD_XML_OUTPUT="${KOKORO_ARTIFACTS_DIR}/output/build/sponge_log.xml"
 export BUILD_LOG_OUTPUT="${KOKORO_ARTIFACTS_DIR}/output/build/sponge_log.log"
 
+mkdir -p ${KOKORO_ARTIFACTS_DIR}/output/typecheck
+export TYPECHECK_XML_OUTPUT="${KOKORO_ARTIFACTS_DIR}/output/typecheck/sponge_log.xml"
+export TYPECHECK_LOG_OUTPUT="${KOKORO_ARTIFACTS_DIR}/output/typecheck/sponge_log.log"
+
 mkdir -p "${KOKORO_ARTIFACTS_DIR}/plugin"
 commit_sha="$(git rev-parse --short HEAD)"
 export PLUGIN_OUT="${KOKORO_ARTIFACTS_DIR}/plugin/vscode-fuchsia-ci-${commit_sha}.vsix"
