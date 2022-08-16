@@ -65,7 +65,13 @@ const viewCfg = esbuild.build({
 const testCfg = esbuild.build({
   bundle: true,
   platform: 'node',
-  external: ['vscode', 'canvas' /* conditional import, not in use */, 'mocha' /* does funky things */, 'jsdom' /* does funky things */],
+  external: [
+    'vscode',
+    'canvas' /* conditional import, not in use */,
+    'mocha' /* does funky things */,
+    'jsdom' /* does funky things */,
+    'vscode-oniguruma', /* we import files from it via require.resolve */
+  ],
   entryPoints: ['./src/test/run_test.ts', './src/test/suite/index.ts', 'all-tests'],
   outdir: 'test-dist',
   sourcemap: true,
