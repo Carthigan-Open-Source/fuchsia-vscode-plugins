@@ -5,6 +5,7 @@
 import * as path from 'path';
 import Mocha from 'mocha'; // not esm
 import 'source-map-support/register'; // support source maps in the runner
+import CIReporter from './reporter';
 
 /**
  * Gather the tests from the test root directories, and run them.
@@ -20,7 +21,7 @@ export function run(): Promise<void> {
   });
   if (!!process.env.TEST_XML_OUTPUT) {
     // on CI, output XUnit so that we can read things in nicely
-    mocha.reporter('xunit', { output: process.env.TEST_XML_OUTPUT });
+    mocha.reporter(CIReporter, { output: process.env.TEST_XML_OUTPUT });
   }
 
   const testsRoot = path.resolve(__dirname, '..', '..', '..');
