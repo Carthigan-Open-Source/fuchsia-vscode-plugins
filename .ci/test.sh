@@ -20,7 +20,7 @@ node ${ci_dir}/ci-tsc.mjs &>${TYPECHECK_LOG_OUTPUT}
 echo "running lints..." >&2
 # run this, but continue on because we almost never want to stop from running
 # the tests if we fail lints
-npm run --silent lint -- --format=junit >${LINT_XML_OUTPUT} 2>${LINT_LOG_OUTPUT} || true
+npm run --silent lint -- --format=${ci_dir}/eslint-formatter.js >${LINT_XML_OUTPUT} 2>${LINT_LOG_OUTPUT} || true
 
 echo "running node tests..." >&2
 xvfb-run -a npm run test:ci &>${TEST_LOG_OUTPUT}
