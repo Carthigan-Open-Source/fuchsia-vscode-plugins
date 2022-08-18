@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-// @ts-ignore: auto-generated. Run `npm run webpack` or `npm run test`.
+// @ts-ignore: auto-generated at build time (run npm run build/npm test/npm bc)
 import * as parser from '../parsing/filters.pegjs';
 
 // NOTE: this type must match the definitions in the PEG.js parser.

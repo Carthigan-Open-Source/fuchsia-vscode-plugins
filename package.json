@@ -285,7 +285,6 @@
     "@vscode/codicons": "^0.0.30",
     "@vscode/test-electron": "^2.0.3",
     "chai-dom": "^1.11.0",
-    "css-loader": "^6.6.0",
     "esbuild": "^0.15.0",
     "eslint": "^8.6.0",
     "eslint-plugin-jsdoc": "^39.2.9",
@@ -297,7 +296,6 @@
     "peggy": "^1.2.0",
     "sinon": "^13.0.1",
     "source-map-support": "^0.5.21",
-    "ts-loader": "^7.0.5",
     "typescript": "^4.5.4",
     "vsce": "^2.6.6",
     "vscode-tmgrammar-test": "^0.1.1"
