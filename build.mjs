@@ -5,7 +5,8 @@
 import * as esbuild from 'esbuild';
 import * as fs from 'fs/promises';
 
-import { peggyPlugin, syntaxPlugin, testsPlugin, allSyntax, formatMachineOutput, makeWatch, resultsToXML } from './build-helpers.mjs';
+import { peggyPlugin, syntaxPlugin, testsPlugin, flagsPlugin, 
+	     allSyntax, formatMachineOutput, makeWatch, resultsToXML } from './build-helpers.mjs';
 
 /// determines if we generate sourcemaps & such
 const IS_DEV = process.env.NODE_ENV !== 'production';
@@ -21,6 +22,7 @@ const logLevel = IS_MACHINE ? 'silent' : undefined;
 //
 // notice that we catch errors -- we don't want to bail the entire script if
 // we fail, since we want to be able to convert to test xml
+
 let syntaxFiles = await allSyntax();
 const hostCfg = esbuild.build({
   bundle: true,
@@ -33,6 +35,7 @@ const hostCfg = esbuild.build({
   minify: !IS_DEV,
   watch: makeWatch("host"),
   logLevel,
+  plugins: [flagsPlugin],
 }).catch((res) => res);
 
 const resCfg = esbuild.build({
@@ -75,7 +78,7 @@ const testCfg = esbuild.build({
   entryPoints: ['./src/test/run_test.ts', './src/test/suite/index.ts', 'all-tests'],
   outdir: 'test-dist',
   sourcemap: true,
-  plugins: [peggyPlugin, testsPlugin],
+  plugins: [peggyPlugin, testsPlugin, flagsPlugin],
   watch: makeWatch("test"),
   logLevel,
 }).catch((res) => res);

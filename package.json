@@ -192,27 +192,120 @@
         "category": "Fuchsia"
       }
     ],
-    "configuration": {
-      "title": "Fuchsia SDK",
-      "properties": {
-        "fuchsia.ffxPath": {
-          "type": "string",
-          "description": "The path to the FFX executable to use with this project."
-        },
-        "fuchsia.debug": {
-          "scope": "window",
-          "type": "boolean",
-          "default": false,
-          "description": "Enable logging of debug messages."
-        },
-        "fuchsia.timeout": {
-          "scope": "window",
-          "type": "number",
-          "default": 30000,
-          "description": "Timeout in milliseconds for waiting on ffx and related tools to respond."
+    "configuration": [
+      {
+        "title": "Fuchsia SDK",
+        "id": "fuchsia",
+        "properties": {
+          "fuchsia.ffxPath": {
+            "type": "string",
+            "description": "The path to the FFX executable to use with this project."
+          },
+          "fuchsia.debug": {
+            "scope": "window",
+            "type": "boolean",
+            "default": false,
+            "description": "Enable logging of debug messages."
+          },
+          "fuchsia.timeout": {
+            "scope": "window",
+            "type": "number",
+            "default": 30000,
+            "description": "Timeout in milliseconds for waiting on ffx and related tools to respond."
+          },
+          "fuchsia.featurePreview": {
+            "scope": "window",
+            "type": "string",
+            "default": "auto",
+            "enum": [
+              "nightly",
+              "stable",
+              "auto"
+            ],
+            "enumDescriptions": [
+              "use features only enabled in nightly builds, regardless of the version of the extension",
+              "use only features available in stable builds, regardless of the version of the extension",
+              "autodetect which features to enabled based on the version of the extension"
+            ],
+            "markdownDescription": "Bulk-enable or disable feature previews.  Individual options in Fuchsia: Feature Previews will override this setting."
+          }
+        }
+      },
+      {
+        "title": "Feature Previews",
+        "id": "fuchsia.features",
+        "properties": {
+          "fuchsia.features.stableFeature": {
+            "scope": "window",
+            "type": "string",
+            "enum": [
+              "enabled",
+              "disabled",
+              "auto"
+            ],
+            "markdownEnumDescriptions": [
+              "(force) enable this feature",
+              "(force) disable this feature",
+              "defer to `#fuchsia.featurePreview#`"
+            ],
+            "markdownDeprecationMessage": "this is for testing only",
+            "default": "auto",
+            "description": "(testing) this will always be on"
+          },
+          "fuchsia.features.nightlyOnlyFeature": {
+            "scope": "window",
+            "type": "string",
+            "enum": [
+              "enabled",
+              "disabled",
+              "auto"
+            ],
+            "markdownEnumDescriptions": [
+              "(force) enable this feature",
+              "(force) disable this feature",
+              "defer to `#fuchsia.featurePreview#`"
+            ],
+            "markdownDeprecationMessage": "this is for testing only",
+            "default": "auto",
+            "description": "(testing) this will only be on in a nightly build"
+          },
+          "fuchsia.features.offFeature": {
+            "scope": "window",
+            "type": "string",
+            "enum": [
+              "enabled",
+              "disabled",
+              "auto"
+            ],
+            "markdownEnumDescriptions": [
+              "(force) enable this feature",
+              "(force) disable this feature",
+              "defer to `#fuchsia.featurePreview#`"
+            ],
+            "markdownDeprecationMessage": "this is for testing only",
+            "default": "auto",
+            "description": "(testing) this will always off"
+          },
+          "fuchsia.features.changedFeature": {
+            "scope": "window",
+            "type": "string",
+            "enum": [
+              "enabled",
+              "disabled",
+              "auto"
+            ],
+            "markdownEnumDescriptions": [
+              "(force) enable this feature",
+              "(force) disable this feature",
+              "defer to `#fuchsia.featurePreview#`"
+            ],
+            "markdownDeprecationMessage": "this is for testing only",
+            "default": "auto",
+            "description": "(testing) this will be changed during tests"
+          }
         }
       }
-    },
+    ],
     "grammars": [
       {
         "language": "fidl",
@@ -259,7 +352,7 @@
     "watch": "node build.mjs watch",
     "clean": "rm -rf dist && rm -rf test-dist",
     "update-syntax-snapshot": "npx vscode-tmgrammar-snap --updateSnapshot 'src/test/suite/snap/**/*.test.fidl'",
-    "pretest": "node build.mjs",
+    "pretest": "node build.mjs && git clean -Xdf ./testdata/",
     "test": "npm run typecheck && npm run lint && node ./test-dist/src/test/run_test.js",
     "lint": "npx eslint \"{src,webviews}/**/*.ts\"",
     "typecheck": "npx tsc",

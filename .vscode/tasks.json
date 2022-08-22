@@ -4,6 +4,18 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "type": "shell",
+      "command": "git clean -Xdf ./testdata/",
+      "presentation": {
+        "reveal": "never"
+      },
+      "label": "clean testdata",
+    },
+    {
+      "label": "clean for tests + build",
+      "dependsOn": ["clean testdata", "npm: build"],
+    },
+    {
       "type": "npm",
       "script": "build",
       "options": {

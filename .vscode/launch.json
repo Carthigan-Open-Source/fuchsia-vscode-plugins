@@ -30,7 +30,7 @@
       "outFiles": [
         "${workspaceFolder}/out/src/test/**/*.js"
       ],
-      "preLaunchTask": "npm: build"
+      "preLaunchTask": "clean for tests + build"
     }
   ]
 }

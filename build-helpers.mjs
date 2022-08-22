@@ -95,6 +95,72 @@ export const testsPlugin = {
   },
 }
 
+/// updates package.json's configuration section with feature flags
+/// in src/all-feature-flags.ts
+export const flagsPlugin = {
+  name: 'feature-flags',
+  setup(build) {
+    build.onStart(async (args) => {
+      // first, we load the flags definition file...
+      const flagsTS = await fs.readFile('./src/all-feature-flags.ts', 'utf8');
+      // ... and compile it so that we can run it...
+      const flagsJS = await build.esbuild.transform(
+        flagsTS,
+        {
+          loader: 'ts',
+          platform: 'node',
+          target: 'node18',
+          format: 'cjs',
+        });
+
+      // ... then we run it to get access to it!
+      const scr = new vm.Script(flagsJS.code);
+      const modRes = {
+        module: {exports: {}},
+        require: (name) => { throw new Error('flags file should not have imports'); },
+      };
+      const ctx = vm.createContext(modRes);
+      scr.runInContext(ctx);
+
+      // now we just extract the flags, inject them into package.json, and write out the result
+      const flags = modRes.module.exports.features;
+      const pkgJSON = JSON.parse(await fs.readFile('./package.json', 'utf8'));
+      updatePackageJSON(pkgJSON, flags);
+
+      await fs.writeFile('./package.json', JSON.stringify(pkgJSON, null, 2 /* 2-space indent */));
+    });
+  }
+}
+
+/// replaces feature flags section in the package.json structure
+function updatePackageJSON(pkgJSON, flags) {
+  // find the right spot
+  const targetSection = pkgJSON.contributes.configuration.find((section) => section.id === 'fuchsia.features');
+  if (!targetSection) {
+    throw new Error('unable to find the "fuchsia.features" section of configuration in package.json');
+  }
+
+  // reset to empty
+  targetSection.properties = {};
+
+  // and add in our flags
+  for (const [name, flag] of Object.entries(flags)) {
+    targetSection.properties[`fuchsia.features.${name}`] = {
+      scope: flag.scope ?? "window",
+      type: "string",
+      enum: ["enabled", "disabled", "auto"],
+      markdownEnumDescriptions: [
+        "(force) enable this feature",
+        "(force) disable this feature",
+        "defer to `#fuchsia.featurePreview#`",
+      ],
+      markdownDeprecationMessage: flag.deprecationMessage,
+      default: "auto",
+      description: flag.description,
+    }
+  }
+}
+
 /// finds all syntax files as `syntax/${name}` imports
 export async function allSyntax() {
   return (await fs.readdir('syntax')).
