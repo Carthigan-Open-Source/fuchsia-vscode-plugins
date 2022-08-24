@@ -121,6 +121,15 @@ describe('LogList', () => {
       let msgEl = logLine.children[6] as HTMLElement;
       msgEl.innerText.should.equal(msg);
     });
+
+    it('detects user hovering logs', () => {
+      const view = new LogList(state);
+      view.addLog(logDataForTest('core/foo'));
+      const scrollArea = view.element.parentElement;
+      scrollArea?.matches(':hover').should.equal(false);
+      scrollArea?.dispatchEvent(new MouseEvent('onmouseenter'));
+      scrollArea?.matches(':hover').should.equal(true);
+    });
   });
 
   describe('#reset', () => {

@@ -85,8 +85,9 @@ export class LogList {
       this.popLogElement();
     }
     this.appendLogElement(log);
-    // TODO(fxbug.dev/93811): do not scroll if the user is viewing the logs.
-    this.logList.parentElement?.scrollTo(-1, this.logList.scrollHeight);
+    if (!this.logList.parentElement?.matches(':hover')) {
+      this.logList.parentElement?.scrollTo(-1, this.logList.scrollHeight);
+    };
   }
 
   private appendLogElement(log: FfxLogData) {
