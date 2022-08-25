@@ -42,7 +42,7 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
   startZxdbConsole(setup.ffx);
 
   ctx.subscriptions.push(vscode.commands.registerCommand(
-    'fuchsia.zxdb.pickProcess', (config) => {
+    'fuchsia.internal.zxdb.pickProcess', (config) => {
       let promptText: string = '';
       if (config.request === 'launch') {
         promptText =
@@ -62,7 +62,7 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
     }));
 
   ctx.subscriptions.push(vscode.commands.registerCommand(
-    'fuchsia.zxdb.enterLaunchCommand', (config) => {
+    'fuchsia.internal.zxdb.enterLaunchCommand', (config) => {
       return vscode.window.showInputBox({
         placeHolder: '(e.g. fx test hello-world-test)',
         value: '',

@@ -24,7 +24,11 @@
     "workspaceContains:.jiri_root/bin/ffx",
     "workspaceContains:tools/ffx",
     "onView:vscode-fuchsia.loggingView",
-    "onDebugResolve:zxdb"
+    "onDebugResolve:zxdb",
+    "onCommand:fuchsia.target.select",
+    "onCommand:fuchsia.target.show",
+    "onCommand:fuchsia.sendFeedback",
+    "onCommand:fuchsia.viewLogs"
   ],
   "main": "./dist/extension",
   "contributes": {
@@ -155,8 +159,8 @@
           }
         ],
         "variables": {
-          "PickProcess": "fuchsia.zxdb.pickProcess",
-          "EnterLaunchCommand": "fuchsia.zxdb.enterLaunchCommand"
+          "PickProcess": "fuchsia.internal.zxdb.pickProcess",
+          "EnterLaunchCommand": "fuchsia.internal.zxdb.enterLaunchCommand"
         }
       }
     ],

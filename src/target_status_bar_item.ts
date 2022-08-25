@@ -54,7 +54,7 @@ export class TargetStatusBarItem {
       if (device.isDefault) {
         // Add items to front of list.
         let deviceItem = new TargetPickAction(`Default target: ${key}`, device,
-          'fuchsia.target.setDefault');
+          'fuchsia.internal.target.setDefault');
         deviceItem.picked = true;
         let rebootItem = new TargetPickAction(`Reboot ${key}`, device,
           'fuchsia.target.reboot');
@@ -65,7 +65,7 @@ export class TargetStatusBarItem {
         items = [deviceItem, logItem, rebootItem, poweroffItem, ...items];
       } else {
         items.push(new TargetPickAction(`Set ${key} as default`, device,
-          'fuchsia.target.setDefault'));
+          'fuchsia.internal.target.setDefault'));
       }
     }
     return items;

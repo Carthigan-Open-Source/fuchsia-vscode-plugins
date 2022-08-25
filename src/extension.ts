@@ -134,7 +134,7 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
   );
 
   ctx.subscriptions.push(
-    vscode.commands.registerCommand('fuchsia.target.setDefault',
+    vscode.commands.registerCommand('fuchsia.internal.target.setDefault',
       async (device?: FuchsiaDevice) => {
         if (!device) {
           void vscode.window.showErrorMessage('A device must be selected to set as the default target.');
