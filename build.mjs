@@ -78,7 +78,7 @@ const testCfg = esbuild.build({
   entryPoints: ['./src/test/run_test.ts', './src/test/suite/index.ts', 'all-tests'],
   outdir: 'test-dist',
   sourcemap: true,
-  plugins: [peggyPlugin, testsPlugin, flagsPlugin],
+  plugins: [peggyPlugin, testsPlugin],
   watch: makeWatch("test"),
   logLevel,
 }).catch((res) => res);
