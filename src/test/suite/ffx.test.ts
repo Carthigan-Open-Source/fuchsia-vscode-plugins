@@ -70,6 +70,7 @@ describe('Ffx', function () {
 
       let promise = ffx.rebootTarget();
       stubbedSpawn.spawnEvent.emit('exit', 0);
+      stubbedSpawn.spawnEvent.emit('close', 0);
       let output = await promise;
       assert.strictEqual(output, '');
       assert.deepStrictEqual(
@@ -86,6 +87,7 @@ describe('Ffx', function () {
         let promise = ffx.rebootTarget();
         stubbedSpawn.spawnEvent.stderr?.emit('data', errorMessage);
         stubbedSpawn.spawnEvent.emit('exit', 1);
+        stubbedSpawn.spawnEvent.emit('close', 1);
         await promise;
       }, new Error(`ffx returned with non-zero exit code 1: ${errorMessage}`));
     });
@@ -96,6 +98,7 @@ describe('Ffx', function () {
       let device = new FuchsiaDevice({ 'nodename': 'test-device' });
       let promise = ffx.rebootTarget(device);
       stubbedSpawn.spawnEvent.emit('exit', 0);
+      stubbedSpawn.spawnEvent.emit('close', 0);
       let output = await promise;
       assert.strictEqual(output, '');
       assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
@@ -111,6 +114,7 @@ describe('Ffx', function () {
 
       let promise = ffx.poweroffTarget();
       stubbedSpawn.spawnEvent.emit('exit', 0);
+      stubbedSpawn.spawnEvent.emit('close', 0);
       let output = await promise;
       assert.strictEqual(output, '');
       assert.deepStrictEqual(
@@ -127,6 +131,7 @@ describe('Ffx', function () {
         let promise = ffx.poweroffTarget();
         stubbedSpawn.spawnEvent.stderr?.emit('data', errorMessage);
         stubbedSpawn.spawnEvent.emit('exit', 1);
+        stubbedSpawn.spawnEvent.emit('close', 1);
         await promise;
       }, new Error(`ffx returned with non-zero exit code 1: ${errorMessage}`));
     });
@@ -137,6 +142,7 @@ describe('Ffx', function () {
       let device = new FuchsiaDevice({ 'nodename': 'test-device' });
       let promise = ffx.poweroffTarget(device);
       stubbedSpawn.spawnEvent.emit('exit', 0);
+      stubbedSpawn.spawnEvent.emit('close', 0);
       let output = await promise;
       assert.strictEqual(output, '');
       assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
@@ -154,6 +160,7 @@ describe('Ffx', function () {
       let promise = ffx.rebootTarget();
       // normal exit, no output.
       stubbedSpawn.spawnEvent.emit('exit', 0);
+      stubbedSpawn.spawnEvent.emit('close', 0);
       let output = await promise;
 
       assert.strictEqual(output, '');
@@ -171,6 +178,7 @@ describe('Ffx', function () {
         let promise = ffx.rebootTarget();
         stubbedSpawn.spawnEvent.stderr?.emit('data', errorMessage);
         stubbedSpawn.spawnEvent.emit('exit', 1);
+        stubbedSpawn.spawnEvent.emit('close', 1);
         await promise;
       }, new Error(`ffx returned with non-zero exit code 1: ${errorMessage}`));
     });
@@ -181,6 +189,7 @@ describe('Ffx', function () {
       let device = new FuchsiaDevice({ 'nodename': 'test-device' });
       let promise = ffx.rebootTarget(device);
       stubbedSpawn.spawnEvent.emit('exit', 0);
+      stubbedSpawn.spawnEvent.emit('close', 0);
       let output = await promise;
       assert.strictEqual(output, '');
       assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
@@ -196,6 +205,7 @@ describe('Ffx', function () {
       let device = new FuchsiaDevice({ 'nodename': 'test-device' });
       let promise = ffx.defaultTarget(device);
       stubbedSpawn.spawnEvent.emit('exit', 0);
+      stubbedSpawn.spawnEvent.emit('close', 0);
       let output = await promise;
       assert.strictEqual(output, '');
       assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
@@ -260,6 +270,7 @@ describe('Ffx', function () {
         setTimeout(() => {
           stubbedSpawn.spawnEvent.stdout?.emit('data', JSON.stringify(targetListData));
           stubbedSpawn.spawnEvent.emit('exit', 0);
+          stubbedSpawn.spawnEvent.emit('close', 0);
         }, 1);
         return stubbedSpawn.spawnEvent;
       });
@@ -283,6 +294,7 @@ describe('Ffx', function () {
           let data = emptyTargetListData ? '' : JSON.stringify(targetListData);
           stubbedSpawn.spawnEvent.stdout?.emit('data', data);
           stubbedSpawn.spawnEvent.emit('exit', 0);
+          stubbedSpawn.spawnEvent.emit('close', 0);
         }, 1);
         return stubbedSpawn.spawnEvent;
       });
@@ -315,6 +327,7 @@ describe('Ffx', function () {
         setTimeout(() => {
           stubbedSpawn.spawnEvent.stdout?.emit('data', JSON.stringify(targetListData));
           stubbedSpawn.spawnEvent.emit('exit', 0);
+          stubbedSpawn.spawnEvent.emit('close', 0);
         }, 1);
         return stubbedSpawn.spawnEvent;
       });
@@ -341,6 +354,7 @@ describe('Ffx', function () {
         setTimeout(() => {
           stubbedSpawn.spawnEvent.stdout?.emit('data', JSON.stringify(targetListData));
           stubbedSpawn.spawnEvent.emit('exit', 0);
+          stubbedSpawn.spawnEvent.emit('close', 0);
         }, 1);
         return stubbedSpawn.spawnEvent;
       });

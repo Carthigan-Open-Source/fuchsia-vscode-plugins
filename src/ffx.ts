@@ -359,17 +359,29 @@ export class Ffx {
       let errorOutput = '';
       cmd?.stderr.on('data', (data) => { errorOutput += data; });
 
+      // Keep track of the error state so that the 'close' event handler below won't handle the
+      // error again.
+      let hasError = false;
       cmd?.on('error', err => {
         logger.warn(`exit: ${err}`, 'ffx');
+        hasError = true;
         return reject(err);
       });
 
-      cmd?.on('exit', (code, signal) => {
-        logger.debug(`exit: ${code}: ${signal}`, 'ffx');
-        if (code === 0) {
-          return resolve(output);
-        } else {
-          return reject(new Error(`ffx returned with non-zero exit code ${code}: ${errorOutput}`));
+      // Listen to 'close' instead of 'exit' event to correctly capture the output of ffx.
+      // The 'exit' event may be emitted when the stdio streams of the child process are still
+      // open, while the 'close' event is emitted after the stdio streams of a child process
+      // have been closed.
+      // See https://nodejs.org/api/child_process.html#class-childprocess for more details.
+      cmd?.on('close', (code, signal) => {
+        if (!hasError) {
+          logger.debug(`exit: ${code}: ${signal}`, 'ffx');
+          if (code === 0) {
+            return resolve(output);
+          } else {
+            return reject(
+              new Error(`ffx returned with non-zero exit code ${code}: ${errorOutput}`));
+          }
         }
       });
     });
