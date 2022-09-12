@@ -10,6 +10,7 @@ __This is a Work In Progress__ Currently supporting:
   * Sending commands to the target.
 * Debugging C/C++ components.
 * Filtering and listening to target logs.
+* [FIDL](https://fuchsia.dev/fuchsia-src/concepts/fidl/overview) syntax highlighting
 
 ## FFX path settings
 
