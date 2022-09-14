@@ -176,7 +176,7 @@ async function snapTest(sourceFile: string, grammar: tm.IGrammar): Promise<void>
 const setupTests = (async () => {
   const grammarDir = path.join(__dirname, '..', 'dist', 'resources');
   const rootSnapDir = path.join(__dirname, '..', 'src', 'test', 'suite', 'snap');
-  const kinds = ['fidl'];
+  const kinds = ['fidl', 'cml'];
 
   const snapFiles: Map<string, [string, string][]> = new Map();
 

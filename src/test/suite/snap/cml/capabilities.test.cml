@@ -1,0 +1,25 @@
+{
+    capabilities: [
+        {
+            service: "str",
+            service: [ "str"],
+            protocol: "str",
+            protocol: ["str"],
+            directory: "/tmp/",
+            storage: "str",
+            runner: "st",
+            resolver: "str",
+            event: "str",
+            event_stream: "str",
+            path: "str",
+            rights: "rx*",
+            from: "str",
+            backing_dir: "str",
+            subdir: "str",
+            subdir: true, //Invalid type
+            storage_id: "static_instance_id",
+            storage_id: "invalid_str", //Invalid string value
+            invalid_keyword: "str", //Invalid keyword
+        }
+    ]
+}

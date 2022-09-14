@@ -1,0 +1,163 @@
+>{
+#^ source.cml meta.meta-dictionary-block.cml punctuation.definition.dictionary.begin
+>    capabilities: [
+#^^^^ source.cml meta.meta-dictionary-block.cml
+#    ^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml keyword.control
+#                ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml
+#                 ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml
+#                  ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml punctuation.definition.array.begin
+>        {
+#^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml
+#        ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml punctuation.definition.dictionary.begin
+>            service: "str",
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-service-block.cml keyword.control
+#                   ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-service-block.cml
+#                    ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-service-block.cml
+#                     ^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-service-block.cml string.quoted.double
+#                          ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-service-block.cml punctuation.separator
+>            service: [ "str"],
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-service-block.cml keyword.control
+#                   ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-service-block.cml
+#                    ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-service-block.cml
+#                     ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-service-block.cml meta.meta-array-block.cml punctuation.definition.array.begin
+#                      ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-service-block.cml meta.meta-array-block.cml
+#                       ^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-service-block.cml meta.meta-array-block.cml string.quoted.double
+#                            ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-service-block.cml meta.meta-array-block.cml punctuation.definition.array.end
+#                             ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-service-block.cml punctuation.separator
+>            protocol: "str",
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-protocol-block.cml keyword.control
+#                    ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-protocol-block.cml
+#                     ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-protocol-block.cml
+#                      ^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-protocol-block.cml string.quoted.double
+#                           ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-protocol-block.cml punctuation.separator
+>            protocol: ["str"],
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-protocol-block.cml keyword.control
+#                    ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-protocol-block.cml
+#                     ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-protocol-block.cml
+#                      ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-protocol-block.cml meta.meta-array-block.cml punctuation.definition.array.begin
+#                       ^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-protocol-block.cml meta.meta-array-block.cml string.quoted.double
+#                            ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-protocol-block.cml meta.meta-array-block.cml punctuation.definition.array.end
+#                             ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-protocol-block.cml punctuation.separator
+>            directory: "/tmp/",
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-directory-block.cml keyword.control
+#                     ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-directory-block.cml
+#                      ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-directory-block.cml
+#                       ^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-directory-block.cml string.quoted.double
+#                              ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-directory-block.cml punctuation.separator
+>            storage: "str",
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-storage-block.cml keyword.control
+#                   ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-storage-block.cml
+#                    ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-storage-block.cml
+#                     ^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-storage-block.cml string.quoted.double
+#                          ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-storage-block.cml punctuation.separator
+>            runner: "st",
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-runner-block.cml keyword.control
+#                  ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-runner-block.cml
+#                   ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-runner-block.cml
+#                    ^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-runner-block.cml string.quoted.double
+#                        ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-runner-block.cml punctuation.separator
+>            resolver: "str",
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-resolver-block.cml keyword.control
+#                    ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-resolver-block.cml
+#                     ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-resolver-block.cml
+#                      ^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-resolver-block.cml string.quoted.double
+#                           ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-resolver-block.cml punctuation.separator
+>            event: "str",
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-event-block.cml keyword.control
+#                 ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-event-block.cml
+#                  ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-event-block.cml
+#                   ^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-event-block.cml string.quoted.double
+#                        ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-event-block.cml punctuation.separator
+>            event_stream: "str",
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-event_stream-block.cml keyword.control
+#                        ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-event_stream-block.cml
+#                         ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-event_stream-block.cml
+#                          ^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-event_stream-block.cml string.quoted.double
+#                               ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-event_stream-block.cml punctuation.separator
+>            path: "str",
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-path-block.cml keyword.control
+#                ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-path-block.cml
+#                 ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-path-block.cml
+#                  ^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-path-block.cml string.quoted.double
+#                       ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-path-block.cml punctuation.separator
+>            rights: "rx*",
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-rights-block.cml keyword.control
+#                  ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-rights-block.cml
+#                   ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-rights-block.cml
+#                    ^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-rights-block.cml string.quoted.double
+#                         ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-rights-block.cml punctuation.separator
+>            from: "str",
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-from-block.cml keyword.control
+#                ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-from-block.cml
+#                 ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-from-block.cml
+#                  ^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-from-block.cml string.quoted.double
+#                       ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-from-block.cml punctuation.separator
+>            backing_dir: "str",
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-backing_dir-block.cml keyword.control
+#                       ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-backing_dir-block.cml
+#                        ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-backing_dir-block.cml
+#                         ^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-backing_dir-block.cml string.quoted.double
+#                              ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-backing_dir-block.cml punctuation.separator
+>            subdir: "str",
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-subdir-block.cml keyword.control
+#                  ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-subdir-block.cml
+#                   ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-subdir-block.cml
+#                    ^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-subdir-block.cml string.quoted.double
+#                         ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-subdir-block.cml punctuation.separator
+>            subdir: true, //Invalid type
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-subdir-block.cml keyword.control
+#                  ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-subdir-block.cml
+#                   ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-subdir-block.cml
+#                    ^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-subdir-block.cml invalid.illegal
+#                        ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-subdir-block.cml punctuation.separator
+#                         ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#                          ^^^^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml comment.line.double-slash.cml
+>            storage_id: "static_instance_id",
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-storage_id-block.cml keyword.control
+#                      ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-storage_id-block.cml
+#                       ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-storage_id-block.cml
+#                        ^^^^^^^^^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-storage_id-block.cml string.quoted.double
+#                                            ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-storage_id-block.cml punctuation.separator
+>            storage_id: "invalid_str", //Invalid string value
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-storage_id-block.cml keyword.control
+#                      ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-storage_id-block.cml
+#                       ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-storage_id-block.cml
+#                        ^^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-storage_id-block.cml invalid.illegal
+#                                     ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-storage_id-block.cml punctuation.separator
+#                                      ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#                                       ^^^^^^^^^^^^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml comment.line.double-slash.cml
+>            invalid_keyword: "str", //Invalid keyword
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#            ^^^^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-invalid-key-value-block.cml invalid.illegal
+#                           ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-invalid-key-value-block.cml
+#                            ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-invalid-key-value-block.cml
+#                             ^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-invalid-key-value-block.cml string.quoted.double
+#                                  ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-invalid-key-value-block.cml punctuation.separator
+#                                   ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#                                    ^^^^^^^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml comment.line.double-slash.cml
+>        }
+#^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#        ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml punctuation.definition.dictionary.end
+>    ]
+#^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml
+#    ^ source.cml meta.meta-dictionary-block.cml meta.meta-capabilities-block.cml meta.meta-array-block.cml punctuation.definition.array.end
+>}
+#^ source.cml meta.meta-dictionary-block.cml punctuation.definition.dictionary.end

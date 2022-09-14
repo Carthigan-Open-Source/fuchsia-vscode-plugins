@@ -1,0 +1,33 @@
+{
+    environments: [
+        {
+            name: "test-env.0",
+            extends: "realm",
+            extends: "none",
+            extends: "invalid",
+            runners: [
+                {
+                    runner: "runner",
+                    from: "#test",
+                    as: "str",
+                },
+            ],
+            resolvers: [
+                {
+                    resolver: "str",
+                    from: "str",
+                    scheme: "str",
+                },
+            ],
+            debug: [
+                {
+                    protocol: "str",
+                    protocol: ["str"],
+                    from: "str",
+                    as: "str",
+                },
+            ],
+            stop_timeout_ms: 500,
+        },
+    ],
+}

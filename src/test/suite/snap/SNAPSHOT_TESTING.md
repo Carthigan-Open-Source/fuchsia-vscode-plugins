@@ -19,6 +19,5 @@ same directory as the inputs. The snapshot filename is equal to the complete fil
 ## Commands
 
 - Test everything: `npm run test`
-- Test syntax only: `npm run test-syntax`
 - Update snapshot: `npm run update-syntax-snapshot`
 

@@ -1,0 +1,7 @@
+{
+    program: {
+        runner: "elf",
+        binary: "bin/test",
+        args: ["Hello", "World!" ],
+    }
+}

@@ -320,6 +320,11 @@
         "language": "fidl",
         "scopeName": "source.fidl",
         "path": "./dist/resources/fidl.tmLanguage.json"
+      },
+      {
+        "language": "cml",
+        "scopeName": "source.cml",
+        "path": "./dist/resources/cml.tmLanguage.json"
       }
     ],
     "languages": [
@@ -334,6 +339,17 @@
           ".fidl"
         ],
         "configuration": "./resources/language_configs/fidl.json"
+      },
+      {
+        "id": "cml",
+        "aliases": [
+          "CML",
+          "Cml",
+          "cml"
+        ],
+        "extensions": [
+          ".cml"
+        ]
       }
     ],
     "viewsContainers": {
@@ -360,7 +376,8 @@
     "build": "node build.mjs",
     "watch": "node build.mjs watch",
     "clean": "rm -rf dist && rm -rf test-dist",
-    "update-syntax-snapshot": "npx vscode-tmgrammar-snap --updateSnapshot 'src/test/suite/snap/**/*.test.fidl'",
+    "preupdate-syntax-snapshot": "npm run build",
+    "update-syntax-snapshot": "npx vscode-tmgrammar-snap --updateSnapshot 'src/test/suite/snap/**/*.test.*[!p]'",
     "pretest": "node build.mjs && git clean -Xdf ./testdata/",
     "test": "npm run typecheck && npm run lint && node ./test-dist/src/test/run_test.js",
     "lint": "npx eslint \"{src,webviews}/**/*.ts\"",
