@@ -100,9 +100,9 @@ export default class TestReporter extends mocha.reporters.Base {
     });
 
     runner.on('end', () => {
-      this.out.write(`<testsuites>\n`);
+      this.out.write('<testsuites>\n');
       this.writeSuite(currentSuite);
-      this.out.write(`</testsuites>\n`);
+      this.out.write('</testsuites>\n');
       this.out.end();
     });
   }
