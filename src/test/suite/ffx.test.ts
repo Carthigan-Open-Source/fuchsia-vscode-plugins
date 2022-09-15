@@ -285,6 +285,26 @@ describe('Ffx', function () {
       assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
     });
 
+    it('Timeout while calling FFX Target List', async () => {
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
+
+      stubbedSpawn.spawnStubInfo.callsFake(function () {
+        return stubbedSpawn.spawnEvent;
+      });
+
+      await vscode.workspace.getConfiguration('fuchsia').update('connectionTimeout', 10);
+      try {
+        await ffx.getTargetList();
+      } catch (e) {
+        assert.deepStrictEqual(true, e instanceof Error);
+        if (e instanceof Error) {
+          assert.strictEqual(true, e.toString().includes('timeout'), `"timeout" is not in "${e}"`);
+          return;
+        }
+      }
+      throw Error('Target list does not timeout!');
+    });
+
     it('Reset device list', async () => {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 

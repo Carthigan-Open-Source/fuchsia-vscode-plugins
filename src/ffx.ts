@@ -241,7 +241,8 @@ export class Ffx {
     let output: string;
 
     try {
-      output = await this.runFfx(args);
+      const timeoutMillis: number | undefined = vscode.workspace.getConfiguration().get('fuchsia.connectionTimeout');
+      output = await this.runFfx(args, timeoutMillis);
 
       if (output && output.length > 0) {
         for (let obj of JSON.parse(output)) {
@@ -348,9 +349,14 @@ export class Ffx {
       }
 
       const cmd = this.runFfxStreaming(args);
+      let hasTimedOut = false;
+      let timeout: NodeJS.Timeout | undefined = undefined;
       if (timeoutMillis) {
         logger.debug(`Waiting ${timeoutMillis} for result.`);
-        setTimeout(() => { cmd?.kill(); }, timeoutMillis);
+        timeout = setTimeout(() => {
+          hasTimedOut = true;
+          cmd?.kill();
+        }, timeoutMillis);
       }
 
       let output = '';
@@ -375,6 +381,12 @@ export class Ffx {
       // See https://nodejs.org/api/child_process.html#class-childprocess for more details.
       cmd?.on('close', (code, signal) => {
         if (!hasError) {
+          if (hasTimedOut) {
+            logger.debug(`Timeout: args = ${args}`, 'ffx');
+            return reject(new Error('ffx command timeout'));
+          } else if (timeout) {
+            clearTimeout(timeout);
+          }
           logger.debug(`exit: ${code}: ${signal}`, 'ffx');
           if (code === 0) {
             return resolve(output);

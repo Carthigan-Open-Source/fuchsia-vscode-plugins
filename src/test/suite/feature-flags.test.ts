@@ -140,7 +140,7 @@ describe('feature flags', function () {
       disp.dispose();
     });
     it('should *not* throw an event when unrelated config is changed', async function() {
-      await vscode.workspace.getConfiguration('fuchsia').update('timeout', 30001);
+      await vscode.workspace.getConfiguration('fuchsia').update('zxdb.timeout', 30001);
       // sleep a bit, and we shouldn't resolve in the mean time
       await new Promise((resolve) => { setTimeout(resolve, 10 /* 10ms */); });
       expect(changedEvt).not.to.exist;
@@ -153,7 +153,7 @@ describe('feature flags', function () {
       // ensure we have a known value
       await vscode.workspace.getConfiguration('fuchsia').update('featurePreview', undefined);
     });
-  
+
     it('should throw a feature-flag-changed event when stability is changed, affecting *at least* any "changed" flags', async function() {
       const evtFuture = anEventOf(flags.onDidChangeFeatureFlag);
       void vscode.workspace.getConfiguration('fuchsia').update('featurePreview', 'nightly');

@@ -22,7 +22,7 @@ export const CONFIG_DEBUG_FLAG = `${CONFIG_ROOT_NAME}.debug`;
 /**
  * Timeout for waiting for responses and connections.
  */
-export const CONFIG_CONNECT_TIMEOUT = `${CONFIG_ROOT_NAME}.timeout`;
+export const CONFIG_CONNECT_TIMEOUT = `${CONFIG_ROOT_NAME}.zxdb.timeout`;
 
 
 /**

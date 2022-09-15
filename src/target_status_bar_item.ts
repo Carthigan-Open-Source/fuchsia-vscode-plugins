@@ -81,6 +81,7 @@ export class TargetStatusBarItem {
         if (this.ffxTools.hasValidFfxPath() === false) {
           await this.ffxTools.toolFinder?.updateFfxPath(false);
         }
+
         this.ffxTools.getTargetList().then(async targetList => {
           let items = this.buildTargetQuickPickItems(targetList);
           if (items.length > 0) {
@@ -96,7 +97,10 @@ export class TargetStatusBarItem {
         })
           // If there is a problem getting the list, just log it. The quickpick
           // will be empty.
-          .catch(err => { logger.info(`Could not build target list: ${err}`); });
+          .catch(err => {
+            logger.warn(`Could not build target list: ${err}`);
+            void vscode.window.showWarningMessage('Failed to retrieve devices.');
+          });
       })
     );
 

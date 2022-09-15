@@ -216,11 +216,17 @@
             "default": false,
             "description": "Enable logging of debug messages."
           },
-          "fuchsia.timeout": {
+          "fuchsia.connectionTimeout": {
+            "scope": "window",
+            "type": "number",
+            "default": 1000,
+            "description": "FFX connection timeout in milliseconds (default = 1000)."
+          },
+          "fuchsia.zxdb.timeout": {
             "scope": "window",
             "type": "number",
             "default": 30000,
-            "description": "Timeout in milliseconds for waiting on ffx and related tools to respond."
+            "description": "ZXDB timeout in milliseconds."
           },
           "fuchsia.featurePreview": {
             "scope": "window",

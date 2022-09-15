@@ -18,6 +18,11 @@ export class StubbedSpawn {
   constructor(sandbox: SinonSandbox) {
     this.spawnEvent.stdout = new EventEmitter() as Readable;
     this.spawnEvent.stderr = new EventEmitter() as Readable;
+    this.spawnEvent.kill = (signal?: number | undefined) => {
+      this.spawnEvent.emit('exit', 0);
+      this.spawnEvent.emit('close', 0);
+      return true;
+    };
     // esm imports are *supposed* to be read-only, so use old-school
     // imports.  this is a teeensy bit janky, but we're on thin
     // ice with runtime stubs anyway.  we should prob use something
@@ -25,12 +30,12 @@ export class StubbedSpawn {
     const mutableChildProcess = require('child_process');
     this.spawnStubInfo = sandbox.
       stub(mutableChildProcess, 'spawn').
-      returns(this.spawnEvent) as 
-        SinonStub<[
-            command: string,
-            args: readonly string[],
-            options: child_process.SpawnOptions],
-          child_process.ChildProcess>;
+      returns(this.spawnEvent) as
+      SinonStub<[
+        command: string,
+        args: readonly string[],
+        options: child_process.SpawnOptions],
+        child_process.ChildProcess>;
   }
 
   get stdout(): EventEmitter {
