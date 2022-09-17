@@ -12,7 +12,8 @@ export const CURRENT_VERSION = 1;
 export type PersistedState = {
   version: number;
   filter: string;
-  fields: LogHeadersData;
+  fields: LogHeadersData,
+  wrappingLogs: boolean,
 };
 
 /**
@@ -24,6 +25,7 @@ export class State extends EventTarget {
   private filter: FilterExpression = new FilterExpression([]);
   private filterText: string = '';
   private fields = copyHeaderConst();
+  private wrappingLogs: boolean = true;
 
   /**
    * Create a new state object. This will load the previously set filters from storage.
@@ -31,6 +33,26 @@ export class State extends EventTarget {
   constructor(private vscode: WebviewApi<PersistedState>) {
     super();
     this.reset();
+  }
+
+  /**
+   * Whether or not the wrap logs option is set.
+   */
+  public get shouldWrapLogs(): boolean {
+    return this.wrappingLogs;
+  }
+
+  /**
+   * Updates the set wrap logs option.
+   */
+  public set shouldWrapLogs(shouldWrap: boolean) {
+    this.wrappingLogs = shouldWrap;
+    this.vscode.setState({
+      version: CURRENT_VERSION,
+      filter: this.filterText,
+      fields: this.fields,
+      wrappingLogs: this.wrappingLogs,
+    });
   }
 
   /**
@@ -44,6 +66,7 @@ export class State extends EventTarget {
       version: CURRENT_VERSION,
       filter: this.filterText,
       fields: this.fields,
+      wrappingLogs: this.wrappingLogs,
     });
   }
 
@@ -58,6 +81,7 @@ export class State extends EventTarget {
       version: CURRENT_VERSION,
       filter: filterText,
       fields: this.fields,
+      wrappingLogs: this.wrappingLogs,
     });
     this.dispatchEvent(new CustomEvent('filterChange', {
       detail: {
@@ -106,12 +130,14 @@ export class State extends EventTarget {
         version: CURRENT_VERSION,
         filter: '',
         fields: copyHeaderConst(),
+        wrappingLogs: true,
       };
     }
     return {
       version: state.version,
       filter: state.filter,
       fields: state.fields ?? copyHeaderConst(),
+      wrappingLogs: state.wrappingLogs ?? true,
     };
   }
 }

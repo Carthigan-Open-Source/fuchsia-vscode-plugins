@@ -23,7 +23,7 @@ export class LoggingView {
 
     this.logControl = new LogControl(state);
     this.logList = new LogList(state);
-    this.logViewActions = new LogViewActions(this.logList);
+    this.logViewActions = new LogViewActions(this.logList, this.state);
 
     this.root.appendChild(this.logActionContainer);
     this.logActionContainer.appendChild(this.logControl.element);

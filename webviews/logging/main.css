@@ -31,10 +31,14 @@ th {
   white-space: nowrap;
 }
 
-.msg-cell:hover {
-  background: var(--vscode-list-hoverBackground);
+table[wrap-log-text] .msg-cell,
+table:not([wrap-log-text]) .msg-cell:hover {
   text-overflow: clip;
   white-space: normal;
+}
+
+table:not([wrap-log-text]) .msg-cell:hover {
+  background: var(--vscode-list-hoverBackground);
 }
 
 #log-list-container {
@@ -84,7 +88,7 @@ input#search {
   margin-bottom: var(--input-margin-vertical);
 }
 
-#clear {
+.action-icon {
   background: none;
   border: none;
   color: var(--vscode-icon-foreground);
@@ -93,10 +97,18 @@ input#search {
   text-align: center;
 }
 
-#clear:hover {
+.action-icon:hover {
   background: var(--vscode-toolbar-hoverBackground);
   border-radius: 5px;
   cursor: pointer;
+}
+
+#wrap-logs[wrap-active] {
+  color: var(--vscode-icon-foreground);
+}
+
+#wrap-logs:not([wrap-active]) {
+  color: var(--vscode-disabledForeground);
 }
 
 .column-resize {

@@ -49,7 +49,8 @@ describe('LogControl', () => {
       vscode.setState({
         version: CURRENT_VERSION,
         filter: filterText,
-        fields: constant.LOGS_HEADERS
+        fields: constant.LOGS_HEADERS,
+        wrappingLogs: true,
       });
       state.reset();
       const logControl = new LogControl(state);

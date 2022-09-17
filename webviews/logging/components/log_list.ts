@@ -10,6 +10,8 @@ import { LogField } from '../src/fields';
 import { FilterExpression } from '../src/filter';
 import { State } from '../src/state';
 
+export const WRAP_LOG_TEXT_ATTR = 'wrap-log-text';
+
 export class LogList {
   private logList: HTMLTableElement;
   private logHeader: LogHeader;
@@ -65,6 +67,19 @@ export class LogList {
     this.logList.innerHTML = '';
     this.logList.appendChild(this.logHeader.element);
     this.hasPreviousLog = false;
+  }
+
+  /**
+   * Defines whether or not to wrap the log text.
+   *
+   * @param logWrapActive if true the log text will be wrapped
+   */
+  public set logWrapping(logWrapActive: boolean) {
+    if (logWrapActive) {
+      this.logList.setAttribute(WRAP_LOG_TEXT_ATTR, 'true');
+    } else {
+      this.logList.removeAttribute(WRAP_LOG_TEXT_ATTR);
+    }
   }
 
   /**

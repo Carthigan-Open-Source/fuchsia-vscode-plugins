@@ -21,6 +21,7 @@ describe('LoggingState', function () {
       filter: 'moniker:foo',
       version: CURRENT_VERSION,
       fields: testFields,
+      wrappingLogs: true,
     });
   });
 
@@ -57,6 +58,7 @@ describe('LoggingState', function () {
       assert.deepStrictEqual(state.currentFilterText, '');
       assert.deepStrictEqual(state.currentFilter, new FilterExpression([]));
       assert.deepStrictEqual(state.currentFields, constant.LOGS_HEADERS);
+      assert.deepStrictEqual(state.shouldWrapLogs, true);
     });
 
     it('checks the version when loading the state and loads an empty one if wrong', () => {
@@ -64,11 +66,13 @@ describe('LoggingState', function () {
         version: CURRENT_VERSION + 100,
         filter: 'core',
         fields: testFields,
+        wrappingLogs: true,
       });
       const state = new State(vscode);
       assert.deepStrictEqual(state.currentFilterText, '');
       assert.deepStrictEqual(state.currentFilter, new FilterExpression([]));
       assert.deepStrictEqual(state.currentFields, constant.LOGS_HEADERS);
+      assert.deepStrictEqual(state.shouldWrapLogs, true);
     });
   });
 
@@ -107,7 +111,8 @@ describe('LoggingState', function () {
       assert.deepStrictEqual(vscode.getState(), {
         version: CURRENT_VERSION,
         filter: filterText,
-        fields: testFields
+        fields: testFields,
+        wrappingLogs: true,
       });
     });
   });
@@ -134,6 +139,7 @@ describe('LoggingState', function () {
         filter: 'severity:info',
         version: CURRENT_VERSION,
         fields: testFields,
+        wrappingLogs: true,
       });
       state.reset();
       assert.deepStrictEqual(state.currentFilter, new FilterExpression([
