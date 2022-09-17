@@ -88,6 +88,10 @@ input#search {
   margin-bottom: var(--input-margin-vertical);
 }
 
+p#search-parse-error-msg {
+  color: var(--vscode-errorForeground);
+}
+
 .action-icon {
   background: none;
   border: none;

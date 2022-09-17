@@ -11,7 +11,7 @@ import { FakeWebviewAPi } from './util';
 import { JSDOM } from 'jsdom';
 import chaiDom from 'chai-dom'; // not esm
 import chai from 'chai'; // not esm
-import { LogControl } from '../components/log_control';
+import { LogControl, PARSING_ERROR_MSG_ID } from '../components/log_control';
 import { SEARCH_PLACEHOLDER } from '../src/constants';
 import * as assert from 'assert';
 import * as constant from '../src/constants';
@@ -66,6 +66,7 @@ describe('LogControl', () => {
       const logControl = new LogControl(state);
       const el = logControl.element;
       const searchBox = el.querySelector('#search') as HTMLInputElement;
+      const errorText = el.querySelector(`#${PARSING_ERROR_MSG_ID}`) as HTMLParagraphElement;
       const filterText = 'moniker:core/bar severity:info';
       searchBox.value = filterText;
       searchBox.dispatchEvent(new KeyboardEvent('keypress', { 'key': 'Enter' }));
@@ -91,6 +92,20 @@ describe('LogControl', () => {
         ],
       ]));
       assert.deepStrictEqual(state.currentFilterText, filterText);
+      errorText.hidden.should.be.true;
+    });
+
+    it('displays parsing errors', () => {
+      const logControl = new LogControl(state);
+      const el = logControl.element;
+      const searchBox = el.querySelector('#search') as HTMLInputElement;
+      const errorText = el.querySelector(`#${PARSING_ERROR_MSG_ID}`) as HTMLParagraphElement;
+      const filterText = 'moniker:';
+      searchBox.value = filterText;
+      errorText.hidden.should.be.true;
+      searchBox.dispatchEvent(new KeyboardEvent('keypress', { 'key': 'Enter' }));
+      errorText.hidden.should.be.false;
+      errorText.innerText.startsWith('SyntaxError').should.be.true;
     });
   });
 });

@@ -304,32 +304,36 @@ interface ParsedFilter {
   not: boolean,
 }
 
+export type Result<T, E = Error> =
+  | { ok: true; value: T }
+  | { ok: false; error: E };
+
 /**
  * Parses a string specifying a filter expression into a structured expression that
  * can be evaluated.
  *
  * @param text input text to parse
- * @returns the parsed filter
+ * @returns a result containing the parsed filter or an error message if the
+ *     filter couldn't be parsed
  */
-export function parseFilter(text: string): FilterExpression {
+export function parseFilter(text: string): Result<FilterExpression, string> {
   try {
     const groups = parser.parse(text) as ParsedFilter[][];
-    return new FilterExpression(groups.map((group) => {
-      return group.map((parsedFilter) => {
-        return new Filter({
-          category: parsedFilter.category.toLowerCase() as Category,
-          subCategory: parsedFilter.subCategory,
-          operator: parsedFilter.operator as Operator,
-          values: parsedFilter.values,
-          not: parsedFilter.not,
+    return {
+      ok: true,
+      value: new FilterExpression(groups.map((group) => {
+        return group.map((parsedFilter) => {
+          return new Filter({
+            category: parsedFilter.category.toLowerCase() as Category,
+            subCategory: parsedFilter.subCategory,
+            operator: parsedFilter.operator as Operator,
+            values: parsedFilter.values,
+            not: parsedFilter.not,
+          });
         });
-      });
-    }));
-  } catch (e) {
-    // TODO(fxbug.dev/99439): handle errors.
-    // import * as pegjs from '@types/pegjs';
-    // const error = e as pegjs.parser.SyntaxError;
-    console.log(`Error parsing filter "${text}": ${e}`);
-    return new FilterExpression([]);
+      })),
+    };
+  } catch (error) {
+    return { ok: false, error: `${error}` };
   }
 }

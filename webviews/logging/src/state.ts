@@ -113,7 +113,12 @@ export class State extends EventTarget {
       this.filter = new FilterExpression([]);
       this.filterText = '';
     } else {
-      this.filter = parseFilter(currentState.filter);
+      const parseResult = parseFilter(currentState.filter);
+      if (parseResult.ok) {
+        this.filter = parseResult.value;
+      } else {
+        this.filter = new FilterExpression([]);
+      }
       this.filterText = currentState.filter;
     }
     if (currentState.fields === undefined) {

@@ -128,24 +128,33 @@ describe('filtering', () => {
       });
 
       it('ANDs the given filters', () => {
-        const expr = parseFilter('moniker:hello-world severity:warn');
-        expr.accepts(testElements[0]).should.be.false;
-        expr.accepts(testElements[1]).should.be.false;
-        expr.accepts(testElements[2]).should.be.true;
+        const result = parseFilter('moniker:hello-world severity:warn');
+        result.ok.should.be.true;
+        if (result.ok) {
+          result.value.accepts(testElements[0]).should.be.false;
+          result.value.accepts(testElements[1]).should.be.false;
+          result.value.accepts(testElements[2]).should.be.true;
+        }
       });
 
       it('ORs multiple categories', () => {
-        const filter = parseFilter('(moniker:bootstrap | message="hello vscode")');
-        filter.accepts(testElements[0]).should.be.true;
-        filter.accepts(testElements[1]).should.be.false;
-        filter.accepts(testElements[2]).should.be.true;
+        const result = parseFilter('(moniker:bootstrap | message="hello vscode")');
+        result.ok.should.be.true;
+        if (result.ok) {
+          result.value.accepts(testElements[0]).should.be.true;
+          result.value.accepts(testElements[1]).should.be.false;
+          result.value.accepts(testElements[2]).should.be.true;
+        }
       });
 
       it('applies not', () => {
-        const filter = parseFilter('!moniker:bootstrap');
-        filter.accepts(testElements[0]).should.be.true;
-        filter.accepts(testElements[1]).should.be.true;
-        filter.accepts(testElements[2]).should.be.false;
+        const result = parseFilter('!moniker:bootstrap');
+        result.ok.should.be.true;
+        if (result.ok) {
+          result.value.accepts(testElements[0]).should.be.true;
+          result.value.accepts(testElements[1]).should.be.true;
+          result.value.accepts(testElements[2]).should.be.false;
+        }
       });
     });
   });
@@ -158,7 +167,11 @@ describe('filtering', () => {
      * @returns the `Filter` parsed.
      */
     function singleFilter(expr: string): Filter {
-      return parseFilter(expr).groups[0][0];
+      const result = parseFilter(expr);
+      if (result.ok) {
+        return result.value.groups[0][0];
+      }
+      throw Error(`failed to parse ${expr}: ${result.error}`);
     }
 
     describe('accepts', () => {
