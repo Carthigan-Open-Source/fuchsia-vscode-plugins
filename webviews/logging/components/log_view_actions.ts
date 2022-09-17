@@ -24,7 +24,7 @@ export class LogViewActions {
     this.clear.title = 'Clear Logs';
 
     this.clear.classList.add('codicon');
-    this.clear.classList.add('codicon-trash');
+    this.clear.classList.add('codicon-clear-all');
     this.clear.classList.add('icons');
 
     // Clear logs onclick
