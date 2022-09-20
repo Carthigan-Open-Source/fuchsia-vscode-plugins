@@ -31,6 +31,10 @@ th {
   white-space: nowrap;
 }
 
+td#moniker {
+  direction: rtl;
+}
+
 table[wrap-log-text] .msg-cell,
 table:not([wrap-log-text]) .msg-cell:hover {
   text-overflow: clip;
