@@ -71,11 +71,6 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
       });
     }));
 
-
-  vscode.window.onDidCloseTerminal((t) => {
-    zxdbConsole.closeTerminal(t);
-  });
-
   // register a configuration provider for 'zxdb' debug type
   const provider = new ZxdbConfigurationProvider(setup.ffx);
   ctx.subscriptions.push(
@@ -162,7 +157,7 @@ export class ZxdbDebugAdapterFactory implements vscode.DebugAdapterDescriptorFac
     // Start zxdb console and wait for it to be ready.
     // Then create a client to start debugging in vscode.
 
-    zxdbConsole.createZxdbTerminal(session);
+    zxdbConsole.createZxdbProcess(session);
     return zxdbConsole.waitForZxdbConsole().then(() => {
       logger.info('Creating debug adapter client.');
       let client = new vscode.DebugAdapterServer(DEFAULT_SERVER_PORT);
@@ -218,7 +213,7 @@ class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
     logger.debug('onWillStopSession', 'dap-tracker');
 
     if (!this.restart) {
-      zxdbConsole.destroyZxdbTerminal();
+      zxdbConsole.destroyZxdbProcess();
     }
     destroyZxdbLaunch(this.launchPID);
     this.launchPID = undefined;

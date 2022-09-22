@@ -28,8 +28,6 @@ type TimerCallback = () => void;
 export class ZxdbConsole {
   process: ChildProcessWithoutNullStreams | undefined;
   session: vscode.DebugSession | undefined;
-  terminal: vscode.Terminal | undefined;
-  terminalPID: number | undefined;
   timer: NodeJS.Timeout | undefined;
   timerCallback: TimerCallback | undefined;
   ffx: Ffx;
@@ -38,11 +36,7 @@ export class ZxdbConsole {
     this.ffx = ffx;
   }
 
-  public createZxdbTerminal(session: vscode.DebugSession) {
-    if (this.terminal) {
-      logger.debug(`terminal already created pid: ${this.terminalPID}`);
-      return;
-    }
+  public createZxdbProcess(session: vscode.DebugSession) {
     this.session = session;
     try {
 
@@ -133,7 +127,7 @@ export class ZxdbConsole {
           socket.destroy();
         }
         if (!connected) {
-          this.destroyZxdbTerminal();
+          this.destroyZxdbProcess();
           logger.info('Timeout starting zxdb console.');
           reject(
             new Error('Timeout starting zxdb console. See https://fuchsia.googlesource.com/vscode-plugins/+/refs/heads/main/TROUBLESHOOTING_ZXDB.md'));
@@ -145,36 +139,14 @@ export class ZxdbConsole {
   }
 
   /**
-   * Kill zxdb process and close the terminal window.
+   * Kill zxdb process.
    */
-  public destroyZxdbTerminal() {
+  public destroyZxdbProcess() {
     logger.info('zxdb console is destroyed.');
-    if (this.terminalPID) {
-      process.kill(-this.terminalPID);
-      this.terminalPID = undefined;
-    }
-    if (this.terminal) {
-      this.terminal.dispose();
-      this.terminal = undefined;
-    }
+    this.process?.kill();
     if (this.timer) {
       clearTimeout(this.timer);
       this.timer = undefined;
-    }
-  }
-
-  /**
-   * Call this method when any vscode terminal window is closed.
-   * @param terminal that has been closed.
-   */
-  public closeTerminal(terminal: vscode.Terminal) {
-    if (terminal === this.terminal) {
-      if (this.timer) {
-        clearTimeout(this.timer);
-      }
-      if (this.timerCallback) {
-        this.timerCallback();
-      }
     }
   }
 }
