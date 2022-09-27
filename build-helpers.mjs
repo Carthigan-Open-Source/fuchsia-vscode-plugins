@@ -15,10 +15,10 @@ import glob from 'glob';
 export const peggyPlugin = {
   name: 'peggy',
   setup(build) {
-    build.onLoad({filter: /.pegjs$/}, async (args) => {
+    build.onLoad({ filter: /.pegjs$/ }, async (args) => {
       let pegSource = await fs.readFile(args.path, 'utf8');
       return {
-        contents: peggy.generate(pegSource, {output: 'source', format: 'es'}),
+        contents: peggy.generate(pegSource, { output: 'source', format: 'es' }),
         loader: 'js',
       }
     });
@@ -29,14 +29,14 @@ export const peggyPlugin = {
 export const syntaxPlugin = {
   name: 'syntax',
   setup(build) {
-    build.onResolve({filter: /^syntax\/.+$/}, async (args) => {
+    build.onResolve({ filter: /^syntax\/.+$/ }, async (args) => {
       let lang = path.basename(args.path);
       // resolve pseudo-imports to json file names, so that we write the
       // correct file names, but keep the base language name around for onLoad
-      return {path: `syntax/${lang}.tmLanguage.json`, namespace: 'syntax', pluginData: {lang: lang}};
+      return { path: `syntax/${lang}.tmLanguage.json`, namespace: 'syntax', pluginData: { lang: lang } };
     });
 
-    build.onLoad({filter: /./, namespace: 'syntax'}, async (args) => {
+    build.onLoad({ filter: /./, namespace: 'syntax' }, async (args) => {
       // first, load & compile the script from ts to js
       const srcFile = path.join("syntax", `${args.pluginData.lang}.ts`);
       let tsContents = await fs.readFile(srcFile, 'utf8');
@@ -52,7 +52,7 @@ export const syntaxPlugin = {
       // then, execute the script
       const scr = new vm.Script(jsContents.code);
       const modRes = {
-        module: {exports: {}},
+        module: { exports: {} },
         require: (name) => {
           if (name === 'oniguruma') {
             return oniguruma;
@@ -78,10 +78,10 @@ export const syntaxPlugin = {
 export const testsPlugin = {
   name: 'tests',
   setup(build) {
-    build.onResolve({filter: /^all-tests$/}, (args) => {
-      return {path: './all-tests.js', namespace: 'tests'};
+    build.onResolve({ filter: /^all-tests$/ }, (args) => {
+      return { path: './all-tests.js', namespace: 'tests' };
     });
-    build.onLoad({filter: /./, namespace: 'tests'}, async (args) => {
+    build.onLoad({ filter: /./, namespace: 'tests' }, async (args) => {
       const files = await allTests();
       return {
         contents: files.map((file) => `import '${file}';\n`).join(""),
@@ -116,7 +116,7 @@ export const flagsPlugin = {
       // ... then we run it to get access to it!
       const scr = new vm.Script(flagsJS.code);
       const modRes = {
-        module: {exports: {}},
+        module: { exports: {} },
         require: (name) => { throw new Error('flags file should not have imports'); },
       };
       const ctx = vm.createContext(modRes);
@@ -184,7 +184,7 @@ function allTests() {
 }
 
 /// formats output for running in vscode
-export function formatMachineOutput({errors, warnings}, name) {
+export function formatMachineOutput({ errors, warnings }, name) {
   return [
     ...(errors ?? []).map((err) => formatMessageForMachine(err, 'error', name)),
     ...(warnings ?? []).map((warning) => formatMessageForMachine(warning, 'warning', name)),
@@ -194,7 +194,7 @@ export function formatMachineOutput({errors, warnings}, name) {
 /// formats a single esbuild message for machine output
 function formatMessageForMachine(msg, kind, name) {
   // column is 0-based, vscode wants it 1-based
-  return `${msg.location.file}(${msg.location.line},${msg.location.column+1}):${kind}:[${name}] ${msg.text}`;
+  return `${msg.location.file}(${msg.location.line},${msg.location.column + 1}):${kind}:[${name}] ${msg.text}`;
 }
 
 /// makes a watch that prints out machine-readable error messages
@@ -232,20 +232,20 @@ export function resultsToXML(results) {
   const formatMessage = (kind, msg) => {
     const tag = kind === 'error' ? 'error' : 'failure';
     return `<${tag} message="${msg.text.replace(/"/g, '&quot;')}">
-  <![CDATA[${esbuild.formatMessagesSync([msg], {color: false, kind})}]]>
+  <![CDATA[${esbuild.formatMessagesSync([msg], { color: false, kind })}]]>
 </${tag}>
 `;
   };
   let cases = results.
-    map(([name, {errors, warnings}]) => {
+    map(([name, { errors, warnings }]) => {
       return `    <testcase name="${name}" status="run" result="completed">
       ${errors.map((msg) => formatMessage('error', msg))}
       ${warnings.map((msg) => formatMessage('warning', msg))}
     </testcase>`;
     });
 
-  const numErrs = results.filter(([_n, {errors}]) => errors.length !== 0).length;
-  const numWarns = results.filter(([_n, {warnings}]) => warnings.length !== 0).length;
+  const numErrs = results.filter(([_n, { errors }]) => errors.length !== 0).length;
+  const numWarns = results.filter(([_n, { warnings }]) => warnings.length !== 0).length;
   return `<testsuites>
   <testsuite name="esbuild" tests="${results.length}" errors="${numErrs}" failures="${numWarns}">
 ${cases.join("\n")}
