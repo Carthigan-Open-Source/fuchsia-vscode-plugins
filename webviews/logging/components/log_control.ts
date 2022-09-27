@@ -2,18 +2,18 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import { css, html } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { SEARCH_PLACEHOLDER } from '../src/constants';
 import { FilterExpression, parseFilter } from '../src/filter';
-import { BaseElement } from './base_element';
+import * as styles from './styles';
 
 export const PARSE_ERROR_MSG_ID = 'parse-error-msg';
 
 @customElement('log-control')
-export class LogControl extends BaseElement {
+export class LogControl extends LitElement {
   static styles = [
-    BaseElement.styles,
+    styles.VSCODE_CSS,
     css`
     :host {
       flex-grow: 5;

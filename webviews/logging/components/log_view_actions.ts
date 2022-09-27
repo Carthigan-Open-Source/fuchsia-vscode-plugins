@@ -1,9 +1,9 @@
 // Copyright 2022 The Fuchsia Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
-import { css, html } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { BaseElement } from './base_element';
+import * as styles from './styles';
 
 export const DONT_WRAP_LOGS: string = 'Don\'t wrap logs';
 export const WRAP_LOGS: string = 'Wrap logs';
@@ -14,9 +14,10 @@ const ACTION_ICON_CLASSES: string = 'codicon icons action-icon';
  * Class to create action buttons that control the log list webview.
  */
 @customElement('log-view-actions')
-export class LogViewActions extends BaseElement {
+export class LogViewActions extends LitElement {
   static styles = [
-    BaseElement.styles,
+    styles.VSCODE_CSS,
+    styles.CODICON_CSS,
     css`
       .action-icon {
         background: none;
