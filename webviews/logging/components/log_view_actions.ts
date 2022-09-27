@@ -1,76 +1,92 @@
 // Copyright 2022 The Fuchsia Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
-import { State } from '../src/state';
-import { LogList } from './log_list';
+import { css, html } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
+import { BaseElement } from './base_element';
 
 export const DONT_WRAP_LOGS: string = 'Don\'t wrap logs';
 export const WRAP_LOGS: string = 'Wrap logs';
-export const WRAP_ACTIVE_ATTR: string = 'wrap-active';
+
+const ACTION_ICON_CLASSES: string = 'codicon icons action-icon';
 
 /**
  * Class to create action buttons that control the log list webview.
  */
-export class LogViewActions {
-  private root: HTMLDivElement;
-  private clear: HTMLDivElement;
-  private logWrap: HTMLDivElement;
+@customElement('log-view-actions')
+export class LogViewActions extends BaseElement {
+  static styles = [
+    BaseElement.styles,
+    css`
+      .action-icon {
+        background: none;
+        border: none;
+        color: var(--vscode-icon-foreground);
+        height: var(--log-action-height);
+        padding: var(--input-padding-vertical) var(--input-padding-horizontal);
+        text-align: center;
+      }
 
-  /**
-   * Container of action buttons that interact with the log viewer.
-   * @param {LogList} logList The log list webview.
-   */
-  constructor(private logList: LogList, private state: State) {
-    this.root = document.createElement('div');
-    this.root.id = 'log-view-actions';
+      .action-icon:hover {
+        background: var(--vscode-toolbar-hoverBackground);
+        border-radius: 5px;
+        cursor: pointer;
+      }
 
-    // Clear logs button
-    this.clear = document.createElement('div');
-    this.clear.id = 'clear';
-    this.clear.title = 'Clear Logs';
-    this.clear.classList.add('codicon', 'codicon-clear-all', 'icons', 'action-icon');
+      #wrap-logs {
+        color: var(--vscode-disabledForeground);
+      }
 
-    // Clear logs onclick
-    this.clear.addEventListener('click', (e) => {
-      this.logList.reset();
-    });
+      :host([wrappingLogs]) #wrap-logs {
+        color: var(--vscode-icon-foreground);
+      }
+    `
+  ];
 
-    // Wrap logs button to toggle log line text wrapping.
-    this.logWrap = document.createElement('div');
-    this.logWrap.id = 'wrap-logs';
-    this.logWrap.classList.add('codicon', 'codicon-word-wrap', 'icons', 'action-icon');
-    this.updateLogWrapBtn(this.state.shouldWrapLogs);
+  @property({ attribute: true, reflect: true, type: Boolean })
+  public wrappingLogs: boolean = false;
 
-    this.logWrap.addEventListener('click', (e) => {
-      this.state.shouldWrapLogs = !this.state.shouldWrapLogs;
-      this.updateLogWrapBtn(this.state.shouldWrapLogs);
-    });
+  public static readonly wrapLogsChangeEvent: string = 'wrap-logs-change';
+  public static readonly clearRequestedEvent: string = 'clear-requested';
 
-    // TODO(fxbug.dev/99730): Save/Load Filter Button
-    // TODO(fxbug.dev/95332): Field Visibility Dropdown
-    this.root.appendChild(this.clear);
-    this.root.appendChild(this.logWrap);
+  constructor(wrappingLogs: boolean) {
+    super();
+    this.wrappingLogs = wrappingLogs;
   }
 
-  /**
-   * Returns the core element.
-   */
-  get element(): HTMLDivElement {
-    return this.root;
+  render() {
+    const wrapLogsTitle = this.wrappingLogs ? DONT_WRAP_LOGS : WRAP_LOGS;
+
+    return html`
+      <div
+        id="clear"
+        title="Clear Logs"
+        class="${ACTION_ICON_CLASSES} codicon-clear-all"
+        @click="${this.onClearButtonClick}"
+      ></div>
+
+      <div
+        id="wrap-logs"
+        title="Wrap Logs"
+        class="${ACTION_ICON_CLASSES} codicon-word-wrap"
+        @click="${this.onWrapLogsButtonClick}"
+        title = "${wrapLogsTitle}"
+      ></div>
+        `;
   }
 
-  /**
-   * Updates the log text wrap button state (attribute, title, etc) accordingly.
-   * @param shouldWrapLogs whether or not the log wrapping is active
-   */
-  private updateLogWrapBtn(shouldWrapLogs: boolean) {
-    this.logList.logWrapping = shouldWrapLogs;
-    if (this.state.shouldWrapLogs) {
-      this.logWrap.title = DONT_WRAP_LOGS;
-      this.logWrap.setAttribute(WRAP_ACTIVE_ATTR, '');
-    } else {
-      this.logWrap.removeAttribute(WRAP_ACTIVE_ATTR);
-      this.logWrap.title = WRAP_LOGS;
-    }
+  private onClearButtonClick() {
+    this.dispatchEvent(new CustomEvent(LogViewActions.clearRequestedEvent, {
+      detail: {},
+    }));
+  }
+
+  private onWrapLogsButtonClick() {
+    this.wrappingLogs = !this.wrappingLogs;
+    this.dispatchEvent(new CustomEvent(LogViewActions.wrapLogsChangeEvent, {
+      detail: {
+        wrapLogs: this.wrappingLogs,
+      }
+    }));
   }
 }

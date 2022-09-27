@@ -2,12 +2,9 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import { State } from '../src/state';
-import { FakeWebviewAPi, logDataForTest } from './util';
-import chaiDom from 'chai-dom'; // not esm
 import chai from 'chai'; // not esm
-import { DONT_WRAP_LOGS, LogViewActions, WRAP_ACTIVE_ATTR, WRAP_LOGS } from '../components/log_view_actions';
-import { LogList, WRAP_LOG_TEXT_ATTR } from '../components/log_list';
+import chaiDom from 'chai-dom'; // not esm
+import { DONT_WRAP_LOGS, LogViewActions, WRAP_LOGS } from '../components/log_view_actions';
 
 before(function () {
   chai.should();
@@ -15,74 +12,91 @@ before(function () {
 });
 
 describe('LogViewActions', () => {
-  let root: HTMLElement;
-  let vscode: FakeWebviewAPi;
-  let state: State;
-  let logList: LogList;
+  let logViewActions: LogViewActions;
 
   beforeEach(() => {
-    root = document.createElement('div');
-    document.body.appendChild(root);
-    vscode = new FakeWebviewAPi();
-    state = new State(vscode);
-    logList = new LogList(state);
+    logViewActions = document.createElement('log-view-actions') as LogViewActions;
+    document.body.appendChild(logViewActions);
   });
 
   afterEach(() => {
-    root.remove();
+    logViewActions.remove();
   });
 
   describe('#constructor', () => {
-    it('crates log view actions buttons', () => {
-      const logViewActions = new LogViewActions(logList, state);
-      const el = logViewActions.element;
-      el.children.length.should.equal(2);
-      el.children[0].id.should.equal('clear');
+    it('crates log view actions buttons', async () => {
+      await logViewActions.updateComplete;
+      logViewActions.shadowRoot!.children.length.should.equal(2);
+      logViewActions.shadowRoot!.children[0].id.should.equal('clear');
+      logViewActions.shadowRoot!.children[1].id.should.equal('wrap-logs');
     });
 
-    it('takes state into account when creating the log wrap btn', () => {
-      state.shouldWrapLogs = false;
-      const logViewActions = new LogViewActions(logList, state);
-      const wrapLogsButton = logViewActions.element.querySelector('#wrap-logs') as HTMLDivElement;
-      wrapLogsButton.hasAttribute(WRAP_ACTIVE_ATTR).should.be.false;
+    it('takes state into account when creating the log wrap btn', async () => {
+      let logViewActions = new LogViewActions(false);
+      document.body.appendChild(logViewActions);
+      await logViewActions.updateComplete;
+      let wrapLogsButton = logViewActions.shadowRoot!.querySelector('#wrap-logs') as HTMLDivElement;
+      logViewActions.wrappingLogs.should.be.false;
       wrapLogsButton.title.should.equal(WRAP_LOGS);
-      logList.element.hasAttribute(WRAP_LOG_TEXT_ATTR).should.be.false;
+      logViewActions.remove();
+
+      logViewActions = new LogViewActions(true);
+      document.body.appendChild(logViewActions);
+      await logViewActions.updateComplete;
+      wrapLogsButton = logViewActions.shadowRoot!.querySelector('#wrap-logs') as HTMLDivElement;
+      logViewActions.wrappingLogs.should.be.true;
+      wrapLogsButton.title.should.equal(DONT_WRAP_LOGS);
     });
   });
 
   describe('on clear button press', () => {
-    it('reset the log list', () => {
-      const logViewActions = new LogViewActions(logList, state);
-      const el = logViewActions.element;
-      const clearButton = el.querySelector('#clear') as HTMLDivElement;
-      logList.addLog(logDataForTest('core/foo'));
-      const logsList = logList.element;
-      logsList.children.length.should.equal(2);
-      clearButton.dispatchEvent(new MouseEvent('click'));
-      logsList.children.length.should.equal(1);
+    it('emits clear requested event', async () => {
+      await logViewActions.updateComplete;
+      const clearButton = logViewActions.shadowRoot!.querySelector('#clear') as HTMLDivElement;
+      const promise = new Promise<{}>((resolve) => {
+        logViewActions.addEventListener(LogViewActions.clearRequestedEvent, (e) => {
+          resolve({});
+        });
+      });
+      clearButton.click();
+      await promise;
     });
   });
 
   describe('on wrap logs button press', () => {
-    it('sets a wrap-log-text attribute in the log list', () => {
-      const logViewActions = new LogViewActions(logList, state);
-      const el = logViewActions.element;
-      const wrapLogsButton = el.querySelector('#wrap-logs') as HTMLDivElement;
-      wrapLogsButton.hasAttribute(WRAP_ACTIVE_ATTR).should.be.true;
-      logList.element.hasAttribute(WRAP_LOG_TEXT_ATTR).should.be.true;
+    it('emits log wrapping event and updates itself', async () => {
+      await logViewActions.updateComplete;
+      const wrapLogsButton = logViewActions
+        .shadowRoot!.querySelector('#wrap-logs') as HTMLDivElement;
+      let promise = new Promise<{ wrapLogs: boolean }>((resolve) => {
+        logViewActions.addEventListener(LogViewActions.wrapLogsChangeEvent, (e) => {
+          const event = e as CustomEvent;
+          resolve(event.detail);
+        });
+      });
+      wrapLogsButton.click();
+
+      let payload = await promise;
+      payload.wrapLogs.should.be.true;
+      await logViewActions.updateComplete;
+      logViewActions.wrappingLogs.should.be.true;
       wrapLogsButton.title.should.equal(DONT_WRAP_LOGS);
-      state.shouldWrapLogs.should.be.true;
 
-      wrapLogsButton.dispatchEvent(new MouseEvent('click'));
-      wrapLogsButton.hasAttribute(WRAP_ACTIVE_ATTR).should.be.false;
-      logList.element.hasAttribute(WRAP_LOG_TEXT_ATTR).should.be.false;
+      // Clicking again should toggle the state.
+
+      promise = new Promise<{ wrapLogs: boolean }>((resolve) => {
+        logViewActions.addEventListener(LogViewActions.wrapLogsChangeEvent, (e) => {
+          const event = e as CustomEvent;
+          resolve(event.detail);
+        });
+      });
+      wrapLogsButton.click();
+
+      payload = await promise;
+      payload.wrapLogs.should.be.false;
+      await logViewActions.updateComplete;
+      logViewActions.wrappingLogs.should.be.false;
       wrapLogsButton.title.should.equal(WRAP_LOGS);
-      state.shouldWrapLogs.should.be.false;
-
-      wrapLogsButton.dispatchEvent(new MouseEvent('click'));
-      wrapLogsButton.hasAttribute(WRAP_ACTIVE_ATTR).should.be.true;
-      logList.element.hasAttribute(WRAP_LOG_TEXT_ATTR).should.be.true;
-      state.shouldWrapLogs.should.be.true;
     });
   });
 });

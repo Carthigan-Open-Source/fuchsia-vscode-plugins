@@ -2,8 +2,6 @@
  * Use of this source code is governed by a BSD-style license that can be
  * found in the LICENSE file. */
 
-@import '@vscode/codicons/dist/codicon.css';
-
 :root {
   --log-list-buffer: calc(100vh - 50px);
   --log-control-height: 24px;
@@ -78,29 +76,6 @@ table:not([wrap-log-text]) .msg-cell:hover {
   margin-block-end: 0;
   padding-bottom: var(--input-margin-vertical);
   width: 100%;
-}
-
-.action-icon {
-  background: none;
-  border: none;
-  color: var(--vscode-icon-foreground);
-  height: var(--log-action-height);
-  padding: var(--input-padding-vertical) var(--input-padding-horizontal);
-  text-align: center;
-}
-
-.action-icon:hover {
-  background: var(--vscode-toolbar-hoverBackground);
-  border-radius: 5px;
-  cursor: pointer;
-}
-
-#wrap-logs[wrap-active] {
-  color: var(--vscode-icon-foreground);
-}
-
-#wrap-logs:not([wrap-active]) {
-  color: var(--vscode-disabledForeground);
 }
 
 .column-resize {

@@ -16,25 +16,34 @@ export class LoggingView {
   private logViewActions: LogViewActions;
 
   constructor(private state: State, private root: HTMLElement) {
-    this.logActionContainer = document.createElement('div');
-    this.logActionContainer.id = 'log-action-container';
-    this.logListContainer = document.createElement('div');
-    this.logListContainer.id = 'log-list-container';
+    this.logList = new LogList(state);
 
     this.logControl = new LogControl(this.state.currentFilterText);
-
     this.logControl.addEventListener(LogControl.filterChangeEvent, (e) => {
       const event = e as CustomEvent;
       const { filter, text } = event.detail;
       this.state.registerFilter(filter, text);
     });
 
-    this.logList = new LogList(state);
-    this.logViewActions = new LogViewActions(this.logList, this.state);
+    this.logViewActions = new LogViewActions(this.state.shouldWrapLogs);
+    this.logViewActions.addEventListener(LogViewActions.clearRequestedEvent, (e) => {
+      this.logList.reset();
+    });
+    this.logViewActions.addEventListener(LogViewActions.wrapLogsChangeEvent, (e) => {
+      const event = e as CustomEvent;
+      const { wrapLogs } = event.detail;
+      this.logList.logWrapping = wrapLogs;
+      this.state.shouldWrapLogs = wrapLogs;
+    });
+
+    this.logActionContainer = document.createElement('div');
+    this.logActionContainer.id = 'log-action-container';
+    this.logListContainer = document.createElement('div');
+    this.logListContainer.id = 'log-list-container';
 
     this.root.appendChild(this.logActionContainer);
     this.logActionContainer.appendChild(this.logControl);
-    this.logActionContainer.appendChild(this.logViewActions.element);
+    this.logActionContainer.appendChild(this.logViewActions);
 
     this.root.appendChild(this.logListContainer);
     this.logListContainer.appendChild(this.logList.element);
