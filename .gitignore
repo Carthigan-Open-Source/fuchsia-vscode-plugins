@@ -9,5 +9,6 @@ webviews/logging/parsing/filters_parser.gen.js
 /vscode-fuchsia-*.zip
 prebuilt/
 test-dist
+test-webview-dist
 *.tsbuildinfo
 testdata/home/.npm

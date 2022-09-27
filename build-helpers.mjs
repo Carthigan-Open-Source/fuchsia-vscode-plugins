@@ -75,25 +75,27 @@ export const syntaxPlugin = {
 };
 
 /// locates and bundles all test files
-export const testsPlugin = {
-  name: 'tests',
-  setup(build) {
-    build.onResolve({ filter: /^all-tests$/ }, (args) => {
-      return { path: './all-tests.js', namespace: 'tests' };
-    });
-    build.onLoad({ filter: /./, namespace: 'tests' }, async (args) => {
-      const files = await allTests();
-      return {
-        contents: files.map((file) => `import '${file}';\n`).join(""),
-        loader: 'js',
-        resolveDir: '.',
-        // we *may* need to make this watchDirs for adding tests, but stick
-        // with files for now
-        watchFiles: files,
-      };
-    });
-  },
-}
+export const testsPlugin = (testFilesGlob) => {
+  return {
+    name: 'tests',
+    setup(build) {
+      build.onResolve({ filter: /^all-tests$/ }, (args) => {
+        return { path: './all-tests.js', namespace: 'tests' };
+      });
+      build.onLoad({ filter: /./, namespace: 'tests' }, async (args) => {
+        const files = await allTests(testFilesGlob);
+        return {
+          contents: files.map((file) => `import '${file}';\n`).join(""),
+          loader: 'js',
+          resolveDir: '.',
+          // we *may* need to make this watchDirs for adding tests, but stick
+          // with files for now
+          watchFiles: files,
+        };
+      });
+    },
+  }
+};
 
 /// updates package.json's configuration section with feature flags
 /// in src/all-feature-flags.ts
@@ -170,9 +172,9 @@ export async function allSyntax() {
 }
 
 /// finds all tests in this project
-function allTests() {
+function allTests(testFilesGlob) {
   return new Promise((resolve, reject) => {
-    glob('./{src,webviews}/**/*.test.ts', (err, files) => {
+    glob(testFilesGlob, (err, files) => {
       if (err) {
         reject(err);
         return;

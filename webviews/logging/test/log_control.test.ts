@@ -2,18 +2,12 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-// See:  https://www.npmjs.com/package/jsdom-global#es2015
-import 'jsdom-global/register';
-
-import { describe, it, before, beforeEach } from 'mocha';
 import { CURRENT_VERSION, State } from '../src/state';
 import { FakeWebviewAPi } from './util';
-import { JSDOM } from 'jsdom';
 import chaiDom from 'chai-dom'; // not esm
 import chai from 'chai'; // not esm
 import { LogControl, PARSING_ERROR_MSG_ID } from '../components/log_control';
 import { SEARCH_PLACEHOLDER } from '../src/constants';
-import * as assert from 'assert';
 import * as constant from '../src/constants';
 import { Filter, FilterExpression } from '../src/filter';
 
@@ -28,11 +22,14 @@ describe('LogControl', () => {
   let state: State;
 
   beforeEach(() => {
-    global.document = new JSDOM('<html><body></body></html>').window.document;
     root = document.createElement('div');
     document.body.appendChild(root);
     vscode = new FakeWebviewAPi();
     state = new State(vscode);
+  });
+
+  afterEach(() => {
+    root.remove();
   });
 
   describe('#constructor', () => {
@@ -70,7 +67,7 @@ describe('LogControl', () => {
       const filterText = 'moniker:core/bar severity:info';
       searchBox.value = filterText;
       searchBox.dispatchEvent(new KeyboardEvent('keypress', { 'key': 'Enter' }));
-      assert.deepStrictEqual(state.currentFilter, new FilterExpression([
+      state.currentFilter.should.deep.equal(new FilterExpression([
         [
           new Filter({
             category: 'moniker',
@@ -91,7 +88,7 @@ describe('LogControl', () => {
           })
         ],
       ]));
-      assert.deepStrictEqual(state.currentFilterText, filterText);
+      state.currentFilterText.should.deep.equal(filterText);
       errorText.hidden.should.be.true;
     });
 

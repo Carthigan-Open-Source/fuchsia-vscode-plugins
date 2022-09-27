@@ -2,12 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-// See:  https://www.npmjs.com/package/jsdom-global#es2015
-import 'jsdom-global/register';
-
-import { describe, it, before, beforeEach } from 'mocha';
 import { State } from '../src/state';
-import { FakeWebviewAPi, initDom, logDataForTest } from './util';
+import { FakeWebviewAPi, logDataForTest } from './util';
 import chaiDom from 'chai-dom'; // not esm
 import chai from 'chai'; // not esm
 import { DONT_WRAP_LOGS, LogViewActions, WRAP_ACTIVE_ATTR, WRAP_LOGS } from '../components/log_view_actions';
@@ -25,12 +21,15 @@ describe('LogViewActions', () => {
   let logList: LogList;
 
   beforeEach(() => {
-    initDom();
     root = document.createElement('div');
     document.body.appendChild(root);
     vscode = new FakeWebviewAPi();
     state = new State(vscode);
     logList = new LogList(state);
+  });
+
+  afterEach(() => {
+    root.remove();
   });
 
   describe('#constructor', () => {

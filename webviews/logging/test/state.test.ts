@@ -2,13 +2,16 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import { describe, it } from 'mocha';
+import chai from 'chai'; // not esm
 import * as constant from '../src/constants';
 import { CURRENT_VERSION, State } from '../src/state';
-import * as assert from 'assert';
 import { FakeWebviewAPi } from './util';
 import { copyHeaderConst } from '../src/fields';
 import { Filter, FilterExpression } from '../src/filter';
+
+before(() => {
+  chai.should();
+});
 
 describe('LoggingState', function () {
   let vscode: FakeWebviewAPi;
@@ -28,14 +31,14 @@ describe('LoggingState', function () {
   describe('#constructor', () => {
     it('creates a new empty state when nothing was persisted', () => {
       const state = new State(new FakeWebviewAPi());
-      assert.deepStrictEqual(state.currentFilter, new FilterExpression([]));
-      assert.deepStrictEqual(state.currentFilterText, '');
-      assert.deepStrictEqual(state.currentFields, constant.LOGS_HEADERS);
+      state.currentFilter.should.deep.equal(new FilterExpression([]));
+      state.currentFilterText.should.equal('');
+      state.currentFields.should.deep.equal(constant.LOGS_HEADERS);
     });
 
     it('creates a new state from the persisted data', () => {
       const state = new State(vscode);
-      assert.deepStrictEqual(state.currentFilter, new FilterExpression([
+      state.currentFilter, new FilterExpression([
         [
           new Filter({
             category: 'moniker',
@@ -45,9 +48,9 @@ describe('LoggingState', function () {
             not: false,
           })
         ]
-      ]));
-      assert.deepStrictEqual(state.currentFilterText, 'moniker:foo');
-      assert.deepStrictEqual(state.currentFields, testFields);
+      ]);
+      state.currentFilterText.should.deep.equal('moniker:foo');
+      state.currentFields.should.deep.equal(testFields);
     });
 
     it('creates a new default state when the persisted data is invalid', () => {
@@ -55,10 +58,10 @@ describe('LoggingState', function () {
       // this case invalid data is when the selectedFilters object is missing.
       vscode.setState({});
       const state = new State(vscode);
-      assert.deepStrictEqual(state.currentFilterText, '');
-      assert.deepStrictEqual(state.currentFilter, new FilterExpression([]));
-      assert.deepStrictEqual(state.currentFields, constant.LOGS_HEADERS);
-      assert.deepStrictEqual(state.shouldWrapLogs, true);
+      state.currentFilterText.should.deep.equal('');
+      state.currentFilter.should.deep.equal(new FilterExpression([]));
+      state.currentFields.should.deep.equal(constant.LOGS_HEADERS);
+      state.shouldWrapLogs.should.be.true;
     });
 
     it('checks the version when loading the state and loads an empty one if wrong', () => {
@@ -69,10 +72,10 @@ describe('LoggingState', function () {
         wrappingLogs: true,
       });
       const state = new State(vscode);
-      assert.deepStrictEqual(state.currentFilterText, '');
-      assert.deepStrictEqual(state.currentFilter, new FilterExpression([]));
-      assert.deepStrictEqual(state.currentFields, constant.LOGS_HEADERS);
-      assert.deepStrictEqual(state.shouldWrapLogs, true);
+      state.currentFilterText.should.deep.equal('');
+      state.currentFilter.should.deep.equal(new FilterExpression([]));
+      state.currentFields.should.deep.equal(constant.LOGS_HEADERS);
+      state.shouldWrapLogs.should.be.true;
     });
   });
 
@@ -99,16 +102,16 @@ describe('LoggingState', function () {
           }),
         ]
       ]);
-      let gotFilters;
+      let gotFilters = '';
       state.addEventListener('filterChange', (event) => {
         gotFilters = (event as CustomEvent).detail.filter;
       });
       let filterText = 'moniker:bar severity:info';
       state.registerFilter(filter, filterText);
-      assert.deepStrictEqual(gotFilters, filter);
-      assert.deepStrictEqual(state.currentFilter, filter);
-      assert.deepStrictEqual(state.currentFilterText, filterText);
-      assert.deepStrictEqual(vscode.getState(), {
+      gotFilters.should.deep.equal(filter);
+      state.currentFilter.should.deep.equal(filter);
+      state.currentFilterText.should.deep.equal(filterText);
+      vscode.getState()!.should.deep.equal({
         version: CURRENT_VERSION,
         filter: filterText,
         fields: testFields,
@@ -120,7 +123,7 @@ describe('LoggingState', function () {
   describe('#reset', () => {
     it('reloads from storage', () => {
       const state = new State(vscode);
-      assert.deepStrictEqual(state.currentFilter, new FilterExpression([
+      state.currentFilter.should.deep.equal(new FilterExpression([
         [
           new Filter({
             category: 'moniker',
@@ -131,7 +134,7 @@ describe('LoggingState', function () {
           })
         ]
       ]));
-      assert.deepStrictEqual(state.currentFilterText, 'moniker:foo');
+      state.currentFilterText.should.deep.equal('moniker:foo');
 
       let testFields = constant.LOGS_HEADERS;
       testFields.message.displayName = 'MSG';
@@ -142,7 +145,7 @@ describe('LoggingState', function () {
         wrappingLogs: true,
       });
       state.reset();
-      assert.deepStrictEqual(state.currentFilter, new FilterExpression([
+      state.currentFilter.should.deep.equal(new FilterExpression([
         [
           new Filter({
             category: 'severity',
@@ -153,7 +156,7 @@ describe('LoggingState', function () {
           })
         ]
       ]));
-      assert.deepStrictEqual(state.currentFilterText, 'severity:info');
+      state.currentFilterText.should.deep.equal('severity:info');
     });
   });
 });

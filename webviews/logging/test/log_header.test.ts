@@ -2,19 +2,31 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import { describe, it, beforeEach } from 'mocha';
+import chai from 'chai'; // not esm
 import * as constant from '../src/constants';
 import { State } from '../src/state';
 import { LogHeader } from '../components/log_header';
 import { FakeWebviewAPi } from './util';
 
-describe('LogHeader', () => {
+before(() => {
+  chai.should();
+});
+
+// TODO(fxbug.dev/110279): re-enable
+describe.skip('LogHeader', () => {
   let state: State;
   let logHeader: LogHeader;
+  let root: HTMLElement;
 
   beforeEach(() => {
+    root = document.createElement('div');
     state = new State(new FakeWebviewAPi());
     logHeader = new LogHeader(state);
+    document.body.appendChild(logHeader.element);
+  });
+
+  afterEach(() => {
+    root.remove();
   });
 
   describe('#constructor', () => {

@@ -2,10 +2,12 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import * as assert from 'assert';
-import { describe, it } from 'mocha';
+import chai from 'chai'; // not esm
 import { Category, Filter, FilterExpression, Operator, parseFilter } from '../src/filter';
 
+before(() => {
+  chai.should();
+});
 
 describe('Parser', function () {
   describe('single item', () => {
@@ -25,7 +27,7 @@ describe('Parser', function () {
       for (const [category, value] of Object.entries(toTest)) {
         for (const [op, opSym] of Object.entries(ops)) {
           const filters = parseFilter(`${category}${opSym}${value}`);
-          assert.deepStrictEqual(filters, {
+          filters.should.deep.equal({
             ok: true,
             value: new FilterExpression([
               [
@@ -54,7 +56,7 @@ describe('Parser', function () {
       };
       for (const [op, [opSym, value]] of Object.entries(ops)) {
         const filters = parseFilter(`some_key${opSym}${value}`);
-        assert.deepStrictEqual(filters, {
+        filters.should.deep.equal({
           ok: true,
           value: new FilterExpression([
             [
@@ -84,7 +86,7 @@ describe('Parser', function () {
       for (const severity of severities) {
         for (const [op, opSym] of Object.entries(ops)) {
           const filters = parseFilter(`severity${opSym}${severity}`);
-          assert.deepStrictEqual(filters, {
+          filters.should.deep.equal({
             ok: true,
             value: new FilterExpression([
               [
@@ -101,7 +103,7 @@ describe('Parser', function () {
         }
       }
       // An invalid severity is treated as a custom key.
-      assert.deepStrictEqual(parseFilter('severity:foo'), {
+      parseFilter('severity:foo').should.deep.equal({
         ok: true,
         value: new FilterExpression([
           [
@@ -121,7 +123,7 @@ describe('Parser', function () {
       const ops = ['!', 'not '];
       for (const op of ops) {
         const filters = parseFilter(`${op}severity:info`);
-        assert.deepStrictEqual(filters, {
+        filters.should.deep.equal({
           ok: true,
           value: new FilterExpression([
             [
@@ -140,7 +142,7 @@ describe('Parser', function () {
 
     it('supports spaces and reserved chars inside quotes', () => {
       const filters = parseFilter('message:"this is:some message"');
-      assert.deepStrictEqual(filters, {
+      filters.should.deep.equal({
         ok: true,
         value: new FilterExpression([
           [
@@ -157,7 +159,7 @@ describe('Parser', function () {
     });
 
     it('support multiple possible values', () => {
-      assert.deepStrictEqual(parseFilter('tag=foo|"bar baz"|quux'), {
+      parseFilter('tag=foo|"bar baz"|quux').should.deep.equal({
         ok: true,
         value: new FilterExpression([
           [
@@ -172,7 +174,7 @@ describe('Parser', function () {
         ])
       });
 
-      assert.deepStrictEqual(parseFilter('foo=3|4'), {
+      parseFilter('foo=3|4').should.deep.equal({
         ok: true,
         value: new FilterExpression([
           [
@@ -187,7 +189,7 @@ describe('Parser', function () {
         ])
       });
 
-      assert.deepStrictEqual(parseFilter('severity=info|debug'), {
+      parseFilter('severity=info|debug').should.deep.equal({
         ok: true,
         value: new FilterExpression([
           [
@@ -204,7 +206,7 @@ describe('Parser', function () {
     });
 
     it('is case insensitive for reserved keywords', () => {
-      assert.deepStrictEqual(parseFilter('SeveriTy:info'), {
+      parseFilter('SeveriTy:info').should.deep.equal({
         ok: true,
         value: new FilterExpression([
           [
@@ -221,7 +223,7 @@ describe('Parser', function () {
     });
 
     it('is case senstive for custom keys', () => {
-      assert.deepStrictEqual(parseFilter('SOME_key=true'), {
+      parseFilter('SOME_key=true').should.deep.equal({
         ok: true,
         value: new FilterExpression([
           [
@@ -239,8 +241,7 @@ describe('Parser', function () {
   });
 
   it('accepts ORed items', () => {
-    assert.deepStrictEqual(
-      parseFilter('(moniker:foo | !tag:bar Or severity=info)'),
+    parseFilter('(moniker:foo | !tag:bar Or severity=info)').should.deep.equal(
       {
         ok: true,
         value: new FilterExpression([
@@ -272,8 +273,7 @@ describe('Parser', function () {
   });
 
   it('accepts multiple ANDed expressions', () => {
-    assert.deepStrictEqual(
-      parseFilter('(moniker:foo or !tag:bar|"baz quux") severity:info & tag:foo and message=bar'),
+    parseFilter('(moniker:foo or !tag:bar|"baz quux") severity:info & tag:foo and message=bar').should.deep.equal(
       {
         ok: true,
         value: new FilterExpression([

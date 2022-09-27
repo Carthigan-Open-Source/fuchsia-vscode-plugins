@@ -57,5 +57,9 @@ ensure-all() {
     libgtk-3-0 libpango-1.0 libcairo2 libgdk-pixbuf2.0 \
     libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
     libgbm1 libxkbcommon0 libasound2 xvfb
+
+    # Install chrome for webview tests.
+    wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+    sudo apt install -y ./google-chrome-stable_current_amd64.deb
   fi
 }

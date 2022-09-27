@@ -2,14 +2,10 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-// See:  https://www.npmjs.com/package/jsdom-global#es2015
-import 'jsdom-global/register';
-
 import chai from 'chai'; // not esm
 import chaiDom from 'chai-dom'; // not esm
 import * as constant from '../src/constants';
-import { describe, it, before, beforeEach } from 'mocha';
-import { FakeWebviewAPi, ffxEventForTest, initDom, logDataForTest, malformedLogForTest }
+import { FakeWebviewAPi, ffxEventForTest, logDataForTest, malformedLogForTest }
   from './util';
 import { Filter, FilterExpression } from '../src/filter';
 import { LogList } from '../components/log_list';
@@ -25,10 +21,13 @@ describe('LogList', () => {
   let state: State;
 
   beforeEach(() => {
-    initDom();
     root = document.createElement('div');
     document.body.appendChild(root);
     state = new State(new FakeWebviewAPi());
+  });
+
+  afterEach(() => {
+    root.remove();
   });
 
   describe('#constructor', () => {

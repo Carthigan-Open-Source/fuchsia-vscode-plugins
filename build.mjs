@@ -5,8 +5,10 @@
 import * as esbuild from 'esbuild';
 import * as fs from 'fs/promises';
 
-import { peggyPlugin, syntaxPlugin, testsPlugin, flagsPlugin, 
-	     allSyntax, formatMachineOutput, makeWatch, resultsToXML } from './build-helpers.mjs';
+import {
+  peggyPlugin, syntaxPlugin, testsPlugin, flagsPlugin,
+  allSyntax, formatMachineOutput, makeWatch, resultsToXML
+} from './build-helpers.mjs';
 
 /// determines if we generate sourcemaps & such
 const IS_DEV = process.env.NODE_ENV !== 'production';
@@ -78,10 +80,27 @@ const testCfg = esbuild.build({
   entryPoints: ['./src/test/run_test.ts', './src/test/suite/index.ts', 'all-tests'],
   outdir: 'test-dist',
   sourcemap: true,
-  plugins: [peggyPlugin, testsPlugin],
+  plugins: [peggyPlugin, testsPlugin('./src/**/*.test.ts')],
   watch: makeWatch("test"),
   logLevel,
 }).catch((res) => res);
+
+const webviewTestCfg = (async () => {
+  return await esbuild.build({
+    bundle: true,
+    platform: 'browser',
+    entryPoints: ['all-tests'],
+    external: [],
+    outdir: 'test-webview-dist',
+    sourcemap: true,
+    loader: {
+      '.ttf': 'file',
+    },
+    plugins: [peggyPlugin, testsPlugin('./webviews/**/*.test.ts')],
+    watch: makeWatch('test-webview'),
+    logLevel,
+  });
+})();
 
 // awaiting will print the results, but we want the results as objects (mapped
 // to their names) in case we need to write test xml for CI
@@ -90,6 +109,7 @@ let mainPromises = [
   ['view', viewCfg],
   ['resources', resCfg],
   ['test', testCfg],
+  ['webview-test', webviewTestCfg]
 ];
 let resultsWithoutName = await Promise.all(mainPromises.map(([_name, prom]) => prom));
 

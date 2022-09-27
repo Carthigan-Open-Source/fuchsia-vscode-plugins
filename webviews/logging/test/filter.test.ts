@@ -2,9 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import { before, describe, it } from 'mocha';
+import chai from 'chai'; // not esm
 import { LogRow } from '../components/log_row';
 import { Filter, FilterExpression, parseFilter } from '../src/filter';
+
+before(() => {
+  chai.should();
+});
 
 describe('filtering', () => {
   let testElements: HTMLElement[] = [];

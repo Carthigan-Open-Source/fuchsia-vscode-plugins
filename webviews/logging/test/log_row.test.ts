@@ -2,12 +2,16 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import chai from 'chai'; // not esm
 import * as constant from '../src/constants';
-import { describe, it } from 'mocha';
 import { ffxEventForTest, malformedLogForTest, symbolizedDataForTest } from './util';
 import { FfxLogData, LogPayload } from '../src/log_data';
 import { LogRow } from '../components/log_row';
 import { messageForEvent } from '../src/format_log_text';
+
+before(() => {
+  chai.should();
+});
 
 /**
  * Creates a fake log data to be used in tests.
