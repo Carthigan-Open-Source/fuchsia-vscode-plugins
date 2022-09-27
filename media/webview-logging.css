@@ -80,22 +80,6 @@ table:not([wrap-log-text]) .msg-cell:hover {
   width: 100%;
 }
 
-#log-control {
-  flex-grow: 5;
-}
-
-input#search {
-  font-family: var(--vscode-editor-font-family);
-  font-size: var(--vscode-editor-font-size);
-  font-weight: var(--vscode-editor-font-weight);
-  height: var(--log-action-height);
-  margin-bottom: var(--input-margin-vertical);
-}
-
-p#search-parse-error-msg {
-  color: var(--vscode-errorForeground);
-}
-
 .action-icon {
   background: none;
   border: none;

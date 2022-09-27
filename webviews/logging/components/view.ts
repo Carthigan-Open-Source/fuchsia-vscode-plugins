@@ -21,12 +21,19 @@ export class LoggingView {
     this.logListContainer = document.createElement('div');
     this.logListContainer.id = 'log-list-container';
 
-    this.logControl = new LogControl(state);
+    this.logControl = new LogControl(this.state.currentFilterText);
+
+    this.logControl.addEventListener(LogControl.filterChangeEvent, (e) => {
+      const event = e as CustomEvent;
+      const { filter, text } = event.detail;
+      this.state.registerFilter(filter, text);
+    });
+
     this.logList = new LogList(state);
     this.logViewActions = new LogViewActions(this.logList, this.state);
 
     this.root.appendChild(this.logActionContainer);
-    this.logActionContainer.appendChild(this.logControl.element);
+    this.logActionContainer.appendChild(this.logControl);
     this.logActionContainer.appendChild(this.logViewActions.element);
 
     this.root.appendChild(this.logListContainer);

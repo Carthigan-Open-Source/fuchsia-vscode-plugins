@@ -2,13 +2,10 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import { CURRENT_VERSION, State } from '../src/state';
-import { FakeWebviewAPi } from './util';
 import chaiDom from 'chai-dom'; // not esm
 import chai from 'chai'; // not esm
-import { LogControl, PARSING_ERROR_MSG_ID } from '../components/log_control';
+import { LogControl, PARSE_ERROR_MSG_ID } from '../components/log_control';
 import { SEARCH_PLACEHOLDER } from '../src/constants';
-import * as constant from '../src/constants';
 import { Filter, FilterExpression } from '../src/filter';
 
 before(function () {
@@ -17,57 +14,53 @@ before(function () {
 });
 
 describe('LogControl', () => {
-  let root: HTMLElement;
-  let vscode: FakeWebviewAPi;
-  let state: State;
+  let logControl: LogControl;
 
   beforeEach(() => {
-    root = document.createElement('div');
-    document.body.appendChild(root);
-    vscode = new FakeWebviewAPi();
-    state = new State(vscode);
+    logControl = document.createElement('log-control') as LogControl;
+    document.body.appendChild(logControl);
   });
 
   afterEach(() => {
-    root.remove();
+    logControl.remove();
   });
 
   describe('#constructor', () => {
-    it('crates an empty log control', () => {
-      const logControl = new LogControl(state);
-      const el = logControl.element;
-      const searchBox = el.querySelector('#search') as HTMLInputElement;
+    it('crates an empty log control', async () => {
+      await logControl.updateComplete;
+      const searchBox = logControl.shadowRoot!.querySelector('#search') as HTMLInputElement;
+      const error = logControl
+        .shadowRoot!.querySelector(`#${PARSE_ERROR_MSG_ID}`) as HTMLParagraphElement;
       searchBox.value.should.be.empty;
+      error.innerText.should.be.empty;
       searchBox.placeholder.should.equal(SEARCH_PLACEHOLDER);
     });
 
-    it('uses the state when creating a new log control', () => {
+    it('uses the given value when creating a new log control', async () => {
       const filterText = 'moniker:core/foo severity:info';
-      vscode.setState({
-        version: CURRENT_VERSION,
-        filter: filterText,
-        fields: constant.LOGS_HEADERS,
-        wrappingLogs: true,
-      });
-      state.reset();
-      const logControl = new LogControl(state);
-      const el = logControl.element;
-      const searchBox = el.querySelector('#search') as HTMLInputElement;
+      logControl.setAttribute('value', filterText);
+      await logControl.updateComplete;
+      const searchBox = logControl.shadowRoot!.querySelector('#search') as HTMLInputElement;
       searchBox.value.should.equal(filterText);
       searchBox.placeholder.should.equal(SEARCH_PLACEHOLDER);
     });
   });
 
   describe('on search box enter', () => {
-    it('updates the state', () => {
-      const logControl = new LogControl(state);
-      const el = logControl.element;
-      const searchBox = el.querySelector('#search') as HTMLInputElement;
-      const errorText = el.querySelector(`#${PARSING_ERROR_MSG_ID}`) as HTMLParagraphElement;
+    it('updates the state', async () => {
       const filterText = 'moniker:core/bar severity:info';
-      searchBox.value = filterText;
+      logControl.setAttribute('value', filterText);
+      await logControl.updateComplete;
+      const promise = new Promise<{ filter: FilterExpression, text: String }>((resolve) => {
+        logControl.addEventListener(LogControl.filterChangeEvent, (e) => {
+          const event = e as CustomEvent;
+          resolve(event.detail);
+        });
+      });
+      const searchBox = logControl.shadowRoot!.querySelector('#search') as HTMLInputElement;
       searchBox.dispatchEvent(new KeyboardEvent('keypress', { 'key': 'Enter' }));
-      state.currentFilter.should.deep.equal(new FilterExpression([
+      const { filter, text } = await promise;
+      filter.should.deep.equal(new FilterExpression([
         [
           new Filter({
             category: 'moniker',
@@ -78,7 +71,6 @@ describe('LogControl', () => {
           }),
         ],
         [
-
           new Filter({
             category: 'severity',
             operator: 'contains',
@@ -86,23 +78,27 @@ describe('LogControl', () => {
             values: ['info'],
             not: false,
           })
-        ],
+        ]
       ]));
-      state.currentFilterText.should.deep.equal(filterText);
-      errorText.hidden.should.be.true;
+      text.should.deep.equal(filterText);
+
+      const error = logControl
+        .shadowRoot!.querySelector(`#${PARSE_ERROR_MSG_ID}`) as HTMLParagraphElement;
+      error.innerText.should.be.empty;
     });
 
-    it('displays parsing errors', () => {
-      const logControl = new LogControl(state);
-      const el = logControl.element;
-      const searchBox = el.querySelector('#search') as HTMLInputElement;
-      const errorText = el.querySelector(`#${PARSING_ERROR_MSG_ID}`) as HTMLParagraphElement;
+    it('displays parsing errors', async () => {
+      await logControl.updateComplete;
+      const searchBox = logControl
+        .shadowRoot!.querySelector('#search') as HTMLInputElement;
+      const error = logControl
+        .shadowRoot!.querySelector(`#${PARSE_ERROR_MSG_ID}`) as HTMLParagraphElement;
       const filterText = 'moniker:';
       searchBox.value = filterText;
-      errorText.hidden.should.be.true;
+      error.innerText.should.be.empty;
       searchBox.dispatchEvent(new KeyboardEvent('keypress', { 'key': 'Enter' }));
-      errorText.hidden.should.be.false;
-      errorText.innerText.startsWith('SyntaxError').should.be.true;
+      await logControl.updateComplete;
+      error.innerText.startsWith('SyntaxError').should.be.true;
     });
   });
 });

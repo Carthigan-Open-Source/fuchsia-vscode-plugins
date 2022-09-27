@@ -2,79 +2,126 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import { css, html } from 'lit';
+import { customElement, property, state } from 'lit/decorators.js';
 import { SEARCH_PLACEHOLDER } from '../src/constants';
 import { FilterExpression, parseFilter } from '../src/filter';
-import { State } from '../src/state';
+import { BaseElement } from './base_element';
 
-export const PARSING_ERROR_MSG_ID = 'search-parse-error-msg';
+export const PARSE_ERROR_MSG_ID = 'parse-error-msg';
 
-export class LogControl {
-  private root: HTMLDivElement;
-  private search: HTMLInputElement;
-  private error: HTMLParagraphElement;
-
-  constructor(private state: State) {
-    this.root = document.createElement('div');
-    this.root.id = 'log-control';
-
-    // Create the search box.
-    this.search = document.createElement('input');
-    this.search.id = 'search';
-    this.search.type = 'text';
-    this.search.placeholder = SEARCH_PLACEHOLDER;
-
-    // Create the space for the error message
-    this.error = document.createElement('p') as HTMLParagraphElement;
-    this.error.id = PARSING_ERROR_MSG_ID;
-    this.error.innerText = '';
-    this.error.hidden = true;
-
-    if (this.state.currentFilterText.length > 0) {
-      this.search.value = this.state.currentFilterText;
-      const parseResult = parseFilter(this.state.currentFilterText);
-      if (!parseResult.ok) {
-        this.setError(parseResult.error);
-      }
+@customElement('log-control')
+export class LogControl extends BaseElement {
+  static styles = [
+    BaseElement.styles,
+    css`
+    :host {
+      flex-grow: 5;
     }
 
-    this.search.addEventListener('keypress', (e) => {
-      const event = e as KeyboardEvent;
-      this.error.hidden = true;
-      if (event.key === 'Enter') {
-        const searchText = this.search.value.trim();
-        if (searchText.length === 0) {
-          this.state.registerFilter(new FilterExpression([]), '');
+    input#search {
+      font-family: var(--vscode-editor-font-family);
+      font-size: var(--vscode-editor-font-size);
+      font-weight: var(--vscode-editor-font-weight);
+      height: var(--log-action-height);
+      margin-bottom: var(--input-margin-vertical);
+    }
+
+    input#search:focus {
+      outline-style: solid;
+      outline-offset: -1px;
+    }
+
+    p#parse-error-msg {
+      color: var(--vscode-errorForeground);
+    }
+
+  `];
+
+  public static readonly filterChangeEvent: string = 'filter-change';
+
+  @state()
+  private errorMessage: string = '';
+
+  @property({ attribute: true, type: String })
+  public value: string = '';
+
+  constructor(filterText: string | undefined) {
+    super();
+    this.value = filterText ?? '';
+    if (this.value.length > 0) {
+      const result = parseFilter(this.value);
+      if (!result.ok) {
+        this.errorMessage = result.error;
+      }
+    }
+  }
+
+  render() {
+    return html`
+      <div>
+        <input
+          id="search"
+          type="text"
+          placeholder="${SEARCH_PLACEHOLDER}"
+          value="${this.value}"
+          @keypress="${this.onInputKeyPress}"
+          @keydown="${this.onInputKeyDown}"
+        >
+        <p id="${PARSE_ERROR_MSG_ID}">${this.errorMessage}</p>
+      </div>
+    `;
+  }
+
+  /**
+   * Resets the state of the log control.
+   */
+  public reset() {
+    this.value = '';
+  }
+
+  /**
+   * Handles a keypress on the search input. On submission, it parses the filter and publishes it.
+   * @param event a keyboard event
+   */
+  private onInputKeyPress(event: KeyboardEvent) {
+    if (event.key === 'Enter') {
+      const search = this.shadowRoot?.getElementById('search')! as HTMLInputElement;
+      const searchText = search.value.trim();
+
+      this.value = searchText;
+      this.errorMessage = '';
+
+      if (searchText.length === 0) {
+        this.dispatchFilterChangeEvent(new FilterExpression([]), '');
+      } else {
+        const searchText = this.value.trim();
+        const result = parseFilter(searchText);
+        if (result.ok) {
+          this.dispatchFilterChangeEvent(result.value, searchText);
         } else {
-          const searchText = this.search.value.trim();
-          const result = parseFilter(searchText);
-          if (result.ok) {
-            this.state.registerFilter(result.value, searchText);
-          } else {
-            this.setError(result.error);
-          }
+          this.errorMessage = result.error;
         }
       }
-    });
-
-    // Hide the error on keydown events such as backspace.
-    this.search.addEventListener('keydown', (e) => {
-      this.error.hidden = true;
-    });
-
-    this.root.appendChild(this.search);
-    this.root.appendChild(this.error);
+    }
   }
 
-  public reset() {
-    this.search.value = '';
+  private onInputKeyDown(event: KeyboardEvent) {
+    if (event.key === 'Backspace'
+      || event.key === 'Delete'
+      || event.key === 'Clear') {
+      this.errorMessage = '';
+    }
   }
 
-  get element(): HTMLDivElement {
-    return this.root;
-  }
-
-  private setError(error: string) {
-    this.error.innerText = error;
-    this.error.hidden = false;
+  /**
+   * Dispatches an event carrying a filter that was submitted in the search input.
+   * @param filter the filter that will be dispatched.
+   * @param text the filter in text form.
+   */
+  private dispatchFilterChangeEvent(filter: FilterExpression, text: string) {
+    this.dispatchEvent(new CustomEvent(LogControl.filterChangeEvent, {
+      detail: { filter, text },
+    }));
   }
 }

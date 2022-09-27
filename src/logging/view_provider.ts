@@ -132,11 +132,15 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     const styleVSCodeUri = webview.asWebviewUri(
       vscode.Uri.joinPath(this.extensionUri, 'media', 'vscode.css'));
     const styleMainUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this.extensionUri, 'dist', 'webviews-logging.css'));
+      vscode.Uri.joinPath(this.extensionUri, 'media', 'webview-logging.css'));
+    const codiconsUri = webview.asWebviewUri(
+      vscode.Uri.joinPath(this.extensionUri, 'node_modules', '@vscode/codicons', 'dist', 'codicon.css'));
 
     // Use a nonce to only allow a specific script to be run.
     const nonce = this.getNonce();
 
+    // TODO(fxbug.dev/100046): remove the unsafe-inline CSP once the global stylesheet has been
+    // elimiated since everything will be web components.
     return `<!DOCTYPE html>
       <html lang="en">
       <head>
@@ -146,11 +150,13 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
           extension directory, and only allow scripts that have a specific nonce.
         -->
         <meta http-equiv="Content-Security-Policy" content="default-src 'none';
-            style-src ${webview.cspSource}; script-src 'nonce-${nonce}';
+            style-src ${webview.cspSource};
+            script-src 'nonce-${nonce}';
             font-src ${webview.cspSource}">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link href="${styleResetUri}" rel="stylesheet">
         <link href="${styleVSCodeUri}" rel="stylesheet">
+        <link href="${codiconsUri}" rel="stylesheet" />
         <link href="${styleMainUri}" rel="stylesheet">
 
         <title>Fuchsia Logs</title>

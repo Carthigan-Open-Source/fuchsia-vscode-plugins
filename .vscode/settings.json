@@ -19,4 +19,5 @@
   "editor.formatOnSave": true,
   "editor.tabSize": 2,
   "files.trimTrailingWhitespace": true,
+  "js/ts.implicitProjectConfig.experimentalDecorators": true,
 }
