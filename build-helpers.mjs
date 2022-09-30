@@ -99,39 +99,34 @@ export const testsPlugin = (testFilesGlob) => {
 
 /// updates package.json's configuration section with feature flags
 /// in src/all-feature-flags.ts
-export const flagsPlugin = {
-  name: 'feature-flags',
-  setup(build) {
-    build.onStart(async (args) => {
-      // first, we load the flags definition file...
-      const flagsTS = await fs.readFile('./src/all-feature-flags.ts', 'utf8');
-      // ... and compile it so that we can run it...
-      const flagsJS = await build.esbuild.transform(
-        flagsTS,
-        {
-          loader: 'ts',
-          platform: 'node',
-          target: 'node18',
-          format: 'cjs',
-        });
+export async function generateFlags() {
+  // first, we load the flags definition file...
+  const flagsTS = await fs.readFile('./src/all-feature-flags.ts', 'utf8');
+  // ... and compile it so that we can run it...
+  const flagsJS = await esbuild.transform(
+  flagsTS,
+  {
+    loader: 'ts',
+    platform: 'node',
+    target: 'node18',
+    format: 'cjs',
+  });
 
-      // ... then we run it to get access to it!
-      const scr = new vm.Script(flagsJS.code);
-      const modRes = {
-        module: { exports: {} },
-        require: (name) => { throw new Error('flags file should not have imports'); },
-      };
-      const ctx = vm.createContext(modRes);
-      scr.runInContext(ctx);
+  // ... then we run it to get access to it!
+  const scr = new vm.Script(flagsJS.code);
+  const modRes = {
+    module: {exports: {}},
+    require: (_name) => { throw new Error('flags file should not have imports'); },
+  };
+  const ctx = vm.createContext(modRes);
+  scr.runInContext(ctx);
 
-      // now we just extract the flags, inject them into package.json, and write out the result
-      const flags = modRes.module.exports.features;
-      const pkgJSON = JSON.parse(await fs.readFile('./package.json', 'utf8'));
-      updatePackageJSON(pkgJSON, flags);
+  // now we just extract the flags, inject them into package.json, and write out the result
+  const flags = modRes.module.exports.features;
+  const pkgJSON = JSON.parse(await fs.readFile('./package.json', 'utf8'));
+  updatePackageJSON(pkgJSON, flags);
 
-      await fs.writeFile('./package.json', JSON.stringify(pkgJSON, null, 2 /* 2-space indent */));
-    });
-  }
+  await fs.writeFile('./package.json', JSON.stringify(pkgJSON, null, 2 /* 2-space indent */));
 }
 
 /// replaces feature flags section in the package.json structure
