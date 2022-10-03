@@ -157,7 +157,7 @@ describe('Ffx', function () {
     it('calls ffx target show for the default device successfully', async () => {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
-      let promise = ffx.rebootTarget();
+      let promise = ffx.showTarget();
       // normal exit, no output.
       stubbedSpawn.spawnEvent.emit('exit', 0);
       stubbedSpawn.spawnEvent.emit('close', 0);
@@ -166,16 +166,16 @@ describe('Ffx', function () {
       assert.strictEqual(output, '');
       assert.deepStrictEqual(
         stubbedSpawn.spawnStubInfo.getCall(0).args,
-        [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'reboot'], { cwd: TEST_CWD, detached: true }]);
+        [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'show'], { cwd: TEST_CWD, detached: true }]);
     });
 
-    it('calls ffx target reboot for the default device and fails', async () => {
+    it('calls ffx target show for the default device and fails', async () => {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       const errorMessage = 'Cannot reboot device';
 
       await assert.rejects(async () => {
-        let promise = ffx.rebootTarget();
+        let promise = ffx.showTarget();
         stubbedSpawn.spawnEvent.stderr?.emit('data', errorMessage);
         stubbedSpawn.spawnEvent.emit('exit', 1);
         stubbedSpawn.spawnEvent.emit('close', 1);
@@ -183,17 +183,65 @@ describe('Ffx', function () {
       }, new Error(`ffx returned with non-zero exit code 1: ${errorMessage}`));
     });
 
-    it('calls ffx target reboot the specified device', async () => {
+    it('calls ffx target show for the specified device', async () => {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       let device = new FuchsiaDevice({ 'nodename': 'test-device' });
-      let promise = ffx.rebootTarget(device);
+      let promise = ffx.showTarget(device);
       stubbedSpawn.spawnEvent.emit('exit', 0);
       stubbedSpawn.spawnEvent.emit('close', 0);
       let output = await promise;
       assert.strictEqual(output, '');
       assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
-        TEST_FFX, [...ANALYTICS_FLAG, '--target', 'test-device', 'target', 'reboot'],
+        TEST_FFX, [...ANALYTICS_FLAG, '--target', 'test-device', 'target', 'show'],
+        { cwd: TEST_CWD, detached: true }
+      ]);
+    });
+  });
+
+  describe('#ExportSnapshot', function () {
+    it('calls ffx target snapshot for the default device successfully', async () => {
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
+
+      let promise = ffx.exportSnapshotToCWD();
+      // normal exit, no output.
+      stubbedSpawn.spawnEvent.emit('exit', 0);
+      stubbedSpawn.spawnEvent.emit('close', 0);
+      let output = await promise;
+
+      assert.strictEqual(output, TEST_CWD);
+      assert.deepStrictEqual(
+        stubbedSpawn.spawnStubInfo.getCall(0).args,
+        [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'snapshot', '-d', TEST_CWD],
+        { cwd: TEST_CWD, detached: true }]);
+    });
+
+    it('calls ffx target snapshot for the default device and fails', async () => {
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
+
+      const errorMessage = 'Cannot reboot device';
+
+      await assert.rejects(async () => {
+        let promise = ffx.exportSnapshotToCWD();
+        stubbedSpawn.spawnEvent.stderr?.emit('data', errorMessage);
+        stubbedSpawn.spawnEvent.emit('exit', 1);
+        stubbedSpawn.spawnEvent.emit('close', 1);
+        await promise;
+      }, new Error(`ffx returned with non-zero exit code 1: ${errorMessage}`));
+    });
+
+    it('calls ffx target snapshot for the specified device', async () => {
+      const ffx = new Ffx(TEST_CWD, TEST_FFX);
+
+      let device = new FuchsiaDevice({ 'nodename': 'test-device' });
+      let promise = ffx.exportSnapshotToCWD(device);
+      stubbedSpawn.spawnEvent.emit('exit', 0);
+      stubbedSpawn.spawnEvent.emit('close', 0);
+      let output = await promise;
+      assert.strictEqual(output, TEST_CWD);
+      assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
+        TEST_FFX,
+        [...ANALYTICS_FLAG, '--target', 'test-device', 'target', 'snapshot', '-d', TEST_CWD],
         { cwd: TEST_CWD, detached: true }
       ]);
     });

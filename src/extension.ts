@@ -6,6 +6,7 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 
+import { spawn } from 'child_process';
 import { disposeAnalytics, initAnalytics, setUpAnalyticsEvents } from './analytics/setup';
 import { LoggingViewProvider } from './logging/view_provider';
 import { ToolFinder } from './tool_finder';
@@ -128,8 +129,14 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
 
   ctx.subscriptions.push(
     vscode.commands.registerCommand('fuchsia.target.snapshot',
-      (device?: FuchsiaDevice) => {
-        void vscode.window.showWarningMessage('snapshot not implemented...yet');
+      async (device?: FuchsiaDevice) => {
+        let path = await setup.ffx.exportSnapshotToCWD(device);
+        let msg = `snapshot exported to ${path}`;
+        logger.info(msg, 'fuchsia');
+
+        if (await vscode.window.showInformationMessage(msg, 'Open folder')) {
+          spawn('xdg-open', [path]);
+        }
       })
   );
 

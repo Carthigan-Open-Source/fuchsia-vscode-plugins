@@ -152,12 +152,12 @@ export class Ffx {
    * @param command to send to target
    * @returns stdout of the command, or error containing the stderr.
    */
-  sendTargetCommand(device: FuchsiaDevice | undefined, command: string): Promise<string> {
-    let args = [];
+  sendTargetCommand(device: FuchsiaDevice | undefined, ...command: string[]): Promise<string> {
+    let args: string[] = [];
     if (device) {
       args.push('--target', device.nodeName);
     }
-    args.push('target', command);
+    args.push('target', ...command);
 
     return this.runFfx(args, 1 * 60 * 1000);
   }
@@ -192,6 +192,18 @@ export class Ffx {
    */
   public showTarget(device?: FuchsiaDevice): Promise<string> {
     return this.sendTargetCommand(device, 'show');
+  }
+
+  /**
+   * Exports the device's snapshot to the current working directory.
+   * @param device
+   *
+   * @returns the path to the snapshot.
+   */
+  public async exportSnapshotToCWD(device?: FuchsiaDevice): Promise<string> {
+    let cwd = this.spawnOptions.cwd ?? './';
+    await this.sendTargetCommand(device, 'snapshot', '-d', cwd);
+    return cwd;
   }
 
   /**
