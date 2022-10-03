@@ -328,7 +328,7 @@ export class Ffx {
 
     this._onFfxInvocation.fire({ args: fullargs.args });
     logger.debug(`Running: ${fullargs.cmd}`, 'ffx', fullargs);
-    const process = spawn(fullargs.cmd, fullargs.args, this.spawnOptions);
+    const process = spawn(fullargs.cmd, fullargs.args, { detached: true, ...this.spawnOptions });
     return process;
   }
 
@@ -427,9 +427,18 @@ export class JsonStreamProcess {
   }
 
   /**
-   * Kills the underlying process.
+   * Kills the underlying process and all its children.
    */
   public stop() {
-    this.process?.kill();
+    const pid = this.process?.pid;
+    if (pid) {
+      try {
+        // This handles the in-tree use case where `ffx` launches a subprocess `fx ffx`.
+        process.kill(-pid);
+      } catch {
+        // If the process with the given `pid` didn't exist, this error will rise, which we can
+        // just swallow.
+      }
+    }
   }
 }

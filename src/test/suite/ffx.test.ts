@@ -75,7 +75,7 @@ describe('Ffx', function () {
       assert.strictEqual(output, '');
       assert.deepStrictEqual(
         stubbedSpawn.spawnStubInfo.getCall(0).args,
-        [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'reboot'], { cwd: TEST_CWD }]);
+        [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'reboot'], { cwd: TEST_CWD, detached: true }]);
     });
 
     it('calls ffx target reboot for the default device and fails', async () => {
@@ -103,7 +103,7 @@ describe('Ffx', function () {
       assert.strictEqual(output, '');
       assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
         TEST_FFX, [...ANALYTICS_FLAG, '--target', 'test-device', 'target', 'reboot'],
-        { cwd: TEST_CWD }
+        { cwd: TEST_CWD, detached: true }
       ]);
     });
   });
@@ -119,7 +119,7 @@ describe('Ffx', function () {
       assert.strictEqual(output, '');
       assert.deepStrictEqual(
         stubbedSpawn.spawnStubInfo.getCall(0).args,
-        [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'off'], { cwd: TEST_CWD }]);
+        [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'off'], { cwd: TEST_CWD, detached: true }]);
     });
 
     it('calls ffx target off for the default device and fails', async () => {
@@ -147,7 +147,7 @@ describe('Ffx', function () {
       assert.strictEqual(output, '');
       assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
         TEST_FFX, [...ANALYTICS_FLAG, '--target', 'test-device', 'target', 'off'],
-        { cwd: TEST_CWD }
+        { cwd: TEST_CWD, detached: true }
       ]);
     });
   });
@@ -166,7 +166,7 @@ describe('Ffx', function () {
       assert.strictEqual(output, '');
       assert.deepStrictEqual(
         stubbedSpawn.spawnStubInfo.getCall(0).args,
-        [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'reboot'], { cwd: TEST_CWD }]);
+        [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'reboot'], { cwd: TEST_CWD, detached: true }]);
     });
 
     it('calls ffx target reboot for the default device and fails', async () => {
@@ -194,7 +194,7 @@ describe('Ffx', function () {
       assert.strictEqual(output, '');
       assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
         TEST_FFX, [...ANALYTICS_FLAG, '--target', 'test-device', 'target', 'reboot'],
-        { cwd: TEST_CWD }
+        { cwd: TEST_CWD, detached: true }
       ]);
     });
   });
@@ -210,7 +210,8 @@ describe('Ffx', function () {
       assert.strictEqual(output, '');
       assert.deepStrictEqual(stubbedSpawn.spawnStubInfo.getCall(0).args, [
         TEST_FFX,
-        [...ANALYTICS_FLAG, 'target', 'default', 'set', 'test-device'], { cwd: TEST_CWD }
+        [...ANALYTICS_FLAG, 'target', 'default', 'set', 'test-device'],
+        { cwd: TEST_CWD, detached: true }
       ]);
     });
   });
@@ -279,7 +280,7 @@ describe('Ffx', function () {
 
       assert.deepStrictEqual(
         stubbedSpawn.spawnStubInfo.getCall(0).args,
-        [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD }]);
+        [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD, detached: true }]);
 
       // check number of devices
       assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
@@ -323,7 +324,7 @@ describe('Ffx', function () {
 
       assert.deepStrictEqual(
         stubbedSpawn.spawnStubInfo.getCall(0).args,
-        [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD }]);
+        [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD, detached: true }]);
 
       // check number of devices
       assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
@@ -334,7 +335,7 @@ describe('Ffx', function () {
 
       assert.deepStrictEqual(
         stubbedSpawn.spawnStubInfo.getCall(1).args,
-        [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD }]);
+        [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD, detached: true }]);
 
       // check number of devices
       assert.strictEqual(Object.keys(deviceList).length, 0);
@@ -355,7 +356,7 @@ describe('Ffx', function () {
       let deviceList = await ffx.getTargetList();
       assert.deepStrictEqual(
         stubbedSpawn.spawnStubInfo.getCall(0).args,
-        [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD }]);
+        [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD, detached: true }]);
 
       // check number of devices
       assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
@@ -408,7 +409,7 @@ describe('Ffx', function () {
       });
       assert.deepStrictEqual(
         stubbedSpawn.spawnStubInfo.getCall(0).args,
-        [TEST_FFX, [...ANALYTICS_FLAG, ...LOG_ARGS], { cwd: TEST_CWD }]);
+        [TEST_FFX, [...ANALYTICS_FLAG, ...LOG_ARGS], { cwd: TEST_CWD, detached: true }]);
       stubbedSpawn.spawnEvent.stdout?.emit('data', JSON.stringify(TEST_DATA));
       assert.deepStrictEqual(received, TEST_DATA);
     });
