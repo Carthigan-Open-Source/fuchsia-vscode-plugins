@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 import * as esbuild from 'esbuild';
-import { litCssPlugin } from 'esbuild-plugin-lit-css';
 import * as fs from 'fs/promises';
 
 import {
@@ -56,12 +55,12 @@ const viewCfg = esbuild.build({
   entryPoints: ['./webviews/logging'],
   outdir: 'dist',
   outbase: '.',
-  plugins: [peggyPlugin, litCssPlugin()],
+  plugins: [peggyPlugin],
   entryNames: '[dir]-[name]',
   sourcemap: IS_DEV ? 'linked' : '',
   loader: {
     '.ttf': 'file',
-    '.css': 'css',
+    '.css': 'text',
   },
   minify: !IS_DEV,
   watch: makeWatch("view"),
