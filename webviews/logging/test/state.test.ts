@@ -24,7 +24,7 @@ describe('LoggingState', function () {
       filter: 'moniker:foo',
       version: CURRENT_VERSION,
       fields: testFields,
-      wrappingLogs: true,
+      wrappingLogs: false,
     });
   });
 
@@ -34,6 +34,7 @@ describe('LoggingState', function () {
       state.currentFilter.should.deep.equal(new FilterExpression([]));
       state.currentFilterText.should.equal('');
       state.currentFields.should.deep.equal(constant.LOGS_HEADERS);
+      state.shouldWrapLogs.should.be.true;
     });
 
     it('creates a new state from the persisted data', () => {
@@ -51,6 +52,7 @@ describe('LoggingState', function () {
       ]);
       state.currentFilterText.should.deep.equal('moniker:foo');
       state.currentFields.should.deep.equal(testFields);
+      state.shouldWrapLogs.should.be.false;
     });
 
     it('creates a new default state when the persisted data is invalid', () => {
@@ -115,7 +117,7 @@ describe('LoggingState', function () {
         version: CURRENT_VERSION,
         filter: filterText,
         fields: testFields,
-        wrappingLogs: true,
+        wrappingLogs: false,
       });
     });
   });
@@ -157,6 +159,7 @@ describe('LoggingState', function () {
         ]
       ]));
       state.currentFilterText.should.deep.equal('severity:info');
+      state.shouldWrapLogs.should.be.true;
     });
   });
 });

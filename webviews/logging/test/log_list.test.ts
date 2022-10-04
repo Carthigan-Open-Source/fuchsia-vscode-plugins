@@ -8,7 +8,7 @@ import * as constant from '../src/constants';
 import { FakeWebviewAPi, ffxEventForTest, logDataForTest, malformedLogForTest }
   from './util';
 import { Filter, FilterExpression } from '../src/filter';
-import { LogList } from '../components/log_list';
+import { LogList, WRAP_LOG_TEXT_ATTR } from '../components/log_list';
 import { State } from '../src/state';
 
 before(function () {
@@ -35,6 +35,16 @@ describe('LogList', () => {
       const logsList = new LogList(state);
       logsList.element.children.length.should.equal(1);
       logsList.element.children[0].id.should.equal('logs-table-header');
+    });
+
+    it('sets the log wrapping from the state', () => {
+      state.shouldWrapLogs = true;
+      let logList = new LogList(state);
+      logList.element.hasAttribute(WRAP_LOG_TEXT_ATTR).should.be.true;
+
+      state.shouldWrapLogs = false;
+      logList = new LogList(state);
+      logList.element.hasAttribute(WRAP_LOG_TEXT_ATTR).should.be.false;
     });
   });
 

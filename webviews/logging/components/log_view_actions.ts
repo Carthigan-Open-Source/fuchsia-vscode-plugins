@@ -45,7 +45,7 @@ export class LogViewActions extends LitElement {
   ];
 
   @property({ attribute: true, reflect: true, type: Boolean })
-  public wrappingLogs: boolean = false;
+  public wrappingLogs: boolean;
 
   public static readonly wrapLogsChangeEvent: string = 'wrap-logs-change';
   public static readonly clearRequestedEvent: string = 'clear-requested';

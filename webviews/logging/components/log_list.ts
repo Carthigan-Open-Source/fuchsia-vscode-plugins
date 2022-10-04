@@ -22,6 +22,7 @@ export class LogList {
     this.maxWidths = new Array(Object.keys(state.currentFields).length).fill(0);
     this.logHeader = new LogHeader(state);
     this.logList = this.initLogList();
+    this.logWrapping = state.shouldWrapLogs;
 
     state.addEventListener('filterChange', (e) => {
       const event = e as CustomEvent;

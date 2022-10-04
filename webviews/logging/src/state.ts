@@ -17,20 +17,30 @@ export type PersistedState = {
 };
 
 /**
+ * Returns an empty `PersistedState`.
+ */
+function emptyState(): PersistedState {
+  return {
+    version: CURRENT_VERSION,
+    filter: '',
+    fields: copyHeaderConst(),
+    wrappingLogs: true,
+  };
+}
+
+/**
  * Wrapper around the state encapsulating common operations.
  *
  * Anything stored through `vscode.setState` will be persisted across editor restarts.
  */
 export class State extends EventTarget {
-  private filter: FilterExpression = new FilterExpression([]);
-  private filterText: string = '';
-  private fields = copyHeaderConst();
-  private wrappingLogs: boolean = true;
+  private current: PersistedState = emptyState();
+  private currentFilterExpression: FilterExpression = new FilterExpression([]);
 
   /**
    * Create a new state object. This will load the previously set filters from storage.
    */
-  constructor(private vscode: WebviewApi<PersistedState>) {
+  constructor(public vscode: WebviewApi<PersistedState>) {
     super();
     this.reset();
   }
@@ -39,20 +49,15 @@ export class State extends EventTarget {
    * Whether or not the wrap logs option is set.
    */
   public get shouldWrapLogs(): boolean {
-    return this.wrappingLogs;
+    return this.current.wrappingLogs;
   }
 
   /**
    * Updates the set wrap logs option.
    */
   public set shouldWrapLogs(shouldWrap: boolean) {
-    this.wrappingLogs = shouldWrap;
-    this.vscode.setState({
-      version: CURRENT_VERSION,
-      filter: this.filterText,
-      fields: this.fields,
-      wrappingLogs: this.wrappingLogs,
-    });
+    this.current.wrappingLogs = shouldWrap;
+    this.vscode.setState(this.current);
   }
 
   /**
@@ -61,13 +66,8 @@ export class State extends EventTarget {
    * @param width attribute to be stored in state
    */
   public setHeaderWidth(header: LogField, width: string) {
-    this.fields[header].width = width;
-    this.vscode.setState({
-      version: CURRENT_VERSION,
-      filter: this.filterText,
-      fields: this.fields,
-      wrappingLogs: this.wrappingLogs,
-    });
+    this.current.fields[header].width = width;
+    this.vscode.setState(this.current);
   }
 
   /**
@@ -75,72 +75,56 @@ export class State extends EventTarget {
    * @param filters new filters to add to the current set of filters.
    */
   public registerFilter(expression: FilterExpression, filterText: string) {
-    this.filter = expression;
-    this.filterText = filterText;
-    this.vscode.setState({
-      version: CURRENT_VERSION,
-      filter: filterText,
-      fields: this.fields,
-      wrappingLogs: this.wrappingLogs,
-    });
+    this.currentFilterExpression = expression;
+    this.current.filter = filterText;
+    this.vscode.setState(this.current);
     this.dispatchEvent(new CustomEvent('filterChange', {
       detail: {
-        filter: this.filter,
+        filter: this.currentFilterExpression,
       }
     }));
   }
 
   get currentFields(): LogHeadersData {
-    return this.fields;
+    return this.current.fields;
   }
 
   get currentFilter(): FilterExpression {
-    return this.filter;
+    return this.currentFilterExpression;
   }
 
   get currentFilterText(): string {
-    return this.filterText;
+    return this.current.filter;
   }
 
   /**
    * Loads the persisted state into the current state.
    */
   public reset() {
-    const currentState = this._currentPersistentState();
-    if (currentState.filter === undefined
-      || currentState.filter === null
-      || currentState.filter === '') {
-      this.filter = new FilterExpression([]);
-      this.filterText = '';
+    this.current = this.currentPersistentState();
+    if (this.current.filter === undefined
+      || this.current.filter === null
+      || this.current.filter === '') {
+      this.currentFilterExpression = new FilterExpression([]);
+      this.current.filter = '';
     } else {
-      const parseResult = parseFilter(currentState.filter);
+      const parseResult = parseFilter(this.current.filter);
       if (parseResult.ok) {
-        this.filter = parseResult.value;
+        this.currentFilterExpression = parseResult.value;
       } else {
-        this.filter = new FilterExpression([]);
+        this.currentFilterExpression = new FilterExpression([]);
       }
-      this.filterText = currentState.filter;
-    }
-    if (currentState.fields === undefined) {
-      this.fields = copyHeaderConst();
-    } else {
-      this.fields = currentState.fields;
     }
   }
 
-  _currentPersistentState(): PersistedState {
+  private currentPersistentState(): PersistedState {
     const state = this.vscode.getState();
     if (state === undefined || state?.version !== CURRENT_VERSION) {
-      return {
-        version: CURRENT_VERSION,
-        filter: '',
-        fields: copyHeaderConst(),
-        wrappingLogs: true,
-      };
+      return emptyState();
     }
     return {
-      version: state.version,
-      filter: state.filter,
+      version: state.version ?? CURRENT_VERSION,
+      filter: state.filter ?? '',
       fields: state.fields ?? copyHeaderConst(),
       wrappingLogs: state.wrappingLogs ?? true,
     };
