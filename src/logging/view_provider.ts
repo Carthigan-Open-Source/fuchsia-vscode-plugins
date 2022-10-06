@@ -134,7 +134,9 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     const styleMainUri = webview.asWebviewUri(
       vscode.Uri.joinPath(this.extensionUri, 'media', 'webview-logging.css'));
     const codiconsUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this.extensionUri, 'node_modules', '@vscode/codicons', 'dist', 'codicon.css'));
+      vscode.Uri.joinPath(this.extensionUri, 'media', 'codicon.ttf'));
+    const codiconsCssUri = webview.asWebviewUri(
+      vscode.Uri.joinPath(this.extensionUri, 'media', 'codicon.css'));
 
     // Use a nonce to only allow a specific script to be run.
     const nonce = this.getNonce();
@@ -156,7 +158,8 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link href="${styleResetUri}" rel="stylesheet">
         <link href="${styleVSCodeUri}" rel="stylesheet">
-        <link href="${codiconsUri}" rel="stylesheet" />
+        <link href="${codiconsUri}" rel="preload" as="font"/>
+        <link href="${codiconsCssUri}" rel="stylesheet" />
         <link href="${styleMainUri}" rel="stylesheet">
 
         <title>Fuchsia Logs</title>
