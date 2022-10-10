@@ -228,7 +228,7 @@ export function makeWatch(name) {
 export function resultsToXML(results) {
   const formatMessage = (kind, msg) => {
     const tag = kind === 'error' ? 'error' : 'failure';
-    return `<${tag} message="${msg.text.replace(/"/g, '&quot;')}">
+    return `<${tag} message="${msg.text.replaceAll('"', '&quot;')}">
   <![CDATA[${esbuild.formatMessagesSync([msg], { color: false, kind })}]]>
 </${tag}>
 `;

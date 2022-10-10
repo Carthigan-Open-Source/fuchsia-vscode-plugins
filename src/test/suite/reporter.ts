@@ -108,7 +108,7 @@ export default class TestReporter extends mocha.reporters.Base {
   }
 
   writeSuite(suite: Suite) {
-    this.out.write(`<testsuite name="${suite.name.replace('"', '&quot;')}" failures="${suite.failures}" tests="${suite.tests}">\n`);
+    this.out.write(`<testsuite name="${suite.name.replaceAll('"', '&quot;')}" failures="${suite.failures}" tests="${suite.tests}">\n`);
     for (const child of suite.children) {
       if ('status' in child) {
         this.writeTest(child as Test);
@@ -125,7 +125,7 @@ export default class TestReporter extends mocha.reporters.Base {
     if (test.status === 'pending') {
       result = 'skipped';
     }
-    this.out.write(`<testcase name="${test.name.replace('"', '&quot;')}" time="${test.duration /* ms */}" status="${status}" result="${result}">\n`);
+    this.out.write(`<testcase name="${test.name.replaceAll('"', '&quot;')}" time="${test.duration /* ms */}" status="${status}" result="${result}">\n`);
     if (test.status === 'fail') {
       let msg = test.err!.message;
       if (test.err!.generatedMessage) {

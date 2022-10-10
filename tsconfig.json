@@ -2,7 +2,7 @@
   "compilerOptions": {
     "forceConsistentCasingInFileNames": true,
     "lib": [
-      "es2020"
+      "es2021"
     ],
     "esModuleInterop": true,
     "experimentalDecorators": true,
@@ -13,7 +13,7 @@
     "rootDir": ".",
     "sourceMap": false,
     "strict": true,
-    "target": "es2020",
+    "target": "es2021",
     "skipLibCheck": true,
     "noEmit": true,
     "incremental": true,
