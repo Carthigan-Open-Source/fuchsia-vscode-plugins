@@ -256,18 +256,19 @@ export class Ffx {
       const timeoutMillis: number | undefined = vscode.workspace.getConfiguration().get('fuchsia.connectionTimeout');
       output = await this.runFfx(args, timeoutMillis);
 
+      let newDeviceMap: { [key: string]: FuchsiaDevice } = {};
       if (output && output.length > 0) {
         for (let obj of JSON.parse(output)) {
           let device = new FuchsiaDevice(obj);
-          this.deviceMap[device.nodeName] = device;
+          newDeviceMap[device.nodeName] = device;
           if (device.isDefault) {
             this.setTargetDevice(device);
           }
         }
-      } else {
-        this.deviceMap = {};
       }
+      this.deviceMap = newDeviceMap;
     } catch (err) {
+      this.deviceMap = {};
       return new Promise<{ [key: string]: FuchsiaDevice }>((resolve, reject) => {
         return reject(new Error(`unable to list devices: ${err}`));
       });
@@ -278,8 +279,6 @@ export class Ffx {
       this.setTargetDevice(this.deviceMap[keys[0]]);
     }
     logger.debug('Target list result:', 'ffx', this.deviceMap);
-
-
 
     return this.deviceMap;
   }

@@ -213,7 +213,7 @@ describe('Ffx', function () {
       assert.deepStrictEqual(
         stubbedSpawn.spawnStubInfo.getCall(0).args,
         [TEST_FFX, [...ANALYTICS_FLAG, 'target', 'snapshot', '-d', TEST_CWD],
-        { cwd: TEST_CWD, detached: true }]);
+          { cwd: TEST_CWD, detached: true }]);
     });
 
     it('calls ffx target snapshot for the default device and fails', async () => {
@@ -281,6 +281,7 @@ describe('Ffx', function () {
   });
 
   describe('#getTargetList', function () {
+    // targetListData: Targets = 2, DefaultTargetCount = 1, ConnectedTargetCount = 2
     const targetListData = [
       {
         'nodename': 'test-device',
@@ -310,6 +311,89 @@ describe('Ffx', function () {
       }
     ];
 
+    // newTargetList: Targets = 3, DefaultTargetCount = 1, ConnectedTargetCount = 2
+    const newTargetList = [
+      {
+        'nodename': 'dev1',
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'rcs_state': 'Y',
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'serial': 'na', 'target_type': 'na', 'target_state': 'na', 'addresses': ['127.0.0.1'],
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'is_default': true
+      },
+      {
+        'nodename': 'dev2',
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'rcs_state': 'Y',
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'serial': 'na', 'target_type': 'na', 'target_state': 'na', 'addresses': ['127.0.0.1'],
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'is_default': false
+      },
+      {
+        'nodename': 'dev3',
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'rcs_state': 'N',
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'serial': 'na', 'target_type': 'na', 'target_state': 'na', 'addresses': ['127.0.0.1'],
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'is_default': false
+      }
+    ];
+
+    // newTargetListError: Targets = 2, DefaultTargetCount = 0, ConnectedTargetCount = 0
+    const newTargetListError = [
+      {
+        'nodename': '<unknown1>',
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'rcs_state': 'N',
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'serial': 'na', 'target_type': 'na', 'target_state': 'na', 'addresses': ['127.0.0.1'],
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'is_default': false
+      },
+      {
+        'nodename': '<unknown2>',
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'rcs_state': 'N',
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'serial': 'na', 'target_type': 'na', 'target_state': 'na', 'addresses': ['127.0.0.1'],
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        'is_default': false
+      }
+    ];
+
+    /**
+     * Get first default target name
+     * @param targetList
+     * @returns target name or undefine
+     */
+    function defaultTarget(targetList: { [key: string]: FuchsiaDevice; }) {
+      return Object.values(targetList).map(e => e.isDefault ? e.nodeName : undefined)
+        .reduce<string | undefined>((acc, cur) => acc ?? cur, undefined);
+    }
+
+    /**
+     * Returns the number of devices that are set to default, should be 0 or 1.
+     * @param targetList
+     * @returns default device count
+     */
+    function defaultTargetCount(targetList: { [key: string]: FuchsiaDevice; }) {
+      return Object.values(targetList).map(e => e.isDefault ? 1 : 0)
+        .reduce<number>((acc, cur) => acc + cur, 0);
+    }
+
+    /**
+     * Return the number of devices that we can connect to
+     * @param targetList
+     * @returns number of available devices
+     */
+    function connectedTargetCount(targetList: { [key: string]: FuchsiaDevice; }) {
+      return Object.values(targetList).map(e => e.rcsState === 'Y' ? 1 : 0)
+        .reduce<number>((acc, cur) => acc + cur, 0);
+    }
+
     const TARGET_LIST_ARGS = ['--machine', 'json', 'target', 'list'];
 
     it('gets a map of device name to FuchsiaDevice.', async () => {
@@ -330,8 +414,11 @@ describe('Ffx', function () {
         stubbedSpawn.spawnStubInfo.getCall(0).args,
         [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD, detached: true }]);
 
-      // check number of devices
-      assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
+      // targetListData: Targets = 2, DefaultTargetCount = 1, ConnectedTargetCount = 2
+      assert.strictEqual(Object.keys(deviceList).length, 2);
+      assert.strictEqual(defaultTargetCount(deviceList), 1);
+      assert.strictEqual(connectedTargetCount(deviceList), 2);
+      assert.strictEqual(defaultTarget(deviceList), 'another-device');
     });
 
     it('Timeout while calling FFX Target List', async () => {
@@ -354,13 +441,19 @@ describe('Ffx', function () {
       throw Error('Target list does not timeout!');
     });
 
-    it('Reset device list', async () => {
+    /**
+     * Send two FFX target lists sequentially and get the final IDE device list
+     * @param testDataOne first target list returned by FFX target list
+     * @param testDataTwo second target list returned by FFX target list
+     * @returns a promise to the final IDE device list
+     */
+    async function setupTwoDeviceListTest(testDataOne: string, testDataTwo: string) {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
-      let emptyTargetListData = false;
+      let useTestDataTwo = false;
       stubbedSpawn.spawnStubInfo.callsFake(function () {
         setTimeout(() => {
-          let data = emptyTargetListData ? '' : JSON.stringify(targetListData);
+          let data = useTestDataTwo ? testDataTwo : testDataOne;
           stubbedSpawn.spawnEvent.stdout?.emit('data', data);
           stubbedSpawn.spawnEvent.emit('exit', 0);
           stubbedSpawn.spawnEvent.emit('close', 0);
@@ -377,16 +470,48 @@ describe('Ffx', function () {
       // check number of devices
       assert.strictEqual(Object.keys(deviceList).length, targetListData.length);
 
-      //No devices connected on second call
-      emptyTargetListData = true;
+      //Use test data 2 on second call
+      useTestDataTwo = true;
       deviceList = await ffx.getTargetList();
 
       assert.deepStrictEqual(
         stubbedSpawn.spawnStubInfo.getCall(1).args,
         [TEST_FFX, [...ANALYTICS_FLAG, ...TARGET_LIST_ARGS], { cwd: TEST_CWD, detached: true }]);
 
-      // check number of devices
+      return deviceList;
+    }
+
+    it('Verify device list after targetListData and then empty', async () => {
+      let deviceList = await setupTwoDeviceListTest(JSON.stringify(targetListData), '');
+
+      // Empty device list
       assert.strictEqual(Object.keys(deviceList).length, 0);
+    });
+
+    it('Verify device list after targetListData and then newTargetList', async () => {
+      let deviceList = await setupTwoDeviceListTest(
+        JSON.stringify(targetListData),
+        JSON.stringify(newTargetList)
+      );
+
+      // newTargetList: Targets = 3, DefaultTargetCount = 1, ConnectedTargetCount = 2
+      assert.strictEqual(Object.keys(deviceList).length, 3);
+      assert.strictEqual(defaultTargetCount(deviceList), 1);
+      assert.strictEqual(connectedTargetCount(deviceList), 2);
+      assert.strictEqual(defaultTarget(deviceList), 'dev1');
+    });
+
+    it('Verify device list after targetListData and then newTargetListError', async () => {
+      let deviceList = await setupTwoDeviceListTest(
+        JSON.stringify(targetListData),
+        JSON.stringify(newTargetListError)
+      );
+
+      // newTargetListError: Targets = 2, DefaultTargetCount = 0, ConnectedTargetCount = 0
+      assert.strictEqual(Object.keys(deviceList).length, 2);
+      assert.strictEqual(defaultTargetCount(deviceList), 0);
+      assert.strictEqual(connectedTargetCount(deviceList), 0);
+      assert.strictEqual(defaultTarget(deviceList), undefined);
     });
 
     it('gets a map of device name to FuchsiaDevice and gets the default.', async () => {
