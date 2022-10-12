@@ -311,17 +311,23 @@ export class Ffx {
    * Runs ffx --target [device] --machine json log
    *
    * @param device the name of the target device to use on ffx log
+   * @param args additional arguments for the `ffx log` process.
    * @param onData when data is received this command will be called
    * @returns the ffx log process
    */
-  public runLog(device: string | undefined, onData: (data: Object) => void): FfxLog {
-    let args = (device) ? ['--target', device] : [];
-    args = args.concat(['--machine', 'json', 'log']);
+  public runLog(
+    device: string | undefined,
+    args: string[],
+    onData: (data: Object) => void
+  ): FfxLog {
+    let ffxArgs = (device ? ['--target', device] : []);
+    ffxArgs.push('--machine', 'json', 'log');
+    ffxArgs.push(...args);
     return new JsonStreamProcess(
-      this.runFfxStreaming(args),
+      this.runFfxStreaming(ffxArgs),
       onData,
       (data) => {
-        logger.warn(`Error [${this.path} ${args}]: ${data}`);
+        logger.warn(`Error [${this.path} ${ffxArgs}]: ${data}`);
       });
   }
 

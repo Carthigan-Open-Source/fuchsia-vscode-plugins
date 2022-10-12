@@ -39,8 +39,9 @@ describe('Logging view provider tests', function () {
       let fakeProcess = sandbox.createStubInstance(JsonStreamProcess);
       ffx.runLog.returns(fakeProcess);
       let provider = new LoggingViewProvider(uri, ffx);
-      let emitter = new vscode.EventEmitter<void>();
-      let view = fakeWebviewView(sandbox, true, emitter.event);
+      let visibilityEmitter = new vscode.EventEmitter<void>();
+      let view = fakeWebviewView(
+        sandbox, true, visibilityEmitter.event, new vscode.EventEmitter<any>().event);
       provider.resolveWebviewView(view, {
         state: undefined
       }, {
@@ -49,30 +50,32 @@ describe('Logging view provider tests', function () {
       });
 
       // This should trigger the creation of a process.
-      emitter.fire();
+      visibilityEmitter.fire();
 
       (view as any).visible = false;
-      emitter.fire();
+      visibilityEmitter.fire();
       assert.ok(fakeProcess.stop.calledOnce);
     });
 
     it('spawns an ffx process when the view appears', () => {
-      let emitter = new vscode.EventEmitter<void>();
-      let view = fakeWebviewView(sandbox, true, emitter.event);
+      let visibilityEmitter = new vscode.EventEmitter<void>();
+      let view = fakeWebviewView(
+        sandbox, true, visibilityEmitter.event, new vscode.EventEmitter<any>().event);
       provider.resolveWebviewView(view, {
         state: undefined
       }, {
         isCancellationRequested: false,
         onCancellationRequested: sandbox.stub()
       });
-      emitter.fire();
+      visibilityEmitter.fire();
       assert.ok(ffx.runLog.calledOnce);
       assert.deepStrictEqual(ffx.runLog.getCall(0).args[0], undefined);
     });
 
     it('spawns an ffx process when the view is resolved', () => {
-      let emitter = new vscode.EventEmitter<void>();
-      let view = fakeWebviewView(sandbox, true, emitter.event);
+      let visibilityEmitter = new vscode.EventEmitter<void>();
+      let view = fakeWebviewView(
+        sandbox, true, visibilityEmitter.event, new vscode.EventEmitter<any>().event);
       provider.resolveWebviewView(view, {
         state: undefined
       }, {
@@ -88,11 +91,13 @@ describe('Logging view provider tests', function () {
     it('pushes a log to the webview when received', () => {
       let process = new StubbedSpawn(sandbox);
       let ffx = new Ffx('foo');
-      sandbox.stub(ffx, 'runFfxStreaming').returns(process.spawnEvent as ChildProcessWithoutNullStreams);
+      sandbox.stub(ffx, 'runFfxStreaming').returns(
+        process.spawnEvent as ChildProcessWithoutNullStreams);
       let provider = new LoggingViewProvider(uri, ffx);
 
-      let emitter = new vscode.EventEmitter<void>();
-      let view = fakeWebviewView(sandbox, true, emitter.event);
+      let visibilityEmitter = new vscode.EventEmitter<void>();
+      let view = fakeWebviewView(
+        sandbox, true, visibilityEmitter.event, new vscode.EventEmitter<any>().event);
       provider.resolveWebviewView(view, {
         state: undefined
       }, {
@@ -101,7 +106,7 @@ describe('Logging view provider tests', function () {
       });
 
       // The view should be visible now.
-      emitter.fire();
+      visibilityEmitter.fire();
 
       const data = '{"data":{"TargetLog": {}}}';
       process.spawnEvent.stdout?.emit('data', data);
@@ -117,11 +122,13 @@ describe('Logging view provider tests', function () {
     it('handles logs that contain new lines', () => {
       let process = new StubbedSpawn(sandbox);
       let ffx = new Ffx('foo');
-      sandbox.stub(ffx, 'runFfxStreaming').returns(process.spawnEvent as ChildProcessWithoutNullStreams);
+      sandbox.stub(ffx, 'runFfxStreaming').returns(
+        process.spawnEvent as ChildProcessWithoutNullStreams);
       let provider = new LoggingViewProvider(uri, ffx);
 
-      let emitter = new vscode.EventEmitter<void>();
-      let view = fakeWebviewView(sandbox, true, emitter.event);
+      let visibilityEmitter = new vscode.EventEmitter<void>();
+      let view = fakeWebviewView(
+        sandbox, true, visibilityEmitter.event, new vscode.EventEmitter<any>().event);
       provider.resolveWebviewView(view, {
         state: undefined
       }, {
@@ -130,7 +137,7 @@ describe('Logging view provider tests', function () {
       });
 
       // Creates the process
-      emitter.fire();
+      visibilityEmitter.fire();
 
       const data = `{"data":{"TargetLog": {"payload": {"message": "foo\\nbar"}}}}
       {"data": {"TargetLog": {"payload": {"message": "baz"}}}}`;
@@ -169,7 +176,8 @@ describe('Logging view provider tests', function () {
     });
 
     it('resets the view when the device changes and the view is visible', async () => {
-      let view = fakeWebviewView(sandbox, true, new vscode.EventEmitter<any>().event);
+      let view = fakeWebviewView(
+        sandbox, true, new vscode.EventEmitter<any>().event, new vscode.EventEmitter<any>().event);
       provider.resolveWebviewView(view, {
         state: undefined
       }, {
@@ -187,7 +195,8 @@ describe('Logging view provider tests', function () {
     });
 
     it('shows the view when the device changes and the view is not visible', async () => {
-      let view = fakeWebviewView(sandbox, false, new vscode.EventEmitter<any>().event);
+      let view = fakeWebviewView(
+        sandbox, false, new vscode.EventEmitter<any>().event, new vscode.EventEmitter<any>().event);
       provider.resolveWebviewView(view, {
         state: undefined
       }, {
@@ -201,7 +210,8 @@ describe('Logging view provider tests', function () {
 
   describe('on default target change', () => {
     it('changes the current device and resets the view when visible', () => {
-      let view = fakeWebviewView(sandbox, true, new vscode.EventEmitter<any>().event);
+      let view = fakeWebviewView(
+        sandbox, true, new vscode.EventEmitter<any>().event, new vscode.EventEmitter<any>().event);
       provider.resolveWebviewView(view, {
         state: undefined
       }, {
@@ -217,7 +227,8 @@ describe('Logging view provider tests', function () {
     });
 
     it('changes the current device when the view is not visible', () => {
-      let view = fakeWebviewView(sandbox, false, new vscode.EventEmitter<any>().event);
+      let view = fakeWebviewView(
+        sandbox, false, new vscode.EventEmitter<any>().event, new vscode.EventEmitter<any>().event);
       provider.resolveWebviewView(view, {
         state: undefined
       }, {
@@ -233,7 +244,8 @@ describe('Logging view provider tests', function () {
     });
 
     it('does nothing when the device is the same', async () => {
-      let view = fakeWebviewView(sandbox, false, new vscode.EventEmitter<any>().event);
+      let view = fakeWebviewView(
+        sandbox, false, new vscode.EventEmitter<any>().event, new vscode.EventEmitter<any>().event);
       provider.resolveWebviewView(view, {
         state: undefined
       }, {
@@ -249,6 +261,51 @@ describe('Logging view provider tests', function () {
       assert.ok(!webview.postMessage.calledOnce);
     });
   });
+
+  describe('when receiving messages from the webview', () => {
+    it('handles pause commands and stops the ffx log process', () => {
+      let fakeProcess = sandbox.createStubInstance(JsonStreamProcess);
+      ffx.runLog.returns(fakeProcess);
+      let provider = new LoggingViewProvider(uri, ffx);
+      let webviewMessagesEmitter = new vscode.EventEmitter<{ command: string }>();
+      let view = fakeWebviewView(
+        sandbox, true, new vscode.EventEmitter<void>().event, webviewMessagesEmitter.event);
+
+      provider.resolveWebviewView(view, {
+        state: undefined
+      }, {
+        isCancellationRequested: false,
+        onCancellationRequested: sandbox.stub()
+      });
+      assert.ok(ffx.runLog.calledOnce);
+      assert.ok(fakeProcess.stop.notCalled);
+
+      webviewMessagesEmitter.fire({ command: 'pauseLogStreaming' });
+
+      // No more calls should have happened on runLog and the process should have been stopped.
+      assert.ok(ffx.runLog.calledOnce);
+      assert.ok(fakeProcess.stop.calledOnce);
+    });
+
+    it('handles resume commands and starts a ffx log process', () => {
+      let webviewMessagesEmitter = new vscode.EventEmitter<{ command: string }>();
+      let view = fakeWebviewView(
+        sandbox, true, new vscode.EventEmitter<any>().event, webviewMessagesEmitter.event);
+
+      provider.resolveWebviewView(view, {
+        state: undefined
+      }, {
+        isCancellationRequested: false,
+        onCancellationRequested: sandbox.stub()
+      });
+      assert.ok(ffx.runLog.calledOnce);
+
+      webviewMessagesEmitter.fire({ command: 'resumeLogStreaming' });
+
+      assert.ok(ffx.runLog.calledTwice);
+      assert.deepStrictEqual(ffx.runLog.getCall(1).args[1], ['--since', 'now']);
+    });
+  });
 });
 
 /**
@@ -261,13 +318,13 @@ describe('Logging view provider tests', function () {
  */
 function fakeWebviewView(
   sandbox: SinonSandbox, visible: boolean,
-  onDidChangeVisibility: vscode.Event<any>,
+  onDidChangeVisibility: vscode.Event<void>,
+  onDidReceiveMessage: vscode.Event<any>,
 ): vscode.WebviewView {
   let webview = sandbox.createStubInstance(FakeWebview);
-  webview.onDidReceiveMessage = sandbox.stub();
+  webview.onDidReceiveMessage = onDidReceiveMessage as any;
   webview.postMessage = sandbox.stub();
   webview.asWebviewUri.returns(vscode.Uri.file('/fake/file'));
-  sandbox.spy(webview.onDidReceiveMessage);
 
   let view = <vscode.WebviewView>{ visible };
   // These exist in the WebviewView interface, but when doing

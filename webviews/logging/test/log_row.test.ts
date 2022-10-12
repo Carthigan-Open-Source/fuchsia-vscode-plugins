@@ -185,5 +185,21 @@ describe('LogRow', () => {
       msgEl.innerText.should.equal(msg);
     });
 
+    it('formats viewer synthesized messages', () => {
+      const msg = 'Logs are cool';
+      const data = {
+        data: {
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          ViewerEvent: msg,
+        },
+        timestamp: 0,
+        version: 0
+      };
+      const logRow = new LogRow(data, false).element;
+      const monikerEl = logRow.children[3] as HTMLElement;
+      const msgEl = logRow.children[6] as HTMLElement;
+      monikerEl.innerText.should.equal(constant.VSCODE_SYNTHETIC_MONIKER);
+      msgEl.innerText.should.equal(msg);
+    });
   });
 });

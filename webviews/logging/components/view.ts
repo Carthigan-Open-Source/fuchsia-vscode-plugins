@@ -8,14 +8,24 @@ import { FfxLogData } from '../src/log_data';
 import { State } from '../src/state';
 import { LogList } from './log_list';
 
-export class LoggingView {
+export const RESUMING_LOG_STREAMING_LOG = 'Resuming log streaming, press [pause icon] to pause.';
+export const PAUSING_LOG_STREAMING_LOG = 'Playback has been paused, press [play icon] to resume.';
+
+export type ExternalActionRequestEvent =
+  | { type: 'pause-log-streaming' }
+  | { type: 'resume-log-streaming' };
+
+export class LoggingView extends EventTarget {
   private logActionContainer: HTMLDivElement;
   private logControl: LogControl;
   private logList: LogList;
   private logListContainer: HTMLDivElement;
   private logViewActions: LogViewActions;
 
+  public static readonly externalActionRequestEvent: string = 'external-action-request-event';
+
   constructor(private state: State, private root: HTMLElement) {
+    super();
     this.logList = new LogList(state);
 
     this.logControl = new LogControl(this.state.currentFilterText);
@@ -25,7 +35,14 @@ export class LoggingView {
       this.state.registerFilter(filter, text);
     });
 
-    this.logViewActions = new LogViewActions(this.state.shouldWrapLogs);
+    this.logViewActions = new LogViewActions({
+      wrappingLogs: this.state.shouldWrapLogs,
+      /**
+       * TODO(fxbug.dev/109719): make this behavior persisted and automatic
+       * with focus changes
+       */
+      playActive: true
+    });
     this.logViewActions.addEventListener(LogViewActions.clearRequestedEvent, (e) => {
       this.logList.reset();
     });
@@ -34,6 +51,11 @@ export class LoggingView {
       const { wrapLogs } = event.detail;
       this.logList.logWrapping = wrapLogs;
       this.state.shouldWrapLogs = wrapLogs;
+    });
+    this.logViewActions.addEventListener(LogViewActions.playPauseChangeEvent, (e) => {
+      const event = e as CustomEvent;
+      const { playActive } = event.detail;
+      this.onPlayPauseChangeEvent(playActive);
     });
 
     this.logActionContainer = document.createElement('div');
@@ -64,5 +86,30 @@ export class LoggingView {
     this.state.reset();
     this.logList.reset();
     this.logControl.reset();
+  }
+
+  /**
+   * Handles a play/pause event emitted by the log actions view.
+   * @param playActive whether or not the streaming of logs is active
+   */
+  private onPlayPauseChangeEvent(playActive: boolean) {
+    const detail: ExternalActionRequestEvent =
+      playActive
+        ? { type: 'resume-log-streaming' }
+        : { type: 'pause-log-streaming' };
+    this.dispatchEvent(new CustomEvent(LoggingView.externalActionRequestEvent, {
+      detail,
+    }));
+
+    this.logList.addLog({
+      data: {
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        ViewerEvent: playActive
+          ? RESUMING_LOG_STREAMING_LOG
+          : PAUSING_LOG_STREAMING_LOG
+      },
+      timestamp: Date.now(),
+      version: 0
+    });
   }
 }

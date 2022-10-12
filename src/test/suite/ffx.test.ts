@@ -577,7 +577,7 @@ describe('Ffx', function () {
       let received;
       const TEST_DATA: Object = { 'foo': 'bar' };
       stubbedSpawn.spawnStubInfo.callsFake(() => stubbedSpawn.spawnEvent);
-      ffx.runLog('foo', (data) => {
+      ffx.runLog('foo', [], (data) => {
         received = data;
       });
       assert.deepStrictEqual(
@@ -592,7 +592,7 @@ describe('Ffx', function () {
       // spy on the singleton instead of the module method, since we can't
       // modify singletons and such with ESM
       let spiedWarn = sandbox.spy(logger.logger, 'warn');
-      ffx.runLog('foo', (_) => { });
+      ffx.runLog('foo', [], (_) => { });
       stubbedSpawn.spawnEvent.stderr?.emit('data', 'oh no');
       assert(spiedWarn.calledOnce);
       assert(

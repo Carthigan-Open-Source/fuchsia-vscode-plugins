@@ -8,7 +8,15 @@ import * as styles from './styles';
 export const DONT_WRAP_LOGS: string = 'Don\'t wrap logs';
 export const WRAP_LOGS: string = 'Wrap logs';
 
+export const RESUME_STREAMING_LOGS: string = 'Resume streaming logs';
+export const PAUSE_STREAMING_LOGS: string = 'Pause streaming logs';
+
 const ACTION_ICON_CLASSES: string = 'codicon icons action-icon';
+
+export interface LogViewActionsParameters {
+  wrappingLogs?: boolean;
+  playActive?: boolean;
+}
 
 /**
  * Class to create action buttons that control the log list webview.
@@ -47,18 +55,32 @@ export class LogViewActions extends LitElement {
   @property({ attribute: true, reflect: true, type: Boolean })
   public wrappingLogs: boolean;
 
+  @property({ attribute: true, reflect: true, type: Boolean })
+  public playActive: boolean = false;
+
   public static readonly wrapLogsChangeEvent: string = 'wrap-logs-change';
   public static readonly clearRequestedEvent: string = 'clear-requested';
+  public static readonly playPauseChangeEvent: string = 'play-pause-change';
 
-  constructor(wrappingLogs: boolean) {
+  constructor(params: LogViewActionsParameters | undefined) {
     super();
-    this.wrappingLogs = wrappingLogs;
+    this.wrappingLogs = params?.wrappingLogs ?? false;
+    this.playActive = params?.playActive ?? false;
   }
 
   render() {
     const wrapLogsTitle = this.wrappingLogs ? DONT_WRAP_LOGS : WRAP_LOGS;
+    const playPauseTitle = this.playActive ? PAUSE_STREAMING_LOGS : RESUME_STREAMING_LOGS;
+    const playPauseIcon = this.playActive ? 'debug-pause' : 'play';
 
     return html`
+      <div
+        id="play-pause"
+        title="${playPauseTitle}"
+        class="${ACTION_ICON_CLASSES} codicon-${playPauseIcon}"
+        @click="${this.onPlayPauseButtonClick}"
+      ></div>
+
       <div
         id="clear"
         title="Clear Logs"
@@ -87,6 +109,15 @@ export class LogViewActions extends LitElement {
     this.dispatchEvent(new CustomEvent(LogViewActions.wrapLogsChangeEvent, {
       detail: {
         wrapLogs: this.wrappingLogs,
+      }
+    }));
+  }
+
+  private onPlayPauseButtonClick() {
+    this.playActive = !this.playActive;
+    this.dispatchEvent(new CustomEvent(LogViewActions.playPauseChangeEvent, {
+      detail: {
+        playActive: this.playActive,
       }
     }));
   }

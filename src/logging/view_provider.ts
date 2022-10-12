@@ -59,8 +59,15 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
 
     webviewView.webview.html = this._getHtmlForWebview(webviewView.webview);
 
-    webviewView.webview.onDidReceiveMessage(data => {
-      // No messages expected yet coming out of the webview.
+    webviewView.webview.onDidReceiveMessage(message => {
+      switch (message.command) {
+        case 'pauseLogStreaming':
+          this.process?.stop();
+          break;
+        case 'resumeLogStreaming':
+          this.startListeningForLogs('now');
+          break;
+      }
     });
 
     this.lastVisibilitySeen = this.view.visible;
@@ -111,9 +118,10 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     await this.view?.webview.postMessage({ type: 'reset' });
   }
 
-  private startListeningForLogs() {
+  private startListeningForLogs(since?: string) {
     this.process?.stop();
-    this.process = this.ffx.runLog(this.currentDevice, (data: Object) => {
+    const args = since ? ['--since', since] : [];
+    this.process = this.ffx.runLog(this.currentDevice, args, (data: Object) => {
       // this was... not marked async before, but postMessage is an async operation
       // so there's not much to do about this here.  We've gotta just go async & hope.
       this.addLog(data).catch((err) => logger.error('unable to show log line', undefined, err));

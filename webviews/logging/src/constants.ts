@@ -8,6 +8,7 @@ export const MAX_LOGS = 10_000;
 
 export const MONIKER_FILTER_LABEL = 'Moniker:';
 export const FFX_MONIKER = '<ffx>';
+export const VSCODE_SYNTHETIC_MONIKER = '<VSCode>';
 
 export const SEARCH_PLACEHOLDER = 'Filter logs...';
 

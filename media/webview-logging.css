@@ -69,6 +69,11 @@ table:not([wrap-log-text]) .msg-cell:hover {
   color: var(--vscode-list-errorForeground);
 }
 
+.log-entry[data-moniker="<VSCode>"] {
+  line-height: 75%;
+  opacity: 70%;
+}
+
 #log-action-container {
   display: flex;
   height: var(--log-action-container-height);

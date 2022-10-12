@@ -4,7 +4,7 @@
 
 import { CURRENT_VERSION, State } from '../src/state';
 import { FakeWebviewAPi, logDataForTest } from './util';
-import { LoggingView } from '../components/view';
+import { ExternalActionRequestEvent, LoggingView, PAUSING_LOG_STREAMING_LOG, RESUMING_LOG_STREAMING_LOG } from '../components/view';
 import * as constant from '../src/constants';
 import chai from 'chai';
 import chaiDom from 'chai-dom'; // not esm
@@ -147,6 +147,53 @@ describe('LoggingView', () => {
 
       state.shouldWrapLogs.should.be.true;
       logList.hasAttribute(WRAP_LOG_TEXT_ATTR).should.be.true;
+    });
+
+    it('renders a synthetic log about pause/play and emits events', async () => {
+      const view = new LoggingView(state, root);
+      const logList = root.querySelector('#log-list') as HTMLElement;
+
+      let logViewActions = root.getElementsByTagName('log-view-actions')[0] as LogViewActions;
+      await logViewActions.updateComplete;
+      let playPauseButton =
+        logViewActions.shadowRoot!.querySelector('#play-pause') as HTMLDivElement;
+
+      let promise = new Promise<ExternalActionRequestEvent>((resolve) => {
+        view.addEventListener(LoggingView.externalActionRequestEvent, (e) => {
+          const event = e as CustomEvent;
+          resolve(event.detail);
+        });
+      });
+
+      playPauseButton.click();
+      let event = await promise;
+      await logViewActions.updateComplete;
+
+      event.should.deep.equal({ type: 'pause-log-streaming' });
+      let logLine = logList.children[1] as HTMLElement;
+      (logLine.querySelector('#message')! as HTMLTableCellElement)
+        .innerText.should.equal(PAUSING_LOG_STREAMING_LOG);
+      (logLine.querySelector('#moniker')! as HTMLTableCellElement)
+        .innerText.should.equal(constant.VSCODE_SYNTHETIC_MONIKER);
+
+      // Clicking the button again should show the "Play" state.
+      promise = new Promise<ExternalActionRequestEvent>((resolve) => {
+        view.addEventListener(LoggingView.externalActionRequestEvent, (e) => {
+          const event = e as CustomEvent;
+          resolve(event.detail);
+        });
+      });
+
+      playPauseButton.click();
+      event = await promise;
+      await logViewActions.updateComplete;
+
+      event.should.deep.equal({ type: 'resume-log-streaming' });
+      logLine = logList.children[2] as HTMLElement;
+      (logLine.querySelector('#message')! as HTMLTableCellElement)
+        .innerText.should.equal(RESUMING_LOG_STREAMING_LOG);
+      (logLine.querySelector('#moniker')! as HTMLTableCellElement)
+        .innerText.should.equal(constant.VSCODE_SYNTHETIC_MONIKER);
     });
   });
 });

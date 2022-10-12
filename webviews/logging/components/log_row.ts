@@ -25,6 +25,8 @@ export class LogRow {
     } else if (this.log.data.SymbolizedTargetLog !== undefined) {
       this.symbolized = this.log.data.SymbolizedTargetLog[1];
       this.formatRow(this.log.data.SymbolizedTargetLog[0]);
+    } else if (this.log.data.ViewerEvent !== undefined) {
+      this.formatViewerEventRow(this.log.data.ViewerEvent);
     }
   }
 
@@ -84,9 +86,20 @@ export class LogRow {
 
   /**
    * Formats row for Malformed Logs.
+   * @param malformedLog the malformed log to render as a message.
    */
   private formatMalformedRow(malformedLog: string) {
     const fields = { 'message': formatMalformedLog(malformedLog) };
+    this.createLogRowAttributes(fields);
+    this.createLogInnerHtml(fields);
+  }
+
+  /**
+   *  Formats row for an viewer synthesizedd log.
+   * @param message  the message to display.
+   */
+  private formatViewerEventRow(message: string) {
+    const fields = { message, moniker: constant.VSCODE_SYNTHETIC_MONIKER };
     this.createLogRowAttributes(fields);
     this.createLogInnerHtml(fields);
   }

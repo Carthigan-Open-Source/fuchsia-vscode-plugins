@@ -14,6 +14,7 @@ interface PossibleDatas {
   FfxEvent?: FfxEventData,
   MalformedTargetLog?: string;
   SymbolizedTargetLog?: [LogData, string];
+  ViewerEvent?: string;
 }
 
 export type FfxEventData = 'TargetDisconnected' | 'LoggingStarted';
