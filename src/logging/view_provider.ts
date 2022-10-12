@@ -121,11 +121,14 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
   private startListeningForLogs(since?: string) {
     this.process?.stop();
     const args = since ? ['--since', since] : [];
-    this.process = this.ffx.runLog(this.currentDevice, args, (data: Object) => {
-      // this was... not marked async before, but postMessage is an async operation
-      // so there's not much to do about this here.  We've gotta just go async & hope.
-      this.addLog(data).catch((err) => logger.error('unable to show log line', undefined, err));
-    });
+    this.process = this.ffx.runFfxJsonStreaming(
+      this.currentDevice,
+      ['log', ...args],
+      (data: Object) => {
+        // this was... not marked async before, but postMessage is an async operation
+        // so there's not much to do about this here.  We've gotta just go async & hope.
+        this.addLog(data).catch((err) => logger.error('unable to show log line', undefined, err));
+      });
   }
 
   private _getHtmlForWebview(webview: vscode.Webview): string {

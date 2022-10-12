@@ -306,22 +306,21 @@ export class Ffx {
     return { cmd: this.path, args: ['--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia', ...args] };
   }
 
-
   /**
-   * Runs ffx --target [device] --machine json log
+   * Runs ffx --target [device] --machine json with the given arguments.
    *
    * @param device the name of the target device to use on ffx log
    * @param args additional arguments for the `ffx log` process.
    * @param onData when data is received this command will be called
    * @returns the ffx log process
    */
-  public runLog(
+  public runFfxJsonStreaming(
     device: string | undefined,
     args: string[],
     onData: (data: Object) => void
   ): FfxLog {
     let ffxArgs = (device ? ['--target', device] : []);
-    ffxArgs.push('--machine', 'json', 'log');
+    ffxArgs.push('--machine', 'json');
     ffxArgs.push(...args);
     return new JsonStreamProcess(
       this.runFfxStreaming(ffxArgs),

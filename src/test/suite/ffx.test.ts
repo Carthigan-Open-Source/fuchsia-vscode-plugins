@@ -565,10 +565,10 @@ describe('Ffx', function () {
     });
   });
 
-  describe('#runLog', () => {
+  describe('#runFfxJsonSteraming', () => {
     let ffx: Ffx;
 
-    const LOG_ARGS = ['--target', 'foo', '--machine', 'json', 'log'];
+    const LOG_ARGS = ['--target', 'foo', '--machine', 'json', 'log', '--since', 'now'];
     beforeEach(() => {
       ffx = new Ffx(TEST_CWD, TEST_FFX);
     });
@@ -577,7 +577,7 @@ describe('Ffx', function () {
       let received;
       const TEST_DATA: Object = { 'foo': 'bar' };
       stubbedSpawn.spawnStubInfo.callsFake(() => stubbedSpawn.spawnEvent);
-      ffx.runLog('foo', [], (data) => {
+      ffx.runFfxJsonStreaming('foo', ['log', '--since', 'now'], (data) => {
         received = data;
       });
       assert.deepStrictEqual(
@@ -592,7 +592,7 @@ describe('Ffx', function () {
       // spy on the singleton instead of the module method, since we can't
       // modify singletons and such with ESM
       let spiedWarn = sandbox.spy(logger.logger, 'warn');
-      ffx.runLog('foo', [], (_) => { });
+      ffx.runFfxJsonStreaming('foo', [], (_) => { });
       stubbedSpawn.spawnEvent.stderr?.emit('data', 'oh no');
       assert(spiedWarn.calledOnce);
       assert(

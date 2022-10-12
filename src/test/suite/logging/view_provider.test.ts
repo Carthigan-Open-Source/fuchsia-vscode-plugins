@@ -37,7 +37,7 @@ describe('Logging view provider tests', function () {
   describe('visibility changes', () => {
     it('stops the ffx process when the view is hidden', () => {
       let fakeProcess = sandbox.createStubInstance(JsonStreamProcess);
-      ffx.runLog.returns(fakeProcess);
+      ffx.runFfxJsonStreaming.returns(fakeProcess);
       let provider = new LoggingViewProvider(uri, ffx);
       let visibilityEmitter = new vscode.EventEmitter<void>();
       let view = fakeWebviewView(
@@ -68,8 +68,9 @@ describe('Logging view provider tests', function () {
         onCancellationRequested: sandbox.stub()
       });
       visibilityEmitter.fire();
-      assert.ok(ffx.runLog.calledOnce);
-      assert.deepStrictEqual(ffx.runLog.getCall(0).args[0], undefined);
+      assert.ok(ffx.runFfxJsonStreaming.calledOnce);
+      assert.deepStrictEqual(ffx.runFfxJsonStreaming.getCall(0).args[0], undefined);
+      assert.deepStrictEqual(ffx.runFfxJsonStreaming.getCall(0).args[1], ['log']);
     });
 
     it('spawns an ffx process when the view is resolved', () => {
@@ -82,8 +83,9 @@ describe('Logging view provider tests', function () {
         isCancellationRequested: false,
         onCancellationRequested: sandbox.stub()
       });
-      assert.ok(ffx.runLog.calledOnce);
-      assert.deepStrictEqual(ffx.runLog.getCall(0).args[0], undefined);
+      assert.ok(ffx.runFfxJsonStreaming.calledOnce);
+      assert.deepStrictEqual(ffx.runFfxJsonStreaming.getCall(0).args[0], undefined);
+      assert.deepStrictEqual(ffx.runFfxJsonStreaming.getCall(0).args[1], ['log']);
     });
   });
 
@@ -184,14 +186,17 @@ describe('Logging view provider tests', function () {
         isCancellationRequested: false,
         onCancellationRequested: sandbox.stub()
       });
-      assert.ok(ffx.runLog.calledOnce);
-      assert.deepStrictEqual(ffx.runLog.getCall(0).args[0], undefined);
+      assert.ok(ffx.runFfxJsonStreaming.calledOnce);
+      assert.deepStrictEqual(ffx.runFfxJsonStreaming.getCall(0).args[0], undefined);
+      assert.deepStrictEqual(ffx.runFfxJsonStreaming.getCall(0).args[1], ['log']);
+
       await provider.resetAndShowView(new FuchsiaDevice({ nodename: 'foo' }));
       let webview = view.webview as SinonStubbedInstance<FakeWebview>;
       assert.ok(webview.postMessage.calledOnce);
       assert.deepStrictEqual(webview.postMessage.getCall(0).args[0], { type: 'reset' });
-      assert.ok(ffx.runLog.calledTwice);
-      assert.deepStrictEqual(ffx.runLog.getCall(1).args[0], 'foo');
+      assert.ok(ffx.runFfxJsonStreaming.calledTwice);
+      assert.deepStrictEqual(ffx.runFfxJsonStreaming.getCall(1).args[0], 'foo');
+      assert.deepStrictEqual(ffx.runFfxJsonStreaming.getCall(0).args[1], ['log']);
     });
 
     it('shows the view when the device changes and the view is not visible', async () => {
@@ -265,7 +270,7 @@ describe('Logging view provider tests', function () {
   describe('when receiving messages from the webview', () => {
     it('handles pause commands and stops the ffx log process', () => {
       let fakeProcess = sandbox.createStubInstance(JsonStreamProcess);
-      ffx.runLog.returns(fakeProcess);
+      ffx.runFfxJsonStreaming.returns(fakeProcess);
       let provider = new LoggingViewProvider(uri, ffx);
       let webviewMessagesEmitter = new vscode.EventEmitter<{ command: string }>();
       let view = fakeWebviewView(
@@ -277,13 +282,14 @@ describe('Logging view provider tests', function () {
         isCancellationRequested: false,
         onCancellationRequested: sandbox.stub()
       });
-      assert.ok(ffx.runLog.calledOnce);
+      assert.ok(ffx.runFfxJsonStreaming.calledOnce);
       assert.ok(fakeProcess.stop.notCalled);
 
       webviewMessagesEmitter.fire({ command: 'pauseLogStreaming' });
 
-      // No more calls should have happened on runLog and the process should have been stopped.
-      assert.ok(ffx.runLog.calledOnce);
+      // No more calls should have happened on runFfxJsonStreaming and the process should have
+      // been stopped.
+      assert.ok(ffx.runFfxJsonStreaming.calledOnce);
       assert.ok(fakeProcess.stop.calledOnce);
     });
 
@@ -298,12 +304,14 @@ describe('Logging view provider tests', function () {
         isCancellationRequested: false,
         onCancellationRequested: sandbox.stub()
       });
-      assert.ok(ffx.runLog.calledOnce);
+      assert.ok(ffx.runFfxJsonStreaming.calledOnce);
+      assert.deepStrictEqual(ffx.runFfxJsonStreaming.getCall(0).args[1], ['log']);
 
       webviewMessagesEmitter.fire({ command: 'resumeLogStreaming' });
 
-      assert.ok(ffx.runLog.calledTwice);
-      assert.deepStrictEqual(ffx.runLog.getCall(1).args[1], ['--since', 'now']);
+      assert.ok(ffx.runFfxJsonStreaming.calledTwice);
+      assert.deepStrictEqual(
+        ffx.runFfxJsonStreaming.getCall(1).args[1], ['log', '--since', 'now']);
     });
   });
 });
