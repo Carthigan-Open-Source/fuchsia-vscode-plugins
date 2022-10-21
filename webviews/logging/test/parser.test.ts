@@ -354,4 +354,123 @@ describe('Parser', function () {
         ])
       });
   });
+
+  describe('raw strings', () => {
+    it('can be used as "any" filters', () => {
+      parseFilter('foo').should.deep.equal({
+        ok: true,
+        value: new FilterExpression([
+          [
+            new Filter({
+              category: 'any',
+              subCategory: undefined,
+              operator: 'equal',
+              values: ['foo'],
+              not: false,
+            })
+          ]
+        ])
+      });
+    });
+
+    it('multiple raw strings form a conjunction', () => {
+      parseFilter('foo bar').should.deep.equal({
+        ok: true,
+        value: new FilterExpression([
+          [
+            new Filter({
+              category: 'any',
+              subCategory: undefined,
+              operator: 'equal',
+              values: ['foo'],
+              not: false,
+            }),
+          ],
+          [
+            new Filter({
+              category: 'any',
+              subCategory: undefined,
+              operator: 'equal',
+              values: ['bar'],
+              not: false,
+            })
+          ]
+        ]),
+      });
+    });
+
+    it('multiple strings inside quotes is a single string', () => {
+      parseFilter('"foo bar"').should.deep.equal({
+        ok: true,
+        value: new FilterExpression([
+          [
+            new Filter({
+              category: 'any',
+              subCategory: undefined,
+              operator: 'equal',
+              values: ['foo bar'],
+              not: false,
+            })
+          ]
+        ])
+      });
+    });
+
+    it('parses not before the string', () => {
+      parseFilter('NOT foo').should.deep.equal({
+        ok: true,
+        value: new FilterExpression([
+          [
+            new Filter({
+              category: 'any',
+              subCategory: undefined,
+              operator: 'equal',
+              values: ['foo'],
+              not: true,
+            })
+          ]
+        ])
+      });
+      parseFilter('!"foo bar"').should.deep.equal({
+        ok: true,
+        value: new FilterExpression([
+          [
+            new Filter({
+              category: 'any',
+              subCategory: undefined,
+              operator: 'equal',
+              values: ['foo bar'],
+              not: true,
+            })
+          ]
+        ])
+      });
+    });
+
+    it('can be mixed with other filters', () => {
+      parseFilter('moniker:core/bar cool').should.deep.equal({
+        ok: true,
+        value: new FilterExpression([
+          [
+            new Filter({
+              category: 'moniker',
+              subCategory: undefined,
+              operator: 'contains',
+              values: ['core/bar'],
+              not: false,
+            }),
+          ],
+          [
+            new Filter({
+              category: 'any',
+              subCategory: undefined,
+              operator: 'equal',
+              values: ['cool'],
+              not: false,
+            })
+          ]
+        ]),
+      });
+    });
+  });
 });

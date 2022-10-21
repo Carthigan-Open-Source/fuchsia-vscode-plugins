@@ -402,6 +402,23 @@ describe('filtering', () => {
           filter.accepts(testElements[1]).should.be.true;
           filter.accepts(testElements[2]).should.be.true;
         });
+
+        it('supports raw strings', () => {
+          let filter = singleFilter('hello');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.true;
+
+          filter = singleFilter('not hello');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.false;
+
+          filter = singleFilter('"hello vscode"');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.false;
+        });
       });
     });
   });

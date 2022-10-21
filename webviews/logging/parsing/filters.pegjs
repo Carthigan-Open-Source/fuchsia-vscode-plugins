@@ -55,6 +55,7 @@ map directly to UI chip elements.
     | severity <operator> <severity>
     | <pid tid category> <core operator> <numbers>
     | <custom key> <operator> <custom key values>
+    | <string>
 
 <core operator> := <contains> | <equality>
 <operator> := <contains> | <equality> | <comparison>
@@ -174,8 +175,17 @@ SingleFilter
         operator: operator,
         values: values,
         not: false
-    };
+    }
   }
+  / string:String {
+    return {
+      category: 'any',
+      subCategory: undefined,
+      operator: 'equal',
+      values: [string],
+      not: false,
+    }
+  };
 
 // NOTE: the returned types must match the ones in the Operator type in filter.ts.
 CoreOperator
