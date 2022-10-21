@@ -61,6 +61,8 @@ describe('LogList', () => {
       const logLine = logsList.children[1] as HTMLElement;
       logLine.should.have.class('log-entry');
       logLine.should.have.attr('data-moniker', 'core/foo');
+      logLine.should.have.attr('data-pid', '123');
+      logLine.should.have.attr('data-tid', '456');
       logLine.hidden.should.be.false;
 
       const testFields = ['000000.12', '123', '456', 'core/foo', 'my_tag', 'Info', 'msg'];

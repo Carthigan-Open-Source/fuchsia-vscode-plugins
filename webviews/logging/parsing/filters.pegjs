@@ -51,17 +51,19 @@ map directly to UI chip elements.
     | <not> <single filter>
     | <single filter> <or> <filter disjunction>
 
-<single filter> := <category> <string operator> <strings>
+<single filter> := <category> <core operator> <strings>
     | severity <operator> <severity>
+    | <pid tid category> <core operator> <numbers>
     | <custom key> <operator> <custom key values>
 
-<string operator> := <contains> | <equality>
+<core operator> := <contains> | <equality>
 <operator> := <contains> | <equality> | <comparison>
 <contains> := ':'
 <equality> := '='
 <comparison> :=  '>' | '<' | '>=' | '<='
 
 <category> := moniker | tag | package_name | manifest | message | any
+<pid tid category> := pid | tid
 
 <custom key values> := <numbers> | <strings> | <boolean>
 
@@ -102,9 +104,11 @@ The following categories are supported:
 
 6. Severity: The severity of the log.
 
-7. Custom key: A structured field contained in the payload of a structured log.
+7. Pid and Tid: the process and thread ids that emitted the log.
 
-8. Any: Matches a value in any of the previous sections.
+8. Custom key: A structured field contained in the payload of a structured log.
+
+9. Any: Matches a value in any of the previous sections.
 
 All categories support `=`(equals) and `:` (contains). The `:` operator will do substring search,
 equality when dealing with numbers of booleans or a minimum severity operation when applied to
@@ -145,7 +149,7 @@ SingleFilter
         not: false
     };
   }
-  / category:Category operator:StringOperator strings:Strings {
+  / category:Category operator:CoreOperator strings:Strings {
     return {
       category: category,
       subCategory: undefined,
@@ -153,6 +157,15 @@ SingleFilter
       values: strings,
       not: false,
     };
+  }
+  / category:PidTidCategory operator:CoreOperator numbers:Numbers {
+    return {
+      category: category,
+      subCategory: undefined,
+      operator: operator,
+      values: numbers,
+      not: false,
+    }
   }
   / customKey:CustomKey operator:Operator values:CustomKeyValues {
     return {
@@ -165,7 +178,7 @@ SingleFilter
   }
 
 // NOTE: the returned types must match the ones in the Operator type in filter.ts.
-StringOperator
+CoreOperator
   = ":" { return 'contains'; }
   / "=" { return 'equal'; }
 
@@ -187,6 +200,10 @@ Category
   / "moniker"i
   / "package-name"i
   / "tag"i;
+
+PidTidCategory
+  = "pid"i
+  / "tid"i;
 
 CustomKeyValues
   = Numbers

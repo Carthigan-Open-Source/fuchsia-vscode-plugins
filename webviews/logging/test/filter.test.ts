@@ -61,8 +61,8 @@ describe('filtering', () => {
                 timestamp: 123456789,
                 severity: 'error',
                 tags: ['foo'],
-                pid: 123,
-                tid: 456,
+                pid: 789,
+                tid: 987,
                 file: 'foo/main.rs',
                 line: 25,
               },
@@ -98,7 +98,7 @@ describe('filtering', () => {
                 severity: 'warn',
                 tags: ['baz'],
                 pid: 123,
-                tid: 456,
+                tid: 789,
                 file: 'foo/main.rs',
                 line: 25,
               },
@@ -238,6 +238,32 @@ describe('filtering', () => {
           let filter = singleFilter('moniker=core/bye-world');
           filter.accepts(testElements[0]).should.be.false;
           filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.false;
+        });
+      });
+
+      describe('pid, tid', () => {
+        it('handle contains', () => {
+          let filter = singleFilter('pid:123');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.true;
+
+          filter = singleFilter('tid:456');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.false;
+        });
+
+        it('handle equals', () => {
+          let filter = singleFilter('pid=123');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.true;
+
+          filter = singleFilter('tid=456');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.false;
           filter.accepts(testElements[2]).should.be.false;
         });
       });

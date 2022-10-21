@@ -181,6 +181,12 @@ function createAttributes(data: LogData): Record<string, any> {
       attrs[`tag-${i}`] = data.metadata.tags[i];
     }
   }
+  if (data.metadata.pid) {
+    attrs['pid'] = data.metadata.pid;
+  }
+  if (data.metadata.pid) {
+    attrs['tid'] = data.metadata.tid;
+  }
   const urlResult = COMPONENT_URL_REGEX.exec(data.metadata.component_url);
   if (urlResult) {
     if (urlResult.groups?.package) {

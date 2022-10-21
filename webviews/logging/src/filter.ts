@@ -14,6 +14,8 @@ export type Category
   | 'manifest'
   | 'message'
   | 'severity'
+  | 'pid'
+  | 'tid'
   | 'custom';
 
 // NOTE: this type must match the definitions in the PEG.js parser.
@@ -135,6 +137,9 @@ export class Filter {
       case 'moniker':
       case 'package-name':
         return this.evalGeneral(el);
+      case 'pid':
+      case 'tid':
+        return this.evalPidTid(this.category, el);
     }
   }
 
@@ -187,6 +192,15 @@ export class Filter {
       }
     }
     return false;
+  }
+
+  evalPidTid(category: 'pid' | 'tid', el: Element): boolean {
+    const query = el.getAttribute(`data-${category}`);
+    if (!query) {
+      return false;
+    }
+    return this.values
+      .some((value) => evalNumberOp(parseInt(query), this.operator, value as number));
   }
 
   private evalCustom(el: Element): boolean {

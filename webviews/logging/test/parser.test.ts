@@ -45,6 +45,37 @@ describe('Parser', function () {
       }
     });
 
+    it('support pid and tid', () => {
+      const ops = {
+        'equal': '=',
+        'contains': ':'
+      };
+
+      const toTest = {
+        'pid': 1234,
+        'tid': 5678,
+      };
+      for (const [category, value] of Object.entries(toTest)) {
+        for (const [op, opSym] of Object.entries(ops)) {
+          const filters = parseFilter(`${category}${opSym}${value}`);
+          filters.should.deep.equal({
+            ok: true,
+            value: new FilterExpression([
+              [
+                new Filter({
+                  category: category as Category,
+                  subCategory: undefined,
+                  operator: op as Operator,
+                  values: [value],
+                  not: false,
+                })
+              ]
+            ])
+          });
+        }
+      }
+    });
+
     it('supports custom keys', () => {
       const ops = {
         'equal': ['=', true],
