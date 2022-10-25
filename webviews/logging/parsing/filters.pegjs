@@ -181,7 +181,7 @@ SingleFilter
     return {
       category: 'any',
       subCategory: undefined,
-      operator: 'equal',
+      operator: 'contains',
       values: [string],
       not: false,
     }

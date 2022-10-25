@@ -364,7 +364,7 @@ describe('Parser', function () {
             new Filter({
               category: 'any',
               subCategory: undefined,
-              operator: 'equal',
+              operator: 'contains',
               values: ['foo'],
               not: false,
             })
@@ -381,7 +381,7 @@ describe('Parser', function () {
             new Filter({
               category: 'any',
               subCategory: undefined,
-              operator: 'equal',
+              operator: 'contains',
               values: ['foo'],
               not: false,
             }),
@@ -390,7 +390,7 @@ describe('Parser', function () {
             new Filter({
               category: 'any',
               subCategory: undefined,
-              operator: 'equal',
+              operator: 'contains',
               values: ['bar'],
               not: false,
             })
@@ -407,7 +407,7 @@ describe('Parser', function () {
             new Filter({
               category: 'any',
               subCategory: undefined,
-              operator: 'equal',
+              operator: 'contains',
               values: ['foo bar'],
               not: false,
             })
@@ -424,7 +424,7 @@ describe('Parser', function () {
             new Filter({
               category: 'any',
               subCategory: undefined,
-              operator: 'equal',
+              operator: 'contains',
               values: ['foo'],
               not: true,
             })
@@ -438,7 +438,7 @@ describe('Parser', function () {
             new Filter({
               category: 'any',
               subCategory: undefined,
-              operator: 'equal',
+              operator: 'contains',
               values: ['foo bar'],
               not: true,
             })
@@ -464,7 +464,7 @@ describe('Parser', function () {
             new Filter({
               category: 'any',
               subCategory: undefined,
-              operator: 'equal',
+              operator: 'contains',
               values: ['cool'],
               not: false,
             })
