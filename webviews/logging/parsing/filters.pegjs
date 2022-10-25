@@ -43,15 +43,16 @@ map directly to UI chip elements.
 ## Grammar
 
 ```
-<operation> := <filter group> | <filter group> <and> <operation>
 
-<filter group> := <single filter> | (<filter disjunction>)
+<expression> := <conjunction> | <conjunction> <or> <expression>
 
-<filter disjunction> := <single filter>
-    | <not> <single filter>
-    | <single filter> <or> <filter disjunction>
+<conjunction> := <primary expression> | <primary expression> <and> <conjunction>
 
-<single filter> := <category> <core operator> <core operator values>
+<primary expression> := <not> <primary expression>
+    | '(' <expression> ')'
+    | <filter>
+
+<filter> := <category> <core operator> <core operator values>
     | severity <operator> <severity>
     | <pid tid category> <core operator> <numbers>
     | <custom key> <operator> <custom key values>
@@ -121,46 +122,49 @@ equality when dealing with numbers of booleans or a minimum severity operation w
 */
 
 Expression
-  = head:FilterGroup tail:(_ (And _)? FilterGroup)* {
-    return tail.reduce((result, element) => {
-      return result.concat([element[2]]);
+  = head:ConjunctionExpression tail:(_ Or _ ConjunctionExpression)* {
+    if (tail.length === 0) {
+      return head;
+    }
+    let items = tail.reduce((result, element) => {
+      return result.concat([element[3]]);
     }, [head]);
+    return new options.OrExpression(items);
   }
 
-FilterGroup
-  = "(" _ head:Filter tail:(_ Or _ Filter)* _ ")" {
-    let group = tail.reduce((result, element) => {
-      return result.concat(element[3]);
-    }, [head])
-    return group;
+ConjunctionExpression
+  = head:PrimaryExpression tail:(_ (And _)? PrimaryExpression)* {
+    if (tail.length === 0) {
+      return head;
+    }
+    let items = tail.reduce((result, element) => {
+      return result.concat(element[2]);
+    }, [head]);
+    return new options.AndExpression(items);
   }
-  / filter:Filter { return [filter]; }
 
+PrimaryExpression
+  = Not _ expression:PrimaryExpression {
+    return new options.NotExpression(expression);
+  }
+  / "(" expression:Expression ")" { return expression; }
+  / filter:Filter { return new options.Filter(filter); }
 
 Filter
-  = Not _ single:SingleFilter {
-    single.not = true;
-    return single;
-  }
-  / single:SingleFilter { return single; }
-
-SingleFilter
   = "severity"i operator:Operator severities:Severities {
     return {
       category: 'severity',
-        subCategory: undefined,
-        operator: operator,
-        values: severities,
-        not: false
+      subCategory: undefined,
+      operator: operator,
+      values: severities,
     };
   }
   / category:Category operator:CoreOperator strings:CoreOperatorValues {
     return {
-      category: category,
+      category: category.toLowerCase(),
       subCategory: undefined,
       operator: operator,
       values: strings,
-      not: false,
     };
   }
   / category:PidTidCategory operator:CoreOperator numbers:Numbers {
@@ -169,8 +173,7 @@ SingleFilter
       subCategory: undefined,
       operator: operator,
       values: numbers,
-      not: false,
-    }
+    };
   }
   / customKey:CustomKey operator:Operator values:CustomKeyValues {
     return {
@@ -178,8 +181,7 @@ SingleFilter
         subCategory: customKey,
         operator: operator,
         values: values,
-        not: false
-    }
+    };
   }
   / regex:Regex {
     return {
@@ -187,17 +189,15 @@ SingleFilter
       subCategory: undefined,
       operator: 'contains',
       values: [regex],
-      not: false,
-    }
+    };
   }
-  / string:String {
+  / !ReservedWord string:String {
     return {
       category: 'any',
       subCategory: undefined,
       operator: 'contains',
       values: [string],
-      not: false,
-    }
+    };
   };
 
 // NOTE: the returned types must match the ones in the Operator type in filter.ts.
@@ -315,6 +315,11 @@ CharNotInQuotes
 Not = "!" / "not"i
 And = "&" / "and"i
 Or = "|" / "or"i
+
+ReservedWord
+  = "and"i
+  / "or"i
+  / "not"i
 
 // Whitespace
 _ = [ \t\n\r]*

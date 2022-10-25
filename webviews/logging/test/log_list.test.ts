@@ -7,7 +7,7 @@ import chaiDom from 'chai-dom'; // not esm
 import * as constant from '../src/constants';
 import { FakeWebviewAPi, ffxEventForTest, logDataForTest, malformedLogForTest }
   from './util';
-import { Filter, FilterExpression } from '../src/filter';
+import { Filter } from '../src/filter';
 import { LogList, WRAP_LOG_TEXT_ATTR } from '../components/log_list';
 import { State } from '../src/state';
 
@@ -77,13 +77,12 @@ describe('LogList', () => {
     it('hides the log if the filters require so', () => {
       const view = new LogList(state);
 
-      state.registerFilter(new FilterExpression([[new Filter({
+      state.registerFilter(new Filter({
         category: 'moniker',
         subCategory: undefined,
         operator: 'contains',
         values: ['core/bar'],
-        not: false,
-      })]]), 'moniker:core/bar');
+      }), 'moniker:core/bar');
 
       view.addLog(logDataForTest('core/foo'));
 

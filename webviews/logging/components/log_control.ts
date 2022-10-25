@@ -5,7 +5,7 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { SEARCH_PLACEHOLDER } from '../src/constants';
-import { FilterExpression, parseFilter } from '../src/filter';
+import { FilterExpression, OrExpression, parseFilter } from '../src/filter';
 import * as styles from './styles';
 
 export const PARSE_ERROR_MSG_ID = 'parse-error-msg';
@@ -93,7 +93,7 @@ export class LogControl extends LitElement {
       this.errorMessage = '';
 
       if (searchText.length === 0) {
-        this.dispatchFilterChangeEvent(new FilterExpression([]), '');
+        this.dispatchFilterChangeEvent(new OrExpression([]), '');
       } else {
         const searchText = this.value.trim();
         const result = parseFilter(searchText);

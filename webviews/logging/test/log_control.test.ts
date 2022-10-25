@@ -6,7 +6,7 @@ import chaiDom from 'chai-dom'; // not esm
 import chai from 'chai'; // not esm
 import { LogControl, PARSE_ERROR_MSG_ID } from '../components/log_control';
 import { SEARCH_PLACEHOLDER } from '../src/constants';
-import { Filter, FilterExpression } from '../src/filter';
+import { AndExpression, FilterExpression, Filter } from '../src/filter';
 
 before(function () {
   chai.should();
@@ -60,25 +60,19 @@ describe('LogControl', () => {
       const searchBox = logControl.shadowRoot!.querySelector('#search') as HTMLInputElement;
       searchBox.dispatchEvent(new KeyboardEvent('keypress', { 'key': 'Enter' }));
       const { filter, text } = await promise;
-      filter.should.deep.equal(new FilterExpression([
-        [
-          new Filter({
-            category: 'moniker',
-            operator: 'contains',
-            subCategory: undefined,
-            values: ['core/bar'],
-            not: false
-          }),
-        ],
-        [
-          new Filter({
-            category: 'severity',
-            operator: 'contains',
-            subCategory: undefined,
-            values: ['info'],
-            not: false,
-          })
-        ]
+      filter.should.deep.equal(new AndExpression([
+        new Filter({
+          category: 'moniker',
+          operator: 'contains',
+          subCategory: undefined,
+          values: ['core/bar'],
+        }),
+        new Filter({
+          category: 'severity',
+          operator: 'contains',
+          subCategory: undefined,
+          values: ['info'],
+        })
       ]));
       text.should.deep.equal(filterText);
 

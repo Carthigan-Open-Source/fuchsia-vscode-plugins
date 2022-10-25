@@ -9,7 +9,7 @@ import * as constant from '../src/constants';
 import chai from 'chai';
 import chaiDom from 'chai-dom'; // not esm
 import { LogControl } from '../components/log_control';
-import { Filter, FilterExpression } from '../src/filter';
+import { Filter } from '../src/filter';
 import { LogViewActions } from '../components/log_view_actions';
 import { WRAP_LOG_TEXT_ATTR } from '../components/log_list';
 
@@ -94,17 +94,12 @@ describe('LoggingView', () => {
       searchBox.value = filterText;
       searchBox.dispatchEvent(new KeyboardEvent('keypress', { 'key': 'Enter' }));
       await logControl.updateComplete;
-      state.currentFilter.should.deep.equal(new FilterExpression([
-        [
-          new Filter({
-            category: 'moniker',
-            operator: 'contains',
-            subCategory: undefined,
-            values: ['core/foo'],
-            not: false
-          }),
-        ]
-      ]));
+      state.currentFilter.should.deep.equal(new Filter({
+        category: 'moniker',
+        operator: 'contains',
+        subCategory: undefined,
+        values: ['core/foo'],
+      }));
       state.currentFilterText.should.deep.equal(filterText);
     });
   });

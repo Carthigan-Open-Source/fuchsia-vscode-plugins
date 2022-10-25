@@ -7,7 +7,7 @@ import * as constant from '../src/constants';
 import { CURRENT_VERSION, State } from '../src/state';
 import { FakeWebviewAPi } from './util';
 import { copyHeaderConst } from '../src/fields';
-import { Filter, FilterExpression } from '../src/filter';
+import { AndExpression, Filter, OrExpression } from '../src/filter';
 
 before(() => {
   chai.should();
@@ -31,7 +31,7 @@ describe('LoggingState', function () {
   describe('#constructor', () => {
     it('creates a new empty state when nothing was persisted', () => {
       const state = new State(new FakeWebviewAPi());
-      state.currentFilter.should.deep.equal(new FilterExpression([]));
+      state.currentFilter.should.deep.equal(new OrExpression([]));
       state.currentFilterText.should.equal('');
       state.currentFields.should.deep.equal(constant.LOGS_HEADERS);
       state.shouldWrapLogs.should.be.true;
@@ -39,17 +39,6 @@ describe('LoggingState', function () {
 
     it('creates a new state from the persisted data', () => {
       const state = new State(vscode);
-      state.currentFilter, new FilterExpression([
-        [
-          new Filter({
-            category: 'moniker',
-            operator: 'contains',
-            subCategory: undefined,
-            values: ['foo'],
-            not: false,
-          })
-        ]
-      ]);
       state.currentFilterText.should.deep.equal('moniker:foo');
       state.currentFields.should.deep.equal(testFields);
       state.shouldWrapLogs.should.be.false;
@@ -61,7 +50,7 @@ describe('LoggingState', function () {
       vscode.setState({});
       const state = new State(vscode);
       state.currentFilterText.should.deep.equal('');
-      state.currentFilter.should.deep.equal(new FilterExpression([]));
+      state.currentFilter.should.deep.equal(new OrExpression([]));
       state.currentFields.should.deep.equal(constant.LOGS_HEADERS);
       state.shouldWrapLogs.should.be.true;
     });
@@ -75,7 +64,7 @@ describe('LoggingState', function () {
       });
       const state = new State(vscode);
       state.currentFilterText.should.deep.equal('');
-      state.currentFilter.should.deep.equal(new FilterExpression([]));
+      state.currentFilter.should.deep.equal(new OrExpression([]));
       state.currentFields.should.deep.equal(constant.LOGS_HEADERS);
       state.shouldWrapLogs.should.be.true;
     });
@@ -84,25 +73,19 @@ describe('LoggingState', function () {
   describe('#registerFilters', () => {
     it('updates the filters when new filters are received and notifies', () => {
       const state = new State(vscode);
-      const filter = new FilterExpression([
-        [
-          new Filter({
-            category: 'moniker',
-            operator: 'contains',
-            subCategory: undefined,
-            values: ['bar'],
-            not: false,
-          }),
-        ],
-        [
-          new Filter({
-            category: 'severity',
-            operator: 'contains',
-            subCategory: undefined,
-            values: ['info'],
-            not: false
-          }),
-        ]
+      const filter = new AndExpression([
+        new Filter({
+          category: 'moniker',
+          operator: 'contains',
+          subCategory: undefined,
+          values: ['bar'],
+        }),
+        new Filter({
+          category: 'severity',
+          operator: 'contains',
+          subCategory: undefined,
+          values: ['info'],
+        }),
       ]);
       let gotFilters = '';
       state.addEventListener('filterChange', (event) => {
@@ -125,17 +108,12 @@ describe('LoggingState', function () {
   describe('#reset', () => {
     it('reloads from storage', () => {
       const state = new State(vscode);
-      state.currentFilter.should.deep.equal(new FilterExpression([
-        [
-          new Filter({
-            category: 'moniker',
-            operator: 'contains',
-            subCategory: undefined,
-            values: ['foo'],
-            not: false,
-          })
-        ]
-      ]));
+      state.currentFilter.should.deep.equal(new Filter({
+        category: 'moniker',
+        operator: 'contains',
+        subCategory: undefined,
+        values: ['foo'],
+      }));
       state.currentFilterText.should.deep.equal('moniker:foo');
 
       let testFields = constant.LOGS_HEADERS;
@@ -147,17 +125,13 @@ describe('LoggingState', function () {
         wrappingLogs: true,
       });
       state.reset();
-      state.currentFilter.should.deep.equal(new FilterExpression([
-        [
-          new Filter({
-            category: 'severity',
-            operator: 'contains',
-            subCategory: undefined,
-            values: ['info'],
-            not: false,
-          })
-        ]
-      ]));
+      state.currentFilter.should.deep.equal(new Filter({
+        category: 'severity',
+        operator: 'contains',
+        subCategory: undefined,
+        values: ['info'],
+      })
+      );
       state.currentFilterText.should.deep.equal('severity:info');
       state.shouldWrapLogs.should.be.true;
     });

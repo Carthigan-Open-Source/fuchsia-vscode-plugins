@@ -4,7 +4,7 @@
 
 import chai from 'chai'; // not esm
 import { LogRow } from '../components/log_row';
-import { Filter, FilterExpression, parseFilter } from '../src/filter';
+import { FilterExpression, OrExpression, parseFilter } from '../src/filter';
 
 before(() => {
   chai.should();
@@ -126,7 +126,7 @@ describe('filtering', () => {
   describe('FilterExpression', () => {
     describe('accepts', () => {
       it('returns true when no filters are set', () => {
-        const expr = new FilterExpression([]);
+        const expr = new OrExpression([]);
         expr.accepts(testElements[0]).should.be.true;
         expr.accepts(testElements[1]).should.be.true;
       });
@@ -170,10 +170,10 @@ describe('filtering', () => {
      * @param expr a string with a filter
      * @returns the `Filter` parsed.
      */
-    function singleFilter(expr: string): Filter {
+    function singleFilter(expr: string): FilterExpression {
       const result = parseFilter(expr);
       if (result.ok) {
-        return result.value.groups[0][0];
+        return result.value;
       }
       throw Error(`failed to parse ${expr}: ${result.error}`);
     }

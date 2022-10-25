@@ -4,7 +4,7 @@
 
 import { WebviewApi } from 'vscode-webview';
 import { LogField, LogHeadersData, copyHeaderConst } from './fields';
-import { FilterExpression, parseFilter } from './filter';
+import { FilterExpression, OrExpression, parseFilter } from './filter';
 
 // Any non-backwards compatible change to PersistedState must increment this value.
 export const CURRENT_VERSION = 1;
@@ -35,7 +35,7 @@ function emptyState(): PersistedState {
  */
 export class State extends EventTarget {
   private current: PersistedState = emptyState();
-  private currentFilterExpression: FilterExpression = new FilterExpression([]);
+  private currentFilterExpression: FilterExpression = new OrExpression([]);
 
   /**
    * Create a new state object. This will load the previously set filters from storage.
@@ -105,14 +105,14 @@ export class State extends EventTarget {
     if (this.current.filter === undefined
       || this.current.filter === null
       || this.current.filter === '') {
-      this.currentFilterExpression = new FilterExpression([]);
+      this.currentFilterExpression = new OrExpression([]);
       this.current.filter = '';
     } else {
       const parseResult = parseFilter(this.current.filter);
       if (parseResult.ok) {
         this.currentFilterExpression = parseResult.value;
       } else {
-        this.currentFilterExpression = new FilterExpression([]);
+        this.currentFilterExpression = new OrExpression([]);
       }
     }
   }

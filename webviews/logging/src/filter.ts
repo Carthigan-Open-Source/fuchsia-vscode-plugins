@@ -45,36 +45,75 @@ const anyCategories: Category[] = [
   'message',
 ];
 
-// TODO(fxbug.dev/99579): support more nesting and complete logical expressions.
-export class FilterExpression {
-  readonly groups: Filter[][];
-  constructor(groups: Filter[][]) {
-    this.groups = groups;
-  }
+export type Result<T, E = Error> =
+  | { ok: true; value: T }
+  | { ok: false; error: E };
+
+/**
+ * Interface impleemnted by all expression types that can evaluate a log.
+ */
+export interface FilterExpression {
+  /**
+   * Whether or not the log should be filtered.
+   * @param el the element containing the log data to evalute
+   */
+  accepts(el: Element): boolean;
 
   /**
-   * Evaluates the filter groups of this expression.
-   * This will be true iff there exists a filter `j` in `groups[i][j]` that evaluates to true
-   * for all `i`.
-   *
-   * @param el the element to which the filter will be applied
-   * @returns true if the set of filters accepts the given element properties
+   * Whether or not the filter evalutes nothing.
    */
-  public accepts(el: Element): boolean {
-    return this.groups.every((filters) => filters.some((filter) => filter.accepts(el)));
+  isEmpty(): boolean;
+}
+
+/**
+ * A parsed "and" expression.
+ */
+export class AndExpression implements FilterExpression {
+  constructor(private items: FilterExpression[]) { }
+
+  accepts(el: Element): boolean {
+    return this.isEmpty() || this.items.every((item) => item.accepts(el));
   }
 
-  /**
-   * Whether the filter is empty, which means it's a no-op.
-   *
-   * @returns true if there's no filters to be applied.
-   */
-  public isEmpty(): boolean {
-    return this.groups.length === 0;
+  isEmpty(): boolean {
+    return this.items.length === 0;
   }
 }
 
-export class Filter {
+/**
+ * A parsed "or" expression.
+ */
+export class OrExpression implements FilterExpression {
+  constructor(private items: FilterExpression[]) { }
+
+  accepts(el: Element): boolean {
+    return this.items.length === 0 || this.items.some((item) => item.accepts(el));
+  }
+
+  isEmpty(): boolean {
+    return this.items.length === 0;
+  }
+}
+
+/**
+ * A parsed "not" expression.
+ */
+export class NotExpression implements FilterExpression {
+  constructor(private item: FilterExpression) { }
+
+  accepts(el: Element): boolean {
+    return !this.item.accepts(el);
+  }
+
+  isEmpty(): boolean {
+    return this.item.isEmpty();
+  }
+}
+
+/**
+ * Represents a single filter and provides the necessary functionality for evaluating logs.
+ */
+export class Filter implements FilterExpression {
   // The category that this filter applies to.
   readonly category: Category;
 
@@ -87,21 +126,16 @@ export class Filter {
   // The values that the operator will be applied to.
   readonly values: boolean[] | number[] | string[] | RegExp[];
 
-  // Whether the result of this filter should be negated or not.
-  readonly not: boolean;
-
   constructor(args: {
     category: Category,
     subCategory: string | undefined,
     operator: Operator,
     values: boolean[] | number[] | string[] | RegExp[];
-    not: boolean,
   }) {
     this.category = args.category;
     this.subCategory = args.subCategory;
     this.operator = args.operator;
     this.values = args.values;
-    this.not = args.not;
 
     // Contains operator works without case sensitivity.
     if (this.operator === 'contains' && typeof this.values[0] === 'string') {
@@ -112,17 +146,10 @@ export class Filter {
   }
 
   public accepts(el: Element): boolean {
+    // If the parser is correct there's always at least 1 value present.
     if (this.values.length === 0) {
       return true;
     }
-    let result = this.partialEval(el);
-    if (this.not) {
-      return !result;
-    }
-    return result;
-  }
-
-  private partialEval(el: Element): boolean {
     switch (this.category) {
       case 'any':
         return this.evalAny(el);
@@ -142,6 +169,11 @@ export class Filter {
         return this.evalPidTid(this.category, el);
     }
   }
+
+  isEmpty(): boolean {
+    return false;
+  }
+
 
   private evalSeverity(el: Element): boolean {
     const query = el.getAttribute('data-severity');
@@ -335,20 +367,6 @@ function evalRegex(lhs: string, op: Operator, rhs: RegExp): boolean {
   }
 }
 
-
-// NOTE: this must match the response returned by the PEG.js parser.
-interface ParsedFilter {
-  category: string,
-  subCategory: string | undefined,
-  operator: string,
-  values: boolean[] | number[] | string[],
-  not: boolean,
-}
-
-export type Result<T, E = Error> =
-  | { ok: true; value: T }
-  | { ok: false; error: E };
-
 /**
  * Parses a string specifying a filter expression into a structured expression that
  * can be evaluated.
@@ -359,20 +377,12 @@ export type Result<T, E = Error> =
  */
 export function parseFilter(text: string): Result<FilterExpression, string> {
   try {
-    const groups = parser.parse(text) as ParsedFilter[][];
+    const expression = parser.parse(
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      text, { OrExpression, AndExpression, NotExpression, Filter: Filter }) as FilterExpression;
     return {
       ok: true,
-      value: new FilterExpression(groups.map((group) => {
-        return group.map((parsedFilter) => {
-          return new Filter({
-            category: parsedFilter.category.toLowerCase() as Category,
-            subCategory: parsedFilter.subCategory,
-            operator: parsedFilter.operator as Operator,
-            values: parsedFilter.values,
-            not: parsedFilter.not,
-          });
-        });
-      })),
+      value: expression,
     };
   } catch (error) {
     return { ok: false, error: `${error}` };
