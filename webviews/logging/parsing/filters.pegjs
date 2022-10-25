@@ -289,10 +289,27 @@ Number
   = [0-9]+ { return parseInt(text(), 10); }
 
 String
-  = [^"\\|\\(\\): ]+ { return text(); }
-  / '"' [^"]+ '"' {
-    let t = text();
-    return t.slice(1, t.length - 1);
+  = '"' chars:CharWithinQuotes* '"' {
+    return chars.join('');
+  }
+  /  chars:CharNotInQuotes+ { return chars.join(''); }
+
+CharWithinQuotes
+  = [^"\\]
+  / '\\"' { return '"'; }
+  / "\\\\" { return "\\"; }
+
+CharNotInQuotes
+  = [^"\\|\\(\\): ]
+  / "\\" char:(
+      '"'
+    / '\\'
+    / '('
+    / ')'
+    / ':'
+    / ' '
+  ) {
+    return char;
   }
 
 Not = "!" / "not"i

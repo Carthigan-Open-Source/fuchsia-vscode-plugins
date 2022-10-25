@@ -407,6 +407,40 @@ describe('Parser', function () {
       });
     });
 
+    it('handles escaped chars', () => {
+      parseFilter('foo"').ok.should.be.false;
+      parseFilter('foo\\"').should.deep.equal({
+        ok: true,
+        value: new FilterExpression([
+          [
+            new Filter({
+              category: 'any',
+              subCategory: undefined,
+              operator: 'contains',
+              values: ['foo"'],
+              not: false,
+            })
+          ]
+        ])
+      });
+
+      parseFilter('"foo""').ok.should.be.false;
+      parseFilter('"foo\\""').should.deep.equal({
+        ok: true,
+        value: new FilterExpression([
+          [
+            new Filter({
+              category: 'any',
+              subCategory: undefined,
+              operator: 'contains',
+              values: ['foo"'],
+              not: false,
+            })
+          ]
+        ])
+      });
+    });
+
     it('accepts multiple raw strings form a conjunction', () => {
       parseFilter('foo bar').should.deep.equal({
         ok: true,
