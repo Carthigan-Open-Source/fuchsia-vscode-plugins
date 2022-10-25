@@ -4,7 +4,7 @@
 
 import * as assert from 'assert';
 import * as fs from 'fs/promises';
-import { describe, it, before, after } from 'mocha';
+import { afterEach, beforeEach, describe, it } from 'mocha';
 import * as os from 'os';
 import * as path from 'path';
 import * as process from 'process';
@@ -16,13 +16,13 @@ describe('Analytics properties', function () {
   let realXdgDataHome: string | undefined;
 
   // Running tests in a folder independent of user's actual XDG_DATA_HOME
-  before(async function () {
+  beforeEach(async function () {
     tmpPath = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-fuchsia-'));
     realXdgDataHome = process.env['XDG_DATA_HOME'];
     process.env['XDG_DATA_HOME'] = tmpPath;
   });
 
-  after(async function () {
+  afterEach(async function () {
     if (realXdgDataHome === undefined) {
       delete process.env['XDG_DATA_HOME'];
     } else {
@@ -72,5 +72,89 @@ describe('Analytics properties', function () {
       await metric_properties.deleteProperty('true');
       await metric_properties.deleteProperty('false');
     });
+  });
+});
+
+describe('Analytics property storage migration', function () {
+  let tmpPath: string;
+  let realXdgDataHome: string | undefined;
+  let realHome: string | undefined;
+  let oldMetricDirectory: string;
+  let newMetricDirectory: string;
+
+  // node.js has deprecated fs.exists, reimplement it using fs.access here
+  const fsExists = async function (path: string): Promise<boolean> {
+    try {
+      await fs.access(path);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  };
+
+  const fsIsSymlink = async function (path: string): Promise<boolean> {
+    return (await fs.lstat(path)).isSymbolicLink();
+  };
+
+  // Running tests in a folder independent of user's actual XDG_DATA_HOME and HOME
+  beforeEach(async function () {
+    tmpPath = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-fuchsia-'));
+    realHome = process.env['HOME'];
+    assert.notStrictEqual(realHome, undefined);
+    realXdgDataHome = process.env['XDG_DATA_HOME'];
+    process.env['HOME'] = tmpPath;
+    delete process.env['XDG_DATA_HOME'];
+
+    oldMetricDirectory = path.join(tmpPath, '.fuchsia', 'metrics');
+    if (os.platform() === 'darwin') {
+      newMetricDirectory =
+        path.join(tmpPath, 'Library', 'Application Support', 'Fuchsia', 'metrics');
+    } else {
+      newMetricDirectory = path.join(tmpPath, '.local', 'share', 'Fuchsia', 'metrics');
+    }
+    assert.strictEqual(await fsExists(oldMetricDirectory), false);
+    assert.strictEqual(await fsExists(newMetricDirectory), false);
+  });
+
+  afterEach(async function () {
+    process.env['HOME'] = realHome;
+    if (realXdgDataHome !== undefined) {
+      process.env['XDG_DATA_HOME'] = realXdgDataHome;
+    }
+    await fs.rm(tmpPath, { force: true, recursive: true });
+  });
+
+
+  it('do nothing when there are neither old or new directories', async function () {
+    await metric_properties.migrateMetricDirectory();
+    assert.strictEqual(await fsExists(oldMetricDirectory), false);
+    assert.strictEqual(await fsExists(newMetricDirectory), false);
+
+    await metric_properties.set('property', 'value');
+    assert.strictEqual(await fsExists(oldMetricDirectory), false);
+    assert.strictEqual(await fsExists(newMetricDirectory), true);
+  });
+
+  it('do nothing when there is already new directory', async function () {
+    await fs.mkdir(newMetricDirectory, { recursive: true, mode: 0o700 });
+    await metric_properties.migrateMetricDirectory();
+    assert.strictEqual(await fsExists(oldMetricDirectory), false);
+    assert.strictEqual(await fsExists(newMetricDirectory), true);
+  });
+
+  it('do the migration when there is only the old directory', async function () {
+    await fs.mkdir(oldMetricDirectory, { recursive: true, mode: 0o700 });
+    await metric_properties.migrateMetricDirectory();
+    assert.strictEqual(await fsExists(newMetricDirectory), true);
+    assert.strictEqual(await fsIsSymlink(oldMetricDirectory), true);
+  });
+
+  it('do nothing when there are both old and new directory', async function () {
+    await fs.mkdir(oldMetricDirectory, { recursive: true, mode: 0o700 });
+    await fs.mkdir(newMetricDirectory, { recursive: true, mode: 0o700 });
+    await metric_properties.migrateMetricDirectory();
+    assert.strictEqual(await fsExists(newMetricDirectory), true);
+    assert.strictEqual(await fsExists(oldMetricDirectory), true);
+    assert.strictEqual(await fsIsSymlink(oldMetricDirectory), false);
   });
 });

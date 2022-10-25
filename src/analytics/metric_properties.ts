@@ -154,7 +154,9 @@ export async function migrateMetricDirectory(): Promise<void> {
   }
 
   try {
+    await fs.mkdir(path.dirname(getMetricDirectory()), { recursive: true, mode: 0o700 });
     await fs.rename(oldMetricDirectory, metricDirectory);
+    // TODO(fxb/113028): remove symlinking and related tests when ready
     await fs.symlink(metricDirectory, oldMetricDirectory, 'dir');
   } catch (err) {
     // We have tried our best and have to give up the migration. However, normal usage of
