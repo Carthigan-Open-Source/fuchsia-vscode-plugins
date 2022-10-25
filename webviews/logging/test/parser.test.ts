@@ -167,6 +167,23 @@ describe('Parser', function () {
       });
     });
 
+    it('supports warning as an alias of warn', () => {
+      parseFilter('severity:warning').should.deep.equal({
+        ok: true,
+        value: new FilterExpression([
+          [
+            new Filter({
+              category: 'severity',
+              subCategory: undefined,
+              operator: 'contains',
+              values: ['warn'],
+              not: false,
+            })
+          ]
+        ]),
+      });
+    });
+
     it('supports negations', () => {
       const ops = ['!', 'not '];
       for (const op of ops) {

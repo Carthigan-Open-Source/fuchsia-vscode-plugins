@@ -250,6 +250,7 @@ Severity
   = "trace"i
   / "debug"i
   / "info"i
+  / "warning"i { return "warn"; }
   / "warn"i
   / "error"i
   / "fatal"i
