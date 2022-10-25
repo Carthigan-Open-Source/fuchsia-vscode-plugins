@@ -240,6 +240,18 @@ describe('filtering', () => {
           filter.accepts(testElements[1]).should.be.true;
           filter.accepts(testElements[2]).should.be.false;
         });
+
+        it('handles regexes', () => {
+          let filter = singleFilter('moniker=/^core.+$/');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.false;
+
+          filter = singleFilter('moniker:/he.*lo/');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.true;
+        });
       });
 
       describe('pid, tid', () => {
@@ -345,6 +357,18 @@ describe('filtering', () => {
           filter.accepts(testElements[2]).should.be.false;
         });
 
+        it('supports equals and contains with regexes', () => {
+          let filter = singleFilter('string:/^hey/');
+          filter.accepts(testElements[0]).should.be.false;
+          filter.accepts(testElements[1]).should.be.true;
+          filter.accepts(testElements[2]).should.be.true;
+
+          filter = singleFilter('string=/o.*no/');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.false;
+        });
+
         it('supports numeric ops on number fields', () => {
           let filter = singleFilter('num>3');
           filter.accepts(testElements[0]).should.be.false;
@@ -418,6 +442,13 @@ describe('filtering', () => {
           filter.accepts(testElements[0]).should.be.true;
           filter.accepts(testElements[1]).should.be.false;
           filter.accepts(testElements[2]).should.be.false;
+        });
+
+        it('supports raw regexes', () => {
+          let filter = singleFilter('/hel+o/');
+          filter.accepts(testElements[0]).should.be.true;
+          filter.accepts(testElements[1]).should.be.false;
+          filter.accepts(testElements[2]).should.be.true;
         });
       });
     });

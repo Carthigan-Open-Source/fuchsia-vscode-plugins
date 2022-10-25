@@ -85,7 +85,7 @@ export class Filter {
   readonly operator: Operator;
 
   // The values that the operator will be applied to.
-  readonly values: boolean[] | number[] | string[];
+  readonly values: boolean[] | number[] | string[] | RegExp[];
 
   // Whether the result of this filter should be negated or not.
   readonly not: boolean;
@@ -94,7 +94,7 @@ export class Filter {
     category: Category,
     subCategory: string | undefined,
     operator: Operator,
-    values: boolean[] | number[] | string[];
+    values: boolean[] | number[] | string[] | RegExp[];
     not: boolean,
   }) {
     this.category = args.category;
@@ -187,7 +187,8 @@ export class Filter {
     const totalTags = parseInt(totalTagsStr);
     for (let i = 0; i < totalTags; i++) {
       const tag = el.getAttribute(`data-tag-${i}`);
-      if (this.values.some((value) => evalStringOp(tag!, this.operator, value as string))) {
+      // @ts-ignore: the parser already checked that `value` is of type string or RegExp.
+      if (this.values.some((value) => evalStringOp(tag!, this.operator, value))) {
         return true;
       }
     }
@@ -215,7 +216,9 @@ export class Filter {
     if (!query) {
       return false;
     }
-    if (typeof this.values[0] === 'string') {
+    if (typeof this.values[0] === 'object' && this.values[0].constructor.name === 'RegExp') {
+      return evalRegex(query, this.operator, this.values[0]);
+    } else if (typeof this.values[0] === 'string') {
       return this.values.some(
         (value) => evalStringOp(query, this.operator, value as string));
     } else if (typeof this.values[0] === 'boolean') {
@@ -239,7 +242,7 @@ export class Filter {
     if (!query) {
       return false;
     }
-    // @ts-ignore: the parser already checked that `value` is of type string.
+    // @ts-ignore: the parser already checked that `value` is of type string or RegExp.
     return this.values.some((value) => evalStringOp(query!, this.operator, value));
   }
 };
@@ -252,7 +255,10 @@ export class Filter {
  * @param rhs  right hand side value of the operation.
  * @returns the result of the operation.
  */
-function evalStringOp(lhs: string, op: Operator, rhs: string): boolean {
+function evalStringOp(lhs: string, op: Operator, rhs: string | RegExp): boolean {
+  if (typeof rhs !== 'string') {
+    return evalRegex(lhs, op, rhs);
+  }
   switch (op) {
     case 'contains':
       return lhs.toLowerCase().includes(rhs);
@@ -305,6 +311,27 @@ function evalNumberOp(lhs: number, op: Operator, rhs: number): boolean {
       return lhs < rhs;
     case 'lessEq':
       return lhs <= rhs;
+  }
+}
+
+/**
+ * Matches the given `lhs` value with a regular expression with the given operator.
+ *
+ * @param lhs the string to match
+ * @param op operator (equals or contains)
+ * @param rhs the regular expression to match against
+ * @return true if the operator is contains and the string matches. If the operator is equals, then
+ * the matched string also must be equal to `lhs` for the return to be true.
+ */
+function evalRegex(lhs: string, op: Operator, rhs: RegExp): boolean {
+  const m = lhs.match(rhs);
+  switch (op) {
+    case 'contains':
+      return m !== null;
+    case 'equal':
+      return m !== null && m[0] === lhs;
+    default:
+      return false;
   }
 }
 

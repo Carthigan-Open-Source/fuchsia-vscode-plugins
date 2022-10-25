@@ -26,7 +26,7 @@ describe('Parser', function () {
       };
       for (const [category, value] of Object.entries(toTest)) {
         for (const [op, opSym] of Object.entries(ops)) {
-          const filters = parseFilter(`${category}${opSym}${value}`);
+          let filters = parseFilter(`${category}${opSym}${value}`);
           filters.should.deep.equal({
             ok: true,
             value: new FilterExpression([
@@ -36,6 +36,23 @@ describe('Parser', function () {
                   subCategory: undefined,
                   operator: op as Operator,
                   values: [value],
+                  not: false,
+                })
+              ]
+            ])
+          });
+
+
+          filters = parseFilter(`${category}${opSym}/${value.replace('/', '\\/')}/`);
+          filters.should.deep.equal({
+            ok: true,
+            value: new FilterExpression([
+              [
+                new Filter({
+                  category: category as Category,
+                  subCategory: undefined,
+                  operator: op as Operator,
+                  values: [new RegExp(value)],
                   not: false,
                 })
               ]
@@ -355,7 +372,7 @@ describe('Parser', function () {
       });
   });
 
-  describe('raw strings', () => {
+  describe('raw strings parser', () => {
     it('can be used as "any" filters', () => {
       parseFilter('foo').should.deep.equal({
         ok: true,
@@ -373,7 +390,7 @@ describe('Parser', function () {
       });
     });
 
-    it('multiple raw strings form a conjunction', () => {
+    it('accepts multiple raw strings form a conjunction', () => {
       parseFilter('foo bar').should.deep.equal({
         ok: true,
         value: new FilterExpression([
@@ -399,7 +416,7 @@ describe('Parser', function () {
       });
     });
 
-    it('multiple strings inside quotes is a single string', () => {
+    it('accepts multiple strings inside quotes is a single string', () => {
       parseFilter('"foo bar"').should.deep.equal({
         ok: true,
         value: new FilterExpression([
@@ -470,6 +487,25 @@ describe('Parser', function () {
             })
           ]
         ]),
+      });
+    });
+  });
+
+  describe('raw regexes parser', () => {
+    it('accepts raw regexes as input', () => {
+      parseFilter('/foo\\/bar/').should.deep.equal({
+        ok: true,
+        value: new FilterExpression([
+          [
+            new Filter({
+              category: 'any',
+              subCategory: undefined,
+              operator: 'contains',
+              values: [new RegExp('foo/bar')],
+              not: false,
+            })
+          ]
+        ])
       });
     });
   });

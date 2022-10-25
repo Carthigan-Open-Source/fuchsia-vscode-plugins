@@ -51,10 +51,11 @@ map directly to UI chip elements.
     | <not> <single filter>
     | <single filter> <or> <filter disjunction>
 
-<single filter> := <category> <core operator> <strings>
+<single filter> := <category> <core operator> <core operator values>
     | severity <operator> <severity>
     | <pid tid category> <core operator> <numbers>
     | <custom key> <operator> <custom key values>
+    | <regex>
     | <string>
 
 <core operator> := <contains> | <equality>
@@ -66,11 +67,14 @@ map directly to UI chip elements.
 <category> := moniker | tag | package_name | manifest | message | any
 <pid tid category> := pid | tid
 
-<custom key values> := <numbers> | <strings> | <boolean>
+<custom key values> := <numbers> | <boolean> | <regex> | <strings>
+<core operator values> := <regex> | <strings>
 
 <severity> := trace | debug | info | warn | error | fatal
 
 <boolean> := true | false
+
+<regex> := '/' <chars with spaces> '/'
 
 <strings> := <string> | <string> '|' <strings>
 <string> := <chars> | "<chars with spaces>"
@@ -150,7 +154,7 @@ SingleFilter
         not: false
     };
   }
-  / category:Category operator:CoreOperator strings:Strings {
+  / category:Category operator:CoreOperator strings:CoreOperatorValues {
     return {
       category: category,
       subCategory: undefined,
@@ -175,6 +179,15 @@ SingleFilter
         operator: operator,
         values: values,
         not: false
+    }
+  }
+  / regex:Regex {
+    return {
+      category: 'any',
+      subCategory: undefined,
+      operator: 'contains',
+      values: [regex],
+      not: false,
     }
   }
   / string:String {
@@ -218,7 +231,12 @@ PidTidCategory
 CustomKeyValues
   = Numbers
   / b:Boolean { return [b]; }
+  / r:Regex { return [r]; }
   / Strings
+
+CoreOperatorValues
+= r:Regex { return [r]; }
+/ Strings
 
 Severities
   = head:Severity tail:("|" Severities)* {
@@ -239,6 +257,15 @@ Severity
 Boolean
   = "true"i { return true; }
   / "false"i { return false; }
+
+Regex = "/" chars:RegexChar* "/" {
+  return new RegExp(chars.join(""));
+}
+
+RegexChar
+  = [^/\\]
+  / "\\/" { return "/"; }
+  / "\\\\" { return "\\"; }
 
 Strings
   = head:String tail:("|" Strings)* {
