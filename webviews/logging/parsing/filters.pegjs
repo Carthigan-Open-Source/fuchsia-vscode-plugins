@@ -121,6 +121,28 @@ equality when dealing with numbers of booleans or a minimum severity operation w
 `severity`. Custom keys and severities also support `>`, `<`, `>=`, `<=`, `=`.
 */
 
+{
+  function buildExpression(args) {
+    if (args.values.length === 1) {
+      return new options.Filter({
+        category: args.category.toLowerCase(),
+        subCategory: args.subCategory,
+        operator: args.operator,
+        value: args.values[0]
+      });
+    }
+    const items = args.values.map((value) => {
+      return new options.Filter({
+        category: args.category.toLowerCase(),
+        subCategory: args.subCategory,
+        operator: args.operator,
+        value,
+      })
+    });
+    return new options.OrExpression(items)
+  }
+}
+
 Expression
   = head:ConjunctionExpression tail:(_ Or _ ConjunctionExpression)* {
     if (tail.length === 0) {
@@ -148,56 +170,56 @@ PrimaryExpression
     return new options.NotExpression(expression);
   }
   / "(" expression:Expression ")" { return expression; }
-  / filter:Filter { return new options.Filter(filter); }
+  / filter:Filter { return filter; }
 
 Filter
   = "severity"i operator:Operator severities:Severities {
-    return {
+    return buildExpression({
       category: 'severity',
       subCategory: undefined,
       operator: operator,
       values: severities,
-    };
+    });
   }
   / category:Category operator:CoreOperator strings:CoreOperatorValues {
-    return {
+    return buildExpression({
       category: category.toLowerCase(),
       subCategory: undefined,
       operator: operator,
       values: strings,
-    };
+    });
   }
   / category:PidTidCategory operator:CoreOperator numbers:Numbers {
-    return {
+    return buildExpression({
       category: category,
       subCategory: undefined,
       operator: operator,
       values: numbers,
-    };
+    });
   }
   / customKey:CustomKey operator:Operator values:CustomKeyValues {
-    return {
+    return buildExpression({
       category: 'custom',
         subCategory: customKey,
         operator: operator,
         values: values,
-    };
+    });
   }
   / regex:Regex {
-    return {
+    return buildExpression({
       category: 'any',
       subCategory: undefined,
       operator: 'contains',
       values: [regex],
-    };
+    });
   }
   / !ReservedWord string:String {
-    return {
+    return buildExpression({
       category: 'any',
       subCategory: undefined,
       operator: 'contains',
       values: [string],
-    };
+    });
   };
 
 // NOTE: the returned types must match the ones in the Operator type in filter.ts.

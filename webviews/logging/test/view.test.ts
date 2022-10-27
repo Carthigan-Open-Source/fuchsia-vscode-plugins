@@ -98,7 +98,7 @@ describe('LoggingView', () => {
         category: 'moniker',
         operator: 'contains',
         subCategory: undefined,
-        values: ['core/foo'],
+        value: 'core/foo',
       }));
       state.currentFilterText.should.deep.equal(filterText);
     });

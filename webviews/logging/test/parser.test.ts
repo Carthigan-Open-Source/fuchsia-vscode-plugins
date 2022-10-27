@@ -33,7 +33,7 @@ describe('Parser', function () {
               category: category as Category,
               subCategory: undefined,
               operator: op as Operator,
-              values: [value],
+              value,
             }),
           });
 
@@ -45,7 +45,7 @@ describe('Parser', function () {
               category: category as Category,
               subCategory: undefined,
               operator: op as Operator,
-              values: [new RegExp(value)],
+              value: new RegExp(value),
             }),
           });
         }
@@ -71,7 +71,7 @@ describe('Parser', function () {
               category: category as Category,
               subCategory: undefined,
               operator: op as Operator,
-              values: [value],
+              value: value,
             })
           });
         }
@@ -95,7 +95,7 @@ describe('Parser', function () {
             category: 'custom',
             subCategory: 'some_key',
             operator: op as Operator,
-            values: [value] as (string[] | number[] | boolean[]),
+            value,
           })
         });
       }
@@ -120,7 +120,7 @@ describe('Parser', function () {
               category: 'severity',
               subCategory: undefined,
               operator: op as Operator,
-              values: [severity],
+              value: severity,
             })
           });
         }
@@ -132,7 +132,7 @@ describe('Parser', function () {
           category: 'custom',
           subCategory: 'severity',
           operator: 'contains',
-          values: ['foo'],
+          value: 'foo',
         })
       });
     });
@@ -144,7 +144,7 @@ describe('Parser', function () {
           category: 'severity',
           subCategory: undefined,
           operator: 'contains',
-          values: ['warn'],
+          value: 'warn',
         })
       });
     });
@@ -159,7 +159,7 @@ describe('Parser', function () {
             category: 'severity',
             subCategory: undefined,
             operator: 'contains',
-            values: ['info'],
+            value: 'info',
           }))
         });
       }
@@ -174,7 +174,7 @@ describe('Parser', function () {
             category: 'message',
             subCategory: undefined,
             operator: 'contains',
-            values: ['this is:some message'],
+            value: 'this is:some message',
           })
       });
     });
@@ -182,32 +182,62 @@ describe('Parser', function () {
     it('support multiple possible values', () => {
       parseFilter('tag=foo|"bar baz"|quux').should.deep.equal({
         ok: true,
-        value: new Filter({
-          category: 'tag',
-          subCategory: undefined,
-          operator: 'equal',
-          values: ['foo', 'bar baz', 'quux'],
-        })
+        value: new OrExpression([
+          new Filter({
+            category: 'tag',
+            subCategory: undefined,
+            operator: 'equal',
+            value: 'foo',
+          }),
+          new Filter({
+            category: 'tag',
+            subCategory: undefined,
+            operator: 'equal',
+            value: 'bar baz',
+          }),
+          new Filter({
+            category: 'tag',
+            subCategory: undefined,
+            operator: 'equal',
+            value: 'quux',
+          }),
+        ]),
       });
 
       parseFilter('foo=3|4').should.deep.equal({
         ok: true,
-        value: new Filter({
-          category: 'custom',
-          subCategory: 'foo',
-          operator: 'equal',
-          values: [3, 4],
-        })
+        value: new OrExpression([
+          new Filter({
+            category: 'custom',
+            subCategory: 'foo',
+            operator: 'equal',
+            value: 3,
+          }),
+          new Filter({
+            category: 'custom',
+            subCategory: 'foo',
+            operator: 'equal',
+            value: 4,
+          }),
+        ])
       });
 
       parseFilter('severity=info|debug').should.deep.equal({
         ok: true,
-        value: new Filter({
-          category: 'severity',
-          subCategory: undefined,
-          operator: 'equal',
-          values: ['info', 'debug'],
-        })
+        value: new OrExpression([
+          new Filter({
+            category: 'severity',
+            subCategory: undefined,
+            operator: 'equal',
+            value: 'info',
+          }),
+          new Filter({
+            category: 'severity',
+            subCategory: undefined,
+            operator: 'equal',
+            value: 'debug',
+          }),
+        ]),
       });
     });
 
@@ -218,7 +248,7 @@ describe('Parser', function () {
           category: 'severity',
           subCategory: undefined,
           operator: 'contains',
-          values: ['info'],
+          value: 'info',
         })
       });
     });
@@ -230,7 +260,7 @@ describe('Parser', function () {
           category: 'custom',
           subCategory: 'SOME_key',
           operator: 'equal',
-          values: [true],
+          value: true,
         })
       });
     });
@@ -246,13 +276,13 @@ describe('Parser', function () {
               category: 'moniker',
               subCategory: undefined,
               operator: 'contains',
-              values: ['foo'],
+              value: 'foo',
             }),
             new NotExpression(new Filter({
               category: 'severity',
               subCategory: undefined,
               operator: 'less',
-              values: ['info'],
+              value: 'info',
             })),
           ])
       });
@@ -266,19 +296,19 @@ describe('Parser', function () {
               category: 'moniker',
               subCategory: undefined,
               operator: 'contains',
-              values: ['foo'],
+              value: 'foo',
             }),
             new NotExpression(new Filter({
               category: 'tag',
               subCategory: undefined,
               operator: 'contains',
-              values: ['bar'],
+              value: 'bar',
             })),
             new Filter({
               category: 'severity',
               subCategory: undefined,
               operator: 'equal',
-              values: ['info'],
+              value: 'info',
             })
           ])
       });
@@ -295,32 +325,40 @@ describe('Parser', function () {
                 category: 'moniker',
                 subCategory: undefined,
                 operator: 'contains',
-                values: ['foo'],
+                value: 'foo',
               }),
-              new NotExpression(new Filter({
-                category: 'tag',
-                subCategory: undefined,
-                operator: 'contains',
-                values: ['bar', 'baz quux'],
-              })),
+              new NotExpression(new OrExpression([
+                new Filter({
+                  category: 'tag',
+                  subCategory: undefined,
+                  operator: 'contains',
+                  value: 'bar',
+                }),
+                new Filter({
+                  category: 'tag',
+                  subCategory: undefined,
+                  operator: 'contains',
+                  value: 'baz quux',
+                }),
+              ])),
             ]),
             new Filter({
               category: 'severity',
               subCategory: undefined,
               operator: 'contains',
-              values: ['info'],
+              value: 'info',
             }),
             new Filter({
               category: 'tag',
               subCategory: undefined,
               operator: 'contains',
-              values: ['foo'],
+              value: 'foo',
             }),
             new Filter({
               category: 'message',
               subCategory: undefined,
               operator: 'equal',
-              values: ['bar'],
+              value: 'bar',
             }),
           ]
         )
@@ -335,7 +373,7 @@ describe('Parser', function () {
           category: 'any',
           subCategory: undefined,
           operator: 'contains',
-          values: ['foo'],
+          value: 'foo',
         })
       });
     });
@@ -348,7 +386,7 @@ describe('Parser', function () {
           category: 'any',
           subCategory: undefined,
           operator: 'contains',
-          values: ['foo"'],
+          value: 'foo"',
         })
       });
 
@@ -359,7 +397,7 @@ describe('Parser', function () {
           category: 'any',
           subCategory: undefined,
           operator: 'contains',
-          values: ['foo"'],
+          value: 'foo"',
         })
       });
     });
@@ -372,13 +410,13 @@ describe('Parser', function () {
             category: 'any',
             subCategory: undefined,
             operator: 'contains',
-            values: ['foo'],
+            value: 'foo',
           }),
           new Filter({
             category: 'any',
             subCategory: undefined,
             operator: 'contains',
-            values: ['bar'],
+            value: 'bar',
           })
         ])
       });
@@ -391,7 +429,7 @@ describe('Parser', function () {
           category: 'any',
           subCategory: undefined,
           operator: 'contains',
-          values: ['foo bar'],
+          value: 'foo bar',
         })
       });
     });
@@ -404,7 +442,7 @@ describe('Parser', function () {
             category: 'any',
             subCategory: undefined,
             operator: 'contains',
-            values: ['foo'],
+            value: 'foo',
           })
         )
       });
@@ -415,7 +453,7 @@ describe('Parser', function () {
             category: 'any',
             subCategory: undefined,
             operator: 'contains',
-            values: ['foo bar'],
+            value: 'foo bar',
           })
         )
       });
@@ -429,13 +467,13 @@ describe('Parser', function () {
             category: 'moniker',
             subCategory: undefined,
             operator: 'contains',
-            values: ['core/bar'],
+            value: 'core/bar',
           }),
           new Filter({
             category: 'any',
             subCategory: undefined,
             operator: 'contains',
-            values: ['cool'],
+            value: 'cool',
           })
         ]),
       });
@@ -450,7 +488,7 @@ describe('Parser', function () {
           category: 'any',
           subCategory: undefined,
           operator: 'contains',
-          values: [new RegExp('foo/bar')],
+          value: new RegExp('foo/bar'),
         })
       });
     });
@@ -467,40 +505,40 @@ describe('Parser', function () {
                 category: 'moniker',
                 subCategory: undefined,
                 operator: 'contains',
-                values: ['foo']
+                value: 'foo'
               }),
               new Filter({
                 category: 'moniker',
                 subCategory: undefined,
                 operator: 'contains',
-                values: ['bar']
+                value: 'bar'
               })
             ]),
             new Filter({
               category: 'severity',
               subCategory: undefined,
               operator: 'contains',
-              values: ['info']
+              value: 'info'
             }),
             new OrExpression([
               new Filter({
                 category: 'tag',
                 subCategory: undefined,
                 operator: 'contains',
-                values: ['foo']
+                value: 'foo'
               }),
               new NotExpression(new AndExpression([
                 new Filter({
                   category: 'custom',
                   subCategory: 'foo',
                   operator: 'equal',
-                  values: ['bar']
+                  value: 'bar'
                 }),
                 new NotExpression(new Filter({
                   category: 'custom',
                   subCategory: 'k',
                   operator: 'less',
-                  values: [2]
+                  value: 2
                 }))
               ])),
             ])
@@ -519,27 +557,27 @@ describe('Parser', function () {
                       category: 'moniker',
                       subCategory: undefined,
                       operator: 'contains',
-                      values: ['foo']
+                      value: 'foo'
                     }),
                     new Filter({
                       category: 'severity',
                       subCategory: undefined,
                       operator: 'contains',
-                      values: ['info']
+                      value: 'info'
                     }),
                   ]),
                   new Filter({
                     category: 'tag',
                     subCategory: undefined,
                     operator: 'contains',
-                    values: ['bar']
+                    value: 'bar'
                   })
                 ]),
                 new Filter({
                   category: 'package-name',
                   subCategory: undefined,
                   operator: 'contains',
-                  values: ['baz']
+                  value: 'baz'
                 }),
               ]),
             ),
@@ -547,7 +585,7 @@ describe('Parser', function () {
               category: 'message',
               subCategory: undefined,
               operator: 'contains',
-              values: ['crash']
+              value: 'crash'
             })
           ]),
         });
@@ -562,20 +600,20 @@ describe('Parser', function () {
               category: 'severity',
               subCategory: undefined,
               operator: 'contains',
-              values: ['info']
+              value: 'info'
             }),
             new Filter({
               category: 'moniker',
               subCategory: undefined,
               operator: 'contains',
-              values: ['bar']
+              value: 'bar'
             })
           ]),
           new Filter({
             category: 'moniker',
             subCategory: undefined,
             operator: 'contains',
-            values: ['baz']
+            value: 'baz'
           })
         ]),
       });
@@ -590,20 +628,20 @@ describe('Parser', function () {
               category: 'severity',
               subCategory: undefined,
               operator: 'contains',
-              values: ['info']
+              value: 'info'
             })),
             new Filter({
               category: 'moniker',
               subCategory: undefined,
               operator: 'contains',
-              values: ['bar']
+              value: 'bar'
             })
           ]),
           new NotExpression(new Filter({
             category: 'moniker',
             subCategory: undefined,
             operator: 'contains',
-            values: ['baz']
+            value: 'baz'
           }))
         ]),
       });

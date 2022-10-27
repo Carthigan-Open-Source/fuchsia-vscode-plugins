@@ -65,13 +65,13 @@ describe('LogControl', () => {
           category: 'moniker',
           operator: 'contains',
           subCategory: undefined,
-          values: ['core/bar'],
+          value: 'core/bar',
         }),
         new Filter({
           category: 'severity',
           operator: 'contains',
           subCategory: undefined,
-          values: ['info'],
+          value: 'info',
         })
       ]));
       text.should.deep.equal(filterText);

@@ -78,13 +78,13 @@ describe('LoggingState', function () {
           category: 'moniker',
           operator: 'contains',
           subCategory: undefined,
-          values: ['bar'],
+          value: 'bar',
         }),
         new Filter({
           category: 'severity',
           operator: 'contains',
           subCategory: undefined,
-          values: ['info'],
+          value: 'info',
         }),
       ]);
       let gotFilters = '';
@@ -112,7 +112,7 @@ describe('LoggingState', function () {
         category: 'moniker',
         operator: 'contains',
         subCategory: undefined,
-        values: ['foo'],
+        value: 'foo',
       }));
       state.currentFilterText.should.deep.equal('moniker:foo');
 
@@ -129,7 +129,7 @@ describe('LoggingState', function () {
         category: 'severity',
         operator: 'contains',
         subCategory: undefined,
-        values: ['info'],
+        value: 'info',
       })
       );
       state.currentFilterText.should.deep.equal('severity:info');

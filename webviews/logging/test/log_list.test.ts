@@ -81,7 +81,7 @@ describe('LogList', () => {
         category: 'moniker',
         subCategory: undefined,
         operator: 'contains',
-        values: ['core/bar'],
+        value: 'core/bar',
       }), 'moniker:core/bar');
 
       view.addLog(logDataForTest('core/foo'));

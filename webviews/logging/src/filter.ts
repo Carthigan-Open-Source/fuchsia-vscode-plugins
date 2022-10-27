@@ -87,7 +87,7 @@ export class OrExpression implements FilterExpression {
   constructor(private items: FilterExpression[]) { }
 
   accepts(el: Element): boolean {
-    return this.items.length === 0 || this.items.some((item) => item.accepts(el));
+    return this.isEmpty() || this.items.some((item) => item.accepts(el));
   }
 
   isEmpty(): boolean {
@@ -123,33 +123,27 @@ export class Filter implements FilterExpression {
   // The operator invoked by this filter.
   readonly operator: Operator;
 
-  // The values that the operator will be applied to.
-  readonly values: boolean[] | number[] | string[] | RegExp[];
+  // The value that the operator will be applied to.
+  readonly value: boolean | number | string | RegExp;
 
   constructor(args: {
     category: Category,
     subCategory: string | undefined,
     operator: Operator,
-    values: boolean[] | number[] | string[] | RegExp[];
+    value: boolean | number | string | RegExp;
   }) {
     this.category = args.category;
     this.subCategory = args.subCategory;
     this.operator = args.operator;
-    this.values = args.values;
+    this.value = args.value;
 
     // Contains operator works without case sensitivity.
-    if (this.operator === 'contains' && typeof this.values[0] === 'string') {
-      // @ts-ignore: this.values must be of the same type and the check above validates that,
-      // so toLowerCase exists.
-      this.values = this.values.map((value) => value.toLowerCase());
+    if (this.operator === 'contains' && typeof this.value === 'string') {
+      this.value = this.value.toLowerCase();
     }
   }
 
   public accepts(el: Element): boolean {
-    // If the parser is correct there's always at least 1 value present.
-    if (this.values.length === 0) {
-      return true;
-    }
     switch (this.category) {
       case 'any':
         return this.evalAny(el);
@@ -180,23 +174,21 @@ export class Filter implements FilterExpression {
     if (!query) {
       return false;
     }
-    return this.values.length === 0
-      || this.values.some((value) => {
-        switch (this.operator) {
-          // Contains on severity works as "minimum severity" so the same as ">=".
-          case 'contains':
-          case 'greaterEq':
-            return severityMap[query] >= severityMap[value as string];
-          case 'lessEq':
-            return severityMap[query] <= severityMap[value as string];
-          case 'less':
-            return severityMap[query] < severityMap[value as string];
-          case 'greater':
-            return severityMap[query] > severityMap[value as string];
-          case 'equal':
-            return severityMap[query] === severityMap[value as string];
-        }
-      });
+    const severity = this.value as string;
+    switch (this.operator) {
+      // Contains on severity works as "minimum severity" so the same as ">=".
+      case 'contains':
+      case 'greaterEq':
+        return severityMap[query] >= severityMap[severity];
+      case 'lessEq':
+        return severityMap[query] <= severityMap[severity];
+      case 'less':
+        return severityMap[query] < severityMap[severity];
+      case 'greater':
+        return severityMap[query] > severityMap[severity];
+      case 'equal':
+        return severityMap[query] === severityMap[severity];
+    }
   }
 
   private evalAny(el: Element): boolean {
@@ -219,8 +211,7 @@ export class Filter implements FilterExpression {
     const totalTags = parseInt(totalTagsStr);
     for (let i = 0; i < totalTags; i++) {
       const tag = el.getAttribute(`data-tag-${i}`);
-      // @ts-ignore: the parser already checked that `value` is of type string or RegExp.
-      if (this.values.some((value) => evalStringOp(tag!, this.operator, value))) {
+      if (evalStringOp(tag!, this.operator, this.value as (string | RegExp))) {
         return true;
       }
     }
@@ -232,8 +223,7 @@ export class Filter implements FilterExpression {
     if (!query) {
       return false;
     }
-    return this.values
-      .some((value) => evalNumberOp(parseInt(query), this.operator, value as number));
+    return evalNumberOp(parseInt(query), this.operator, this.value as number);
   }
 
   private evalCustom(el: Element): boolean {
@@ -248,19 +238,16 @@ export class Filter implements FilterExpression {
     if (!query) {
       return false;
     }
-    if (typeof this.values[0] === 'object' && this.values[0].constructor.name === 'RegExp') {
-      return evalRegex(query, this.operator, this.values[0]);
-    } else if (typeof this.values[0] === 'string') {
-      return this.values.some(
-        (value) => evalStringOp(query, this.operator, value as string));
-    } else if (typeof this.values[0] === 'boolean') {
-      return this.values.some(
-        (value) => evalBoolOp(query === 'true', this.operator, value as boolean));
-    } else if (typeof this.values[0] === 'number') {
-      return this.values.some(
-        (value) => evalNumberOp(parseInt(query), this.operator, value as number));
+    if (typeof this.value === 'object' && this.value.constructor.name === 'RegExp') {
+      return evalRegex(query, this.operator, this.value);
+    } else if (typeof this.value === 'string') {
+      return evalStringOp(query, this.operator, this.value as string);
+    } else if (typeof this.value === 'boolean') {
+      return evalBoolOp(query === 'true', this.operator, this.value as boolean);
+    } else if (typeof this.value === 'number') {
+      return evalNumberOp(parseInt(query), this.operator, this.value as number);
     } else {
-      console.log(`Unrecognized type for a value: ${typeof this.values[0]}`);
+      console.log(`Unrecognized type for a value: ${typeof this.value}`);
       return false;
     }
   }
@@ -274,8 +261,7 @@ export class Filter implements FilterExpression {
     if (!query) {
       return false;
     }
-    // @ts-ignore: the parser already checked that `value` is of type string or RegExp.
-    return this.values.some((value) => evalStringOp(query!, this.operator, value));
+    return evalStringOp(query!, this.operator, this.value as (string | RegExp));
   }
 };
 
