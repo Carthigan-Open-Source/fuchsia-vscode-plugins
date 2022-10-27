@@ -506,6 +506,51 @@ describe('Parser', function () {
             ])
           ])
         });
+
+      parseFilter('!(((moniker:foo or severity:info) & tag:bar) or package-name:baz) message:crash')
+        .should.deep.equal({
+          ok: true,
+          value: new AndExpression([
+            new NotExpression(
+              new OrExpression([
+                new AndExpression([
+                  new OrExpression([
+                    new Filter({
+                      category: 'moniker',
+                      subCategory: undefined,
+                      operator: 'contains',
+                      values: ['foo']
+                    }),
+                    new Filter({
+                      category: 'severity',
+                      subCategory: undefined,
+                      operator: 'contains',
+                      values: ['info']
+                    }),
+                  ]),
+                  new Filter({
+                    category: 'tag',
+                    subCategory: undefined,
+                    operator: 'contains',
+                    values: ['bar']
+                  })
+                ]),
+                new Filter({
+                  category: 'package-name',
+                  subCategory: undefined,
+                  operator: 'contains',
+                  values: ['baz']
+                }),
+              ]),
+            ),
+            new Filter({
+              category: 'message',
+              subCategory: undefined,
+              operator: 'contains',
+              values: ['crash']
+            })
+          ]),
+        });
     });
 
     it('makes conjunction take precedence over disjunction', () => {
