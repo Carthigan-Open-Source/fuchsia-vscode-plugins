@@ -485,7 +485,11 @@ describe('Ffx', function () {
       let deviceList = await setupTwoDeviceListTest(JSON.stringify(targetListData), '');
 
       // Empty device list
-      assert.strictEqual(Object.keys(deviceList).length, 0);
+      // + Previous target: Targets = +1, DefaultTargetCount = +1, ConnectedTargetCount = 0
+      assert.strictEqual(Object.keys(deviceList).length, 1);
+      assert.strictEqual(defaultTargetCount(deviceList), 1);
+      assert.strictEqual(connectedTargetCount(deviceList), 0);
+      assert.strictEqual(defaultTarget(deviceList), 'another-device');
     });
 
     it('Verify device list after targetListData and then newTargetList', async () => {
@@ -508,10 +512,11 @@ describe('Ffx', function () {
       );
 
       // newTargetListError: Targets = 2, DefaultTargetCount = 0, ConnectedTargetCount = 0
-      assert.strictEqual(Object.keys(deviceList).length, 2);
-      assert.strictEqual(defaultTargetCount(deviceList), 0);
+      // + Previous target: Targets = +1, DefaultTargetCount = +1, ConnectedTargetCount = 0
+      assert.strictEqual(Object.keys(deviceList).length, 3);
+      assert.strictEqual(defaultTargetCount(deviceList), 1);
       assert.strictEqual(connectedTargetCount(deviceList), 0);
-      assert.strictEqual(defaultTarget(deviceList), undefined);
+      assert.strictEqual(defaultTarget(deviceList), 'another-device');
     });
 
     it('gets a map of device name to FuchsiaDevice and gets the default.', async () => {

@@ -10,8 +10,9 @@ import { COMMAND_TARGET_SELECT_ID } from './common-config';
 const STATUS_BAR_PRIORITY = 0;
 
 // Exported so it is accessible in the test module.
-export const STATUS_PREFIX = '$(device-desktop)';
-
+export const STATUS_PREFIX_EMPTY = '$(circle-slash)';
+export const STATUS_PREFIX_NOT_CONNECTED = '$(vm-outline)';
+export const STATUS_PREFIX_CONNECTED = '$(vm)';
 /**
  * Class that holds quick pick item data for the function showQuickPick(). Each instance is
  * presented as a row in a menu created when clicking on the target status bar widget.
@@ -36,10 +37,28 @@ export class TargetStatusBarItem {
   private ffxTools: Ffx;
   private fuchsiaStatusBarItem: vscode.StatusBarItem;
 
-  private setBarItemText(targetName: string | undefined) {
-    let displayName = targetName ?? 'No Target Selected';
-    this.fuchsiaStatusBarItem.text = `${STATUS_PREFIX} ${displayName}`;
+  private setBarItemText(targetName: string | undefined, connected: boolean) {
+    let displayName: string;
+    let icon: string;
+    let backgroundColor: vscode.ThemeColor | undefined;
+
+    if (targetName === undefined) {
+      icon = STATUS_PREFIX_EMPTY;
+      displayName = 'Not connected';
+      backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
+    } else if (!connected) {
+      icon = STATUS_PREFIX_NOT_CONNECTED;
+      displayName = `${targetName} (not connected)`;
+      backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
+    } else {
+      icon = STATUS_PREFIX_CONNECTED;
+      displayName = targetName;
+      backgroundColor = undefined;
+    }
+
+    this.fuchsiaStatusBarItem.text = `${icon} ${displayName}`;
     this.fuchsiaStatusBarItem.tooltip = `Fuchsia target device: ${displayName}`;
+    this.fuchsiaStatusBarItem.backgroundColor = backgroundColor;
   }
 
   // Build the list of QuickPickItems for targets.
@@ -51,6 +70,9 @@ export class TargetStatusBarItem {
     let items: TargetPickAction[] = [];
     for (let key in targetList) {
       let device = targetList[key];
+      // Ignore devices that are not connected.
+      if (!device.connected) { continue; }
+
       if (device.isDefault) {
         // Add items to front of list.
         let deviceItem = new TargetPickAction(`Default target: ${key}`, device,
@@ -91,8 +113,10 @@ export class TargetStatusBarItem {
             }
             await vscode.commands.executeCommand(action.command, action.device);
           } else {
-            logger.warn('No devices found');
-            void vscode.window.showWarningMessage('No devices found.');
+            let msg = Object.keys(targetList).length > 0 ?
+              'No available devices found.' : 'No devices found.';
+            logger.warn(msg);
+            void vscode.window.showWarningMessage(msg);
           }
         })
           // If there is a problem getting the list, just log it. The quickpick
@@ -110,21 +134,21 @@ export class TargetStatusBarItem {
     this.fuchsiaStatusBarItem.command = COMMAND_TARGET_SELECT_ID;
     this.fuchsiaStatusBarItem.tooltip = 'Fuchsia target device.';
     contextSubscriptions.push(this.fuchsiaStatusBarItem);
-    this.setBarItemText(undefined);
+    this.setBarItemText(/*targetName*/ undefined, /*Connected*/ false);
     this.fuchsiaStatusBarItem.show();
 
     // Clear the default target if there is no ffx found.
     this.ffxTools.onDidChangeConfiguration(eventType => {
       switch (eventType) {
         case FfxEventType.ffxPathReset:
-          this.setBarItemText(undefined);
+          this.setBarItemText(/*targetName*/ undefined, /*Connected*/ false);
           break;
       }
     });
 
     // When the default target is set, update the item text.
     this.ffxTools.onSetTarget(target => {
-      this.setBarItemText(target?.nodeName);
+      this.setBarItemText(target?.nodeName, target?.connected ?? false);
     });
   }
 }

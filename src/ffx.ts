@@ -15,7 +15,7 @@ import { ToolFinder } from './tool_finder';
 export class FuchsiaDevice {
   public readonly nodeName: string;
   // Maybe rcsState should be bool?
-  public readonly rcsState: string;
+  public rcsState: string;
   public readonly serial: string;
   public readonly targetType: string;
   public readonly targetState: string;
@@ -34,6 +34,22 @@ export class FuchsiaDevice {
       this.addresses.push(addr);
     });
   }
+
+  clone() {
+    // Do not use JSON.parse(JSON.stringify(obj)) to deepcopy, it creates problems like losing the
+    // ability to utilize methods.
+    return new FuchsiaDevice({
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      'nodename': this.nodeName, 'rcs_state': this.rcsState, 'serial': this.serial,
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      'target_type': this.targetType, 'target_state': this.targetState,
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      'is_default': this.isDefault,
+    });
+  }
+
+  disconnect() { this.rcsState = 'N'; }
+  public get connected() { return this.rcsState === 'Y'; }
 }
 
 interface SpawnOptions {
@@ -59,7 +75,10 @@ export class Ffx {
   private deviceMap: { [key: string]: FuchsiaDevice };
   private ffxEvent: vscode.EventEmitter<FfxEventType>;
   private defaultTargetEvent = new vscode.EventEmitter<FuchsiaDevice | null>();
-  private lastDefaultTarget: FuchsiaDevice | null = null;
+  private lastDefaultDevice?: FuchsiaDevice;
+  // Have we ever used a default device for the IDE? If not and a candidate is available, set it as
+  // default automatically.
+  private hasEverSetDefaultDevice = false;
 
   onDidChangeConfiguration: vscode.Event<FfxEventType>;
   onSetTarget: vscode.Event<FuchsiaDevice | null>;
@@ -80,8 +99,8 @@ export class Ffx {
   }
 
   /**
-   * Set the default fuchsia target. Subscribers to 'onSetTarget' will get notified if the default
-   * target has been changed.
+   * Set the default fuchsia target for the IDE. Subscribers to 'onSetTarget' will get notified if
+   * the default target has been changed.
    *
    * This is not a setter for the targetDeviceProperty since it should only be called by this
    * class, and not public.  Typescript does not allow for different visibility for getters
@@ -89,10 +108,16 @@ export class Ffx {
    * and setters for a property.
    * @param target
    */
-  private setTargetDevice(target: FuchsiaDevice | null) {
-    if (this.lastDefaultTarget === null || target?.nodeName !== this.lastDefaultTarget.nodeName) {
-      this.lastDefaultTarget = target;
-      this.defaultTargetEvent.fire(target);
+  private setDefaultDeviceIDE(target?: FuchsiaDevice) {
+    if (target !== this.lastDefaultDevice) {
+      if (target) {
+        this.hasEverSetDefaultDevice = true;
+        // Make a deep copy of device so we can compare changes even on the same device.
+        this.lastDefaultDevice = target.clone();
+        this.defaultTargetEvent.fire(target);
+      } else {
+        this.defaultTargetEvent.fire(null);
+      }
     }
   }
 
@@ -252,6 +277,10 @@ export class Ffx {
     let args = ['--machine', 'json', 'target', 'list'];
     let output: string;
 
+    let defaultDeviceFFX: FuchsiaDevice | undefined = undefined;
+    // deviceCandidate help us set the default device if no default device has been set for the
+    // IDE. At the moment, this is chosen as the first device that we can connect to.
+    let deviceCandidate: FuchsiaDevice | undefined = undefined;
     try {
       const timeoutMillis: number | undefined = vscode.workspace.getConfiguration().get('fuchsia.connectionTimeout');
       output = await this.runFfx(args, timeoutMillis);
@@ -262,25 +291,62 @@ export class Ffx {
           let device = new FuchsiaDevice(obj);
           newDeviceMap[device.nodeName] = device;
           if (device.isDefault) {
-            this.setTargetDevice(device);
+            defaultDeviceFFX = device;
+          }
+          // Find the first suitable default device candidate.
+          if (!deviceCandidate && device.connected) {
+            deviceCandidate = device;
           }
         }
       }
       this.deviceMap = newDeviceMap;
     } catch (err) {
-      this.deviceMap = {};
       return new Promise<{ [key: string]: FuchsiaDevice }>((resolve, reject) => {
         return reject(new Error(`unable to list devices: ${err}`));
       });
     }
 
-    let keys = Object.keys(this.deviceMap);
-    if (keys.length === 1) {
-      this.setTargetDevice(this.deviceMap[keys[0]]);
-    }
+    let defaultDevice = await this.findDefaultDeviceIDE(defaultDeviceFFX, deviceCandidate);
+    this.setDefaultDeviceIDE(defaultDevice);
     logger.debug('Target list result:', 'ffx', this.deviceMap);
 
     return this.deviceMap;
+  }
+
+  /**
+   * Find the IDE default device and if appropriate set the ffx default device.
+   * @param defaultDeviceFFX ffx default device.
+   * @param deviceCandidate cadidate to set as default or undefined.
+   * @returns IDE default device.
+   */
+  private async findDefaultDeviceIDE(defaultDeviceFFX?: FuchsiaDevice,
+    deviceCandidate?: FuchsiaDevice): Promise<FuchsiaDevice | undefined> {
+    // first, check if we have a default device.
+    if (defaultDeviceFFX) {
+      return defaultDeviceFFX;
+    }
+
+    // then if not, check if we're missing a last default device
+    // (in which case we want to try and use our new candidate, if appropriate
+    // & present)
+    if (!this.lastDefaultDevice) {
+      if (this.hasEverSetDefaultDevice || !deviceCandidate) { return undefined; }
+      await this.defaultTarget(deviceCandidate); // Make the default device change permanent.
+      return deviceCandidate;
+    }
+
+    // if we do have a last default device, check if it exists (in which case,
+    // assume the user has meant to un-default it)
+    if (this.lastDefaultDevice.nodeName in this.deviceMap) { return undefined; }
+
+    // otherwise, put it back in the device map but mark it as disconnected
+    // -- we assume it still physically exists, but ffx doesn't know about it
+    // any more...
+    const defaultName = this.lastDefaultDevice.nodeName;
+    let device = this.lastDefaultDevice.clone();
+    device.disconnect();
+    this.deviceMap[defaultName] = device;
+    return device;
   }
 
   /**
