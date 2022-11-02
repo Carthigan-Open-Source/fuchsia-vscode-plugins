@@ -169,8 +169,8 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link href="${styleResetUri}" rel="stylesheet">
         <link href="${styleVSCodeUri}" rel="stylesheet">
-        <link href="${codiconsUri}" rel="preload" as="font"/>
-        <link href="${codiconsCssUri}" rel="preload" as="style"/>
+        <link href="${codiconsUri}" rel="preload" as="font" crossorigin/>
+        <link href="${codiconsCssUri}" rel="stylesheet"/>
         <link href="${styleMainUri}" rel="stylesheet">
 
         <title>Fuchsia Logs</title>
