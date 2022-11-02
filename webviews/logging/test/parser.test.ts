@@ -179,7 +179,7 @@ describe('Parser', function () {
       });
     });
 
-    it('support multiple possible values', () => {
+    it('supports multiple ORed values', () => {
       parseFilter('tag=foo|"bar baz"|quux').should.deep.equal({
         ok: true,
         value: new OrExpression([
@@ -225,6 +225,68 @@ describe('Parser', function () {
       parseFilter('severity=info|debug').should.deep.equal({
         ok: true,
         value: new OrExpression([
+          new Filter({
+            category: 'severity',
+            subCategory: undefined,
+            operator: 'equal',
+            value: 'info',
+          }),
+          new Filter({
+            category: 'severity',
+            subCategory: undefined,
+            operator: 'equal',
+            value: 'debug',
+          }),
+        ]),
+      });
+    });
+
+    it('supports multiple ANDed values', () => {
+      parseFilter('tag=foo&"bar baz"&quux').should.deep.equal({
+        ok: true,
+        value: new AndExpression([
+          new Filter({
+            category: 'tag',
+            subCategory: undefined,
+            operator: 'equal',
+            value: 'foo',
+          }),
+          new Filter({
+            category: 'tag',
+            subCategory: undefined,
+            operator: 'equal',
+            value: 'bar baz',
+          }),
+          new Filter({
+            category: 'tag',
+            subCategory: undefined,
+            operator: 'equal',
+            value: 'quux',
+          }),
+        ]),
+      });
+
+      parseFilter('foo=3&4').should.deep.equal({
+        ok: true,
+        value: new AndExpression([
+          new Filter({
+            category: 'custom',
+            subCategory: 'foo',
+            operator: 'equal',
+            value: 3,
+          }),
+          new Filter({
+            category: 'custom',
+            subCategory: 'foo',
+            operator: 'equal',
+            value: 4,
+          }),
+        ])
+      });
+
+      parseFilter('severity=info&debug').should.deep.equal({
+        ok: true,
+        value: new AndExpression([
           new Filter({
             category: 'severity',
             subCategory: undefined,

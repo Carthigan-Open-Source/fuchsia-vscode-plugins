@@ -53,7 +53,7 @@ map directly to UI chip elements.
     | <filter>
 
 <filter> := <category> <core operator> <core operator values>
-    | severity <operator> <severity>
+    | severity <operator> <severities>
     | <pid tid category> <core operator> <numbers>
     | <custom key> <operator> <custom key values>
     | <regex>
@@ -72,19 +72,26 @@ map directly to UI chip elements.
 <core operator values> := <regex> | <strings>
 
 <severity> := trace | debug | info | warn | error | fatal
+<severities> := <severity> | <severity seq and> | <severity seq or>
+<severity seq and> := <severity> '&' <severity seq and>
+<severity seq or> := <severity> '|' <severity seq or>
 
 <boolean> := true | false
 
 <regex> := '/' <chars with spaces> '/'
 
-<strings> := <string> | <string> '|' <strings>
 <string> := <chars> | "<chars with spaces>"
+<strings> := <string> | <string seq and> | <string seq or>
+<string seq and> := <string> '&' <string seq and>
+<string seq or> := <string> '|' <string seq or>
 
 <chars> := any sequence of characters without space
 <chars with spaces> := any sequence of characters with spaces
 
-<numbers>  := <number> | <number> '|' <numbers>
 <number> := any sequence of numbers, including negative, exp, etc
+<numbers>  := <number> | <number seq and> | <number seq or>
+<number seq and> := <number> '&' <number seq and>
+<number seq or> := <number> '|' <number seq or>
 
 <or> := '|' | or
 <not> := not | '!'
@@ -123,15 +130,15 @@ equality when dealing with numbers of booleans or a minimum severity operation w
 
 {
   function buildExpression(args) {
-    if (args.values.length === 1) {
+    if (args.rhs.items.length === 1) {
       return new options.Filter({
         category: args.category.toLowerCase(),
         subCategory: args.subCategory,
         operator: args.operator,
-        value: args.values[0]
+        value: args.rhs.items[0]
       });
     }
-    const items = args.values.map((value) => {
+    const items = args.rhs.items.map((value) => {
       return new options.Filter({
         category: args.category.toLowerCase(),
         subCategory: args.subCategory,
@@ -139,7 +146,12 @@ equality when dealing with numbers of booleans or a minimum severity operation w
         value,
       })
     });
-    return new options.OrExpression(items)
+    switch (args.rhs.reducedExpression) {
+      case 'or':
+        return new options.OrExpression(items);
+      case 'and':
+        return new options.AndExpression(items);
+    }
   }
 }
 
@@ -178,31 +190,31 @@ Filter
       category: 'severity',
       subCategory: undefined,
       operator: operator,
-      values: severities,
+      rhs: severities,
     });
   }
   / category:Category operator:CoreOperator strings:CoreOperatorValues {
     return buildExpression({
-      category: category.toLowerCase(),
+      category,
       subCategory: undefined,
       operator: operator,
-      values: strings,
+      rhs: strings,
     });
   }
   / category:PidTidCategory operator:CoreOperator numbers:Numbers {
     return buildExpression({
-      category: category,
+      category,
       subCategory: undefined,
       operator: operator,
-      values: numbers,
+      rhs: numbers,
     });
   }
   / customKey:CustomKey operator:Operator values:CustomKeyValues {
     return buildExpression({
       category: 'custom',
-        subCategory: customKey,
-        operator: operator,
-        values: values,
+      subCategory: customKey,
+      operator: operator,
+      rhs: values,
     });
   }
   / regex:Regex {
@@ -210,7 +222,7 @@ Filter
       category: 'any',
       subCategory: undefined,
       operator: 'contains',
-      values: [regex],
+      rhs: { items: [regex] },
     });
   }
   / !ReservedWord string:String {
@@ -218,7 +230,7 @@ Filter
       category: 'any',
       subCategory: undefined,
       operator: 'contains',
-      values: [string],
+      rhs: { items: [string] },
     });
   };
 
@@ -252,20 +264,13 @@ PidTidCategory
 
 CustomKeyValues
   = Numbers
-  / b:Boolean { return [b]; }
-  / r:Regex { return [r]; }
+  / b:Boolean { return { items: [b] }; }
+  / r:Regex { return { items: [r] }; }
   / Strings
 
 CoreOperatorValues
-= r:Regex { return [r]; }
-/ Strings
-
-Severities
-  = head:Severity tail:("|" Severities)* {
-    return tail.reduce((result, element) => {
-      return result.concat(element[1]);
-    }, [head]);
-  }
+  = r:Regex { return { items: [r] }; }
+  / Strings
 
 // NOTE: the returned types must match the ones in the Severity type in filter.ts.
 Severity
@@ -291,20 +296,75 @@ RegexChar
   / "\\\\" { return "\\"; }
 
 Strings
-  = head:String tail:("|" Strings)* {
-    return tail.reduce((result, element) => {
-      return result.concat(element[1]);
-    }, [head]);
+  = head:String tail:(ShorthandedStringSequence)? {
+    if (tail) {
+      tail.items.unshift(head);
+      return tail;
+    }
+    return { items: [head] };
   }
 
-CustomKey = [^:\\|\\(\\)><=" ]+ { return text(); }
+ShorthandedStringSequence
+  = items:("|" String)+ {
+    return {
+      reducedExpression: 'or',
+      items: items.map((item) => item[1]),
+    };
+  }
+  / items:("&" String)+ {
+    return {
+      reducedExpression: 'and',
+      items: items.map((item) => item[1]),
+    };
+  }
+
+CustomKey = [^:\\|&\\(\\)><=" ]+ { return text(); }
 
 Numbers
-  = head:Number tail:("|" Numbers)* {
-    return tail.reduce((result, element) => {
-      return result.concat(element[1]);
-    }, [head]);
-}
+  = head:Number tail:(ShorthandedNumberSequence)? {
+    if (tail) {
+      tail.items.unshift(head);
+      return tail;
+    }
+    return { items: [head] };
+  }
+
+ShorthandedNumberSequence
+  = items:("|" Number)+ {
+    return {
+      reducedExpression: 'or',
+      items: items.map((item) => item[1]),
+    };
+  }
+  / items:("&" Number)+ {
+    return {
+      reducedExpression: 'and',
+      items: items.map((item) => item[1]),
+    };
+  }
+
+Severities
+  = head:Severity tail:(ShorthandedSeveritySequence)? {
+    if (tail) {
+      tail.items.unshift(head);
+      return tail;
+    }
+    return { items: [head] };
+  }
+
+ShorthandedSeveritySequence
+  = items:("|" Severity)+ {
+    return {
+      reducedExpression: 'or',
+      items: items.map((item) => item[1]),
+    };
+  }
+  / items:("&" Severity)+ {
+    return {
+      reducedExpression: 'and',
+      items: items.map((item) => item[1]),
+    };
+  }
 
 // TODO(fxbug.dev/99486): support floating point, exponentials.
 Number
@@ -322,7 +382,7 @@ CharWithinQuotes
   / "\\\\" { return "\\"; }
 
 CharNotInQuotes
-  = [^"\\|\\(\\): ]
+  = [^"\\|&\\(\\): ]
   / "\\" char:(
       '"'
     / '\\'
@@ -330,6 +390,8 @@ CharNotInQuotes
     / ')'
     / ':'
     / ' '
+    / '|'
+    / '&'
   ) {
     return char;
   }
