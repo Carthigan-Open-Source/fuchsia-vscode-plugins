@@ -1,3 +1,23 @@
+## October 2022 Stable (1.2022100.0)
+
+- Added syntax highlighting for CML files
+
+- Added Fuchsia device snapshots
+
+- Log viewer
+  * Added play/pause, word-wrap buttons
+  * Improved text formatting
+  * Search
+    * Added Regex functionality
+    * Fix pid/tid keyword
+    * Added new wildcard keyword "any"
+    * Added "warning" alias for severity
+    * Handle escape characters
+
+- User Interface
+  * Improve stability and responsiveness when querying for devices
+  * Display device connection status in the status bar
+
 ## August 2022 Stable (1.2022080.0)
 
 - Late activation: the plugin will now activate when you
