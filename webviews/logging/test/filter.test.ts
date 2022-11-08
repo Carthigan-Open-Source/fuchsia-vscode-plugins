@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import chai from 'chai'; // not esm
+import {LitElement} from 'lit';
 import { LogRow } from '../components/log_row';
 import { FilterExpression, OrExpression, parseFilter } from '../src/filter';
 
@@ -11,9 +12,11 @@ before(() => {
 });
 
 describe('filtering', () => {
+  let testLitElements: LitElement[] = [];
   let testElements: HTMLElement[] = [];
-  before(() => {
-    testElements = [
+
+  before(async () => {
+    testLitElements = [
       new LogRow(
         {
           data: {
@@ -47,7 +50,7 @@ describe('filtering', () => {
           },
           timestamp: 12345,
           version: 1
-        }, false).element,
+        }, false),
       new LogRow( //2
         {
           data: {
@@ -83,7 +86,7 @@ describe('filtering', () => {
           },
           timestamp: 12345,
           version: 1
-        }, false).element,
+        }, false),
       new LogRow(
         {
           data: {
@@ -119,8 +122,20 @@ describe('filtering', () => {
           },
           timestamp: 12345,
           version: 1
-        }, false).element,
+        }, false),
     ];
+
+    for (const index in testLitElements) {
+      document.body.appendChild(testLitElements[index]);
+      await testLitElements[index].updateComplete;
+      testElements.push(testLitElements[index].children[0] as HTMLElement);
+    }
+  });
+
+  after(() => {
+    for (const index in testLitElements) {
+      testLitElements[index].remove();
+    }
   });
 
   describe('FilterExpression', () => {

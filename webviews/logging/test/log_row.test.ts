@@ -47,7 +47,7 @@ function logDataForTest(payload: LogPayload): FfxLogData {
 
 describe('LogRow', () => {
   describe('#constructor', () => {
-    it('adds title to to non-message cells', () => {
+    it('adds title to to non-message cells', async () => {
       const logRow = new LogRow(logDataForTest({
         root: {
           message: {
@@ -56,19 +56,22 @@ describe('LogRow', () => {
           keys: null,
           printf: null,
         }
-      }), false).element;
+      }), false);
+      document.body.appendChild(logRow);
+      await logRow.updateComplete;
       const testFields = ['000012.35', '123', '456', 'core/foo', 'bar,baz', 'Info', 'hello vscode'];
       let field: keyof typeof testFields;
       for (field in testFields) {
         if (testFields[field] === 'hello vscode') {
           return;
         }
-        const logField = logRow.children[field] as HTMLElement;
+        const logField = logRow.children[0].children[field] as HTMLElement;
         logField.title.should.equal(testFields[field]);
       }
+      logRow.remove();
     });
 
-    it('formats target logs', () => {
+    it('formats target logs', async () => {
       const logRow = new LogRow(logDataForTest({
         root: {
           message: {
@@ -77,16 +80,19 @@ describe('LogRow', () => {
           keys: null,
           printf: null,
         }
-      }), false).element;
+      }), false);
+      document.body.appendChild(logRow);
+      await logRow.updateComplete;
       const testFields = ['000012.35', '123', '456', 'core/foo', 'bar,baz', 'Info', 'hello vscode'];
       let field: keyof typeof testFields;
       for (field in testFields) {
-        const logField = logRow.children[field] as HTMLElement;
+        const logField = logRow.children[0].children[field] as HTMLElement;
         logField.innerText.should.equal(testFields[field]);
       }
+      logRow.remove();
     });
 
-    it('formats structured logs', () => {
+    it('formats structured logs', async () => {
       const logRow = new LogRow(logDataForTest({
         root: {
           message: {
@@ -98,18 +104,21 @@ describe('LogRow', () => {
           },
           printf: null,
         }
-      }), false).element;
+      }), false);
+      document.body.appendChild(logRow);
+      await logRow.updateComplete;
       const testFields =
         ['000012.35', '123', '456', 'core/foo', 'bar,baz',
           'Info', 'hello vscodeos=fuchsia number=1'];
       let field: keyof typeof testFields;
       for (field in testFields) {
-        const logField = logRow.children[field] as HTMLElement;
+        const logField = logRow.children[0].children[field] as HTMLElement;
         logField.innerText.should.equal(testFields[field]);
       }
+      logRow.remove();
     });
 
-    it('formats printf logs', () => {
+    it('formats printf logs', async () => {
       const logRow = new LogRow(logDataForTest({
         root: {
           message: null,
@@ -119,17 +128,20 @@ describe('LogRow', () => {
             args: ['Fuchsia', 1]
           },
         }
-      }), false).element;
+      }), false);
+      document.body.appendChild(logRow);
+      await logRow.updateComplete;
       const testFields =
         ['000012.35', '123', '456', 'core/foo', 'bar,baz', 'Info', '%s is #%d args=[Fuchsia, 1]'];
       let field: keyof typeof testFields;
       for (field in testFields) {
-        const logField = logRow.children[field] as HTMLElement;
+        const logField = logRow.children[0].children[field] as HTMLElement;
         logField.innerText.should.equal(testFields[field]);
       }
+      logRow.remove();
     });
 
-    it('formats symbolized log', () => {
+    it('formats symbolized log', async () => {
       const logRow = new LogRow(symbolizedDataForTest({
         root: {
           message: {
@@ -138,54 +150,69 @@ describe('LogRow', () => {
           keys: null,
           printf: null,
         }
-      }), false).element;
+      }), false);
+      document.body.appendChild(logRow);
+      await logRow.updateComplete;
       const testFields =
         ['000000.12', '123', '456', 'core/foo', 'my_tag', 'Info', 'symbolized'];
       let field: keyof typeof testFields;
       for (field in testFields) {
-        const logField = logRow.children[field] as HTMLElement;
+        const logField = logRow.children[0].children[field] as HTMLElement;
         logField.innerText.should.equal(testFields[field]);
       }
+      logRow.remove();
     });
 
-    it('formats logging started events', () => {
-      let logRow = new LogRow(ffxEventForTest('LoggingStarted'), false).element;
+    it('formats logging started events', async () => {
+      let logRow = new LogRow(ffxEventForTest('LoggingStarted'), false);
+      document.body.appendChild(logRow);
+      await logRow.updateComplete;
       let moniker = constant.FFX_MONIKER;
       let msg = messageForEvent('LoggingStarted', false);
-      let monikerEl = logRow.children[3] as HTMLElement;
-      let msgEl = logRow.children[6] as HTMLElement;
+      let monikerEl = logRow.children[0].children[3] as HTMLElement;
+      let msgEl = logRow.children[0].children[6] as HTMLElement;
 
       monikerEl.innerText.should.equal(moniker);
       msgEl.innerText.should.equal(msg);
+      logRow.remove();
 
-      logRow = new LogRow(ffxEventForTest('LoggingStarted'), true).element;
+      logRow = new LogRow(ffxEventForTest('LoggingStarted'), true);
+      document.body.appendChild(logRow);
+      await logRow.updateComplete;
       msg = messageForEvent('LoggingStarted', true);
-      monikerEl = logRow.children[3] as HTMLElement;
-      msgEl = logRow.children[6] as HTMLElement;
+      monikerEl = logRow.children[0].children[3] as HTMLElement;
+      msgEl = logRow.children[0].children[6] as HTMLElement;
 
       monikerEl.innerText.should.equal(moniker);
       msgEl.innerText.should.equal(msg);
+      logRow.remove();
     });
 
-    it('formats target disconnected events', () => {
-      const logRow = new LogRow(ffxEventForTest('TargetDisconnected'), false).element;
+    it('formats target disconnected events', async () => {
+      const logRow = new LogRow(ffxEventForTest('TargetDisconnected'), false);
+      document.body.appendChild(logRow);
+      await logRow.updateComplete;
       let moniker = constant.FFX_MONIKER;
       let msg = messageForEvent('TargetDisconnected', true);
-      let monikerEl = logRow.children[3] as HTMLElement;
-      let msgEl = logRow.children[6] as HTMLElement;
+      let monikerEl = logRow.children[0].children[3] as HTMLElement;
+      let msgEl = logRow.children[0].children[6] as HTMLElement;
 
       monikerEl.innerText.should.equal(moniker);
       msgEl.innerText.should.equal(msg);
+      logRow.remove();
     });
 
-    it('formats malformed log', () => {
-      const logRow = new LogRow(malformedLogForTest('hello world'), false).element;
+    it('formats malformed log', async () => {
+      const logRow = new LogRow(malformedLogForTest('hello world'), false);
+      document.body.appendChild(logRow);
+      await logRow.updateComplete;
       let msg = 'Malformed target log: hello world';
-      let msgEl = logRow.children[6] as HTMLElement;
+      let msgEl = logRow.children[0].children[6] as HTMLElement;
       msgEl.innerText.should.equal(msg);
+      logRow.remove();
     });
 
-    it('formats viewer synthesized messages', () => {
+    it('formats viewer synthesized messages', async () => {
       const msg = 'Logs are cool';
       const data = {
         data: {
@@ -195,11 +222,14 @@ describe('LogRow', () => {
         timestamp: 0,
         version: 0
       };
-      const logRow = new LogRow(data, false).element;
-      const monikerEl = logRow.children[3] as HTMLElement;
-      const msgEl = logRow.children[6] as HTMLElement;
+      const logRow = new LogRow(data, false);
+      document.body.appendChild(logRow);
+      await logRow.updateComplete;
+      const monikerEl = logRow.children[0].children[3] as HTMLElement;
+      const msgEl = logRow.children[0].children[6] as HTMLElement;
       monikerEl.innerText.should.equal(constant.VSCODE_SYNTHETIC_MONIKER);
       msgEl.innerText.should.equal(msg);
+      logRow.remove();
     });
   });
 });

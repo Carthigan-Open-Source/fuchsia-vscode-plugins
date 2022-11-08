@@ -10,6 +10,7 @@ import { FakeWebviewAPi, ffxEventForTest, logDataForTest, malformedLogForTest }
 import { Filter } from '../src/filter';
 import { LogList, WRAP_LOG_TEXT_ATTR } from '../components/log_list';
 import { State } from '../src/state';
+import {LitElement} from 'lit';
 
 before(function () {
   chai.should();
@@ -49,28 +50,31 @@ describe('LogList', () => {
   });
 
   describe('#addLog', () => {
-    it('appends a log', () => {
+    it('appends a log', async () => {
       const view = new LogList(state);
       const logsList = view.element;
+      document.body.appendChild(logsList);
 
       logsList.children.length.should.equal(1);
       logsList.children[0].id.should.equal('logs-table-header');
       view.addLog(logDataForTest('core/foo'));
       logsList.children.length.should.equal(2);
 
-      const logLine = logsList.children[1] as HTMLElement;
-      logLine.should.have.class('log-entry');
-      logLine.should.have.attr('data-moniker', 'core/foo');
-      logLine.should.have.attr('data-pid', '123');
-      logLine.should.have.attr('data-tid', '456');
-      logLine.hidden.should.be.false;
+      const logLine = logsList.children[1] as LitElement;
+      await logLine.updateComplete;
+      logLine.children[0].should.have.class('log-entry');
+      logLine.children[0].should.have.attr('data-moniker', 'core/foo');
+      logLine.children[0].should.have.attr('data-pid', '123');
+      logLine.children[0].should.have.attr('data-tid', '456');
+      (logLine.children[0] as HTMLElement).hidden.should.be.false;
 
       const testFields = ['000000.12', '123', '456', 'core/foo', 'my_tag', 'Info', 'msg'];
       let field: keyof typeof testFields;
       for (field in testFields) {
-        const logField = logLine.children[field] as HTMLElement;
+        const logField = logLine.children[0].children[field] as HTMLElement;
         logField.innerText.should.equal(testFields[field]);
       }
+      logsList.remove();
     });
 
 
@@ -92,44 +96,50 @@ describe('LogList', () => {
       logLine.hidden.should.be.true;
     });
 
-    it('handles ffx events', () => {
+    it('handles ffx events', async () => {
       const view = new LogList(state);
       let moniker = constant.FFX_MONIKER;
       const msg = 'Logger lost connection to target. Retrying...';
       view.addLog(ffxEventForTest('TargetDisconnected'));
 
       const logsList = view.element;
+      document.body.appendChild(logsList);
       logsList.children.length.should.equal(2);
       logsList.children[0].id.should.equal('logs-table-header');
 
-      const logLine = logsList.children[1] as HTMLElement;
+      const logLine = logsList.children[1] as LitElement;
+      await logLine.updateComplete;
 
-      logLine.children.length.should.equal(7);
-      logLine.should.have.class('log-entry');
-      logLine.should.have.attr('data-moniker', '<ffx>');
-      logLine.hidden.should.be.false;
+      logLine.children[0].children.length.should.equal(7);
+      logLine.children[0].should.have.class('log-entry');
+      logLine.children[0].should.have.attr('data-moniker', '<ffx>');
+      (logLine.children[0] as HTMLElement).hidden.should.be.false;
 
-      let monikerEl = logLine.children[3] as HTMLElement;
-      let msgEl = logLine.children[6] as HTMLElement;
+      let monikerEl = logLine.children[0].children[3] as HTMLElement;
+      let msgEl = logLine.children[0].children[6] as HTMLElement;
       monikerEl.innerText.should.equal(moniker);
       msgEl.innerText.should.equal(msg);
+      logsList.remove();
     });
 
-    it('handles malformed logs', () => {
+    it('handles malformed logs', async () => {
       const view = new LogList(state);
       const msg = 'Malformed target log: oh no something went wrong';
       view.addLog(malformedLogForTest('oh no something went wrong'));
 
       const logsList = view.element;
+      document.body.appendChild(logsList);
       logsList.children.length.should.equal(2);
       logsList.children[0].id.should.equal('logs-table-header');
 
-      const logLine = logsList.children[1] as HTMLElement;
-      logLine.children.length.should.equal(7);
-      logLine.should.have.class('log-entry');
-      logLine.hidden.should.be.false;
-      let msgEl = logLine.children[6] as HTMLElement;
+      const logLine = logsList.children[1] as LitElement;
+      await logLine.updateComplete;
+      logLine.children[0].children.length.should.equal(7);
+      logLine.children[0].should.have.class('log-entry');
+      (logLine.children[0] as HTMLElement).hidden.should.be.false;
+      let msgEl = logLine.children[0].children[6] as HTMLElement;
       msgEl.innerText.should.equal(msg);
+      logsList.remove();
     });
 
     it('detects user hovering logs', () => {

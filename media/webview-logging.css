@@ -12,7 +12,7 @@ body {
   flex-direction: column;
 }
 
-th {
+#logs-table-header>div {
   background-color: var(--vscode-editor-background);
   border-bottom: 2px solid var(--vscode-panel-border);
   padding-bottom: 5px;
@@ -20,26 +20,40 @@ th {
   top: 0;
 }
 
-td,
-th {
+#logs-table-header,
+log-view-row {
+  display: table-row-group;
+}
+
+log-view-row[hidden] {
+  display: none;
+}
+
+log-view-row>div {
+  display: table-row;
+}
+
+.log-list-cell,
+#logs-table-header>div {
   overflow: clip;
   text-align: left;
   text-overflow: ellipsis;
   vertical-align: top;
   white-space: nowrap;
+  display: table-cell;
 }
 
 td#moniker {
   direction: rtl;
 }
 
-table[wrap-log-text] .msg-cell,
-table:not([wrap-log-text]) .msg-cell:hover {
+#log-list[wrap-log-text] .msg-cell,
+#log-list:not([wrap-log-text]) .msg-cell:hover {
   text-overflow: clip;
   white-space: normal;
 }
 
-table:not([wrap-log-text]) .msg-cell:hover {
+#log-list:not([wrap-log-text]) .msg-cell:hover {
   background: var(--vscode-list-hoverBackground);
 }
 
@@ -50,26 +64,27 @@ table:not([wrap-log-text]) .msg-cell:hover {
 }
 
 #log-list {
+  display: table;
   table-layout: fixed;
   width: 100%;
   word-wrap: normal;
 }
 
-.log-entry {
+log-view-row {
   font-family: var(--vscode-editor-font-family);
   font-size: var(--vscode-editor-font-size);
   font-weight: var(--vscode-editor-font-weight);
 }
 
-.log-entry[data-severity="warn"] {
+log-view-row div[data-severity="warn"] {
   color: var(--vscode-list-warningForeground);
 }
 
-.log-entry[data-severity="error"] {
+log-view-row div[data-severity="error"] {
   color: var(--vscode-list-errorForeground);
 }
 
-.log-entry[data-moniker="<VSCode>"] {
+log-view-row div[data-moniker="<VSCode>"] {
   line-height: 75%;
   opacity: 70%;
 }

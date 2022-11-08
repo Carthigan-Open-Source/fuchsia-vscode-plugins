@@ -13,7 +13,7 @@ import { State } from '../src/state';
 export const WRAP_LOG_TEXT_ATTR = 'wrap-log-text';
 
 export class LogList {
-  private logList: HTMLTableElement;
+  private logList: HTMLDivElement;
   private logHeader: LogHeader;
   private hasPreviousLog: boolean = false;
   private maxWidths: Array<number>;
@@ -35,7 +35,7 @@ export class LogList {
         }
       } else {
         for (const element of logRows) {
-          if (filter.accepts(element)) {
+          if (filter.accepts(element.children[0])) {
             element.removeAttribute('hidden');
           } else {
             element.setAttribute('hidden', '');
@@ -88,8 +88,8 @@ export class LogList {
    *
    * @return the log list element.
    */
-  private initLogList(): HTMLTableElement {
-    let logList = document.createElement('table');
+  private initLogList(): HTMLDivElement {
+    let logList = document.createElement('div');
     logList.appendChild(this.logHeader.element);
     logList.id = 'log-list';
     return logList;
@@ -107,8 +107,7 @@ export class LogList {
   }
 
   private appendLogElement(log: FfxLogData) {
-    const newRow = new LogRow(log, this.hasPreviousLog);
-    const element = newRow.element;
+    const element = new LogRow(log, this.hasPreviousLog);
     if (!this.filtersAllow(element)) {
       element.setAttribute('hidden', '');
     }

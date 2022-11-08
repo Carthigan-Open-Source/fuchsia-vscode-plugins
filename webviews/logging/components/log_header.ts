@@ -16,7 +16,7 @@ export class LogHeader {
     this.tableHeader = this.initTableHeader();
     for (let i = 0; i < keys.length; i++) {
       const header = keys[i] as LogField;
-      const headerCell = document.createElement('th');
+      const headerCell = document.createElement('div');
       this.maxWidths[header] = 0;
       headerCell.id = header;
       headerCell.style.width = fields[header].width;
@@ -44,8 +44,8 @@ export class LogHeader {
    *
    * @return the header element.
    */
-  private initTableHeader(): HTMLTableRowElement {
-    const tableHeader = document.createElement('tr');
+  private initTableHeader(): HTMLDivElement {
+    const tableHeader = document.createElement('div');
     tableHeader.id = 'logs-table-header';
     return tableHeader;
   }

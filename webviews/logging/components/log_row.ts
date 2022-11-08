@@ -3,6 +3,9 @@
 // found in the LICENSE file.
 
 import * as constant from '../src/constants';
+import {ChildPart, html, LitElement} from 'lit';
+import {Directive, directive} from 'lit/directive.js';
+import {customElement, property, state} from 'lit/decorators.js';
 import { LogField } from '../src/fields';
 import {
   formatLogPayload, formatMalformedLog,
@@ -10,12 +13,33 @@ import {
 } from '../src/format_log_text';
 import { FfxEventData, FfxLogData, LogData } from '../src/log_data';
 
-export class LogRow {
-  private logRow: HTMLElement;
-  private symbolized: string | undefined;
+class AttributeSetter extends Directive {
+  update(part: ChildPart, [attributes]: [any]) {
+    const domElement = (part.parentNode as Element);
+    for (const attr in attributes) {
+      const value = attributes[attr];
+      domElement.setAttribute(`data-${attr}`, value);
+    }
+    return this.render(attributes);
+  }
 
-  constructor(private log: FfxLogData, hasPreviousLog: boolean) {
-    this.logRow = this.initLogRow();
+  render(_attributes: any) {
+    return '';
+  }
+}
+@customElement('log-view-row')
+export class LogRow extends LitElement {
+  @property({attribute: true, type: Object})
+  public log: FfxLogData | undefined = undefined;
+
+  @state()
+  private symbolized: string | undefined;
+  private fields!: Record<string, any>;
+  private dataAttributes!: Record<string, any>;
+
+  constructor(log: FfxLogData, hasPreviousLog: boolean) {
+    super();
+    this.log = log;
     if (this.log.data.TargetLog !== undefined) {
       this.formatRow(this.log.data.TargetLog);
     } else if (this.log.data.FfxEvent !== undefined) {
@@ -30,48 +54,29 @@ export class LogRow {
     }
   }
 
-  /**
-   * Returns the core element.
-   */
-  get element() {
-    return this.logRow;
+  createRenderRoot() {
+    return this;
   }
 
-  /**
-   * Creates log row element containing useful metadata in `data-*` attributes.
-   *
-   * @param attributes the map of attribute name to value.
-   * @returns the log row html element.
-   */
-  private createLogRowAttributes(attributes: Record<string, any>) {
-    for (const attributeName in attributes) {
-      this.logRow.setAttribute(`data-${attributeName}`, attributes[attributeName]);
-    }
+  render() {
+    const attributeSetter = directive(AttributeSetter);
+    return html`
+      <div class="log-entry">
+        ${attributeSetter(this.dataAttributes)}
+        ${Object.keys(constant.LOGS_HEADERS).map(this.htmlForFieldKey.bind(this))}
+      </div>`;
   }
 
-  /**
-   * Creates the inner html of the fields.
-   *
-   * @param fields fields of the log element.
-   * @returns the inner html string with present fields filled.
-   */
-  private createLogInnerHtml(fields: Record<string, any>) {
-    let fieldKey: LogField;
-    for (fieldKey in constant.LOGS_HEADERS) {
-      let cell = document.createElement('td');
-      let content = '';
-      if (fields[fieldKey]) {
-        content = fields[fieldKey];
-      }
-      if (fieldKey === 'message') {
-        cell.classList.add('msg-cell');
-      } else {
-        cell.title = content;
-      }
-      cell.innerText = content;
-      cell.setAttribute('id', fieldKey);
-      this.logRow.appendChild(cell);
-    }
+  private htmlForFieldKey(fieldKey: string) {
+    const content = this.fields[fieldKey] ?? '';
+    return html`
+      <div
+        id="${fieldKey}"
+        title="${fieldKey === 'message' ? '' : content}"
+        class="log-list-cell${fieldKey === 'message' ? ' msg-cell' : ''}"
+      >
+        ${content}
+      </div>`;
   }
 
   /**
@@ -79,9 +84,9 @@ export class LogRow {
    */
   private formatFfxEventRow(event: FfxEventData, hasPreviousLog: boolean) {
     const fields =
-      { 'moniker': constant.FFX_MONIKER, 'message': messageForEvent(event, hasPreviousLog) };
-    this.createLogRowAttributes(fields);
-    this.createLogInnerHtml(fields);
+      {'moniker': constant.FFX_MONIKER, 'message': messageForEvent(event, hasPreviousLog)};
+    this.dataAttributes = fields;
+    this.fields = fields;
   }
 
   /**
@@ -89,9 +94,9 @@ export class LogRow {
    * @param malformedLog the malformed log to render as a message.
    */
   private formatMalformedRow(malformedLog: string) {
-    const fields = { 'message': formatMalformedLog(malformedLog) };
-    this.createLogRowAttributes(fields);
-    this.createLogInnerHtml(fields);
+    const fields = {'message': formatMalformedLog(malformedLog)};
+    this.dataAttributes = fields;
+    this.fields = fields;
   }
 
   /**
@@ -99,9 +104,9 @@ export class LogRow {
    * @param message  the message to display.
    */
   private formatViewerEventRow(message: string) {
-    const fields = { message, moniker: constant.VSCODE_SYNTHETIC_MONIKER };
-    this.createLogRowAttributes(fields);
-    this.createLogInnerHtml(fields);
+    const fields = {message, moniker: constant.VSCODE_SYNTHETIC_MONIKER};
+    this.dataAttributes = fields;
+    this.fields = fields;
   }
 
   /**
@@ -109,15 +114,15 @@ export class LogRow {
    */
   private formatRow(log: LogData) {
     let fields = {} as Record<string, any>;
-    const attributes = createAttributes(log);
-    this.createLogRowAttributes(attributes);
+    this.dataAttributes = createAttributes(log);
 
     let header: LogField;
     for (header in constant.LOGS_HEADERS) {
       let field = header.toLowerCase();
       fields[field] = this.getLogCell(log, field);
     }
-    this.createLogInnerHtml(fields);
+
+    this.fields = fields;
   }
 
   /**
@@ -150,15 +155,6 @@ export class LogRow {
       default:
         return '';
     }
-  }
-
-  /**
-   * Initialize LogRow element.
-   */
-  private initLogRow(): HTMLElement {
-    let logRow = document.createElement('tr');
-    logRow.classList.add('log-entry');
-    return logRow;
   }
 }
 
