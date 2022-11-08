@@ -8,9 +8,10 @@
   * Added play/pause, word-wrap buttons
   * Improved text formatting
   * Search
+    * Arbitrary logical expression of ANDs and ORs with any level of nesting are now supported
     * Added Regex functionality
     * Fix pid/tid keyword
-    * Added new wildcard keyword "any"
+    * Support any free form string as a filter input
     * Added "warning" alias for severity
     * Handle escape characters
 
