@@ -23,11 +23,13 @@ export class LogList {
     this.logHeader = new LogHeader(state);
     this.logList = this.initLogList();
     this.logWrapping = state.shouldWrapLogs;
+    this.logList.ariaColCount = `${Object.keys(state.currentFields).length}`;
 
     state.addEventListener('filterChange', (e) => {
       const event = e as CustomEvent;
       const filter: FilterExpression = event.detail.filter;
       const logRows = Array.from(this.logList.children).slice(1);
+      this.logList.ariaColCount = `${this.logList.children.length}`;
 
       if (filter.isEmpty()) {
         for (const element of logRows) {

@@ -41,6 +41,10 @@ describe.skip('LogHeader', () => {
         } else {
           el.children[i].innerHTML.should.equal('<div class="column-resize"></div>');
         }
+        // Check aria label and index.
+        el.children[i].should.have.attr('ariaLabel');
+        el.children[i].should.have.attr('ariaColIndex');
+        el.children[i].ariaColIndex?.should.equal(i + 1);
       }
     });
   });

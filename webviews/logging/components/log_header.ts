@@ -21,6 +21,8 @@ export class LogHeader {
       headerCell.id = header;
       headerCell.style.width = fields[header].width;
       headerCell.innerText = fields[header].displayName;
+      headerCell.ariaLabel = fields[header].displayName;
+      headerCell.ariaColIndex = `${i + 1}`;
       this.tableHeader.appendChild(headerCell);
       if (i === keys.length - 1) {
         break;

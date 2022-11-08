@@ -36,6 +36,9 @@ describe('LogList', () => {
       const logsList = new LogList(state);
       logsList.element.children.length.should.equal(1);
       logsList.element.children[0].id.should.equal('logs-table-header');
+      logsList.element.should.have.attr('aria-colcount');
+      const expectedColumns = Object.keys(state.currentFields).length;
+      logsList.element.getAttribute('aria-colcount')?.should.equal(`${expectedColumns}`);
     });
 
     it('sets the log wrapping from the state', () => {
