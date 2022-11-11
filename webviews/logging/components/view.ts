@@ -33,6 +33,7 @@ export class LoggingView extends EventTarget {
       const event = e as CustomEvent;
       const { filter, text } = event.detail;
       this.state.registerFilter(filter, text);
+      this.logControl.resultsMessage = filter.isEmpty() ? '' : `${this.logList.filterResultsCount} results`;
     });
 
     this.logViewActions = new LogViewActions({

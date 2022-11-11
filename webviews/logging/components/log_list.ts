@@ -17,6 +17,7 @@ export class LogList {
   private logHeader: LogHeader;
   private hasPreviousLog: boolean = false;
   private maxWidths: Array<number>;
+  public filterResultsCount: number = 0;
 
   constructor(private state: State) {
     this.maxWidths = new Array(Object.keys(state.currentFields).length).fill(0);
@@ -30,20 +31,25 @@ export class LogList {
       const filter: FilterExpression = event.detail.filter;
       const logRows = Array.from(this.logList.children).slice(1);
       this.logList.ariaColCount = `${this.logList.children.length}`;
+      let resultCount = 0;
 
       if (filter.isEmpty()) {
         for (const element of logRows) {
           element.removeAttribute('hidden');
+          resultCount++;
         }
       } else {
         for (const element of logRows) {
           if (filter.accepts(element.children[0])) {
             element.removeAttribute('hidden');
+            resultCount++;
           } else {
             element.setAttribute('hidden', '');
           }
         }
       }
+
+      this.filterResultsCount = resultCount;
     });
   }
 
@@ -70,6 +76,7 @@ export class LogList {
     this.logList.innerHTML = '';
     this.logList.appendChild(this.logHeader.element);
     this.hasPreviousLog = false;
+    this.filterResultsCount = 0;
   }
 
   /**

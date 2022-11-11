@@ -36,9 +36,28 @@ export class LogControl extends LitElement {
       color: var(--vscode-errorForeground);
     }
 
+    p#filter-results {
+      color: var(--vscode-foreground);
+    }
+
+    .visually-hidden {
+      border: 0;
+      clip: rect(0,0,0,0);
+      clip-path: inset(50%);
+      -webkit-clip-path: inset(50%);
+      height: 1px;
+      overflow: hidden;
+      padding: 0;
+      position: absolute;
+      white-space: nowrap;
+      width: 1px;
+    }
   `];
 
   public static readonly filterChangeEvent: string = 'filter-change';
+
+  @state()
+  public resultsMessage: string = '';
 
   @state()
   private errorMessage: string = '';
@@ -69,6 +88,9 @@ export class LogControl extends LitElement {
           @keydown="${this.onInputKeyDown}"
         >
         <p id="${PARSE_ERROR_MSG_ID}">${this.errorMessage}</p>
+        <p role="alert" id="filter-results" class="visually-hidden">
+          ${this.resultsMessage}
+        </p>
       </div>
     `;
   }

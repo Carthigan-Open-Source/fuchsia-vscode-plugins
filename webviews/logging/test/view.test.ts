@@ -102,6 +102,24 @@ describe('LoggingView', () => {
       }));
       state.currentFilterText.should.deep.equal(filterText);
     });
+
+    it('announces the number of filtered results', async () => {
+      const view = new LoggingView(state, root);
+      const logList = root.querySelector('#log-list') as HTMLElement;
+      view.addLog(logDataForTest('core/foo'));
+      view.addLog(logDataForTest('core/foo'));
+      logList.children.length.should.equal(3);
+      let logControl = root.getElementsByTagName('log-control')[0] as LogControl;
+      await logControl.updateComplete;
+      const searchBox = logControl.shadowRoot!.querySelector('#search') as HTMLInputElement;
+      const filterText = 'moniker:core/foo';
+      searchBox.value = filterText;
+      searchBox.dispatchEvent(new KeyboardEvent('keypress', { 'key': 'Enter' }));
+      await logControl.updateComplete;
+      const filterResults = logControl
+        .shadowRoot!.querySelector('#filter-results') as HTMLParagraphElement;
+      filterResults.innerText.should.match(/(2 results)/);
+    });
   });
 
   describe('log actions view integration', () => {
