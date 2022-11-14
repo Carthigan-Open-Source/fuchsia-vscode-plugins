@@ -67,6 +67,26 @@ const viewCfg = esbuild.build({
   logLevel,
 }).catch((res) => res);
 
+// Export the logging view component as a re-usable UI module that can be used
+// by any external project.
+const viewModuleCfg = esbuild.build({
+  bundle: true,
+  platform: 'node',
+  entryPoints: ['./webviews/logging/module.ts'],
+  outdir: 'dist',
+  outbase: '.',
+  plugins: [peggyPlugin],
+  entryNames: '[dir]-[name]',
+  sourcemap: IS_DEV ? 'linked' : '',
+  loader: {
+    '.ttf': 'file',
+  },
+  minify: !IS_DEV,
+  watch: makeWatch("view"),
+  logLevel,
+}).catch((res) => res);
+
+
 const testCfg = esbuild.build({
   bundle: true,
   platform: 'node',
@@ -107,6 +127,7 @@ const webviewTestCfg = (async () => {
 let mainPromises = [
   ['host', hostCfg],
   ['view', viewCfg],
+  ['viewModule', viewModuleCfg],
   ['resources', resCfg],
   ['test', testCfg],
   ['webview-test', webviewTestCfg]
