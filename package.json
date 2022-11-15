@@ -381,7 +381,7 @@
   "icon": "resources/fuchsia_icon_256x256.png",
   "scripts": {
     "build": "node build.mjs",
-    "prepare": "tsc",
+    "prepare": "npx tsc",
     "watch": "node build.mjs watch",
     "clean": "rm -rf dist && rm -rf test-dist && rm -rf test-webview-dist",
     "preupdate-syntax-snapshot": "npm run build",
