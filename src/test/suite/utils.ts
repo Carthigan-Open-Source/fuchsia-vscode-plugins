@@ -9,20 +9,31 @@ import { SinonSandbox, SinonStub } from 'sinon';
 import { Readable } from 'stream';
 import * as vscode from 'vscode';
 
+/**
+ * Creates a fake child process.
+ * @returns the child process object.
+ */
+export function createFakeChildProcess() {
+  let spawnEvent: child_process.ChildProcess = new EventEmitter() as child_process.ChildProcess;
+  spawnEvent.stdout = new EventEmitter() as Readable;
+  spawnEvent.stderr = new EventEmitter() as Readable;
+  spawnEvent.kill = (signal?: number | undefined) => {
+    spawnEvent.emit('exit', 0);
+    spawnEvent.emit('close', 0);
+    return true;
+  };
+  return spawnEvent;
+}
+
 /// Class which creates a stubbed out child_process.spawn.
 export class StubbedSpawn {
-  public spawnEvent: child_process.ChildProcess = new EventEmitter() as child_process.ChildProcess;
+  public spawnEvent: child_process.ChildProcess;
   public spawnStubInfo: SinonStub<[command: string, args: readonly string[],
     options: child_process.SpawnOptions], child_process.ChildProcess>;
 
   constructor(sandbox: SinonSandbox) {
-    this.spawnEvent.stdout = new EventEmitter() as Readable;
-    this.spawnEvent.stderr = new EventEmitter() as Readable;
-    this.spawnEvent.kill = (signal?: number | undefined) => {
-      this.spawnEvent.emit('exit', 0);
-      this.spawnEvent.emit('close', 0);
-      return true;
-    };
+    this.spawnEvent = createFakeChildProcess();
+
     // esm imports are *supposed* to be read-only, so use old-school
     // imports.  this is a teeensy bit janky, but we're on thin
     // ice with runtime stubs anyway.  we should prob use something

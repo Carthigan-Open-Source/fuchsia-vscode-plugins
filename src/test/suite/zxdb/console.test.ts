@@ -1,0 +1,315 @@
+import assert from 'assert'; // not esm
+import * as vscode from 'vscode';
+import { describe, it } from 'mocha';
+import { createSandbox, createStubInstance, SinonStub, /*stub*/ } from 'sinon';
+
+import * as logger from '../../../logger';
+import { createFakeChildProcess } from '../utils';
+
+import { Ffx } from '../../../ffx';
+import { ZxdbConsole } from '../../../zxdb/console';
+
+import type * as child_process from 'child_process';
+import * as Net from 'net';
+import { EventEmitter } from 'events';
+
+/**
+ * Assert that the actual value has the specified substring.
+ * @param actual
+ * @param subString
+ */
+function assertIncludes(actual: string, subString: string) {
+  assert.strictEqual(actual.includes(subString), true,
+    `"${actual}" does not contain "${subString}\n"`);
+}
+
+// Create a promise by calling event() and resolve it by calling trigger().
+class EventTrigger {
+  private waitResolve?: () => void;
+  public event() {
+    return new Promise<void>((resolve) => {
+      this.waitResolve = resolve;
+    });
+  };
+  public trigger() {
+    if (!this.waitResolve) { return; }
+    this.waitResolve();
+    this.waitResolve = undefined;
+  }
+}
+
+describe('Console', function () {
+  const sandbox = createSandbox();
+  // Aleatory port number at the beginning of each test. Invoking 'ffx debug' will increase the
+  // current port number by 1.
+  const START_PORT = 14567;
+  let console: ZxdbConsole;
+  let zxdbProcess: child_process.ChildProcessWithoutNullStreams;
+  let ffxCallArgs: Array<Array<string>>;
+  let socketEvents: EventEmitter;
+  let socketConnectCallCount: number;
+  let socketDestroyCallCount: number;
+  let socketCreate: EventTrigger;
+  // keep track of each 'ffx debug' invocation run state.
+  let zxdbProcessesRunning: boolean[];
+  let zxdbPortNumber: number | undefined;
+  let zxdbException: string;
+
+  this.beforeEach(function () {
+    const log = vscode.window.createOutputChannel('zxdb_console.test');
+    logger.initLogger(log);
+
+    socketCreate = new EventTrigger();
+  });
+
+  this.afterEach(function () {
+    sandbox.restore();
+  });
+
+  /**
+   * lauchZxdb wrapper.
+   * @param onZxdbProcess callback to start executing after the zxdb process has started.
+   * @returns Promise console.lauchZxdb() that resolves the a port number when connection is successful.
+   */
+  function lauchZxdb(onZxdbProcess: () => Promise<void>) {
+    socketConnectCallCount = 0;
+    let socket = createStubInstance(Net.Socket);
+    (socket.connect as unknown as
+      SinonStub<[p: number, h: string], sinon.SinonStubbedInstance<Net.Socket>>)
+      .callsFake((port: any, host: string, connectionListener?: () => void) => {
+        socketConnectCallCount++;
+        socketCreate.trigger();
+        return socket;
+      });
+
+    socketEvents = new EventEmitter();
+    socketDestroyCallCount = 0;
+    socket.destroy.callsFake((_err?: Error) => {
+      socketDestroyCallCount++;
+      socketEvents.removeAllListeners();
+      return socket;
+    });
+
+    socket.on.callsFake((event: string, listener: (err?: Error) => void) => {
+      socketEvents.on(event, listener);
+      return socket;
+    });
+
+    // bypass "TypeError: Descriptor for property Socket is non-configurable and non-writable"
+    const mutableNet = require('net');
+    sandbox.stub(mutableNet, 'Socket').returns(socket);
+
+    ffxCallArgs = [];
+    zxdbProcessesRunning = [];
+    let ffxTools = createStubInstance(Ffx);
+    ffxTools.runFfxStreaming.callsFake((args: string[]) => {
+      ffxCallArgs.push([...args]);
+      void onZxdbProcess();
+      zxdbProcess = createFakeChildProcess() as child_process.ChildProcessWithoutNullStreams;
+      let idx = zxdbProcessesRunning.push(true) - 1;
+      zxdbProcess.on('close', (code) => {
+        zxdbProcessesRunning[idx] = false;
+      });
+      return zxdbProcess;
+    });
+
+    console = new ZxdbConsole(ffxTools);
+    console.retryWaitTimeMs = 1;
+
+    let portNumber = START_PORT;
+
+    let server: sinon.SinonStubbedInstance<Net.Server> = createStubInstance(Net.Server);
+    server.address.callsFake(() => {
+      return {
+        address: '',
+        family: '',
+        port: portNumber++
+      };
+    });
+    server.listen.callsFake((listeningListener: () => void) => {
+      listeningListener();
+      return server;
+    });
+    server.close.callsFake((callback?: ((err?: Error | undefined) => void) | undefined) => {
+      if (callback) { callback(); }
+      return server;
+    });
+    sandbox.stub(mutableNet, 'createServer').returns(server);
+
+    const session = <vscode.DebugSession>{};
+    zxdbPortNumber = undefined;
+    zxdbException = '';
+    return console.lauchZxdb(session, /*timeout ms*/ 50).then((portNumber) => {
+      zxdbPortNumber = portNumber;
+    }).catch(err => {
+      assert.strictEqual(err instanceof Error, true);
+      zxdbException = (err as Error).message.toLowerCase();
+    });
+  }
+
+  describe('when launching zxdb', function () {
+    // Simulate a crashing debugger from an undetermined cause.
+    // Outcome: attempt to connect twice, and return exception.
+    it('should invoke zxdb twice and throw an exception when zxdb crashes from unknow reasons', async () => {
+      // Called after creating zxdb process
+      let onZxdbProcess = async () => {
+        await socketCreate.event();
+        zxdbProcess.kill();
+      };
+
+      await lauchZxdb(onZxdbProcess);
+      assert.deepStrictEqual(zxdbPortNumber, undefined);
+      assertIncludes(zxdbException, 'zxdb process terminated');
+      assert.deepStrictEqual(ffxCallArgs.length, 2);
+      assert.deepStrictEqual(ffxCallArgs[0], ['debug', 'connect', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
+      assert.deepStrictEqual(ffxCallArgs[1], ['debug', 'connect', '--', '--enable-debug-adapter', '--debug-adapter-port', (START_PORT + 1).toString()]);
+      assert.deepStrictEqual(socketConnectCallCount, 2);
+      assert.deepStrictEqual(socketDestroyCallCount, socketConnectCallCount);
+      assert.deepStrictEqual(zxdbProcessesRunning, [false, false]);
+    });
+
+    // Simulate a crashing debugger because it cannot connect to socket.
+    // Outcome: attempt to connect twice, and return exception.
+    it('should invoke zxdb twice and throw a connection exception when zxdb fails to connect', async () => {
+      // Called after creating zxdb process
+      let onZxdbProcess = async () => {
+        await socketCreate.event();
+        zxdbProcess.stderr?.emit('data', 'Failed to initialize debug adapter: Could not bind socket to port: 15678');
+        zxdbProcess.kill();
+      };
+
+      await lauchZxdb(onZxdbProcess);
+      assert.deepStrictEqual(zxdbPortNumber, undefined);
+      assertIncludes(zxdbException, 'could not connect to port');
+      assert.deepStrictEqual(ffxCallArgs.length, 2);
+      assert.deepStrictEqual(ffxCallArgs[0], ['debug', 'connect', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
+      assert.deepStrictEqual(ffxCallArgs[1], ['debug', 'connect', '--', '--enable-debug-adapter', '--debug-adapter-port', (START_PORT + 1).toString()]);
+      assert.deepStrictEqual(socketConnectCallCount, 2);
+      assert.deepStrictEqual(socketDestroyCallCount, socketConnectCallCount);
+      assert.deepStrictEqual(zxdbProcessesRunning, [false, false]);
+    });
+
+    // Simulate connecting on the first try, no socket errors.
+    // Outcome: return START_PORT as the port number.
+    it('Should return the port number for a successful connection to zxdb', async () => {
+      let onZxdbProcess = async () => {
+        await socketCreate.event();
+        socketEvents.emit('connect');
+      };
+
+      await lauchZxdb(onZxdbProcess);
+      assert.deepStrictEqual(zxdbPortNumber, START_PORT);
+      assert.deepStrictEqual(zxdbException, '');
+      assert.deepStrictEqual(ffxCallArgs.length, 1);
+      assert.deepStrictEqual(ffxCallArgs[0], ['debug', 'connect', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
+      assert.deepStrictEqual(socketConnectCallCount, 1);
+      assert.deepStrictEqual(socketDestroyCallCount, socketConnectCallCount);
+      assert.deepStrictEqual(zxdbProcessesRunning, [true]);
+      console.destroyZxdbProcess();
+      assert.deepStrictEqual(zxdbProcessesRunning, [false]);
+    });
+
+    // Simulate connecting on the first try, two socket errors.
+    // Outcome: return START_PORT as the port number.
+    it('Should return the port number for a successful connection to zxdb despite of previous socket errors', async () => {
+      let onZxdbProcess = async () => {
+        await socketCreate.event();
+        socketEvents.emit('error', new Error('error 1'));
+        await socketCreate.event();
+        socketEvents.emit('error', new Error('error 2'));
+        await socketCreate.event();
+        socketEvents.emit('connect');
+      };
+
+      await lauchZxdb(onZxdbProcess);
+      assert.deepStrictEqual(zxdbPortNumber, START_PORT);
+      assert.deepStrictEqual(zxdbException, '');
+      assert.deepStrictEqual(ffxCallArgs.length, 1);
+      assert.deepStrictEqual(ffxCallArgs[0], ['debug', 'connect', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
+      assert.deepStrictEqual(socketConnectCallCount, 3);
+      assert.deepStrictEqual(socketDestroyCallCount, socketConnectCallCount);
+      assert.deepStrictEqual(zxdbProcessesRunning, [true]);
+      console.destroyZxdbProcess();
+      assert.deepStrictEqual(zxdbProcessesRunning, [false]);
+    });
+
+    // Simulate a crashing debugger once and then connect after two socket errors.
+    // Outcome: attempt to connect twice, and return second socket port number.
+    it('Should return the port number for a successful connection to zxdb after a crash', async () => {
+      let runIdx = 0;
+      let onZxdbProcess = async () => {
+        await socketCreate.event();
+        if (runIdx++ === 0) {
+          zxdbProcess.kill();
+        } else {
+          socketEvents.emit('error', new Error('error 1'));
+          await socketCreate.event();
+          socketEvents.emit('error', new Error('error 2'));
+          await socketCreate.event();
+          socketEvents.emit('connect');
+        }
+      };
+
+      await lauchZxdb(onZxdbProcess);
+      assert.deepStrictEqual(zxdbPortNumber, START_PORT + 1);
+      assert.deepStrictEqual(zxdbException, '');
+      assert.deepStrictEqual(ffxCallArgs.length, 2);
+      assert.deepStrictEqual(ffxCallArgs[0], ['debug', 'connect', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
+      assert.deepStrictEqual(ffxCallArgs[1], ['debug', 'connect', '--', '--enable-debug-adapter', '--debug-adapter-port', (START_PORT + 1).toString()]);
+      assert.deepStrictEqual(socketConnectCallCount, 4);
+      assert.deepStrictEqual(socketDestroyCallCount, socketConnectCallCount);
+      assert.deepStrictEqual(zxdbProcessesRunning, [false, true]);
+      console.destroyZxdbProcess();
+      assert.deepStrictEqual(zxdbProcessesRunning, [false, false]);
+    });
+
+    // Simulate two socket errors and then timeout.
+    // Outcome: timeout exception.
+    it('Should throw timeout exception for unresponsive zxdb', async () => {
+      let onZxdbProcess = async () => {
+        await socketCreate.event();
+        socketEvents.emit('error', new Error('error 1'));
+        await socketCreate.event();
+        socketEvents.emit('error', new Error('error 2'));
+      };
+
+      await lauchZxdb(onZxdbProcess);
+      assert.deepStrictEqual(zxdbPortNumber, undefined);
+      assertIncludes(zxdbException, 'timeout');
+      assert.deepStrictEqual(ffxCallArgs.length, 1);
+      assert.deepStrictEqual(ffxCallArgs[0], ['debug', 'connect', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
+      assert.deepStrictEqual(socketConnectCallCount, 3);
+      assert.deepStrictEqual(socketDestroyCallCount, socketConnectCallCount);
+      assert.deepStrictEqual(zxdbProcessesRunning, [false]);
+    });
+
+    // Simulate socket error, program crash, 2 socket errors and then timeout
+    // Outcome: attempt to connect twice, and then timeout exception.
+    it('Should throw timeout exception for unresponsive zxdb after a crash', async () => {
+      let runIdx = 0;
+      let onZxdbProcess = async () => {
+        await socketCreate.event();
+        if (runIdx++ === 0) {
+          socketEvents.emit('error', new Error('error 1'));
+          await socketCreate.event();
+          zxdbProcess.kill();
+        } else {
+          socketEvents.emit('error', new Error('error 1'));
+          await socketCreate.event();
+          socketEvents.emit('error', new Error('error 2'));
+        }
+      };
+
+      await lauchZxdb(onZxdbProcess);
+      assert.deepStrictEqual(zxdbPortNumber, undefined);
+      assertIncludes(zxdbException, 'timeout');
+      assert.deepStrictEqual(ffxCallArgs.length, 2);
+      assert.deepStrictEqual(ffxCallArgs[0], ['debug', 'connect', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
+      assert.deepStrictEqual(ffxCallArgs[1], ['debug', 'connect', '--', '--enable-debug-adapter', '--debug-adapter-port', (START_PORT + 1).toString()]);
+      assert.deepStrictEqual(socketConnectCallCount, 5);
+      assert.deepStrictEqual(socketDestroyCallCount, socketConnectCallCount);
+      assert.deepStrictEqual(zxdbProcessesRunning, [false, false]);
+    });
+
+  });
+});

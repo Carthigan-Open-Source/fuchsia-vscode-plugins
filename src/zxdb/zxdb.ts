@@ -17,12 +17,14 @@ import {
 
 import { DebugProtocol } from '@vscode/debugprotocol';
 
-import { DEFAULT_SERVER_PORT, ZxdbConsole } from './console';
+import { ZxdbConsole } from './console';
 import * as logger from '../logger';
 import { Ffx } from '../ffx';
 import { Setup } from '../extension';
 
 export let zxdbConsole: ZxdbConsole;
+
+const TROUBLESHOOTING_URL = 'https://fuchsia.googlesource.com/vscode-plugins/+/refs/heads/main/TROUBLESHOOTING_ZXDB.md';
 
 /**
  * Initialize the singleton zxdbConsole instance.
@@ -83,7 +85,6 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
   let dapLogger = new ZxdbDebugAdapterTrackerFactory();
   ctx.subscriptions.push(vscode.Disposable.from(
     vscode.debug.registerDebugAdapterTrackerFactory('zxdb', dapLogger)));
-
 }
 
 /**
@@ -157,13 +158,49 @@ export class ZxdbDebugAdapterFactory implements vscode.DebugAdapterDescriptorFac
     // Start zxdb console and wait for it to be ready.
     // Then create a client to start debugging in vscode.
 
-    zxdbConsole.createZxdbProcess(session);
-    return zxdbConsole.waitForZxdbConsole().then(() => {
-      logger.info('Creating debug adapter client.');
-      let client = new vscode.DebugAdapterServer(DEFAULT_SERVER_PORT);
+    return zxdbConsole.lauchZxdb(session).then((portNumber) => {
+      logger.info('Creating the debug adapter client.');
+      let client = new vscode.DebugAdapterServer(portNumber);
       return client;
-    }).catch(err => { logger.error(`Error starting debugger: ${err}`); return undefined; });
+    }).catch(err => {
+      logger.error(`${err}.\nSee ${TROUBLESHOOTING_URL}`);
+      let dap = new ErrorFakeDap(`${err}`);
+      return new vscode.DebugAdapterInlineImplementation(dap);
+    });
   }
+}
+
+// Sends a custom initialization error message through the DAP. The message is displayed in a
+// pop-up dialog window and the debugging session ends.
+// Note: using undefined produces the default error message "Couldn't find a debug adapter
+// descriptor for debug type 'zxdb'...", and throwing an error instead has no effect.
+class ErrorFakeDap implements vscode.DebugAdapter {
+  private errorMessage: string;
+  private seq = 1;
+  private send = new vscode.EventEmitter<vscode.DebugProtocolMessage>();
+  onDidSendMessage: vscode.Event<vscode.DebugProtocolMessage> = this.send.event;
+
+  constructor(msg: string) {
+    this.errorMessage = msg;
+  }
+
+  handleMessage(message: DebugProtocol.ProtocolMessage): void {
+    if (message.type === 'request') {
+      if ((<DebugProtocol.Request>message).command === 'initialize') {
+        this.send.fire({
+          body: { error: undefined },
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          request_seq: message.seq,
+          success: false,
+          command: 'initialize',
+          message: this.errorMessage,
+          seq: this.seq++,
+          type: 'response',
+        });
+      }
+    }
+  }
+  dispose() { this.send.dispose(); }
 }
 
 /**
