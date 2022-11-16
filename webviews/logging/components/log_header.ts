@@ -4,57 +4,69 @@
 
 import * as constant from '../src/constants';
 import { State } from '../src/state';
+import {html, LitElement} from 'lit';
+import {customElement} from 'lit/decorators.js';
 import { LogField } from '../src/fields';
 
-export class LogHeader {
-  private tableHeader: Element;
+@customElement('log-header')
+export class LogHeader extends LitElement {
   private maxWidths = {} as Record<string, number>;
+  private headerKeys: LogField[];
 
   constructor(private state: State) {
+    super();
     const fields = this.state.currentFields;
-    const keys = Object.keys(fields);
-    this.tableHeader = this.initTableHeader();
+    const keys = Object.keys(fields).map(field => field as LogField);
+    this.headerKeys = keys;
     for (let i = 0; i < keys.length; i++) {
       const header = keys[i] as LogField;
-      const headerCell = document.createElement('div');
       this.maxWidths[header] = 0;
-      headerCell.id = header;
-      headerCell.style.width = fields[header].width;
-      headerCell.innerText = fields[header].displayName;
-      headerCell.ariaLabel = fields[header].displayName;
-      headerCell.ariaColIndex = `${i + 1}`;
-      this.tableHeader.appendChild(headerCell);
-      if (i === keys.length - 1) {
-        break;
-      }
-      const headerDiv = document.createElement('div');
-      headerDiv.classList.add('column-resize');
-      headerCell.appendChild(headerDiv);
-      createResizableColumn(this.state, this.maxWidths, headerCell, headerDiv);
     }
   }
 
-  /**
-   * Returns the core element.
-   */
-  get element() {
-    return this.tableHeader;
+  render() {
+    const fields = this.state.currentFields;
+    return html`
+
+    ${this.headerKeys.map((field, i) => {
+    return html`
+      <div
+        id="${field}"
+        aria-label="${fields[field].displayName}"
+        aria-colindex="${i + 1}"
+        style="width: ${fields[field].width}">
+        ${fields[field].displayName}
+        ${(i !== this.headerKeys.length - 1) ? (html`
+          <div
+            class="column-resize"
+          ></div>
+        `) : ''}
+      </div>
+      `;
+  })}
+    `;
   }
 
-  /**
-   * Initializes the header element.
-   *
-   * @return the header element.
-   */
-  private initTableHeader(): HTMLDivElement {
-    const tableHeader = document.createElement('div');
-    tableHeader.id = 'logs-table-header';
-    return tableHeader;
+  protected createRenderRoot() {
+    return this;
   }
 
   public setMaxCellWidth(id: LogField, maxWidth: number): void {
     this.maxWidths[id] = maxWidth;
   };
+
+  firstUpdated(changedProperties: any) {
+    super.firstUpdated(changedProperties);
+    const resizers = this.querySelectorAll('.column-resize');
+    for (const index in Array.from(resizers)) {
+      const curResizer = resizers[index];
+      createResizableColumn(
+        this.state,
+        this.maxWidths,
+        curResizer.parentElement!,
+        curResizer as HTMLElement);
+    }
+  }
 }
 
 /**
