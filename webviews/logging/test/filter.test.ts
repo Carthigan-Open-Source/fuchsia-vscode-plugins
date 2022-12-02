@@ -6,6 +6,7 @@ import chai from 'chai'; // not esm
 import {LitElement} from 'lit';
 import { LogRow } from '../components/log_row';
 import { FilterExpression, OrExpression, parseFilter } from '../src/filter';
+import {ffxLogToLogRowData} from '../src/ffxLogToLogRow';
 
 before(() => {
   chai.should();
@@ -18,111 +19,114 @@ describe('filtering', () => {
   before(async () => {
     testLitElements = [
       new LogRow(
-        {
-          data: {
+        ffxLogToLogRowData(
+          {
+            data: {
             // eslint-disable-next-line @typescript-eslint/naming-convention
-            TargetLog: {
-              moniker: 'core/hello-world',
-              metadata: {
-                errors: [],
-                // eslint-disable-next-line @typescript-eslint/naming-convention
-                component_url: 'fuchsia-pkg://fuchsia.com/hello#meta/logs.cm',
-                timestamp: 123456789,
-                severity: 'Info',
-                tags: ['fofo', 'bar',],
-                pid: 123,
-                tid: 456,
-                file: 'foo/main.rs',
-                line: 25,
-              },
-              payload: {
-                root: {
-                  message: {
-                    value: 'hello vscode'
+              TargetLog: {
+                moniker: 'core/hello-world',
+                metadata: {
+                  errors: [],
+                  // eslint-disable-next-line @typescript-eslint/naming-convention
+                  component_url: 'fuchsia-pkg://fuchsia.com/hello#meta/logs.cm',
+                  timestamp: 123456789,
+                  severity: 'Info',
+                  tags: ['fofo', 'bar',],
+                  pid: 123,
+                  tid: 456,
+                  file: 'foo/main.rs',
+                  line: 25,
+                },
+                payload: {
+                  root: {
+                    message: {
+                      value: 'hello vscode'
+                    },
+                    keys: {
+                      'string': 'oh no'
+                    },
+                    printf: undefined
                   },
-                  keys: {
-                    'string': 'oh no'
-                  },
-                  printf: undefined
                 },
               },
             },
-          },
-          timestamp: 12345,
-          version: 1
-        }, false),
+            timestamp: 12345,
+            version: 1
+          }, false)!),
       new LogRow( //2
-        {
-          data: {
+        ffxLogToLogRowData(
+          {
+            data: {
             // eslint-disable-next-line @typescript-eslint/naming-convention
-            TargetLog: {
-              moniker: 'core/bye-world',
-              metadata: {
-                errors: [],
-                // eslint-disable-next-line @typescript-eslint/naming-convention
-                component_url: 'fuchsia-pkg://fuchsia.com/bye#meta/logging.cm',
-                timestamp: 123456789,
-                severity: 'error',
-                tags: ['foo'],
-                pid: 789,
-                tid: 987,
-                file: 'foo/main.rs',
-                line: 25,
-              },
-              payload: {
-                root: {
-                  message: {
-                    value: 'goodbye vscode'
+              TargetLog: {
+                moniker: 'core/bye-world',
+                metadata: {
+                  errors: [],
+                  // eslint-disable-next-line @typescript-eslint/naming-convention
+                  component_url: 'fuchsia-pkg://fuchsia.com/bye#meta/logging.cm',
+                  timestamp: 123456789,
+                  severity: 'error',
+                  tags: ['foo'],
+                  pid: 789,
+                  tid: 987,
+                  file: 'foo/main.rs',
+                  line: 25,
+                },
+                payload: {
+                  root: {
+                    message: {
+                      value: 'goodbye vscode'
+                    },
+                    keys: {
+                      'num': 5,
+                      'bool': false,
+                      'string': 'hey hey',
+                    },
+                    printf: undefined
                   },
-                  keys: {
-                    'num': 5,
-                    'bool': false,
-                    'string': 'hey hey',
-                  },
-                  printf: undefined
                 },
               },
             },
-          },
-          timestamp: 12345,
-          version: 1
-        }, false),
+            timestamp: 12345,
+            version: 1
+          }, false)!),
       new LogRow(
-        {
-          data: {
+        ffxLogToLogRowData(
+          {
+            data: {
             // eslint-disable-next-line @typescript-eslint/naming-convention
-            TargetLog: {
-              moniker: 'bootstrap/hello-world',
-              metadata: {
-                errors: [],
-                // eslint-disable-next-line @typescript-eslint/naming-convention
-                component_url: 'fuchsia-pkg://fuchsia.com/hello#meta/logs.cm',
-                timestamp: 123456789,
-                severity: 'warn',
-                tags: ['baz'],
-                pid: 123,
-                tid: 789,
-                file: 'foo/main.rs',
-                line: 25,
-              },
-              payload: {
-                root: {
-                  message: {
-                    value: 'hello goodbye vscode'
+              TargetLog: {
+                moniker: 'bootstrap/hello-world',
+                metadata: {
+                  errors: [],
+                  // eslint-disable-next-line @typescript-eslint/naming-convention
+                  component_url: 'fuchsia-pkg://fuchsia.com/hello#meta/logs.cm',
+                  timestamp: 123456789,
+                  severity: 'warn',
+                  tags: ['baz'],
+                  pid: 123,
+                  tid: 789,
+                  file: 'foo/main.rs',
+                  line: 25,
+                },
+                payload: {
+                  root: {
+                    message: {
+                      value: 'hello goodbye vscode'
+                    },
+                    keys: {
+                      'num': 10,
+                      'bool': true,
+                      'string': 'hey there',
+                    },
+                    printf: undefined
                   },
-                  keys: {
-                    'num': 10,
-                    'bool': true,
-                    'string': 'hey there',
-                  },
-                  printf: undefined
                 },
               },
             },
-          },
-          timestamp: 12345,
-          version: 1
-        }, false),
+            timestamp: 12345,
+            version: 1
+          }, false)!),
     ];
 
     for (const index in testLitElements) {

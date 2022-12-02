@@ -4,9 +4,10 @@
 
 import { LogControl } from './log_control';
 import { LogViewActions } from './log_view_actions';
-import { FfxLogData } from '../src/log_data';
+import {LogRowData} from '../src/log_data';
 import { State } from '../src/state';
 import { LogList } from './log_list';
+import {ffxLogToLogRowData} from '../src/ffxLogToLogRow';
 
 export const RESUMING_LOG_STREAMING_LOG = 'Resuming log streaming, press [pause icon] to pause.';
 export const PAUSING_LOG_STREAMING_LOG = 'Playback has been paused, press [play icon] to resume.';
@@ -75,7 +76,7 @@ export class LoggingView extends EventTarget {
   /**
    * Appends a log to the current list of logs
    */
-  public addLog(log: FfxLogData) {
+  public addLog(log: LogRowData) {
     this.logList.addLog(log);
   }
 
@@ -102,7 +103,7 @@ export class LoggingView extends EventTarget {
       detail,
     }));
 
-    this.logList.addLog({
+    this.logList.addLog(ffxLogToLogRowData({
       data: {
         // eslint-disable-next-line @typescript-eslint/naming-convention
         ViewerEvent: playActive
@@ -111,6 +112,6 @@ export class LoggingView extends EventTarget {
       },
       timestamp: Date.now(),
       version: 0
-    });
+    })!);
   }
 }
