@@ -2,6 +2,38 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+// ## How to use feature flags:
+//
+// - define a feature flag in `src/all-feature-flags.js`.
+//   Check a few of the testing flags for examples
+//
+// - run `npm build`, which will *autogenerate* package.json configuration
+//   for your flags.  You *DO NOT* edit package.json manually for this.
+//
+// - call `#enabled`:
+//
+//   ```
+//   import * as features from './features';
+//
+//   if (features.enabled('myFeature')) { ... }
+//   ```
+//
+//   Typescript will ensure you're only using defined flags
+//
+// ## How to name feature flags
+//
+// - use `camelCase` (this matches the vscode settings conventions)
+// - use words that'd look good as a title, because they'll show up
+//   like that in the vscode settings page.
+//
+//   For example, `showDevicePaneFromStatusBar` will become
+//   `Show Device Pane From Status Bar` to users on the setting page.
+//
+// - avoid "new" and words like that (unless referencing an external
+//   thing) -- anything new will be old one day, and then you'll
+//   be stuck with `newNew` and then `newNewNew`.  Prefer versions
+//   (e.g. `devicePicker2`) or just clear descriptions when possible.
+
 import * as vscode from 'vscode';
 import * as flags from './all-feature-flags';
 
@@ -15,11 +47,21 @@ let defaultStability: flags.Stability = 'stable';
 
 let watcher: vscode.Disposable;
 
+/**
+ * represents a change to one of the feature flags in this plugin
+ */
 export class FeatureFlagChangeEvent {
   private global;
   constructor(private original: vscode.ConfigurationChangeEvent, global?: boolean) {
     this.global = global ?? false;
   }
+
+  /**
+   * check if this change affects the given flag.
+   *
+   * It should never have false negatives, but it may have false positive in cases
+   * of large-scale config changes.
+   */
   affectsFlag(name: string): boolean {
     if (this.global) {
       // it'd be complicated to figure out which flags would've flipped, so prob fine to just tell everyone
@@ -102,8 +144,8 @@ function isAtLeast(lhs: flags.Stability, rhs: flags.Stability): boolean {
  * in the current environment, either by configuration override or current
  * global stability level.
  *
- * Generally, you don't want to use this outside of generated code.  Use the
- * functions from feature-flags.ts instead, like
+ * You should pass in a string, like `flags.enabled('myFlag')`, and typescript's
+ * typechecking will ensure it's a defined flag.
  */
 export function enabled(flagName: flags.Known): boolean {
   const opt = vscode.workspace.getConfiguration('fuchsia.features').get(flagName);

@@ -43,3 +43,7 @@ To run the extension:
 
 [^3]: this cleans out any files that are not tracked by git, to ensure we have a clean build,
       in case we missed anything in our `.vscodeignore`
+
+## Adding feature flags
+
+See the docs at the top of [feature-flags.ts](./src/feature-flags.ts) for more details.
