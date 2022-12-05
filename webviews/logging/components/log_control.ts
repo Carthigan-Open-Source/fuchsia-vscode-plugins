@@ -20,7 +20,7 @@ export class LogControl extends LitElement {
     }
 
     input#search {
-      font-family: var(--vscode-editor-font-family);
+      font-family: var(--vscode-font-family);
       font-size: var(--vscode-editor-font-size);
       font-weight: var(--vscode-editor-font-weight);
       height: var(--log-action-height);
