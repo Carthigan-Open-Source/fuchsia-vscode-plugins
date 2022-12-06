@@ -1,3 +1,14 @@
+## November 2022 stable (1.2022110.0)
+
+- Stability improvements to the debugger
+- Automatic port chosing in the debugger (resolves issues around multiple
+  instances of the debugger running at once)
+
+### Known Issues
+
+- After switching to the log viewer pane, you will have to press enter on your
+  active filter again to get it to display log lines
+
 ## October 2022 Stable (1.2022100.0)
 
 - Added syntax highlighting for CML files
