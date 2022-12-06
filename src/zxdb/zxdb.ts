@@ -231,7 +231,12 @@ class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
       if (request.arguments && request.arguments.restart) {
         this.restart = request.arguments.restart;
       }
-    } else if (request.command === 'runInTerminal') {
+    } if (request.command === 'terminate') {
+      // Ignore errors reported after this. The connection is closed by the
+      // backend and hence debug adapter reports connection loss errors.
+      this.ignoreError = true;
+    }
+    else if (request.command === 'runInTerminal') {
       let response: DebugProtocol.RunInTerminalResponse = message;
       if (response.body.shellProcessId) {
         this.launchPID = getChildPID(response.body.shellProcessId);
