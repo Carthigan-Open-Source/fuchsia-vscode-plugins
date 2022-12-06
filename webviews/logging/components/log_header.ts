@@ -4,8 +4,8 @@
 
 import * as constant from '../src/constants';
 import { State } from '../src/state';
-import {html, LitElement} from 'lit';
-import {customElement} from 'lit/decorators.js';
+import { html, LitElement } from 'lit';
+import { customElement } from 'lit/decorators.js';
 import { LogField } from '../src/fields';
 
 @customElement('log-header')
@@ -29,7 +29,7 @@ export class LogHeader extends LitElement {
     return html`
 
     ${this.headerKeys.map((field, i) => {
-    return html`
+      return html`
       <div
         id="${field}"
         aria-label="${fields[field].displayName}"
@@ -43,7 +43,7 @@ export class LogHeader extends LitElement {
         `) : ''}
       </div>
       `;
-  })}
+    })}
     `;
   }
 
@@ -60,12 +60,15 @@ export class LogHeader extends LitElement {
     const resizers = this.querySelectorAll('.column-resize');
     for (const index in Array.from(resizers)) {
       const curResizer = resizers[index];
+      const field = curResizer.parentElement!.id as LogField;
+      curResizer.parentElement!.style.width = this.state.currentFields[field].width;
       createResizableColumn(
         this.state,
         this.maxWidths,
         curResizer.parentElement!,
         curResizer as HTMLElement);
     }
+
   }
 }
 
