@@ -13,7 +13,7 @@ import { Filter } from '../src/filter';
 import { LogViewActions } from '../components/log_view_actions';
 import { WRAP_LOG_TEXT_ATTR } from '../components/log_list';
 import {LitElement} from 'lit';
-import {ffxLogToLogRowData} from '../src/ffxLogToLogRow';
+
 before(function () {
   chai.should();
   chai.use(chaiDom);
@@ -107,8 +107,8 @@ describe('LoggingView', () => {
     it('announces the number of filtered results', async () => {
       const view = new LoggingView(state, root);
       const logList = root.querySelector('log-view') as LitElement;
-      view.addLog(ffxLogToLogRowData(logDataForTest('core/foo'))!);
-      view.addLog(ffxLogToLogRowData(logDataForTest('core/foo'))!);
+      view.addLog(logDataForTest('core/foo'));
+      view.addLog(logDataForTest('core/foo'));
       await logList.updateComplete;
       logList.shadowRoot!.children.length.should.equal(3);
       let logControl = root.getElementsByTagName('log-control')[0] as LogControl;
@@ -128,7 +128,7 @@ describe('LoggingView', () => {
     it('clears the log list when the clear button is clicked', async () => {
       const view = new LoggingView(state, root);
       const logList = root.querySelector('log-view') as LitElement;
-      view.addLog(ffxLogToLogRowData(logDataForTest('core/foo'))!);
+      view.addLog(logDataForTest('core/foo'));
       await logList.updateComplete;
       logList.shadowRoot!.children.length.should.equal(2);
 
@@ -142,7 +142,7 @@ describe('LoggingView', () => {
     it('updates the state and log list when the wrap logs button is clicked', async () => {
       const view = new LoggingView(state, root);
       const logList = root.querySelector('log-view') as LitElement;
-      view.addLog(ffxLogToLogRowData(logDataForTest('core/foo'))!);
+      view.addLog(logDataForTest('core/foo'));
       await logList.updateComplete;
       logList.shadowRoot!.children.length.should.equal(2);
 
@@ -184,7 +184,7 @@ describe('LoggingView', () => {
 
       playPauseButton.click();
       let event = await promise;
-      await logList.updateComplete;
+      await logViewActions.updateComplete;
 
       event.should.deep.equal({ type: 'pause-log-streaming' });
       let logLine = logList.shadowRoot!.children[1] as HTMLElement;

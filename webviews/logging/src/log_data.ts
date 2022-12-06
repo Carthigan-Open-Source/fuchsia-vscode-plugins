@@ -55,18 +55,3 @@ interface LogPrintf {
   format: string,
   args: Array<any>,
 }
-export interface LogRowData {
-  fields: Array<LogRowValues>
-}
-
-export interface LogRowValues {
-  key: string,
-  text: string,
-  dataFields?: Array<LogRowDataField>,
-}
-
-export interface LogRowDataField {
-  key: string,
-  value: any
-}
-
