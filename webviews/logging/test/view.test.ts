@@ -12,7 +12,6 @@ import { LogControl } from '../components/log_control';
 import { Filter } from '../src/filter';
 import { LogViewActions } from '../components/log_view_actions';
 import { WRAP_LOG_TEXT_ATTR } from '../components/log_list';
-import {LitElement} from 'lit';
 
 before(function () {
   chai.should();
@@ -82,7 +81,7 @@ describe('LoggingView', () => {
       new LoggingView(state, root);
       const container = root.children[1];
       container.children.length.should.equal(1);
-      container.children[0].nodeName.should.equal('LOG-VIEW');
+      container.children[0].id.should.equal('log-list');
     });
   });
 
@@ -106,11 +105,10 @@ describe('LoggingView', () => {
 
     it('announces the number of filtered results', async () => {
       const view = new LoggingView(state, root);
-      const logList = root.querySelector('log-view') as LitElement;
+      const logList = root.querySelector('#log-list') as HTMLElement;
       view.addLog(logDataForTest('core/foo'));
       view.addLog(logDataForTest('core/foo'));
-      await logList.updateComplete;
-      logList.shadowRoot!.children.length.should.equal(3);
+      logList.children.length.should.equal(3);
       let logControl = root.getElementsByTagName('log-control')[0] as LogControl;
       await logControl.updateComplete;
       const searchBox = logControl.shadowRoot!.querySelector('#search') as HTMLInputElement;
@@ -127,24 +125,22 @@ describe('LoggingView', () => {
   describe('log actions view integration', () => {
     it('clears the log list when the clear button is clicked', async () => {
       const view = new LoggingView(state, root);
-      const logList = root.querySelector('log-view') as LitElement;
+      const logList = root.querySelector('#log-list') as HTMLElement;
       view.addLog(logDataForTest('core/foo'));
-      await logList.updateComplete;
-      logList.shadowRoot!.children.length.should.equal(2);
+      logList.children.length.should.equal(2);
 
       let logViewActions = root.getElementsByTagName('log-view-actions')[0] as LogViewActions;
+      await logViewActions.updateComplete;
       let clearButton = logViewActions.shadowRoot!.querySelector('#clear') as HTMLDivElement;
       clearButton.click();
-      await logViewActions.updateComplete;
-      logList.shadowRoot!.children.length.should.equal(1);
+      logList.children.length.should.equal(1);
     });
 
     it('updates the state and log list when the wrap logs button is clicked', async () => {
       const view = new LoggingView(state, root);
-      const logList = root.querySelector('log-view') as LitElement;
+      const logList = root.querySelector('#log-list') as HTMLElement;
       view.addLog(logDataForTest('core/foo'));
-      await logList.updateComplete;
-      logList.shadowRoot!.children.length.should.equal(2);
+      logList.children.length.should.equal(2);
 
       let logViewActions = root.getElementsByTagName('log-view-actions')[0] as LogViewActions;
       await logViewActions.updateComplete;
@@ -168,7 +164,7 @@ describe('LoggingView', () => {
 
     it('renders a synthetic log about pause/play and emits events', async () => {
       const view = new LoggingView(state, root);
-      const logList = root.querySelector('log-view') as LitElement;
+      const logList = root.querySelector('#log-list') as HTMLElement;
 
       let logViewActions = root.getElementsByTagName('log-view-actions')[0] as LogViewActions;
       await logViewActions.updateComplete;
@@ -187,7 +183,7 @@ describe('LoggingView', () => {
       await logViewActions.updateComplete;
 
       event.should.deep.equal({ type: 'pause-log-streaming' });
-      let logLine = logList.shadowRoot!.children[1] as HTMLElement;
+      let logLine = logList.children[1] as HTMLElement;
       (logLine.querySelector('#message')! as HTMLTableCellElement)
         .innerText.should.equal(PAUSING_LOG_STREAMING_LOG);
       (logLine.querySelector('#moniker')! as HTMLTableCellElement)
@@ -206,7 +202,7 @@ describe('LoggingView', () => {
       await logViewActions.updateComplete;
 
       event.should.deep.equal({ type: 'resume-log-streaming' });
-      logLine = logList.shadowRoot!.children[2] as HTMLElement;
+      logLine = logList.children[2] as HTMLElement;
       (logLine.querySelector('#message')! as HTMLTableCellElement)
         .innerText.should.equal(RESUMING_LOG_STREAMING_LOG);
       (logLine.querySelector('#moniker')! as HTMLTableCellElement)

@@ -24,9 +24,9 @@ describe('LogHeader', () => {
     document.body.appendChild(root);
     state = new State(new FakeWebviewAPi());
     logList = new LogList(state);
-    root.appendChild(logList);
-    await logList.updateComplete;
-    logHeader = logList.shadowRoot!.children[0] as LogHeader;
+    root.appendChild(logList.element);
+    logHeader = logList.element.children[0] as LogHeader;
+    await logHeader.updateComplete;
   });
 
   afterEach(() => {

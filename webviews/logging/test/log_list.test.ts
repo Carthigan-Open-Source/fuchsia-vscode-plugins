@@ -34,44 +34,40 @@ describe('LogList', () => {
   describe('#constructor', () => {
     it('crates a new empty view', async () => {
       const logsList = new LogList(state);
-      root.appendChild(logsList);
-      await logsList.updateComplete;
-      logsList.shadowRoot!.children.length.should.equal(1);
-      await (logsList.shadowRoot!.children[0] as LitElement).updateComplete;
-      logsList.shadowRoot!.children[0].nodeName.should.equal('LOG-HEADER');
-      logsList.should.have.attr('aria-colcount');
+      root.appendChild(logsList.element);
+      logsList.element.children.length.should.equal(1);
+      await (logsList.element.children[0] as LitElement).updateComplete;
+      logsList.element.children[0].nodeName.should.equal('LOG-HEADER');
+      logsList.element.should.have.attr('aria-colcount');
       const expectedColumns = Object.keys(state.currentFields).length;
-      logsList.getAttribute('aria-colcount')?.should.equal(`${expectedColumns}`);
+      logsList.element.getAttribute('aria-colcount')?.should.equal(`${expectedColumns}`);
     });
 
-    it('sets the log wrapping from the state', async () => {
+    it('sets the log wrapping from the state', () => {
       state.shouldWrapLogs = true;
       let logList = new LogList(state);
-      root.appendChild(logList);
-      await logList.updateComplete;
-      logList.hasAttribute(WRAP_LOG_TEXT_ATTR).should.be.true;
+      logList.element.hasAttribute(WRAP_LOG_TEXT_ATTR).should.be.true;
 
       state.shouldWrapLogs = false;
       logList = new LogList(state);
-      logList.hasAttribute(WRAP_LOG_TEXT_ATTR).should.be.false;
+      logList.element.hasAttribute(WRAP_LOG_TEXT_ATTR).should.be.false;
     });
   });
 
   describe('#addLog', () => {
     it('appends a log', async () => {
-      const logsList = new LogList(state);
-
+      const view = new LogList(state);
+      const logsList = view.element;
       document.body.appendChild(logsList);
-      await logsList.updateComplete;
 
-      logsList.shadowRoot!.children.length.should.equal(1);
-      await (logsList.shadowRoot!.children[0] as LitElement).updateComplete;
-      logsList.shadowRoot!.children[0].nodeName.should.equal('LOG-HEADER');
-      logsList.addLog(logDataForTest('core/foo'));
-      await logsList.updateComplete;
-      logsList.shadowRoot!.children.length.should.equal(2);
+      logsList.children.length.should.equal(1);
+      await (logsList.children[0] as LitElement).updateComplete;
+      logsList.children[0].nodeName.should.equal('LOG-HEADER');
+      view.addLog(logDataForTest('core/foo'));
+      logsList.children.length.should.equal(2);
 
-      const logLine = logsList.shadowRoot!.children[1] as LitElement;
+      const logLine = logsList.children[1] as LitElement;
+      await logLine.updateComplete;
       logLine.children[0].should.have.class('log-entry');
       logLine.children[0].should.have.attr('data-moniker', 'core/foo');
       logLine.children[0].should.have.attr('data-pid', '123');
@@ -88,9 +84,9 @@ describe('LogList', () => {
     });
 
 
-    it('hides the log if the filters require so', async () => {
-      const logsList = new LogList(state);
-      root.appendChild(logsList);
+    it('hides the log if the filters require so', () => {
+      const view = new LogList(state);
+
       state.registerFilter(new Filter({
         category: 'moniker',
         subCategory: undefined,
@@ -98,25 +94,29 @@ describe('LogList', () => {
         value: 'core/bar',
       }), 'moniker:core/bar');
 
-      logsList.addLog(logDataForTest('core/foo'));
-      await logsList.updateComplete;
-      logsList.shadowRoot!.children.length.should.equal(2);
-      const logLine = logsList.shadowRoot!.children[1] as HTMLElement;
+      view.addLog(logDataForTest('core/foo'));
+
+      const logsList = view.element;
+      logsList.children.length.should.equal(2);
+      const logLine = logsList.children[1] as HTMLElement;
       logLine.hidden.should.be.true;
     });
 
     it('handles ffx events', async () => {
-      const logsList = new LogList(state);
+      const view = new LogList(state);
       let moniker = constant.FFX_MONIKER;
       const msg = 'Logger lost connection to target. Retrying...';
-      logsList.addLog(ffxEventForTest('TargetDisconnected'));
+      view.addLog(ffxEventForTest('TargetDisconnected'));
 
+      const logsList = view.element;
       document.body.appendChild(logsList);
-      await logsList.updateComplete;
-      logsList.shadowRoot!.children.length.should.equal(2);
-      logsList.shadowRoot!.children[0].nodeName.should.equal('LOG-HEADER');
+      logsList.children.length.should.equal(2);
+      await (logsList.children[0] as LitElement).updateComplete;
+      logsList.children[0].nodeName.should.equal('LOG-HEADER');
 
-      const logLine = logsList.shadowRoot!.children[1] as LitElement;
+      const logLine = logsList.children[1] as LitElement;
+      await logLine.updateComplete;
+
       logLine.children[0].children.length.should.equal(7);
       logLine.children[0].should.have.class('log-entry');
       logLine.children[0].should.have.attr('data-moniker', '<ffx>');
@@ -130,16 +130,17 @@ describe('LogList', () => {
     });
 
     it('handles malformed logs', async () => {
-      const logsList = new LogList(state);
+      const view = new LogList(state);
       const msg = 'Malformed target log: oh no something went wrong';
-      logsList.addLog(malformedLogForTest('oh no something went wrong'));
+      view.addLog(malformedLogForTest('oh no something went wrong'));
 
+      const logsList = view.element;
       document.body.appendChild(logsList);
-      await logsList.updateComplete;
-      logsList.shadowRoot!.children.length.should.equal(2);
-      logsList.shadowRoot!.children[0].nodeName.should.equal('LOG-HEADER');
+      logsList.children.length.should.equal(2);
+      await (logsList.children[0] as LitElement).updateComplete;
+      logsList.children[0].nodeName.should.equal('LOG-HEADER');
 
-      const logLine = logsList.shadowRoot!.children[1] as LitElement;
+      const logLine = logsList.children[1] as LitElement;
       await logLine.updateComplete;
       logLine.children[0].children.length.should.equal(7);
       logLine.children[0].should.have.class('log-entry');
@@ -152,7 +153,7 @@ describe('LogList', () => {
     it('detects user hovering logs', () => {
       const view = new LogList(state);
       view.addLog(logDataForTest('core/foo'));
-      const scrollArea = view.parentElement;
+      const scrollArea = view.element.parentElement;
       scrollArea?.matches(':hover').should.equal(false);
       scrollArea?.dispatchEvent(new MouseEvent('onmouseenter'));
       scrollArea?.matches(':hover').should.equal(true);
@@ -160,15 +161,14 @@ describe('LogList', () => {
   });
 
   describe('#reset', () => {
-    it('resets the log list', async () => {
-      const logsList = new LogList(state);
-      root.appendChild(logsList);
-      logsList.addLog(logDataForTest('core/foo'));
-      await logsList.updateComplete;
-      logsList.shadowRoot!.children.length.should.equal(2);
-      logsList.reset();
-      await logsList.updateComplete;
-      logsList.shadowRoot!.children.length.should.equal(1);
+    it('resets the log list', () => {
+      const view = new LogList(state);
+      view.addLog(logDataForTest('core/foo'));
+
+      let logsList = view.element;
+      logsList.children.length.should.equal(2);
+      view.reset();
+      logsList.children.length.should.equal(1);
     });
   });
 });
