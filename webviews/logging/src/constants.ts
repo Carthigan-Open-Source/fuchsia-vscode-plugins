@@ -22,11 +22,11 @@ export const LOGS_HEADERS = {
   },
   'pid': {
     'displayName': 'PID',
-    'width': '5%',
+    'width': '7%',
   },
   'tid': {
     'displayName': 'TID',
-    'width': '5%',
+    'width': '8%',
   },
   'moniker': {
     'displayName': 'Moniker',

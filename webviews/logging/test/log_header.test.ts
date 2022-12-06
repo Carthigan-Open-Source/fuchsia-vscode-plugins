@@ -6,9 +6,8 @@ import chai from 'chai'; // not esm
 import * as constant from '../src/constants';
 import { State } from '../src/state';
 import { LogHeader } from '../components/log_header';
-import { FakeWebviewAPi } from './util';
-import { LogList } from '../components/log_list';
-import { LogField } from '../src/fields';
+import {FakeWebviewAPi} from './util';
+import {LogList} from '../components/log_list';
 
 before(() => {
   chai.should();
@@ -49,15 +48,6 @@ describe('LogHeader', () => {
         logHeader.children[i].should.have.attr('aria-label');
         logHeader.children[i].should.have.attr('aria-colindex');
         logHeader.children[i].ariaColIndex?.should.equal(`${i + 1}`);
-      }
-    });
-
-    it('maintains header size state in session', () => {
-      // Headers except for messaage are set to percentages in first session.
-      for (let i = 0; i < logHeader.children.length - 1; i++) {
-        let header = logHeader.children[i].id as LogField;
-        let colWidth = Math.round(logHeader.children[i].clientWidth / logHeader.clientWidth * 100);
-        state.currentFields[header].width.should.equal(`${colWidth}%`);
       }
     });
   });
