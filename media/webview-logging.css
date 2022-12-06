@@ -12,7 +12,7 @@ body {
   flex-direction: column;
 }
 
-log-header>div {
+#logs-table-header>div {
   background-color: var(--vscode-editor-background);
   border-bottom: 2px solid var(--vscode-panel-border);
   padding-bottom: 5px;
@@ -20,7 +20,7 @@ log-header>div {
   top: 0;
 }
 
-log-header,
+#logs-table-header,
 log-view-row {
   display: table-row-group;
 }
@@ -34,7 +34,7 @@ log-view-row>div {
 }
 
 .log-list-cell,
-log-header>div {
+#logs-table-header>div {
   overflow: clip;
   text-align: left;
   text-overflow: ellipsis;
