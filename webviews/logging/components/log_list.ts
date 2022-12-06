@@ -194,12 +194,12 @@ export class LogList extends LitElement {
 
   private appendLogElement(log: LogRowData) {
     const element = new LogRow(log);
-    if (!this.filtersAllow(element)) {
-      element.setAttribute('hidden', '');
-    }
     this.logRows = [...this.logRows, element];
     element.updateComplete
       .then(() => {
+        if (!this.filtersAllow(element.children[0])) {
+          element.setAttribute('hidden', '');
+        }
         this.setMaxCellWidth(element.children[0]);
         if (!this.parentElement?.matches(':hover')) {
           this.parentElement?.scrollTo(-1, this.scrollHeight);

@@ -100,10 +100,15 @@ describe('LogList', () => {
       }), 'moniker:core/bar');
 
       logsList.addLog(ffxLogToLogRowData(logDataForTest('core/foo'))!);
+      logsList.addLog(ffxLogToLogRowData(logDataForTest('core/bar'))!);
       await logsList.updateComplete;
-      logsList.shadowRoot!.children.length.should.equal(2);
-      const logLine = logsList.shadowRoot!.children[1] as HTMLElement;
-      logLine.hidden.should.be.true;
+      // sleep a bit and wait for rerender
+      await new Promise((resolve) => {setTimeout(resolve, 10 /* 10ms */);});
+      logsList.shadowRoot!.children.length.should.equal(3);
+      const logLine1 = logsList.shadowRoot!.children[1] as HTMLElement;
+      logLine1.hidden.should.be.true;
+      const logLine2 = logsList.shadowRoot!.children[2] as HTMLElement;
+      logLine2.hidden.should.be.false;
     });
 
     it('handles ffx events', async () => {
