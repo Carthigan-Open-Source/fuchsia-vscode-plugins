@@ -69,7 +69,7 @@ export class LoggingView extends EventTarget {
     this.logActionContainer.appendChild(this.logViewActions);
 
     this.root.appendChild(this.logListContainer);
-    this.logListContainer.appendChild(this.logList.element);
+    this.logListContainer.appendChild(this.logList);
   }
 
   /**
