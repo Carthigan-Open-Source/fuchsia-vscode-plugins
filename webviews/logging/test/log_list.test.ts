@@ -11,6 +11,7 @@ import { Filter } from '../src/filter';
 import { LogList, WRAP_LOG_TEXT_ATTR } from '../components/log_list';
 import { State } from '../src/state';
 import {LitElement} from 'lit';
+import {ffxLogToLogRowData} from '../src/ffxLogToLogRow';
 
 before(function () {
   chai.should();
@@ -67,7 +68,7 @@ describe('LogList', () => {
       logsList.shadowRoot!.children.length.should.equal(1);
       await (logsList.shadowRoot!.children[0] as LitElement).updateComplete;
       logsList.shadowRoot!.children[0].nodeName.should.equal('LOG-HEADER');
-      logsList.addLog(logDataForTest('core/foo'));
+      logsList.addLog(ffxLogToLogRowData(logDataForTest('core/foo'))!);
       await logsList.updateComplete;
       logsList.shadowRoot!.children.length.should.equal(2);
 
@@ -98,8 +99,8 @@ describe('LogList', () => {
         value: 'core/bar',
       }), 'moniker:core/bar');
 
-      logsList.addLog(logDataForTest('core/foo'));
-      logsList.addLog(logDataForTest('core/bar'));
+      logsList.addLog(ffxLogToLogRowData(logDataForTest('core/foo'))!);
+      logsList.addLog(ffxLogToLogRowData(logDataForTest('core/bar'))!);
       await logsList.updateComplete;
       await logsList.requestUpdate();
       logsList.shadowRoot!.children.length.should.equal(3);
@@ -113,7 +114,7 @@ describe('LogList', () => {
       const logsList = new LogList(state);
       let moniker = constant.FFX_MONIKER;
       const msg = 'Logger lost connection to target. Retrying...';
-      logsList.addLog(ffxEventForTest('TargetDisconnected'));
+      logsList.addLog(ffxLogToLogRowData(ffxEventForTest('TargetDisconnected'))!);
 
       document.body.appendChild(logsList);
       await logsList.updateComplete;
@@ -136,7 +137,7 @@ describe('LogList', () => {
     it('handles malformed logs', async () => {
       const logsList = new LogList(state);
       const msg = 'Malformed target log: oh no something went wrong';
-      logsList.addLog(malformedLogForTest('oh no something went wrong'));
+      logsList.addLog(ffxLogToLogRowData(malformedLogForTest('oh no something went wrong'))!);
 
       document.body.appendChild(logsList);
       await logsList.updateComplete;
@@ -155,7 +156,7 @@ describe('LogList', () => {
 
     it('detects user hovering logs', () => {
       const view = new LogList(state);
-      view.addLog(logDataForTest('core/foo'));
+      view.addLog(ffxLogToLogRowData(logDataForTest('core/foo'))!);
       const scrollArea = view.parentElement;
       scrollArea?.matches(':hover').should.equal(false);
       scrollArea?.dispatchEvent(new MouseEvent('onmouseenter'));
@@ -167,7 +168,7 @@ describe('LogList', () => {
     it('resets the log list', async () => {
       const logsList = new LogList(state);
       root.appendChild(logsList);
-      logsList.addLog(logDataForTest('core/foo'));
+      logsList.addLog(ffxLogToLogRowData(logDataForTest('core/foo'))!);
       await logsList.updateComplete;
       logsList.shadowRoot!.children.length.should.equal(2);
       logsList.reset();

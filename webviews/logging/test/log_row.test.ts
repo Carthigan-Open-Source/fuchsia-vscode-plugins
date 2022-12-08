@@ -8,6 +8,7 @@ import { ffxEventForTest, malformedLogForTest, symbolizedDataForTest } from './u
 import { FfxLogData, LogPayload } from '../src/log_data';
 import { LogRow } from '../components/log_row';
 import { messageForEvent } from '../src/format_log_text';
+import {ffxLogToLogRowData} from '../src/ffxLogToLogRow';
 
 before(() => {
   chai.should();
@@ -48,15 +49,16 @@ function logDataForTest(payload: LogPayload): FfxLogData {
 describe('LogRow', () => {
   describe('#constructor', () => {
     it('adds title to to non-message cells', async () => {
-      const logRow = new LogRow(logDataForTest({
-        root: {
-          message: {
-            value: 'hello vscode',
-          },
-          keys: null,
-          printf: null,
-        }
-      }), false);
+      const logRow = new LogRow(ffxLogToLogRowData(
+        logDataForTest({
+          root: {
+            message: {
+              value: 'hello vscode',
+            },
+            keys: null,
+            printf: null,
+          }
+        }), false)!);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       const testFields = ['000012.35', '123', '456', 'core/foo', 'bar,baz', 'Info', 'hello vscode'];
@@ -72,15 +74,16 @@ describe('LogRow', () => {
     });
 
     it('formats target logs', async () => {
-      const logRow = new LogRow(logDataForTest({
-        root: {
-          message: {
-            value: 'hello vscode',
-          },
-          keys: null,
-          printf: null,
-        }
-      }), false);
+      const logRow = new LogRow(ffxLogToLogRowData(
+        logDataForTest({
+          root: {
+            message: {
+              value: 'hello vscode',
+            },
+            keys: null,
+            printf: null,
+          }
+        }), false)!);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       const testFields = ['000012.35', '123', '456', 'core/foo', 'bar,baz', 'Info', 'hello vscode'];
@@ -93,18 +96,19 @@ describe('LogRow', () => {
     });
 
     it('formats structured logs', async () => {
-      const logRow = new LogRow(logDataForTest({
-        root: {
-          message: {
-            value: 'hello vscode',
-          },
-          keys: {
-            os: 'fuchsia',
-            number: 1,
-          },
-          printf: null,
-        }
-      }), false);
+      const logRow = new LogRow(ffxLogToLogRowData(
+        logDataForTest({
+          root: {
+            message: {
+              value: 'hello vscode',
+            },
+            keys: {
+              os: 'fuchsia',
+              number: 1,
+            },
+            printf: null,
+          }
+        }), false)!);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       const testFields =
@@ -119,16 +123,17 @@ describe('LogRow', () => {
     });
 
     it('formats printf logs', async () => {
-      const logRow = new LogRow(logDataForTest({
-        root: {
-          message: null,
-          keys: null,
-          printf: {
-            format: '%s is #%d',
-            args: ['Fuchsia', 1]
-          },
-        }
-      }), false);
+      const logRow = new LogRow(ffxLogToLogRowData(
+        logDataForTest({
+          root: {
+            message: null,
+            keys: null,
+            printf: {
+              format: '%s is #%d',
+              args: ['Fuchsia', 1]
+            },
+          }
+        }), false)!);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       const testFields =
@@ -142,15 +147,16 @@ describe('LogRow', () => {
     });
 
     it('formats symbolized log', async () => {
-      const logRow = new LogRow(symbolizedDataForTest({
-        root: {
-          message: {
-            value: 'this is ignored',
-          },
-          keys: null,
-          printf: null,
-        }
-      }), false);
+      const logRow = new LogRow(ffxLogToLogRowData(
+        symbolizedDataForTest({
+          root: {
+            message: {
+              value: 'this is ignored',
+            },
+            keys: null,
+            printf: null,
+          }
+        }), false)!);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       const testFields =
@@ -164,7 +170,7 @@ describe('LogRow', () => {
     });
 
     it('formats logging started events', async () => {
-      let logRow = new LogRow(ffxEventForTest('LoggingStarted'), false);
+      let logRow = new LogRow(ffxLogToLogRowData(ffxEventForTest('LoggingStarted'), false)!);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       let moniker = constant.FFX_MONIKER;
@@ -176,7 +182,7 @@ describe('LogRow', () => {
       msgEl.innerText.should.equal(msg);
       logRow.remove();
 
-      logRow = new LogRow(ffxEventForTest('LoggingStarted'), true);
+      logRow = new LogRow(ffxLogToLogRowData(ffxEventForTest('LoggingStarted'), true)!);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       msg = messageForEvent('LoggingStarted', true);
@@ -189,7 +195,7 @@ describe('LogRow', () => {
     });
 
     it('formats target disconnected events', async () => {
-      const logRow = new LogRow(ffxEventForTest('TargetDisconnected'), false);
+      const logRow = new LogRow(ffxLogToLogRowData(ffxEventForTest('TargetDisconnected'), false)!);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       let moniker = constant.FFX_MONIKER;
@@ -203,7 +209,7 @@ describe('LogRow', () => {
     });
 
     it('formats malformed log', async () => {
-      const logRow = new LogRow(malformedLogForTest('hello world'), false);
+      const logRow = new LogRow(ffxLogToLogRowData(malformedLogForTest('hello world'), false)!);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       let msg = 'Malformed target log: hello world';
@@ -222,7 +228,7 @@ describe('LogRow', () => {
         timestamp: 0,
         version: 0
       };
-      const logRow = new LogRow(data, false);
+      const logRow = new LogRow(ffxLogToLogRowData(data, false)!);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       const monikerEl = logRow.children[0].children[3] as HTMLElement;

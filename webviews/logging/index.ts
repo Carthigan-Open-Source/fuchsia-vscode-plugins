@@ -5,6 +5,9 @@
 import { WebviewApi } from 'vscode-webview';
 import { ExternalActionRequestEvent, LoggingView } from './components/view';
 import { PersistedState, State } from './src/state';
+import {ffxLogToLogRowData} from './src/ffxLogToLogRow';
+
+
 
 //@ts-check
 
@@ -13,6 +16,7 @@ import { PersistedState, State } from './src/state';
 (function () {
   const vscode = acquireVsCodeApi() as WebviewApi<PersistedState>;
   const view = new LoggingView(new State(vscode), document.body);
+
 
   // TODO(fxbug.dev/109719): move this to the persisted state.
   let playing = true;
@@ -23,7 +27,8 @@ import { PersistedState, State } from './src/state';
     switch (message.type) {
       case 'addLog':
         if (playing) {
-          view.addLog(message.log);
+          const convertedLog = ffxLogToLogRowData(message.log, true);
+          if (convertedLog) {view.addLog(convertedLog);}
         }
         break;
       case 'reset':

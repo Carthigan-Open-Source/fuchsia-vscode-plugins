@@ -7,7 +7,7 @@ import {customElement, state} from 'lit/decorators.js';
 import * as constant from '../src/constants';
 import { LogHeader } from './log_header';
 import { LogRow } from './log_row';
-import { FfxLogData } from '../src/log_data';
+import {LogRowData} from '../src/log_data';
 import { LogField } from '../src/fields';
 import { FilterExpression } from '../src/filter';
 import { State } from '../src/state';
@@ -111,9 +111,7 @@ export class LogList extends LitElement {
 
   @state()
   private logRows: Array<LitElement> = [];
-
   private maxWidths: Array<number>;
-  private hasPreviousLog: boolean = false;
   private logHeader: LogHeader;
   public filterResultsCount: number = 0;
 
@@ -173,9 +171,8 @@ export class LogList extends LitElement {
   /**
    * Appends a log to the current list of logs
    */
-  public addLog(log: FfxLogData) {
+  public addLog(log: LogRowData) {
     this.addLogElement(log);
-    this.hasPreviousLog = true;
   }
 
   /**
@@ -184,11 +181,10 @@ export class LogList extends LitElement {
    */
   public reset() {
     this.logRows = [];
-    this.hasPreviousLog = false;
     this.filterResultsCount = 0;
   }
 
-  private addLogElement(log: FfxLogData) {
+  private addLogElement(log: LogRowData) {
     const logsToDrop = this.logRows.length - constant.MAX_LOGS;
     for (let i = 0; i < logsToDrop; i++) {
       this.popLogElement();
@@ -196,8 +192,8 @@ export class LogList extends LitElement {
     this.appendLogElement(log);
   }
 
-  private appendLogElement(log: FfxLogData) {
-    const element = new LogRow(log, this.hasPreviousLog);
+  private appendLogElement(log: LogRowData) {
+    const element = new LogRow(log);
     this.logRows = [...this.logRows, element];
     element.updateComplete
       .then(() => {
@@ -211,7 +207,6 @@ export class LogList extends LitElement {
       })
       .catch(e => { });
   }
-
 
   private setMaxCellWidth(row: Element) {
     for (const cell in Array.from(row.children)) {
@@ -232,4 +227,3 @@ export class LogList extends LitElement {
     return this.state.currentFilter.accepts(el);
   }
 }
-
