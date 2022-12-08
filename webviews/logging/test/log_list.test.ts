@@ -32,10 +32,12 @@ describe('LogList', () => {
   });
 
   describe('#constructor', () => {
-    it('crates a new empty view', () => {
+    it('crates a new empty view', async () => {
       const logsList = new LogList(state);
+      root.appendChild(logsList.element);
       logsList.element.children.length.should.equal(1);
-      logsList.element.children[0].id.should.equal('logs-table-header');
+      await (logsList.element.children[0] as LitElement).updateComplete;
+      logsList.element.children[0].nodeName.should.equal('LOG-HEADER');
       logsList.element.should.have.attr('aria-colcount');
       const expectedColumns = Object.keys(state.currentFields).length;
       logsList.element.getAttribute('aria-colcount')?.should.equal(`${expectedColumns}`);
@@ -59,7 +61,8 @@ describe('LogList', () => {
       document.body.appendChild(logsList);
 
       logsList.children.length.should.equal(1);
-      logsList.children[0].id.should.equal('logs-table-header');
+      await (logsList.children[0] as LitElement).updateComplete;
+      logsList.children[0].nodeName.should.equal('LOG-HEADER');
       view.addLog(logDataForTest('core/foo'));
       logsList.children.length.should.equal(2);
 
@@ -108,7 +111,8 @@ describe('LogList', () => {
       const logsList = view.element;
       document.body.appendChild(logsList);
       logsList.children.length.should.equal(2);
-      logsList.children[0].id.should.equal('logs-table-header');
+      await (logsList.children[0] as LitElement).updateComplete;
+      logsList.children[0].nodeName.should.equal('LOG-HEADER');
 
       const logLine = logsList.children[1] as LitElement;
       await logLine.updateComplete;
@@ -133,7 +137,8 @@ describe('LogList', () => {
       const logsList = view.element;
       document.body.appendChild(logsList);
       logsList.children.length.should.equal(2);
-      logsList.children[0].id.should.equal('logs-table-header');
+      await (logsList.children[0] as LitElement).updateComplete;
+      logsList.children[0].nodeName.should.equal('LOG-HEADER');
 
       const logLine = logsList.children[1] as LitElement;
       await logLine.updateComplete;

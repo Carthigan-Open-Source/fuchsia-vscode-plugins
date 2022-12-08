@@ -6,23 +6,27 @@ import chai from 'chai'; // not esm
 import * as constant from '../src/constants';
 import { State } from '../src/state';
 import { LogHeader } from '../components/log_header';
-import { FakeWebviewAPi } from './util';
+import {FakeWebviewAPi} from './util';
+import {LogList} from '../components/log_list';
 
 before(() => {
   chai.should();
 });
 
-// TODO(fxbug.dev/110279): re-enable
-describe.skip('LogHeader', () => {
+describe('LogHeader', () => {
   let state: State;
   let logHeader: LogHeader;
+  let logList: LogList;
   let root: HTMLElement;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     root = document.createElement('div');
+    document.body.appendChild(root);
     state = new State(new FakeWebviewAPi());
-    logHeader = new LogHeader(state);
-    document.body.appendChild(logHeader.element);
+    logList = new LogList(state);
+    root.appendChild(logList.element);
+    logHeader = logList.element.children[0] as LogHeader;
+    await logHeader.updateComplete;
   });
 
   afterEach(() => {
@@ -32,56 +36,54 @@ describe.skip('LogHeader', () => {
   describe('#constructor', () => {
     it('creates header cells for table with resize div', () => {
       const headers = Object.keys(constant.LOGS_HEADERS);
-      const el = logHeader.element as HTMLElement;
-      el.children.length.should.equal(7);
-      for (let i = 0; i < el.children.length; i++) {
-        el.children[i].id.should.equal(headers[i]);
-        if (i === el.children.length - 1) {
-          el.children[i].innerHTML.should.equal('');
+      logHeader.children.length.should.equal(7);
+      for (let i = 0; i < logHeader.children.length; i++) {
+        logHeader.children[i].id.should.equal(headers[i]);
+        if (i === logHeader.children.length - 1) {
+          logHeader.children[i].children.length.should.equal(0);
         } else {
-          el.children[i].innerHTML.should.equal('<div class="column-resize"></div>');
+          logHeader.children[i].children[0].outerHTML.should.equal('<div class="column-resize"></div>');
         }
         // Check aria label and index.
-        el.children[i].should.have.attr('ariaLabel');
-        el.children[i].should.have.attr('ariaColIndex');
-        el.children[i].ariaColIndex?.should.equal(i + 1);
+        logHeader.children[i].should.have.attr('aria-label');
+        logHeader.children[i].should.have.attr('aria-colindex');
+        logHeader.children[i].ariaColIndex?.should.equal(`${i + 1}`);
       }
     });
   });
 
   describe('on mouse drag', () => {
     it('has the resizing class', () => {
-      const monikerEl = logHeader.element.children[3] as HTMLElement;
+      const monikerEl = logHeader.children[3] as HTMLElement;
       const monikerWidth = state.currentFields['moniker'].width;
-
-      window.getComputedStyle(monikerEl).width.should.equal(monikerWidth);
+      monikerEl.style.width.should.equal(monikerWidth);
       monikerEl.children[0].classList.contains('resizing').should.equal(false);
       monikerEl.children[0].dispatchEvent(new MouseEvent('mousedown'));
       monikerEl.children[0].classList.contains('resizing').should.equal(true);
     });
 
     it('resizes based on mouse move', () => {
-      const monikerEl = logHeader.element.children[3] as HTMLElement;
+      const monikerEl = logHeader.children[3] as HTMLElement;
       const monikerWidth = state.currentFields['moniker'].width;
+      const monikerWidthOnPage = monikerEl.clientWidth;
 
-      window.getComputedStyle(monikerEl).width.should.equal(monikerWidth);
+      monikerEl.style.width.should.equal(monikerWidth);
       monikerEl.children[0].dispatchEvent(new MouseEvent('mousedown', { clientX: 0 }));
       document.dispatchEvent(new MouseEvent('mousemove', { clientX: 20 }));
-      window.getComputedStyle(monikerEl).width.should.equal('20px');
+      window.getComputedStyle(monikerEl).width.should.equal(`${monikerWidthOnPage + 20}px`);
     });
   });
 
   describe('on mouse double click', () => {
     it('resizes column to stored size', () => {
-      const monikerEl = logHeader.element.children[3] as HTMLElement;
+      const monikerEl = logHeader.children[3] as HTMLElement;
       const monikerWidth = state.currentFields['moniker'].width;
       const testWidth = 200;
 
-      window.getComputedStyle(monikerEl).width.should.equal(monikerWidth);
+      monikerEl.style.width.should.equal(monikerWidth);
       logHeader.setMaxCellWidth('moniker', testWidth);
       monikerEl.children[0].dispatchEvent(new MouseEvent('dblclick'));
       window.getComputedStyle(monikerEl).width.should.equal(`${testWidth}px`);
     });
   });
 });
-

@@ -74,7 +74,7 @@ export class LogList {
    */
   public reset() {
     this.logList.innerHTML = '';
-    this.logList.appendChild(this.logHeader.element);
+    this.logList.appendChild(this.logHeader);
     this.hasPreviousLog = false;
     this.filterResultsCount = 0;
   }
@@ -99,7 +99,7 @@ export class LogList {
    */
   private initLogList(): HTMLDivElement {
     let logList = document.createElement('div');
-    logList.appendChild(this.logHeader.element);
+    logList.appendChild(this.logHeader);
     logList.id = 'log-list';
     return logList;
   }
@@ -121,7 +121,11 @@ export class LogList {
       element.setAttribute('hidden', '');
     }
     this.logList.appendChild(element);
-    this.setMaxCellWidth(element);
+    element.updateComplete
+      .then(() => {
+        this.setMaxCellWidth(element.children[0]);
+      })
+      .catch(e => { });
   }
 
   private setMaxCellWidth(row: Element) {
