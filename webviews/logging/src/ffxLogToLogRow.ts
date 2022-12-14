@@ -3,7 +3,10 @@
 // found in the LICENSE file.
 
 import * as constant from '../src/constants';
-import { FfxLogData, LogData, FfxEventData, LogRowData, LogRowValues, LogRowDataField } from './log_data';
+import {
+  FfxLogData, LogData, FfxEventData,
+  LogRowData, LogRowValues, LogRowDataField
+} from './log_data';
 import {
   formatLogPayload, formatMalformedLog,
   formatTargetMonotonic, messageForEvent

@@ -5,7 +5,7 @@
 import { WebviewApi } from 'vscode-webview';
 import { ExternalActionRequestEvent, LoggingView } from './components/view';
 import { PersistedState, State } from './src/state';
-import {ffxLogToLogRowData} from './src/ffxLogToLogRow';
+import { ffxLogToLogRowData } from './src/ffxLogToLogRow';
 
 
 
@@ -27,8 +27,12 @@ import {ffxLogToLogRowData} from './src/ffxLogToLogRow';
     switch (message.type) {
       case 'addLog':
         if (playing) {
-          const convertedLog = ffxLogToLogRowData(message.log, true);
-          if (convertedLog) {view.addLog(convertedLog);}
+          const converted = ffxLogToLogRowData(message.log, true);
+          if (converted) {
+            // *1 forces conversion to double
+            converted.timestamp = parseFloat(message.log.timestamp);
+            view.addLog(converted);
+          }
         }
         break;
       case 'reset':
@@ -51,6 +55,9 @@ import {ffxLogToLogRowData} from './src/ffxLogToLogRow';
         vscode.postMessage({
           command: 'resumeLogStreaming'
         });
+        break;
+      case 'clear-logs':
+        vscode.postMessage({ command: 'clearLogs', timestamp: event.untilTimestamp });
         break;
     }
   });

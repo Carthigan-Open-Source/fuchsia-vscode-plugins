@@ -14,6 +14,7 @@ export const PAUSING_LOG_STREAMING_LOG = 'Playback has been paused, press [play 
 
 export type ExternalActionRequestEvent =
   | { type: 'pause-log-streaming' }
+  | { type: 'clear-logs', untilTimestamp: number }
   | { type: 'resume-log-streaming' };
 
 export class LoggingView extends EventTarget {
@@ -46,6 +47,9 @@ export class LoggingView extends EventTarget {
       playActive: true
     });
     this.logViewActions.addEventListener(LogViewActions.clearRequestedEvent, (e) => {
+      const detail: ExternalActionRequestEvent =
+        { type: 'clear-logs', untilTimestamp: this.logList.lastTimestamp };
+      this.dispatchEvent(new CustomEvent(LoggingView.externalActionRequestEvent, { detail }));
       this.logList.reset();
     });
     this.logViewActions.addEventListener(LogViewActions.wrapLogsChangeEvent, (e) => {
@@ -112,6 +116,7 @@ export class LoggingView extends EventTarget {
       },
       timestamp: Date.now(),
       version: 0
-    })!);
+    })!
+    );
   }
 }

@@ -15,6 +15,7 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
   private process?: FfxLog;
   private currentDevice?: string;
   private lastVisibilitySeen: boolean = false;
+  private onlyShowAfter?: number;
 
   constructor(
     private readonly extensionUri: vscode.Uri,
@@ -67,6 +68,9 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
         case 'resumeLogStreaming':
           this.startListeningForLogs('now');
           break;
+        case 'clearLogs':
+          this.onlyShowAfter = message.timestamp;
+          break;
       }
     });
 
@@ -110,7 +114,12 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
     }
   }
 
-  private async addLog(log: Object) {
+  private async addLog(log: any) {
+    // convert the string timestamp to a double
+    const timestamp = parseFloat(log.timestamp);
+    if (this.onlyShowAfter !== undefined && timestamp <= this.onlyShowAfter) {
+      return;
+    }
     await this.view?.webview.postMessage({ type: 'addLog', log });
   }
 

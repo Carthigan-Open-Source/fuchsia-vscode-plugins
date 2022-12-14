@@ -12,8 +12,8 @@ import { LogControl } from '../components/log_control';
 import { Filter } from '../src/filter';
 import { LogViewActions } from '../components/log_view_actions';
 import { WRAP_LOG_TEXT_ATTR } from '../components/log_list';
-import {LitElement} from 'lit';
-import {ffxLogToLogRowData} from '../src/ffxLogToLogRow';
+import { LitElement } from 'lit';
+import { ffxLogToLogRowData } from '../src/ffxLogToLogRow';
 before(function () {
   chai.should();
   chai.use(chaiDom);
@@ -127,6 +127,10 @@ describe('LoggingView', () => {
   describe('log actions view integration', () => {
     it('clears the log list when the clear button is clicked', async () => {
       const view = new LoggingView(state, root);
+      let gotResetEvent: ExternalActionRequestEvent | null = null;
+      view.addEventListener(LoggingView.externalActionRequestEvent, (e) => {
+        gotResetEvent = (e as CustomEvent).detail;
+      });
       const logList = root.querySelector('log-view') as LitElement;
       view.addLog(ffxLogToLogRowData(logDataForTest('core/foo'))!);
       await logList.updateComplete;
@@ -136,6 +140,7 @@ describe('LoggingView', () => {
       let clearButton = logViewActions.shadowRoot!.querySelector('#clear') as HTMLDivElement;
       clearButton.click();
       await logViewActions.updateComplete;
+      gotResetEvent!.type.should.equal('clear-logs');
       logList.shadowRoot!.children.length.should.equal(1);
     });
 

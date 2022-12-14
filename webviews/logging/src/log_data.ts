@@ -56,7 +56,8 @@ interface LogPrintf {
   args: Array<any>,
 }
 export interface LogRowData {
-  fields: Array<LogRowValues>
+  fields: Array<LogRowValues>,
+  timestamp?: number,
 }
 
 export interface LogRowValues {

@@ -113,6 +113,7 @@ export class LogList extends LitElement {
   private logRows: Array<LitElement> = [];
   private maxWidths: Array<number>;
   private logHeader: LogHeader;
+  public lastTimestamp: number = 0;
   public filterResultsCount: number = 0;
 
   constructor(private state: State) {
@@ -172,6 +173,14 @@ export class LogList extends LitElement {
    * Appends a log to the current list of logs
    */
   public addLog(log: LogRowData) {
+    const timestampField = log.timestamp;
+    // Keep the timestamp around so we know when to start of from
+    // when we clear logs.
+    if (timestampField && timestampField > this.lastTimestamp) {
+      // ffx does not guarantee that logs come in order
+      // of timestamp.
+      this.lastTimestamp = timestampField;
+    }
     this.addLogElement(log);
   }
 
