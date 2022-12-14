@@ -7,6 +7,7 @@ import { FakeWebviewAPi, logDataForTest } from './util';
 import { ExternalActionRequestEvent, LoggingView, PAUSING_LOG_STREAMING_LOG, RESUMING_LOG_STREAMING_LOG } from '../components/view';
 import * as constant from '../src/constants';
 import chai from 'chai';
+import { expect } from 'chai';
 import chaiDom from 'chai-dom'; // not esm
 import { LogControl } from '../components/log_control';
 import { Filter } from '../src/filter';
@@ -140,7 +141,7 @@ describe('LoggingView', () => {
       let clearButton = logViewActions.shadowRoot!.querySelector('#clear') as HTMLDivElement;
       clearButton.click();
       await logViewActions.updateComplete;
-      gotResetEvent!.type.should.equal('clear-logs');
+      expect(gotResetEvent).to.exist.and.have.property('type').equal('clear-logs');
       logList.shadowRoot!.children.length.should.equal(1);
     });
 
