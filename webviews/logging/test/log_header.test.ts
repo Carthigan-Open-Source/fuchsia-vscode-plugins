@@ -6,8 +6,9 @@ import chai from 'chai'; // not esm
 import * as constant from '../src/constants';
 import { State } from '../src/state';
 import { LogHeader } from '../components/log_header';
-import {FakeWebviewAPi} from './util';
-import {LogList} from '../components/log_list';
+import { FakeWebviewAPi } from './util';
+import { LogList } from '../components/log_list';
+import { LogField } from '../src/fields';
 
 before(() => {
   chai.should();
@@ -50,13 +51,24 @@ describe('LogHeader', () => {
         logHeader.children[i].ariaColIndex?.should.equal(`${i + 1}`);
       }
     });
+
+    it('maintains header size state in session', () => {
+      // Headers except for message are set to percentages in first session.
+      let lastWidth = logHeader.clientWidth;
+      for (let i = 0; i < logHeader.children.length - 1; i++) {
+        let header = logHeader.children[i].id as LogField;
+        let stateWidth = parseInt(state.currentFields[header].width) * logHeader.clientWidth / 100;
+        logHeader.children[i].clientWidth.should.equal(Math.round(stateWidth));
+        lastWidth -= Math.round(stateWidth);
+      }
+      logHeader.children[logHeader.children.length - 1].clientWidth.should.equal(Math.round(lastWidth));
+    });
+
   });
 
   describe('on mouse drag', () => {
     it('has the resizing class', () => {
       const monikerEl = logHeader.children[3] as HTMLElement;
-      const monikerWidth = state.currentFields['moniker'].width;
-      monikerEl.style.width.should.equal(monikerWidth);
       monikerEl.children[0].classList.contains('resizing').should.equal(false);
       monikerEl.children[0].dispatchEvent(new MouseEvent('mousedown'));
       monikerEl.children[0].classList.contains('resizing').should.equal(true);
@@ -64,10 +76,10 @@ describe('LogHeader', () => {
 
     it('resizes based on mouse move', () => {
       const monikerEl = logHeader.children[3] as HTMLElement;
-      const monikerWidth = state.currentFields['moniker'].width;
+      monikerEl.style.width = '100px';
       const monikerWidthOnPage = monikerEl.clientWidth;
 
-      monikerEl.style.width.should.equal(monikerWidth);
+      monikerEl.style.width.should.equal(`${monikerWidthOnPage}px`);
       monikerEl.children[0].dispatchEvent(new MouseEvent('mousedown', { clientX: 0 }));
       document.dispatchEvent(new MouseEvent('mousemove', { clientX: 20 }));
       window.getComputedStyle(monikerEl).width.should.equal(`${monikerWidthOnPage + 20}px`);
@@ -77,10 +89,11 @@ describe('LogHeader', () => {
   describe('on mouse double click', () => {
     it('resizes column to stored size', () => {
       const monikerEl = logHeader.children[3] as HTMLElement;
-      const monikerWidth = state.currentFields['moniker'].width;
+      const monikerWidth = 100;
       const testWidth = 200;
 
-      monikerEl.style.width.should.equal(monikerWidth);
+      monikerEl.style.width = '100px';
+      monikerEl.style.width.should.equal(`${monikerWidth}px`);
       logHeader.setMaxCellWidth('moniker', testWidth);
       monikerEl.children[0].dispatchEvent(new MouseEvent('dblclick'));
       window.getComputedStyle(monikerEl).width.should.equal(`${testWidth}px`);

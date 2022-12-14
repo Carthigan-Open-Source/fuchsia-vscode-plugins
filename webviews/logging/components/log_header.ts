@@ -4,8 +4,8 @@
 
 import * as constant from '../src/constants';
 import { State } from '../src/state';
-import {html, LitElement} from 'lit';
-import {customElement} from 'lit/decorators.js';
+import { html, LitElement } from 'lit';
+import { customElement } from 'lit/decorators.js';
 import { LogField } from '../src/fields';
 
 @customElement('log-header')
@@ -29,7 +29,7 @@ export class LogHeader extends LitElement {
     return html`
 
     ${this.headerKeys.map((field, i) => {
-    return html`
+      return html`
       <div
         id="${field}"
         aria-label="${fields[field].displayName}"
@@ -43,7 +43,7 @@ export class LogHeader extends LitElement {
         `) : ''}
       </div>
       `;
-  })}
+    })}
     `;
   }
 
@@ -60,6 +60,19 @@ export class LogHeader extends LitElement {
     const resizers = this.querySelectorAll('.column-resize');
     for (const index in Array.from(resizers)) {
       const curResizer = resizers[index];
+      const headerEl = curResizer.parentElement!;
+      const field = headerEl!.id as LogField;
+      const fieldWidth = this.state.currentFields[field].width;
+
+      // Check for percentage and convert to pixels.
+      if (fieldWidth.charAt(fieldWidth.length - 1) === '%') {
+        const pixels = Math.round(headerEl.parentElement!.clientWidth * parseInt(fieldWidth) / 100);
+        headerEl.style.width = `${pixels}px`;
+      } else {
+        headerEl.style.width =
+          `${this.state.currentFields[field].width}px`;
+      }
+
       createResizableColumn(
         this.state,
         this.maxWidths,
