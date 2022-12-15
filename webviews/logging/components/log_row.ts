@@ -2,11 +2,10 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import * as constant from '../src/constants';
 import {ChildPart, html, LitElement} from 'lit';
 import {Directive, directive} from 'lit/directive.js';
 import {customElement, property, state} from 'lit/decorators.js';
-import { LogField } from '../src/fields';
+import {LogHeadersData} from '../src/fields';
 import {LogRowData} from '../src/log_data';
 
 class AttributeSetter extends Directive {
@@ -32,7 +31,7 @@ export class LogRow extends LitElement {
   private fields!: Record<string, any>;
   private dataAttributes!: Record<string, any>;
 
-  constructor(log: LogRowData) {
+  constructor(log: LogRowData, private headerFields: LogHeadersData) {
     super();
     this.log = log;
     this.formatRow(this.log);
@@ -47,7 +46,7 @@ export class LogRow extends LitElement {
     return html`
       <div class="log-entry">
         ${attributeSetter(this.dataAttributes)}
-        ${Object.keys(constant.LOGS_HEADERS).map(this.htmlForFieldKey.bind(this))}
+        ${Object.keys(this.headerFields).map(this.htmlForFieldKey.bind(this))}
       </div>`;
   }
 
@@ -70,8 +69,8 @@ export class LogRow extends LitElement {
     let fields = {} as Record<string, any>;
     this.dataAttributes = createAttributes(log);
 
-    let header: LogField;
-    for (header in constant.LOGS_HEADERS) {
+    let header: string;
+    for (header in this.headerFields) {
       let field = header.toLowerCase();
       fields[field] = log.fields.find((field) => field.key === header)?.text || '';
     }

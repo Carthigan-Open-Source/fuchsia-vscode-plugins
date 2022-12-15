@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import { CURRENT_VERSION, State } from '../src/state';
-import { FakeWebviewAPi, logDataForTest } from './util';
+import {CURRENT_VERSION, MemoryStore, State} from '../src/state';
+import {logDataForTest} from './util';
 import { ExternalActionRequestEvent, LoggingView, PAUSING_LOG_STREAMING_LOG, RESUMING_LOG_STREAMING_LOG } from '../components/view';
 import * as constant from '../src/constants';
 import chai from 'chai';
@@ -23,13 +23,13 @@ before(function () {
 describe('LoggingView', () => {
   const filterText = 'moniker:core/foo';
   let root: HTMLElement;
-  let vscode: FakeWebviewAPi;
+  let vscode: MemoryStore;
   let state: State;
 
   beforeEach(() => {
     root = document.createElement('div');
     document.body.appendChild(root);
-    vscode = new FakeWebviewAPi();
+    vscode = new MemoryStore();
     state = new State(vscode);
   });
 

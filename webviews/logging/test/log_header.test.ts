@@ -5,10 +5,9 @@
 import chai from 'chai'; // not esm
 import * as constant from '../src/constants';
 import { State } from '../src/state';
-import { LogHeader } from '../components/log_header';
-import { FakeWebviewAPi } from './util';
-import { LogList } from '../components/log_list';
 import { LogField } from '../src/fields';
+import {LogHeader} from '../components/log_header';
+import {LogList} from '../components/log_list';
 
 before(() => {
   chai.should();
@@ -23,8 +22,9 @@ describe('LogHeader', () => {
   beforeEach(async () => {
     root = document.createElement('div');
     document.body.appendChild(root);
-    state = new State(new FakeWebviewAPi());
-    logList = new LogList(state);
+    state = new State();
+    logList = new LogList(state.currentFields, state.shouldWrapLogs,
+      state.setHeaderWidth.bind(state), state.currentFilter);
     root.appendChild(logList);
     await logList.updateComplete;
     logHeader = logList.shadowRoot!.children[0] as LogHeader;

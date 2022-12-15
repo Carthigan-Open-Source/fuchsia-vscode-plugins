@@ -3,19 +3,23 @@
 // found in the LICENSE file.
 
 import * as constant from '../src/constants';
-import { State } from '../src/state';
 import { html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
-import { LogField } from '../src/fields';
+import {
+  LogField,
+  LogHeadersData,
+  HeaderWidthChangeHandler
+} from '../src/fields';
 
 @customElement('log-header')
 export class LogHeader extends LitElement {
   private maxWidths = {} as Record<string, number>;
   private headerKeys: LogField[];
 
-  constructor(private state: State) {
+  constructor(private headerFields: LogHeadersData,
+    private onHeaderWidthChange: HeaderWidthChangeHandler) {
     super();
-    const fields = this.state.currentFields;
+    const fields = this.headerFields;
     const keys = Object.keys(fields).map(field => field as LogField);
     this.headerKeys = keys;
     for (let i = 0; i < keys.length; i++) {
@@ -25,7 +29,7 @@ export class LogHeader extends LitElement {
   }
 
   render() {
-    const fields = this.state.currentFields;
+    const fields = this.headerFields;
     return html`
 
     ${this.headerKeys.map((field, i) => {
@@ -62,7 +66,7 @@ export class LogHeader extends LitElement {
       const curResizer = resizers[index];
       const headerEl = curResizer.parentElement!;
       const field = headerEl!.id as LogField;
-      const fieldWidth = this.state.currentFields[field].width;
+      const fieldWidth = this.headerFields[field].width;
 
       // Check for percentage and convert to pixels.
       if (fieldWidth.charAt(fieldWidth.length - 1) === '%') {
@@ -70,11 +74,11 @@ export class LogHeader extends LitElement {
         headerEl.style.width = `${pixels}px`;
       } else {
         headerEl.style.width =
-          `${this.state.currentFields[field].width}px`;
+          `${this.headerFields[field].width}px`;
       }
 
       createResizableColumn(
-        this.state,
+        this.onHeaderWidthChange,
         this.maxWidths,
         curResizer.parentElement!,
         curResizer as HTMLElement);
@@ -88,7 +92,9 @@ export class LogHeader extends LitElement {
  * @param cell header cell of the column.
  * @param resizer element in the header cell that handles the resizing.
  */
-function createResizableColumn(state: State, maxWidths: Record<string, number>,
+function createResizableColumn(
+  onHeaderWidthChange: HeaderWidthChangeHandler,
+  maxWidths: Record<string, number>,
   cell: HTMLElement, resizer: HTMLElement) {
 
   let header = cell.id as LogField;
@@ -97,7 +103,7 @@ function createResizableColumn(state: State, maxWidths: Record<string, number>,
 
   const mouseDoubleClickHandler = function () {
     cell.style.width = `${maxWidths[header]}px`;
-    state.setHeaderWidth(header, cell.style.width);
+    onHeaderWidthChange(header, cell.style.width);
   };
 
   const mouseDownHandler = function (e: MouseEvent) {
@@ -114,7 +120,7 @@ function createResizableColumn(state: State, maxWidths: Record<string, number>,
     const dx = e.clientX - x;
     if ((w + dx) > constant.COL_MINWIDTH) {
       cell.style.width = `${w + dx}px`;
-      state.setHeaderWidth(header, cell.style.width);
+      onHeaderWidthChange(header, cell.style.width);
     }
   };
 

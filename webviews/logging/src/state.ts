@@ -28,6 +28,37 @@ function emptyState(): PersistedState {
   };
 }
 
+interface DataStore {
+  setState(state: PersistedState): void;
+  getState(): PersistedState;
+}
+
+export class MemoryStore implements DataStore {
+  constructor(private state: PersistedState = emptyState()) {
+
+  }
+  setState(newState: PersistedState) {
+    this.state = newState;
+  }
+
+  getState(): PersistedState {
+    return this.state;
+  }
+}
+
+export class VSCodeStore implements DataStore {
+  constructor(private state: WebviewApi<PersistedState>) {
+
+  }
+  setState(newState: PersistedState) {
+    this.state.setState(newState);
+  }
+
+  getState() {
+    return this.state.getState() || emptyState();
+  }
+}
+
 /**
  * Wrapper around the state encapsulating common operations.
  *
@@ -40,7 +71,7 @@ export class State extends EventTarget {
   /**
    * Create a new state object. This will load the previously set filters from storage.
    */
-  constructor(public vscode: WebviewApi<PersistedState>) {
+  constructor(public store: DataStore = new MemoryStore()) {
     super();
     this.reset();
   }
@@ -57,7 +88,7 @@ export class State extends EventTarget {
    */
   public set shouldWrapLogs(shouldWrap: boolean) {
     this.current.wrappingLogs = shouldWrap;
-    this.vscode.setState(this.current);
+    this.store.setState(this.current);
   }
 
   /**
@@ -67,7 +98,7 @@ export class State extends EventTarget {
    */
   public setHeaderWidth(header: LogField, width: string) {
     this.current.fields[header].width = width;
-    this.vscode.setState(this.current);
+    this.store.setState(this.current);
   }
 
   /**
@@ -77,7 +108,7 @@ export class State extends EventTarget {
   public registerFilter(expression: FilterExpression, filterText: string) {
     this.currentFilterExpression = expression;
     this.current.filter = filterText;
-    this.vscode.setState(this.current);
+    this.store.setState(this.current);
     this.dispatchEvent(new CustomEvent('filterChange', {
       detail: {
         filter: this.currentFilterExpression,
@@ -118,7 +149,7 @@ export class State extends EventTarget {
   }
 
   private currentPersistentState(): PersistedState {
-    const state = this.vscode.getState();
+    const state = this.store.getState();
     if (state === undefined || state?.version !== CURRENT_VERSION) {
       return emptyState();
     }

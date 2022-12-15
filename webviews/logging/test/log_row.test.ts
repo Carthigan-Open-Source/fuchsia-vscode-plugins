@@ -4,11 +4,12 @@
 
 import chai from 'chai'; // not esm
 import * as constant from '../src/constants';
-import { ffxEventForTest, malformedLogForTest, symbolizedDataForTest } from './util';
+import {ffxEventForTest, malformedLogForTest, symbolizedDataForTest} from './util';
 import { FfxLogData, LogPayload } from '../src/log_data';
 import { LogRow } from '../components/log_row';
 import { messageForEvent } from '../src/format_log_text';
 import {ffxLogToLogRowData} from '../src/ffxLogToLogRow';
+import {State} from '../src/state';
 
 before(() => {
   chai.should();
@@ -47,6 +48,11 @@ function logDataForTest(payload: LogPayload): FfxLogData {
 };
 
 describe('LogRow', () => {
+  let state: State;
+  beforeEach(() => {
+    state = new State();
+  });
+
   describe('#constructor', () => {
     it('adds title to to non-message cells', async () => {
       const logRow = new LogRow(ffxLogToLogRowData(
@@ -58,10 +64,17 @@ describe('LogRow', () => {
             keys: null,
             printf: null,
           }
-        }), false)!);
+        }), false)!, state.currentFields);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
-      const testFields = ['000012.35', '123', '456', 'core/foo', 'bar,baz', 'Info', 'hello vscode'];
+      const testFields = [
+        '000012.35',
+        '123',
+        '456',
+        'core/foo',
+        'bar,baz',
+        'Info',
+        'hello vscode'];
       let field: keyof typeof testFields;
       for (field in testFields) {
         if (testFields[field] === 'hello vscode') {
@@ -83,10 +96,17 @@ describe('LogRow', () => {
             keys: null,
             printf: null,
           }
-        }), false)!);
+        }), false)!, state.currentFields);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
-      const testFields = ['000012.35', '123', '456', 'core/foo', 'bar,baz', 'Info', 'hello vscode'];
+      const testFields = [
+        '000012.35',
+        '123',
+        '456',
+        'core/foo',
+        'bar,baz',
+        'Info',
+        'hello vscode'];
       let field: keyof typeof testFields;
       for (field in testFields) {
         const logField = logRow.children[0].children[field] as HTMLElement;
@@ -108,7 +128,7 @@ describe('LogRow', () => {
             },
             printf: null,
           }
-        }), false)!);
+        }), false)!, state.currentFields);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       const testFields =
@@ -133,11 +153,17 @@ describe('LogRow', () => {
               args: ['Fuchsia', 1]
             },
           }
-        }), false)!);
+        }), false)!, state.currentFields);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       const testFields =
-        ['000012.35', '123', '456', 'core/foo', 'bar,baz', 'Info', '%s is #%d args=[Fuchsia, 1]'];
+        ['000012.35',
+          '123',
+          '456',
+          'core/foo',
+          'bar,baz',
+          'Info',
+          '%s is #%d args=[Fuchsia, 1]'];
       let field: keyof typeof testFields;
       for (field in testFields) {
         const logField = logRow.children[0].children[field] as HTMLElement;
@@ -156,7 +182,7 @@ describe('LogRow', () => {
             keys: null,
             printf: null,
           }
-        }), false)!);
+        }), false)!, state.currentFields);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       const testFields =
@@ -170,7 +196,9 @@ describe('LogRow', () => {
     });
 
     it('formats logging started events', async () => {
-      let logRow = new LogRow(ffxLogToLogRowData(ffxEventForTest('LoggingStarted'), false)!);
+      let logRow = new LogRow(
+        ffxLogToLogRowData(
+          ffxEventForTest('LoggingStarted'), false)!, state.currentFields);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       let moniker = constant.FFX_MONIKER;
@@ -182,7 +210,9 @@ describe('LogRow', () => {
       msgEl.innerText.should.equal(msg);
       logRow.remove();
 
-      logRow = new LogRow(ffxLogToLogRowData(ffxEventForTest('LoggingStarted'), true)!);
+      logRow = new LogRow(
+        ffxLogToLogRowData(
+          ffxEventForTest('LoggingStarted'), true)!, state.currentFields);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       msg = messageForEvent('LoggingStarted', true);
@@ -195,7 +225,9 @@ describe('LogRow', () => {
     });
 
     it('formats target disconnected events', async () => {
-      const logRow = new LogRow(ffxLogToLogRowData(ffxEventForTest('TargetDisconnected'), false)!);
+      const logRow = new LogRow(
+        ffxLogToLogRowData(
+          ffxEventForTest('TargetDisconnected'), false)!, state.currentFields);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       let moniker = constant.FFX_MONIKER;
@@ -209,7 +241,9 @@ describe('LogRow', () => {
     });
 
     it('formats malformed log', async () => {
-      const logRow = new LogRow(ffxLogToLogRowData(malformedLogForTest('hello world'), false)!);
+      const logRow = new LogRow(
+        ffxLogToLogRowData(
+          malformedLogForTest('hello world'), false)!, state.currentFields);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       let msg = 'Malformed target log: hello world';
@@ -228,7 +262,8 @@ describe('LogRow', () => {
         timestamp: 0,
         version: 0
       };
-      const logRow = new LogRow(ffxLogToLogRowData(data, false)!);
+      const logRow = new LogRow(
+        ffxLogToLogRowData(data, false)!, state.currentFields);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       const monikerEl = logRow.children[0].children[3] as HTMLElement;

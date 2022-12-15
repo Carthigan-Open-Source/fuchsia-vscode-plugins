@@ -5,6 +5,9 @@ import * as constant from './constants';
 
 export type LogField = 'timestamp' | 'pid' | 'tid' | 'moniker' | 'tags' | 'severity' | 'message';
 
+export type HeaderWidthChangeHandler =
+  (header: LogField, width: string) => void;
+
 export type LogFieldData = {
   displayName: string,
   width: string,

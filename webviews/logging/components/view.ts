@@ -28,7 +28,8 @@ export class LoggingView extends EventTarget {
 
   constructor(private state: State, private root: HTMLElement) {
     super();
-    this.logList = new LogList(state);
+    this.logList = new LogList(state.currentFields, state.shouldWrapLogs,
+      state.setHeaderWidth.bind(state), state.currentFilter);
 
     this.logControl = new LogControl(this.state.currentFilterText);
     this.logControl.addEventListener(LogControl.filterChangeEvent, (e) => {
@@ -36,6 +37,12 @@ export class LoggingView extends EventTarget {
       const { filter, text } = event.detail;
       this.state.registerFilter(filter, text);
       this.logControl.resultsMessage = filter.isEmpty() ? '' : `${this.logList.filterResultsCount} results`;
+
+    });
+
+    this.state.addEventListener('filterChange', (e) => {
+      const event = e as CustomEvent;
+      this.logList.filterChangeHandler(event);
     });
 
     this.logViewActions = new LogViewActions({

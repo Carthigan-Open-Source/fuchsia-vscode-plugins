@@ -4,8 +4,8 @@
 
 import { WebviewApi } from 'vscode-webview';
 import { ExternalActionRequestEvent, LoggingView } from './components/view';
-import { PersistedState, State } from './src/state';
-import { ffxLogToLogRowData } from './src/ffxLogToLogRow';
+import {PersistedState, State, VSCodeStore} from './src/state';
+import {ffxLogToLogRowData} from './src/ffxLogToLogRow';
 
 
 
@@ -15,7 +15,7 @@ import { ffxLogToLogRowData } from './src/ffxLogToLogRow';
 // It cannot access the main VS Code APIs directly.
 (function () {
   const vscode = acquireVsCodeApi() as WebviewApi<PersistedState>;
-  const view = new LoggingView(new State(vscode), document.body);
+  const view = new LoggingView(new State(new VSCodeStore(vscode)), document.body);
 
 
   // TODO(fxbug.dev/109719): move this to the persisted state.

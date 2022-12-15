@@ -8,9 +8,12 @@ import * as constant from '../src/constants';
 import { LogHeader } from './log_header';
 import { LogRow } from './log_row';
 import {LogRowData} from '../src/log_data';
-import { LogField } from '../src/fields';
-import { FilterExpression } from '../src/filter';
-import { State } from '../src/state';
+import {
+  LogField,
+  LogHeadersData,
+  HeaderWidthChangeHandler
+} from '../src/fields';
+import {FilterExpression} from '../src/filter';
 import * as styles from './styles';
 
 export const WRAP_LOG_TEXT_ATTR = 'wrap-log-text';
@@ -116,37 +119,41 @@ export class LogList extends LitElement {
   public lastTimestamp: number = 0;
   public filterResultsCount: number = 0;
 
-  constructor(private state: State) {
+  constructor(
+    private headerFields: LogHeadersData,
+    shouldWrapLogs: boolean,
+    onHeaderWidthChange: HeaderWidthChangeHandler,
+    private currentFilter: FilterExpression) {
     super();
-    this.maxWidths = new Array(Object.keys(state.currentFields).length).fill(0);
-    this.logHeader = new LogHeader(state);
-    this.logWrapping = state.shouldWrapLogs;
-    this.ariaColCount = `${Object.keys(state.currentFields).length}`;
+    this.maxWidths = new Array(Object.keys(headerFields).length).fill(0);
+    this.logHeader = new LogHeader(headerFields, onHeaderWidthChange);
+    this.logWrapping = shouldWrapLogs;
+    this.ariaColCount = `${Object.keys(headerFields).length}`;
+  }
 
-    state.addEventListener('filterChange', (e) => {
-      const event = e as CustomEvent;
-      const filter: FilterExpression = event.detail.filter;
-      this.ariaColCount = `${this.logRows.length}`;
-      let resultCount = 0;
+  filterChangeHandler(event: CustomEvent) {
+    const filter: FilterExpression = event.detail.filter;
+    this.ariaColCount = `${this.logRows.length}`;
+    this.currentFilter = filter;
+    let resultCount = 0;
 
-      if (filter.isEmpty()) {
-        for (const element of this.logRows) {
+    if (filter.isEmpty()) {
+      for (const element of this.logRows) {
+        element.removeAttribute('hidden');
+        resultCount++;
+      }
+    } else {
+      for (const element of this.logRows) {
+        if (filter.accepts(element.children[0])) {
           element.removeAttribute('hidden');
           resultCount++;
-        }
-      } else {
-        for (const element of this.logRows) {
-          if (filter.accepts(element.children[0])) {
-            element.removeAttribute('hidden');
-            resultCount++;
-          } else {
-            element.setAttribute('hidden', '');
-          }
+        } else {
+          element.setAttribute('hidden', '');
         }
       }
+    }
 
-      this.filterResultsCount = resultCount;
-    });
+    this.filterResultsCount = resultCount;
   }
 
   render() {
@@ -202,7 +209,7 @@ export class LogList extends LitElement {
   }
 
   private appendLogElement(log: LogRowData) {
-    const element = new LogRow(log);
+    const element = new LogRow(log, this.headerFields);
     this.logRows = [...this.logRows, element];
     element.updateComplete
       .then(() => {
@@ -233,6 +240,6 @@ export class LogList extends LitElement {
   }
 
   private filtersAllow(el: Element) {
-    return this.state.currentFilter.accepts(el);
+    return this.currentFilter.accepts(el);
   }
 }

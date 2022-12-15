@@ -5,11 +5,11 @@
 import chai from 'chai'; // not esm
 import chaiDom from 'chai-dom'; // not esm
 import * as constant from '../src/constants';
-import { FakeWebviewAPi, ffxEventForTest, logDataForTest, malformedLogForTest }
+import {ffxEventForTest, logDataForTest, malformedLogForTest}
   from './util';
 import { Filter } from '../src/filter';
 import { LogList, WRAP_LOG_TEXT_ATTR } from '../components/log_list';
-import { State } from '../src/state';
+import {MemoryStore, State} from '../src/state';
 import {LitElement} from 'lit';
 import {ffxLogToLogRowData} from '../src/ffxLogToLogRow';
 
@@ -25,7 +25,7 @@ describe('LogList', () => {
   beforeEach(() => {
     root = document.createElement('div');
     document.body.appendChild(root);
-    state = new State(new FakeWebviewAPi());
+    state = new State(new MemoryStore());
   });
 
   afterEach(() => {
@@ -34,7 +34,9 @@ describe('LogList', () => {
 
   describe('#constructor', () => {
     it('crates a new empty view', async () => {
-      const logsList = new LogList(state);
+      const logsList = new LogList(
+        state.currentFields, state.shouldWrapLogs,
+        state.setHeaderWidth.bind(state), state.currentFilter);
       root.appendChild(logsList);
       await logsList.updateComplete;
       logsList.shadowRoot!.children.length.should.equal(1);
@@ -47,20 +49,26 @@ describe('LogList', () => {
 
     it('sets the log wrapping from the state', async () => {
       state.shouldWrapLogs = true;
-      let logList = new LogList(state);
+      let logList = new LogList(
+        state.currentFields, state.shouldWrapLogs,
+        state.setHeaderWidth.bind(state), state.currentFilter);
       root.appendChild(logList);
       await logList.updateComplete;
       logList.hasAttribute(WRAP_LOG_TEXT_ATTR).should.be.true;
 
       state.shouldWrapLogs = false;
-      logList = new LogList(state);
+      logList = new LogList(
+        state.currentFields, state.shouldWrapLogs,
+        state.setHeaderWidth.bind(state), state.currentFilter);
       logList.hasAttribute(WRAP_LOG_TEXT_ATTR).should.be.false;
     });
   });
 
   describe('#addLog', () => {
     it('appends a log', async () => {
-      const logsList = new LogList(state);
+      const logsList = new LogList(
+        state.currentFields, state.shouldWrapLogs,
+        state.setHeaderWidth.bind(state), state.currentFilter);
 
       document.body.appendChild(logsList);
       await logsList.updateComplete;
@@ -90,14 +98,16 @@ describe('LogList', () => {
 
 
     it('hides the log if the filters require so', async () => {
-      const logsList = new LogList(state);
-      root.appendChild(logsList);
       state.registerFilter(new Filter({
         category: 'moniker',
         subCategory: undefined,
         operator: 'contains',
         value: 'core/bar',
       }), 'moniker:core/bar');
+      const logsList = new LogList(
+        state.currentFields, state.shouldWrapLogs,
+        state.setHeaderWidth.bind(state), state.currentFilter);
+      root.appendChild(logsList);
 
       logsList.addLog(ffxLogToLogRowData(logDataForTest('core/foo'))!);
       logsList.addLog(ffxLogToLogRowData(logDataForTest('core/bar'))!);
@@ -111,7 +121,9 @@ describe('LogList', () => {
     });
 
     it('handles ffx events', async () => {
-      const logsList = new LogList(state);
+      const logsList = new LogList(
+        state.currentFields, state.shouldWrapLogs,
+        state.setHeaderWidth.bind(state), state.currentFilter);
       let moniker = constant.FFX_MONIKER;
       const msg = 'Logger lost connection to target. Retrying...';
       logsList.addLog(ffxLogToLogRowData(ffxEventForTest('TargetDisconnected'))!);
@@ -135,7 +147,9 @@ describe('LogList', () => {
     });
 
     it('handles malformed logs', async () => {
-      const logsList = new LogList(state);
+      const logsList = new LogList(
+        state.currentFields, state.shouldWrapLogs,
+        state.setHeaderWidth.bind(state), state.currentFilter);
       const msg = 'Malformed target log: oh no something went wrong';
       logsList.addLog(ffxLogToLogRowData(malformedLogForTest('oh no something went wrong'))!);
 
@@ -155,7 +169,9 @@ describe('LogList', () => {
     });
 
     it('detects user hovering logs', () => {
-      const view = new LogList(state);
+      const view = new LogList(
+        state.currentFields, state.shouldWrapLogs,
+        state.setHeaderWidth.bind(state), state.currentFilter);
       view.addLog(ffxLogToLogRowData(logDataForTest('core/foo'))!);
       const scrollArea = view.parentElement;
       scrollArea?.matches(':hover').should.equal(false);
@@ -166,7 +182,9 @@ describe('LogList', () => {
 
   describe('#reset', () => {
     it('resets the log list', async () => {
-      const logsList = new LogList(state);
+      const logsList = new LogList(
+        state.currentFields, state.shouldWrapLogs,
+        state.setHeaderWidth.bind(state), state.currentFilter);
       root.appendChild(logsList);
       logsList.addLog(ffxLogToLogRowData(logDataForTest('core/foo'))!);
       await logsList.updateComplete;

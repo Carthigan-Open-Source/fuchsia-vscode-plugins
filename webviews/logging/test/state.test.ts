@@ -4,8 +4,7 @@
 
 import chai from 'chai'; // not esm
 import * as constant from '../src/constants';
-import { CURRENT_VERSION, State } from '../src/state';
-import { FakeWebviewAPi } from './util';
+import {CURRENT_VERSION, MemoryStore, State} from '../src/state';
 import { copyHeaderConst } from '../src/fields';
 import { AndExpression, Filter, OrExpression } from '../src/filter';
 
@@ -14,11 +13,11 @@ before(() => {
 });
 
 describe('LoggingState', function () {
-  let vscode: FakeWebviewAPi;
+  let vscode: MemoryStore;
   let testFields = copyHeaderConst();
 
   this.beforeEach(() => {
-    vscode = new FakeWebviewAPi();
+    vscode = new MemoryStore();
     testFields.timestamp.displayName = 'Uptime';
     vscode.setState({
       filter: 'moniker:foo',
@@ -30,7 +29,7 @@ describe('LoggingState', function () {
 
   describe('#constructor', () => {
     it('creates a new empty state when nothing was persisted', () => {
-      const state = new State(new FakeWebviewAPi());
+      const state = new State(new MemoryStore());
       state.currentFilter.should.deep.equal(new OrExpression([]));
       state.currentFilterText.should.equal('');
       state.currentFields.should.deep.equal(constant.LOGS_HEADERS);

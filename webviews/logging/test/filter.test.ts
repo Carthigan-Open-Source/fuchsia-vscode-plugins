@@ -7,6 +7,7 @@ import {LitElement} from 'lit';
 import { LogRow } from '../components/log_row';
 import { FilterExpression, OrExpression, parseFilter } from '../src/filter';
 import {ffxLogToLogRowData} from '../src/ffxLogToLogRow';
+import {State} from '../src/state';
 
 before(() => {
   chai.should();
@@ -15,8 +16,10 @@ before(() => {
 describe('filtering', () => {
   let testLitElements: LitElement[] = [];
   let testElements: HTMLElement[] = [];
+  let state: State;
 
   before(async () => {
+    state = new State();
     testLitElements = [
       new LogRow(
         ffxLogToLogRowData(
@@ -52,7 +55,7 @@ describe('filtering', () => {
             },
             timestamp: 12345,
             version: 1
-          }, false)!),
+          }, false)!, state.currentFields),
       new LogRow( //2
         ffxLogToLogRowData(
           {
@@ -89,7 +92,7 @@ describe('filtering', () => {
             },
             timestamp: 12345,
             version: 1
-          }, false)!),
+          }, false)!, state.currentFields),
       new LogRow(
         ffxLogToLogRowData(
           {
@@ -126,7 +129,7 @@ describe('filtering', () => {
             },
             timestamp: 12345,
             version: 1
-          }, false)!),
+          }, false)!, state.currentFields),
     ];
 
     for (const index in testLitElements) {

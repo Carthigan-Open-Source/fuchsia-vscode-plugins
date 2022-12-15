@@ -7,4 +7,4 @@
  * by any external project.
  */
 export {LoggingView} from './components/view';
-export {State} from './src/state';
+export {State, MemoryStore, PersistedState} from './src/state';

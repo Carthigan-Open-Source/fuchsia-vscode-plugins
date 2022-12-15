@@ -2,27 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import { WebviewApi } from 'vscode-webview';
-import { FfxEventData, FfxLogData, LogPayload } from '../src/log_data';
-import { PersistedState } from '../src/state';
-
-export class FakeWebviewAPi implements WebviewApi<PersistedState> {
-  private state: PersistedState | undefined;
-
-  postMessage(message: unknown): void {
-    throw new Error('Method not implemented.');
-  }
-
-  setState<T extends PersistedState | undefined>(newState: T): T {
-    this.state = newState;
-    return newState;
-  }
-
-  getState(): PersistedState | undefined {
-    return this.state;
-  }
-}
-
+import {FfxEventData, FfxLogData, LogPayload} from '../src/log_data';
 /**
  * Returns a fake log data for the given component for use in tests.
  *
