@@ -12,9 +12,16 @@ import chaiDom from 'chai-dom'; // not esm
 import { LogControl } from '../components/log_control';
 import { Filter } from '../src/filter';
 import { LogViewActions } from '../components/log_view_actions';
-import { WRAP_LOG_TEXT_ATTR } from '../components/log_list';
-import { LitElement } from 'lit';
 import { ffxLogToLogRowData } from '../src/ffxLogToLogRow';
+import {LogList, WRAP_LOG_TEXT_ATTR} from '../components/log_list';
+import {LitElement} from 'lit';
+import {LogViewOptions} from '../src/fields';
+
+const logOptions: LogViewOptions = {
+  columnFormatter: (_fieldName, text) => text,
+  showControls: false
+};
+
 before(function () {
   chai.should();
   chai.use(chaiDom);
@@ -103,6 +110,13 @@ describe('LoggingView', () => {
         value: 'core/foo',
       }));
       state.currentFilterText.should.deep.equal(filterText);
+    });
+
+    it('log control and filter field can be disabled', async () => {
+      new LoggingView(state, root, logOptions);
+      let logView = root.getElementsByTagName('log-view')[0] as LogList;
+      await logView.updateComplete;
+      root.getElementsByTagName('log-control').length.should.equal(0);
     });
 
     it('announces the number of filtered results', async () => {

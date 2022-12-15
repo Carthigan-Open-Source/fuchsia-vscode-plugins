@@ -8,6 +8,9 @@ import { LogRow } from '../components/log_row';
 import { FilterExpression, OrExpression, parseFilter } from '../src/filter';
 import {ffxLogToLogRowData} from '../src/ffxLogToLogRow';
 import {State} from '../src/state';
+import {LogColumnFormatter} from '../src/fields';
+
+const columnFormatter: LogColumnFormatter = (_fieldName, text) => text;
 
 before(() => {
   chai.should();
@@ -55,7 +58,7 @@ describe('filtering', () => {
             },
             timestamp: 12345,
             version: 1
-          }, false)!, state.currentFields),
+          }, false)!, state.currentFields, columnFormatter),
       new LogRow( //2
         ffxLogToLogRowData(
           {
@@ -92,7 +95,7 @@ describe('filtering', () => {
             },
             timestamp: 12345,
             version: 1
-          }, false)!, state.currentFields),
+          }, false)!, state.currentFields, columnFormatter),
       new LogRow(
         ffxLogToLogRowData(
           {
@@ -129,7 +132,7 @@ describe('filtering', () => {
             },
             timestamp: 12345,
             version: 1
-          }, false)!, state.currentFields),
+          }, false)!, state.currentFields, columnFormatter),
     ];
 
     for (const index in testLitElements) {

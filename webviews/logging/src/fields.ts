@@ -10,7 +10,15 @@ export type HeaderWidthChangeHandler =
 
 export type LogFieldData = {
   displayName: string,
-  width: string,
+  width: string
+};
+
+export type LogColumnFormatter =
+  (fieldName: string, text: string) => HTMLElement | string;
+
+export type LogViewOptions = {
+  columnFormatter: LogColumnFormatter,
+  showControls: boolean
 };
 
 export type LogHeadersData = Record<LogField, LogFieldData>;

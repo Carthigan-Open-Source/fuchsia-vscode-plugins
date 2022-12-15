@@ -11,6 +11,7 @@ import {LogRowData} from '../src/log_data';
 import {
   LogField,
   LogHeadersData,
+  LogViewOptions,
   HeaderWidthChangeHandler
 } from '../src/fields';
 import {FilterExpression} from '../src/filter';
@@ -123,7 +124,8 @@ export class LogList extends LitElement {
     private headerFields: LogHeadersData,
     shouldWrapLogs: boolean,
     onHeaderWidthChange: HeaderWidthChangeHandler,
-    private currentFilter: FilterExpression) {
+    private currentFilter: FilterExpression,
+    private options: LogViewOptions) {
     super();
     this.maxWidths = new Array(Object.keys(headerFields).length).fill(0);
     this.logHeader = new LogHeader(headerFields, onHeaderWidthChange);
@@ -209,7 +211,8 @@ export class LogList extends LitElement {
   }
 
   private appendLogElement(log: LogRowData) {
-    const element = new LogRow(log, this.headerFields);
+    const element = new LogRow(
+      log, this.headerFields, this.options.columnFormatter);
     this.logRows = [...this.logRows, element];
     element.updateComplete
       .then(() => {

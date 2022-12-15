@@ -8,6 +8,12 @@ import { State } from '../src/state';
 import { LogField } from '../src/fields';
 import {LogHeader} from '../components/log_header';
 import {LogList} from '../components/log_list';
+import {LogViewOptions} from '../src/fields';
+
+const logOptions: LogViewOptions = {
+  columnFormatter: (_fieldName, text) => text,
+  showControls: true
+};
 
 before(() => {
   chai.should();
@@ -24,7 +30,7 @@ describe('LogHeader', () => {
     document.body.appendChild(root);
     state = new State();
     logList = new LogList(state.currentFields, state.shouldWrapLogs,
-      state.setHeaderWidth.bind(state), state.currentFilter);
+      state.setHeaderWidth.bind(state), state.currentFilter, logOptions);
     root.appendChild(logList);
     await logList.updateComplete;
     logHeader = logList.shadowRoot!.children[0] as LogHeader;

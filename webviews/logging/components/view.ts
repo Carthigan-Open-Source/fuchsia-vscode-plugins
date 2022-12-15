@@ -8,6 +8,7 @@ import {LogRowData} from '../src/log_data';
 import { State } from '../src/state';
 import { LogList } from './log_list';
 import {ffxLogToLogRowData} from '../src/ffxLogToLogRow';
+import {LogViewOptions} from '../src/fields';
 
 export const RESUMING_LOG_STREAMING_LOG = 'Resuming log streaming, press [pause icon] to pause.';
 export const PAUSING_LOG_STREAMING_LOG = 'Playback has been paused, press [play icon] to resume.';
@@ -19,26 +20,33 @@ export type ExternalActionRequestEvent =
 
 export class LoggingView extends EventTarget {
   private logActionContainer: HTMLDivElement;
-  private logControl: LogControl;
+  private logControl?: LogControl;
   private logList: LogList;
   private logListContainer: HTMLDivElement;
   private logViewActions: LogViewActions;
 
   public static readonly externalActionRequestEvent: string = 'external-action-request-event';
 
-  constructor(private state: State, private root: HTMLElement) {
+  constructor(
+    private state: State,
+    private root: HTMLElement,
+    private options: LogViewOptions = {
+      columnFormatter: (_fieldName, text) => text,
+      showControls: true
+    }) {
     super();
     this.logList = new LogList(state.currentFields, state.shouldWrapLogs,
-      state.setHeaderWidth.bind(state), state.currentFilter);
-
-    this.logControl = new LogControl(this.state.currentFilterText);
-    this.logControl.addEventListener(LogControl.filterChangeEvent, (e) => {
-      const event = e as CustomEvent;
-      const { filter, text } = event.detail;
-      this.state.registerFilter(filter, text);
-      this.logControl.resultsMessage = filter.isEmpty() ? '' : `${this.logList.filterResultsCount} results`;
-
-    });
+      state.setHeaderWidth.bind(state), state.currentFilter, options);
+    if (this.options.showControls) {
+      this.logControl = new LogControl(this.state.currentFilterText);
+      this.logControl.addEventListener(LogControl.filterChangeEvent, (e) => {
+        const event = e as CustomEvent;
+        const { filter, text } = event.detail;
+        this.state.registerFilter(filter, text);
+        this.logControl!.resultsMessage =
+          filter.isEmpty() ? '' : `${this.logList.filterResultsCount} results`;
+      });
+    }
 
     this.state.addEventListener('filterChange', (e) => {
       const event = e as CustomEvent;
@@ -77,7 +85,7 @@ export class LoggingView extends EventTarget {
     this.logListContainer.id = 'log-list-container';
 
     this.root.appendChild(this.logActionContainer);
-    this.logActionContainer.appendChild(this.logControl);
+    if (this.logControl) {this.logActionContainer.appendChild(this.logControl);}
     this.logActionContainer.appendChild(this.logViewActions);
 
     this.root.appendChild(this.logListContainer);
@@ -98,7 +106,7 @@ export class LoggingView extends EventTarget {
   public reset() {
     this.state.reset();
     this.logList.reset();
-    this.logControl.reset();
+    this.logControl?.reset();
   }
 
   /**

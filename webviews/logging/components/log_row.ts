@@ -5,7 +5,7 @@
 import {ChildPart, html, LitElement} from 'lit';
 import {Directive, directive} from 'lit/directive.js';
 import {customElement, property, state} from 'lit/decorators.js';
-import {LogHeadersData} from '../src/fields';
+import {LogColumnFormatter, LogHeadersData} from '../src/fields';
 import {LogRowData} from '../src/log_data';
 
 class AttributeSetter extends Directive {
@@ -31,7 +31,10 @@ export class LogRow extends LitElement {
   private fields!: Record<string, any>;
   private dataAttributes!: Record<string, any>;
 
-  constructor(log: LogRowData, private headerFields: LogHeadersData) {
+  constructor(
+    log: LogRowData,
+    private headerFields: LogHeadersData,
+    private columnFormatter: LogColumnFormatter) {
     super();
     this.log = log;
     this.formatRow(this.log);
@@ -58,7 +61,7 @@ export class LogRow extends LitElement {
         title="${fieldKey === 'message' ? '' : content}"
         class="log-list-cell${fieldKey === 'message' ? ' msg-cell' : ''}"
       >
-        ${content}
+        ${this.columnFormatter(fieldKey, content)}
       </div>`;
   }
 

@@ -10,6 +10,9 @@ import { LogRow } from '../components/log_row';
 import { messageForEvent } from '../src/format_log_text';
 import {ffxLogToLogRowData} from '../src/ffxLogToLogRow';
 import {State} from '../src/state';
+import {LogColumnFormatter} from '../src/fields';
+
+const columnFormatter: LogColumnFormatter = (_fieldName, text) => text;
 
 before(() => {
   chai.should();
@@ -64,7 +67,7 @@ describe('LogRow', () => {
             keys: null,
             printf: null,
           }
-        }), false)!, state.currentFields);
+        }), false)!, state.currentFields, columnFormatter);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       const testFields = [
@@ -96,7 +99,7 @@ describe('LogRow', () => {
             keys: null,
             printf: null,
           }
-        }), false)!, state.currentFields);
+        }), false)!, state.currentFields, columnFormatter);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       const testFields = [
@@ -115,6 +118,31 @@ describe('LogRow', () => {
       logRow.remove();
     });
 
+    it('formats html logs', async () => {
+      const logRow = new LogRow(
+        {fields: [{key: 'message', text: 'hello vscode'}]}
+        , {
+          'timestamp': {displayName: 'timestamp', width: ''},
+          'pid': {displayName: 'pid', width: ''},
+          'tid': {displayName: 'tid', width: ''},
+          'tags': {displayName: 'tags', width: ''},
+          'moniker': {displayName: 'moniker', width: ''},
+          'severity': {displayName: 'severity', width: ''},
+          'message': {displayName: 'messagepw', width: ''},
+        }, (fieldName, text) => {
+          const el = document.createElement('span');
+          if (fieldName === 'message') {
+            el.innerHTML = text.replace('vscode', '<b>vscode</b>');
+          }
+          return el;
+        });
+      document.body.appendChild(logRow);
+      await logRow.updateComplete;
+      const msgField = logRow.children[0].children[6] as HTMLElement;
+      msgField.querySelector('b')!.innerText.should.equal('vscode');
+      logRow.remove();
+    });
+
     it('formats structured logs', async () => {
       const logRow = new LogRow(ffxLogToLogRowData(
         logDataForTest({
@@ -128,7 +156,7 @@ describe('LogRow', () => {
             },
             printf: null,
           }
-        }), false)!, state.currentFields);
+        }), false)!, state.currentFields, columnFormatter);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       const testFields =
@@ -153,7 +181,7 @@ describe('LogRow', () => {
               args: ['Fuchsia', 1]
             },
           }
-        }), false)!, state.currentFields);
+        }), false)!, state.currentFields, columnFormatter);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       const testFields =
@@ -182,7 +210,7 @@ describe('LogRow', () => {
             keys: null,
             printf: null,
           }
-        }), false)!, state.currentFields);
+        }), false)!, state.currentFields, columnFormatter);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       const testFields =
@@ -198,7 +226,9 @@ describe('LogRow', () => {
     it('formats logging started events', async () => {
       let logRow = new LogRow(
         ffxLogToLogRowData(
-          ffxEventForTest('LoggingStarted'), false)!, state.currentFields);
+          ffxEventForTest('LoggingStarted'), false)!,
+        state.currentFields,
+        columnFormatter);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       let moniker = constant.FFX_MONIKER;
@@ -212,7 +242,9 @@ describe('LogRow', () => {
 
       logRow = new LogRow(
         ffxLogToLogRowData(
-          ffxEventForTest('LoggingStarted'), true)!, state.currentFields);
+          ffxEventForTest('LoggingStarted'), true)!,
+        state.currentFields,
+        columnFormatter);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       msg = messageForEvent('LoggingStarted', true);
@@ -227,7 +259,9 @@ describe('LogRow', () => {
     it('formats target disconnected events', async () => {
       const logRow = new LogRow(
         ffxLogToLogRowData(
-          ffxEventForTest('TargetDisconnected'), false)!, state.currentFields);
+          ffxEventForTest('TargetDisconnected'), false)!,
+        state.currentFields,
+        columnFormatter);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       let moniker = constant.FFX_MONIKER;
@@ -243,7 +277,9 @@ describe('LogRow', () => {
     it('formats malformed log', async () => {
       const logRow = new LogRow(
         ffxLogToLogRowData(
-          malformedLogForTest('hello world'), false)!, state.currentFields);
+          malformedLogForTest('hello world'), false)!,
+        state.currentFields,
+        columnFormatter);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       let msg = 'Malformed target log: hello world';
@@ -263,7 +299,7 @@ describe('LogRow', () => {
         version: 0
       };
       const logRow = new LogRow(
-        ffxLogToLogRowData(data, false)!, state.currentFields);
+        ffxLogToLogRowData(data, false)!, state.currentFields, columnFormatter);
       document.body.appendChild(logRow);
       await logRow.updateComplete;
       const monikerEl = logRow.children[0].children[3] as HTMLElement;
