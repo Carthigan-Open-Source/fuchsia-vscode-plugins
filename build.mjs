@@ -80,6 +80,7 @@ const viewModuleCfg = esbuild.build({
   sourcemap: IS_DEV ? 'linked' : '',
   loader: {
     '.ttf': 'file',
+    '.css': 'text',
   },
   minify: !IS_DEV,
   watch: makeWatch("view"),
