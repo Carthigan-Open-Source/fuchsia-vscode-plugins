@@ -7,6 +7,11 @@ set -e
 # go to the right build directory
 cd "${KOKORO_ARTIFACTS_DIR}/git/vscode-plugins"
 
+# ensure we can run git commands (used when determining version info by
+# npm and vsce, and below to get the commit sha)
+git config --global --add safe.directory "${KOKORO_ARTIFACTS_DIR}/git/vscode-plugins"
+
+
 # prefix the output directory with the artifacts directory
 mkdir -p ${KOKORO_ARTIFACTS_DIR}/output/mocha-tests
 export TEST_XML_OUTPUT="${KOKORO_ARTIFACTS_DIR}/output/mocha-tests/sponge_log.xml"

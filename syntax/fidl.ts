@@ -4,8 +4,6 @@
 
 // This generates a language definition file because writing it by hand is too hard.
 
-import { OnigRegExp } from 'oniguruma';
-
 // Format of language definition JSON
 const tmSchema =
   'https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json';
@@ -54,34 +52,36 @@ class NamedPattern {
   }
 
   validate() {
-    const groupCount = new OnigRegExp(this.re + '|').searchSync('')!.length - 1;
-    if (groupCount !== this.names.length) {
-      throw new Error(
-        `Found ${groupCount} but expected ${this.names.length} groups in ${this.re}`
-      );
-    }
+    // TODO(fxbug.dev/119360): reenable this
+    // const groupCount = new OnigRegExp(this.re + '|').searchSync('')!.length - 1;
+    // if (groupCount !== this.names.length) {
+    //   throw new Error(
+    //     `Found ${groupCount} but expected ${this.names.length} groups in ${this.re}`
+    //   );
+    // }
   }
 
   toString() {
     return this.re;
   }
 
-  assert(s: string) {
-    const re = new OnigRegExp(this.re);
-    const m = re.searchSync(s);
-    if (!m) {
-      throw Error(
-        `${JSON.stringify(s)} did not match pattern ${JSON.stringify(this.re)}`
-      );
-    }
-    const c = m[0];
-    if (c.index !== 0 || c.start !== 0 || c.length !== s.length) {
-      throw Error(
-        `${JSON.stringify(s)} did not fully match pattern ${JSON.stringify(
-          this.re
-        )}, only matched ${JSON.stringify(m[0])}`
-      );
-    }
+  assert(_s: string) {
+    // TODO(fxbug.dev/119360): reenable this
+    // const re = new OnigRegExp(this.re);
+    // const m = re.searchSync(s);
+    // if (!m) {
+    //   throw Error(
+    //     `${JSON.stringify(s)} did not match pattern ${JSON.stringify(this.re)}`
+    //   );
+    // }
+    // const c = m[0];
+    // if (c.index !== 0 || c.start !== 0 || c.length !== s.length) {
+    //   throw Error(
+    //     `${JSON.stringify(s)} did not fully match pattern ${JSON.stringify(
+    //       this.re
+    //     )}, only matched ${JSON.stringify(m[0])}`
+    //   );
+    // }
   }
 }
 

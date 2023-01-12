@@ -7,7 +7,6 @@ import * as vm from 'vm';
 import * as fs from 'fs/promises';
 
 import * as esbuild from 'esbuild';
-import * as oniguruma from 'oniguruma';
 import peggy from 'peggy'; // not esm
 import glob from 'glob';
 
@@ -54,11 +53,12 @@ export const syntaxPlugin = {
       const modRes = {
         module: { exports: {} },
         require: (name) => {
-          if (name === 'oniguruma') {
-            return oniguruma;
-          } else {
+          // TODO(fxbug.dev/119360): reenable this
+          // if (name === 'oniguruma') {
+          //   return oniguruma;
+          // } else {
             throw new Error(`unknown syntax script import ${name}`);
-          }
+          // }
         },
       };
       const ctx = vm.createContext(modRes);

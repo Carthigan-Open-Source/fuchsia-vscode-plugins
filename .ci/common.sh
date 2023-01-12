@@ -14,7 +14,7 @@ echo "figuring out common paths and such..." >&2
 export ci_dir="$(realpath $(dirname -- "${BASH_SOURCE[0]}"))"
 export root_dir=${ci_dir:?could not figure out script dir}/../
 
-node_version="${NODE_VERSION:-17.9.0}"
+node_version="${NODE_VERSION:-19.4.0}"
 
 export PATH="${root_dir}/prebuilt/nodejs/bin/:${PATH}"
 
@@ -38,7 +38,7 @@ ensure-node() {
 
 setup-python() {
   if [[ -n "${ON_CI:-""}" ]]; then
-    pyenv global 3.6.1
+    pyenv global 3.9
 
     echo "Using python version: $(python --version)" >&2
   fi
@@ -52,11 +52,13 @@ ensure-all() {
     echo "installing testing OS deps..." >&2
     # these are required by vscode itself, plus xvfb for for running vscode headless
     # xvfb should already be installed but better to be clear that we need it.
+    # (libsecret-1-dev and below are for node deps)
     sudo apt-get install -y \
     libnss3 libatk1.0 libatk-bridge2.0 libdrm2 \
     libgtk-3-0 libpango-1.0 libcairo2 libgdk-pixbuf2.0 \
     libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
-    libgbm1 libxkbcommon0 libasound2 xvfb
+    libgbm1 libxkbcommon0 libasound2 xvfb \
+    libsecret-1-dev
 
     # Install chrome for webview tests.
     wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
