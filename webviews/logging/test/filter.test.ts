@@ -3,12 +3,13 @@
 // found in the LICENSE file.
 
 import chai from 'chai'; // not esm
-import {LitElement} from 'lit';
+import { LitElement } from 'lit';
 import { LogRow } from '../components/log_row';
-import { FilterExpression, OrExpression, parseFilter } from '../src/filter';
-import {ffxLogToLogRowData} from '../src/ffxLogToLogRow';
-import {State} from '../src/state';
-import {LogColumnFormatter} from '../src/fields';
+import { FilterExpression, NoTimestampError, OrExpression, parseFilter } from '../src/filter';
+import { ffxLogToLogRowData } from '../src/ffxLogToLogRow';
+import { State } from '../src/state';
+import { LogColumnFormatter } from '../src/fields';
+import { NANOS_IN_SECOND } from '../src/constants';
 
 const columnFormatter: LogColumnFormatter = (_fieldName, text) => text;
 
@@ -28,7 +29,7 @@ describe('filtering', () => {
         ffxLogToLogRowData(
           {
             data: {
-            // eslint-disable-next-line @typescript-eslint/naming-convention
+              // eslint-disable-next-line @typescript-eslint/naming-convention
               TargetLog: {
                 moniker: 'core/hello-world',
                 metadata: {
@@ -63,7 +64,7 @@ describe('filtering', () => {
         ffxLogToLogRowData(
           {
             data: {
-            // eslint-disable-next-line @typescript-eslint/naming-convention
+              // eslint-disable-next-line @typescript-eslint/naming-convention
               TargetLog: {
                 moniker: 'core/bye-world',
                 metadata: {
@@ -100,7 +101,7 @@ describe('filtering', () => {
         ffxLogToLogRowData(
           {
             data: {
-            // eslint-disable-next-line @typescript-eslint/naming-convention
+              // eslint-disable-next-line @typescript-eslint/naming-convention
               TargetLog: {
                 moniker: 'bootstrap/hello-world',
                 metadata: {
@@ -133,6 +134,43 @@ describe('filtering', () => {
             timestamp: 12345,
             version: 1
           }, false)!, state.currentFields, columnFormatter),
+      new LogRow(
+        ffxLogToLogRowData(
+          {
+            data: {
+              // eslint-disable-next-line @typescript-eslint/naming-convention
+              TargetLog: {
+                moniker: 'bootstrap/hello-world',
+                metadata: {
+                  errors: [],
+                  // eslint-disable-next-line @typescript-eslint/naming-convention
+                  component_url: 'fuchsia-pkg://fuchsia.com/hello#meta/logs.cm',
+                  timestamp: NANOS_IN_SECOND * 125,
+                  severity: 'warn',
+                  tags: ['baz'],
+                  pid: 123,
+                  tid: 789,
+                  file: 'foo/main.rs',
+                  line: 25,
+                },
+                payload: {
+                  root: {
+                    message: {
+                      value: 'hello goodbye vscode'
+                    },
+                    keys: {
+                      'num': 10,
+                      'bool': true,
+                      'string': 'hey there',
+                    },
+                    printf: undefined
+                  },
+                },
+              },
+            },
+            timestamp: NANOS_IN_SECOND * 125,
+            version: 1
+          }, false)!, state.currentFields, columnFormatter),
     ];
 
     for (const index in testLitElements) {
@@ -154,6 +192,23 @@ describe('filtering', () => {
         const expr = new OrExpression([]);
         expr.accepts(testElements[0]).should.be.true;
         expr.accepts(testElements[1]).should.be.true;
+      });
+
+      it('filters elements by timestamp correctly', () => {
+        const result = parseFilter('time>2min');
+        result.ok.should.be.true;
+        const filter = (result as any).value;
+        try {
+          filter.accepts(testElements[0]);
+        } catch (er) {
+          if (er instanceof NoTimestampError) {
+            filter.nowTimestampFromDevice = NANOS_IN_SECOND * 125;
+          }
+        }
+        filter.accepts(testElements[0]).should.be.true;
+        filter.accepts(testElements[1]).should.be.true;
+        filter.accepts(testElements[2]).should.be.true;
+        filter.accepts(testElements[3]).should.be.false;
       });
 
       it('ANDs the given filters', () => {

@@ -313,6 +313,27 @@ describe('Logging view provider tests', function () {
       assert.deepStrictEqual(
         ffx.runFfxJsonStreaming.getCall(1).args[1], ['log', '--since', 'now']);
     });
+
+    it('handles getMonotonicTime commands and starts an ffx target get-time process', () => {
+      let webviewMessagesEmitter = new vscode.EventEmitter<{ command: string }>();
+      let view = fakeWebviewView(
+        sandbox, true, new vscode.EventEmitter<any>().event, webviewMessagesEmitter.event);
+
+      provider.resolveWebviewView(view, {
+        state: undefined
+      }, {
+        isCancellationRequested: false,
+        onCancellationRequested: sandbox.stub()
+      });
+      assert.ok(ffx.runFfxJsonStreaming.calledOnce);
+      assert.deepStrictEqual(ffx.runFfxJsonStreaming.getCall(0).args[1], ['log']);
+
+      webviewMessagesEmitter.fire({ command: 'getMonotonicTime' });
+
+      assert.ok(ffx.runFfx.calledOnce);
+      assert.deepStrictEqual(
+        ffx.runFfx.getCall(0).args[0], ['target', 'get-time']);
+    });
   });
 });
 

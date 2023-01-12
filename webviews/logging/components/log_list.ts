@@ -2,20 +2,21 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import {html, LitElement, css} from 'lit';
-import {customElement, state} from 'lit/decorators.js';
+import { html, LitElement, css } from 'lit';
+import { customElement, state } from 'lit/decorators.js';
 import * as constant from '../src/constants';
 import { LogHeader } from './log_header';
 import { LogRow } from './log_row';
-import {LogRowData} from '../src/log_data';
+import { LogRowData } from '../src/log_data';
 import {
   LogField,
   LogHeadersData,
   LogViewOptions,
   HeaderWidthChangeHandler
 } from '../src/fields';
-import {FilterExpression} from '../src/filter';
+import { Filter, FilterExpression, NoTimestampError } from '../src/filter';
 import * as styles from './styles';
+import { ExternalActionRequestEvent, LoggingView } from './view';
 
 export const WRAP_LOG_TEXT_ATTR = 'wrap-log-text';
 
@@ -119,6 +120,8 @@ export class LogList extends LitElement {
   private logHeader: LogHeader;
   public lastTimestamp: number = 0;
   public filterResultsCount: number = 0;
+  private pendingFilterChange?: CustomEvent;
+  private pendingFilter?: Filter;
 
   constructor(
     private headerFields: LogHeadersData,
@@ -133,6 +136,21 @@ export class LogList extends LitElement {
     this.ariaColCount = `${Object.keys(headerFields).length}`;
   }
 
+  public updateTimestamp(timestamp: number) {
+    this.pendingFilter!.nowTimestampFromDevice = timestamp;
+    this.filterChangeHandler(this.pendingFilterChange!);
+  }
+
+  // Retrieves the current monotonic time from ffx
+  // This is needed so that when the user presses enter
+  // we fetch the most recent timestamp from the device to compare against.
+  fetchTimestamp(event: CustomEvent, er: NoTimestampError) {
+    this.pendingFilter = er.filter;
+    this.pendingFilterChange = event;
+    const detail: ExternalActionRequestEvent = { type: 'fetch-clock-monotonic' };
+    this.dispatchEvent(new CustomEvent(LoggingView.externalActionRequestEvent, { detail }));
+  }
+
   filterChangeHandler(event: CustomEvent) {
     const filter: FilterExpression = event.detail.filter;
     this.ariaColCount = `${this.logRows.length}`;
@@ -145,12 +163,20 @@ export class LogList extends LitElement {
         resultCount++;
       }
     } else {
-      for (const element of this.logRows) {
-        if (filter.accepts(element.children[0])) {
-          element.removeAttribute('hidden');
-          resultCount++;
+      try {
+        for (const element of this.logRows) {
+          if (filter.accepts(element.children[0])) {
+            element.removeAttribute('hidden');
+            resultCount++;
+          } else {
+            element.setAttribute('hidden', '');
+          }
+        }
+      } catch (er) {
+        if (er instanceof NoTimestampError) {
+          this.fetchTimestamp(event, er);
         } else {
-          element.setAttribute('hidden', '');
+          throw er;
         }
       }
     }

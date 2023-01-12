@@ -4,8 +4,8 @@
 
 import { WebviewApi } from 'vscode-webview';
 import { ExternalActionRequestEvent, LoggingView } from './components/view';
-import {PersistedState, State, VSCodeStore} from './src/state';
-import {ffxLogToLogRowData} from './src/ffxLogToLogRow';
+import { PersistedState, State, VSCodeStore } from './src/state';
+import { ffxLogToLogRowData } from './src/ffxLogToLogRow';
 
 
 
@@ -35,6 +35,9 @@ import {ffxLogToLogRowData} from './src/ffxLogToLogRow';
           }
         }
         break;
+      case 'monotonicTimeUpdate':
+        view.updateMonotonicTime(message.value);
+        break;
       case 'reset':
         view.reset();
     }
@@ -58,6 +61,9 @@ import {ffxLogToLogRowData} from './src/ffxLogToLogRow';
         break;
       case 'clear-logs':
         vscode.postMessage({ command: 'clearLogs', timestamp: event.untilTimestamp });
+        break;
+      case 'fetch-clock-monotonic':
+        vscode.postMessage({ command: 'getMonotonicTime' });
         break;
     }
   });

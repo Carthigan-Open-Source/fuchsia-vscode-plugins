@@ -71,6 +71,14 @@ export class LoggingViewProvider implements vscode.WebviewViewProvider {
         case 'clearLogs':
           this.onlyShowAfter = message.timestamp;
           break;
+        case 'getMonotonicTime':
+          this.ffx.runFfx(['target', 'get-time']).then((stdout) => {
+            void this.view?.webview
+              .postMessage({ type: 'monotonicTimeUpdate', value: parseFloat(stdout) });
+          }).catch((err) => {
+            // unable to fetch clock_monotonic.
+          });
+          break;
       }
     });
 

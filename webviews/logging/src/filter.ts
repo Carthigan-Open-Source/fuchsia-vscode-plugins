@@ -13,6 +13,7 @@ export type Category
   | 'package-name'
   | 'manifest'
   | 'message'
+  | 'time'
   | 'severity'
   | 'pid'
   | 'tid'
@@ -110,6 +111,14 @@ export class NotExpression implements FilterExpression {
   }
 }
 
+export class NoTimestampError extends Error {
+  public filter: Filter;
+  constructor(filter: Filter) {
+    super('No reference timestamp available from device');
+    this.filter = filter;
+  }
+}
+
 /**
  * Represents a single filter and provides the necessary functionality for evaluating logs.
  */
@@ -125,6 +134,9 @@ export class Filter implements FilterExpression {
 
   // The value that the operator will be applied to.
   readonly value: boolean | number | string | RegExp;
+
+  // The most recent monotonic timestamp from the device.
+  public nowTimestampFromDevice?: number;
 
   constructor(args: {
     category: Category,
@@ -161,6 +173,11 @@ export class Filter implements FilterExpression {
       case 'pid':
       case 'tid':
         return this.evalPidTid(this.category, el);
+      case 'time':
+        if (!this.nowTimestampFromDevice) {
+          throw new NoTimestampError(this);
+        }
+        return this.evalTimestamp(el, this.nowTimestampFromDevice);
     }
   }
 
@@ -224,6 +241,15 @@ export class Filter implements FilterExpression {
       return false;
     }
     return evalNumberOp(parseInt(query), this.operator, this.value as number);
+  }
+
+  evalTimestamp(el: Element, nowDeviceMonotonic: number): boolean {
+    const query = el.getAttribute('data-timestamp');
+    if (!query) {
+      return false;
+    }
+    const timeDiff = nowDeviceMonotonic - parseFloat(query);
+    return evalNumberOp(timeDiff, this.operator, this.value as number);
   }
 
   private evalCustom(el: Element): boolean {

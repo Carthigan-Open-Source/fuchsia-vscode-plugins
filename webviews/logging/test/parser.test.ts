@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import chai from 'chai'; // not esm
+import { NANOS_IN_SECOND } from '../src/constants';
 import { AndExpression, Category, Filter, NotExpression, Operator, OrExpression, parseFilter } from '../src/filter';
 
 before(() => {
@@ -460,6 +461,42 @@ describe('Parser', function () {
           subCategory: undefined,
           operator: 'contains',
           value: 'foo"',
+        })
+      });
+    });
+
+    it('handles time with minute multiplier', () => {
+      parseFilter('time>2min').should.deep.equal({
+        ok: true,
+        value: new Filter({
+          category: 'time',
+          subCategory: undefined,
+          operator: 'greater',
+          value: 120 * NANOS_IN_SECOND,
+        })
+      });
+    });
+
+    it('handles time with second multiplier', () => {
+      parseFilter('time>2s').should.deep.equal({
+        ok: true,
+        value: new Filter({
+          category: 'time',
+          subCategory: undefined,
+          operator: 'greater',
+          value: 2 * NANOS_IN_SECOND,
+        })
+      });
+    });
+
+    it('handles time with millisecond multiplier', () => {
+      parseFilter('time>2ms').should.deep.equal({
+        ok: true,
+        value: new Filter({
+          category: 'time',
+          subCategory: undefined,
+          operator: 'greater',
+          value: 2 * 1e6,
         })
       });
     });

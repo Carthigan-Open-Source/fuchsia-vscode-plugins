@@ -16,6 +16,7 @@ export const PAUSING_LOG_STREAMING_LOG = 'Playback has been paused, press [play 
 export type ExternalActionRequestEvent =
   | { type: 'pause-log-streaming' }
   | { type: 'clear-logs', untilTimestamp: number }
+  | { type: 'fetch-clock-monotonic' }
   | { type: 'resume-log-streaming' };
 
 export class LoggingView extends EventTarget {
@@ -61,6 +62,9 @@ export class LoggingView extends EventTarget {
        */
       playActive: true
     });
+    this.logList.addEventListener(LoggingView.externalActionRequestEvent, (e) => {
+      this.dispatchEvent(new CustomEvent(e.type, { detail: (e as CustomEvent).detail }));
+    });
     this.logViewActions.addEventListener(LogViewActions.clearRequestedEvent, (e) => {
       const detail: ExternalActionRequestEvent =
         { type: 'clear-logs', untilTimestamp: this.logList.lastTimestamp };
@@ -90,6 +94,10 @@ export class LoggingView extends EventTarget {
 
     this.root.appendChild(this.logListContainer);
     this.logListContainer.appendChild(this.logList);
+  }
+
+  public updateMonotonicTime(time: number) {
+    this.logList.updateTimestamp(time);
   }
 
   /**

@@ -98,7 +98,10 @@ function getLogCell(log: LogData, logColumn: string, symbolized: string | undefi
   switch (logColumn) {
     case 'timestamp':
       const time = formatTargetMonotonic(log.metadata.timestamp);
-      return { key: logColumn, text: time };
+      return {
+        key: logColumn, text: time,
+        dataFields: [{ key: 'timestamp', value: log.metadata.timestamp.toString() }]
+      };
     case 'pid':
       const pid = log.metadata.pid ?? '';
       return {

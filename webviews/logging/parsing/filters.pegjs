@@ -55,6 +55,7 @@ map directly to UI chip elements.
 <filter> := <category> <core operator> <core operator values>
     | severity <operator> <severities>
     | <pid tid category> <core operator> <numbers>
+    | <time category> <time operator> <time value>
     | <custom key> <operator> <custom key values>
     | <regex>
     | <string>
@@ -67,7 +68,9 @@ map directly to UI chip elements.
 
 <category> := moniker | tag | package_name | manifest | message | any
 <pid tid category> := pid | tid
-
+<time operator> := '>' | '<'
+<time values> := <number> <time unit>
+<time unit> := s | ms | min
 <custom key values> := <numbers> | <boolean> | <regex> | <strings>
 <core operator values> := <regex> | <strings>
 
@@ -201,6 +204,14 @@ Filter
       rhs: strings,
     });
   }
+  / category:"time" operator:TimeOperator strings:TimeNumbers {
+    return buildExpression({
+      category,
+      subCategory: undefined,
+      operator: operator,
+      rhs: strings,
+    });
+  }
   / category:PidTidCategory operator:CoreOperator numbers:Numbers {
     return buildExpression({
       category,
@@ -248,12 +259,18 @@ Operator
   / "<=" { return 'lessEq'; }
   / "<" { return 'less'; }
 
+// TimeOperator only supports > and <
+TimeOperator
+  = ">" { return 'greater'; }
+  / "<" { return 'less'; }
+
 // NOTE: the returned types must match the ones in the Category type in filter.ts.
 Category
   = "any"i
   / "custom"i
   / "manifest"i
   / "message"i
+  / "time"i
   / "moniker"i
   / "package-name"i
   / "tag"i;
@@ -329,6 +346,11 @@ Numbers
     return { items: [head] };
   }
 
+TimeNumbers
+  = head:TimeNumber {
+    return { items: [head] };
+  }
+
 ShorthandedNumberSequence
   = items:("|" Number)+ {
     return {
@@ -368,7 +390,21 @@ ShorthandedSeveritySequence
 
 // TODO(fxbug.dev/99486): support floating point, exponentials.
 Number
-  = [0-9]+ { return parseInt(text(), 10); }
+  = [0-9]+ {
+      return parseInt(text(), 10);
+}
+
+// Time number in nanoseconds.
+TimeNumber
+  = [0-9]+ "s" {
+    return parseInt(text(), 10) * 1e9;
+  }
+  / [0-9]+ "min" {
+    return parseInt(text(), 10) * 1e9 * 60;
+  }
+  / [0-9]+ "ms" {
+    return parseInt(text(), 10) * 1e6;
+  }
 
 String
   = '"' chars:CharWithinQuotes* '"' {
