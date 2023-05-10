@@ -67,7 +67,8 @@ describe('LogHeader', () => {
         logHeader.children[i].clientWidth.should.equal(Math.round(stateWidth));
         lastWidth -= Math.round(stateWidth);
       }
-      logHeader.children[logHeader.children.length - 1].clientWidth.should.equal(Math.round(lastWidth));
+      logHeader.children[logHeader.children.length - 1].clientWidth.should
+        .equal(Math.round(lastWidth));
     });
 
   });

@@ -33,7 +33,7 @@ export class LogHeader extends LitElement {
     return html`
 
     ${this.headerKeys.map((field, i) => {
-      return html`
+    return html`
       <div
         id="${field}"
         aria-label="${fields[field].displayName}"
@@ -47,7 +47,7 @@ export class LogHeader extends LitElement {
         `) : ''}
       </div>
       `;
-    })}
+  })}
     `;
   }
 
