@@ -636,6 +636,7 @@ const tmLanguage: TmLanguage = {
             keyValue('event', [ArrayBlock(), patterns.anyString()]),
             keyValue('event_stream_deprecated'),
             keyValue('event_stream', [ArrayBlock(), patterns.anyString()]),
+            keyValue('runner'),
             keyValue('from', [
               patterns.oneStringFrom('self', 'framework', 'parent', 'debug'),
               patterns.nameReference(),
