@@ -24,7 +24,7 @@ Read about extensions, concepts and guides:
 To run the extension:
 
 * Open this directory in VS Code
-* Open the terminal window and run `npm install vsce`
+* Open the terminal window and run `npm install @vscode/vsce`
 * Click "Run". This will open another instance with the extension installed.
 
 ## Packaging the extension
