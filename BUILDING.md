@@ -8,9 +8,9 @@ work.  Older versions may break.
 
 You can install a recent copy of Node by any of the following
 
-a. Downloading Node from [its website][node-official] and placing it on your `PATH`
-b. Downloading Node via [nvm][nvm]
-c. Downloading Node from [CIPD][node-cipd] and placing it on your `PATH`
+ * Downloading Node from [its website][node-official] and placing it on your `PATH`
+ * Downloading Node via [nvm][nvm]
+ * Downloading Node from [CIPD][node-cipd] and placing it on your `PATH`
 
 [node-official]: https://nodejs.org/en/
 [nvm]: https://github.com/nvm-sh/nvm
