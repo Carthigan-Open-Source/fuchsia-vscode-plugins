@@ -27,6 +27,12 @@ To run the extension:
 * Open the terminal window and run `npm install @vscode/vsce`
 * Click "Run". This will open another instance with the extension installed.
 
+## Testing
+
+To test the extension:
+
+ * Run `npm test`
+
 ## Packaging the extension
 
 * cd to vscode-plugins (This directory).
