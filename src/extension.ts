@@ -67,6 +67,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
   );
 
   setUpLoggingView(ctx, setup);
+  setUpEmulatorInteraction(ctx, setup);
   setUpTargetInteraction(ctx, setup);
   setUpZxdb(ctx, setup);
 
@@ -98,6 +99,32 @@ function setUpLoggingView(ctx: vscode.ExtensionContext, setup: Setup) {
       void /* in bg */ loggingProvider.resetAndShowView(device);
     })
   );
+}
+
+/**
+ * initialize the target interaction commands (reboot, set target, etc)
+ * and status bar item.
+ */
+function setUpEmulatorInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
+  let registerSimpleEmulatorCommand = (commandName: string,
+    command: () => Promise<string>) => {
+    ctx.subscriptions.push(
+      vscode.commands.registerCommand(commandName,
+        async () => {
+          try {
+            let output = await command();
+            logger.info(output, 'fuchsia');
+          } catch (err: any) {
+            void vscode.window.showErrorMessage(err);
+          }
+        })
+    );
+  };
+
+  registerSimpleEmulatorCommand('fuchsia.emu.start',
+    setup.ffx.startEmulator.bind(setup.ffx));
+  registerSimpleEmulatorCommand('fuchsia.emu.stop',
+    setup.ffx.stopEmulator.bind(setup.ffx));
 }
 
 /**

@@ -65,6 +65,11 @@ export interface FfxInvocationEvent {
   args: string[]
 }
 
+// TODO: Should we make this value configuable? We already have the configuration key
+// `fuchsia.connectionTimeout`, but that value is 1000ms, and it's not clear how to
+// reconcile these different timeouts.
+const defaultTimeoutMillis = 1 * 60 * 1000;
+
 /**
  * Ffx encapsulates running the ffx command line to interact with
  * devices running Fuchsia.
@@ -172,6 +177,22 @@ export class Ffx {
   }
 
   /**
+   * Start the emulator.
+   * @returns stdout of the command, or error contains the stderr.
+   */
+  public startEmulator(): Promise<string> {
+    return this.runFfx(['emu', 'start'], defaultTimeoutMillis);
+  }
+
+  /**
+   * Start the emulator.
+   * @returns stdout of the command, or error contains the stderr.
+   */
+  public stopEmulator(): Promise<string> {
+    return this.runFfx(['emu', 'stop'], defaultTimeoutMillis);
+  }
+
+  /**
    * Send simple command to target, for example `off`, `reboot`, etc.
    * @param device to apply the command to, otherwise send to default.
    * @param command to send to target
@@ -184,7 +205,7 @@ export class Ffx {
     }
     args.push('target', ...command);
 
-    return this.runFfx(args, 1 * 60 * 1000);
+    return this.runFfx(args, defaultTimeoutMillis);
   }
 
   /**
@@ -252,7 +273,7 @@ export class Ffx {
     // Invoke ffx and await the completion. This is done so when
     // the target list is refreshed, it will contain the expected
     // default target.
-    const result = await this.runFfx(args, 1 * 60 * 1000);
+    const result = await this.runFfx(args, defaultTimeoutMillis);
 
     // Refresh the default target.
     // Any errors are just logged since the developer

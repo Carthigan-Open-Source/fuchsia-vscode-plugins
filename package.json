@@ -167,6 +167,16 @@
     ],
     "commands": [
       {
+        "command": "fuchsia.emu.start",
+        "title": "Start Emulator",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.emu.stop",
+        "title": "Stop Emulator",
+        "category": "Fuchsia"
+      },
+      {
         "command": "fuchsia.target.reboot",
         "title": "Reboot Target",
         "category": "Fuchsia"
