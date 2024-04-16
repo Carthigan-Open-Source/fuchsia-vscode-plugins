@@ -73,6 +73,23 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
       });
     }));
 
+  ctx.subscriptions.push(vscode.commands.registerCommand(
+    'fuchsia.zxdb.attach', async (target?: string) => {
+      if (!target) {
+        target = await vscode.window.showInputBox({
+          placeHolder: '(e.g. scenic)',
+          value: '',
+          prompt: 'Attach(zxdb): Enter a process or component identifier (name, koid, or URL).'
+        });
+      }
+      return await vscode.debug.startDebugging(undefined, {
+        name: 'Attach(zxdb)',
+        type: 'zxdb',
+        request: 'attach',
+        process: target
+      });
+    }));
+
   // register a configuration provider for 'zxdb' debug type
   const provider = new ZxdbConfigurationProvider(setup.ffx);
   ctx.subscriptions.push(

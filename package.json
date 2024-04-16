@@ -177,6 +177,11 @@
         "category": "Fuchsia"
       },
       {
+        "command": "fuchsia.zxdb.attach",
+        "title": "Attach debugger",
+        "category": "Fuchsia"
+      },
+      {
         "command": "fuchsia.target.reboot",
         "title": "Reboot Target",
         "category": "Fuchsia"
