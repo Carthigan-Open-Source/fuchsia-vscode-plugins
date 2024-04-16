@@ -179,7 +179,8 @@
       {
         "command": "fuchsia.zxdb.attach",
         "title": "Attach debugger",
-        "category": "Fuchsia"
+        "category": "Fuchsia",
+        "icon": "$(debug)"
       },
       {
         "command": "fuchsia.target.reboot",
@@ -409,6 +410,13 @@
           "command": "fuchsia.refreshComponentExplorer",
           "when": "view == vscode-fuchsia.componentExplorer",
           "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "fuchsia.zxdb.attach",
+          "when": "view == vscode-fuchsia.componentExplorer",
+          "group": "inline"
         }
       ]
     }

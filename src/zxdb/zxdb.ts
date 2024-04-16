@@ -26,6 +26,10 @@ export let zxdbConsole: ZxdbConsole;
 
 const TROUBLESHOOTING_URL = 'https://fuchsia.googlesource.com/vscode-plugins/+/refs/heads/main/TROUBLESHOOTING_ZXDB.md';
 
+export interface DebugTarget {
+  attachDescriptor: string;
+}
+
 /**
  * Initialize the singleton zxdbConsole instance.
  * @param ffx instance to interact with ffx.
@@ -74,7 +78,7 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
     }));
 
   ctx.subscriptions.push(vscode.commands.registerCommand(
-    'fuchsia.zxdb.attach', async (target?: string) => {
+    'fuchsia.zxdb.attach', async (target?: string | DebugTarget) => {
       if (!target) {
         target = await vscode.window.showInputBox({
           placeHolder: '(e.g. scenic)',
@@ -82,11 +86,15 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
           prompt: 'Attach(zxdb): Enter a process or component identifier (name, koid, or URL).'
         });
       }
+      if (!target) {
+        return;
+      }
+      let process = typeof target === 'string' ? target : target.attachDescriptor;
       return await vscode.debug.startDebugging(undefined, {
         name: 'Attach(zxdb)',
         type: 'zxdb',
         request: 'attach',
-        process: target
+        process: process
       });
     }));
 

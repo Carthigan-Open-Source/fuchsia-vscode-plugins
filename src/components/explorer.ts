@@ -4,6 +4,7 @@
 
 import * as vscode from 'vscode';
 import { Ffx, FuchsiaDevice } from '../ffx';
+import { DebugTarget } from '../zxdb/zxdb';
 
 class Moniker {
   constructor(readonly value: string) { }
@@ -27,7 +28,7 @@ class Moniker {
   }
 }
 
-class ComponentInfo {
+class ComponentInfo implements DebugTarget {
   parent: ComponentInfo | null = null;
   children: Array<ComponentInfo> = [];
 
@@ -46,6 +47,8 @@ class ComponentInfo {
     this.parent = info;
     info.children.push(this);
   }
+
+  get attachDescriptor() { return this.moniker.value; }
 
   static fromJSON(object: any): ComponentInfo {
     let moniker = new Moniker(object['moniker'] as string);
