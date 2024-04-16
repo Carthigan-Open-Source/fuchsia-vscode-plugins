@@ -133,6 +133,8 @@ export class ComponentExplorerDataProvider implements vscode.TreeDataProvider<Co
 }
 
 class ComponentTreeItem extends vscode.TreeItem {
+  static readonly icon = new vscode.ThemeIcon('symbol-interface');
+
   constructor(
     public readonly info: ComponentInfo,
     public readonly collapsibleState: vscode.TreeItemCollapsibleState
@@ -140,5 +142,6 @@ class ComponentTreeItem extends vscode.TreeItem {
     super(info.moniker.basename, collapsibleState);
     this.description = info.url;
     this.tooltip = `Moniker: ${info.moniker.value}\nURL: ${info.url}`;
+    this.iconPath = ComponentTreeItem.icon;
   }
 }
