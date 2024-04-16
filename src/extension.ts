@@ -16,6 +16,7 @@ import * as logger from './logger';
 import { TargetStatusBarItem } from './target_status_bar_item';
 import { FuchsiaDevice } from './ffx';
 import { setUpZxdb } from './zxdb/zxdb';
+import { setUpTestController } from './testing/controller';
 import * as flags from './feature-flags';
 
 /**
@@ -72,6 +73,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
   setUpTargetInteraction(ctx, setup);
   setUpZxdb(ctx, setup);
   setUpComponentInteraction(ctx, setup);
+  setUpTestController(ctx, setup);
 
   // Set up analytics events as the last step, as ffx calls in the activation process should not be
   // considered as user initiated actions.
