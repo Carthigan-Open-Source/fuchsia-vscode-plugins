@@ -71,7 +71,13 @@ export class TargetStatusBarItem {
     for (let key in targetList) {
       let device = targetList[key];
       // Ignore devices that are not connected.
-      if (!device.connected) { continue; }
+      if (!device.connected) {
+        if (device.nodeName === 'fuchsia-emulator') {
+          items.push(new TargetPickAction('Start Fuchsia emulator', device,
+            'fuchsia.emu.start'));
+        }
+        continue;
+      }
 
       if (device.isDefault) {
         // Add items to front of list.

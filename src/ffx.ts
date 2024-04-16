@@ -180,8 +180,13 @@ export class Ffx {
    * Start the emulator.
    * @returns stdout of the command, or error contains the stderr.
    */
-  public startEmulator(): Promise<string> {
-    return this.runFfx(['emu', 'start'], defaultTimeoutMillis);
+  public async startEmulator(): Promise<string> {
+    let result = await this.runFfx(['emu', 'start'], defaultTimeoutMillis);
+    // Refresh the target list now that the emulator has started, which will
+    // cause us to connect to the emulator if the user has selected that
+    // device.
+    await this.getTargetList();
+    return result;
   }
 
   /**
