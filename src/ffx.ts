@@ -192,6 +192,10 @@ export class Ffx {
     return this.runFfx(['emu', 'stop'], defaultTimeoutMillis);
   }
 
+  public listComponents(device?: FuchsiaDevice): Promise<Object> {
+    return this.runFfxJson(device?.nodeName, ['component', 'list']);
+  }
+
   /**
    * Send simple command to target, for example `off`, `reboot`, etc.
    * @param device to apply the command to, otherwise send to default.
@@ -433,6 +437,24 @@ export class Ffx {
     logger.debug(`Running: ${fullargs.cmd}`, 'ffx', fullargs);
     const process = spawn(fullargs.cmd, fullargs.args, { detached: true, ...this.spawnOptions });
     return process;
+  }
+
+  /**
+   * Runs ffx --target [device] --machine json with the given arguments.
+   *
+   * @param device the name of the target device to use on ffx log
+   * @param args additional arguments for the `ffx log` process.
+   * @returns the data returned by the command parsed as JSON
+   */
+  public async runFfxJson(
+    device: string | undefined,
+    args: string[],
+  ): Promise<Object> {
+    let ffxArgs = (device ? ['--target', device] : []);
+    ffxArgs.push('--machine', 'json');
+    ffxArgs.push(...args);
+    let data = await this.runFfx(ffxArgs);
+    return JSON.parse(data);
   }
 
   /**

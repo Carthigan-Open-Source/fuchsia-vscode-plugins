@@ -210,6 +210,11 @@
         "command": "fuchsia.viewLogs",
         "title": "View Logs",
         "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.refreshComponentExplorer",
+        "title": "Refresh",
+        "icon": "$(refresh)"
       }
     ],
     "configuration": [
@@ -384,6 +389,21 @@
           "type": "webview",
           "id": "vscode-fuchsia.loggingView",
           "name": "Fuchsia Logs"
+        }
+      ],
+      "debug": [
+        {
+          "id": "vscode-fuchsia.componentExplorer",
+          "name": "Fuchsia Components"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "fuchsia.refreshComponentExplorer",
+          "when": "view == vscode-fuchsia.componentExplorer",
+          "group": "navigation"
         }
       ]
     }

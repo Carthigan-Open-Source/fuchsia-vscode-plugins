@@ -8,6 +8,7 @@ import * as vscode from 'vscode';
 
 import { spawn } from 'child_process';
 import { disposeAnalytics, initAnalytics, setUpAnalyticsEvents } from './analytics/setup';
+import { ComponentExplorerDataProvider } from './components/explorer';
 import { LoggingViewProvider } from './logging/view_provider';
 import { ToolFinder } from './tool_finder';
 import { Ffx } from './ffx';
@@ -70,6 +71,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
   setUpEmulatorInteraction(ctx, setup);
   setUpTargetInteraction(ctx, setup);
   setUpZxdb(ctx, setup);
+  setUpComponentInteraction(ctx, setup);
 
   // Set up analytics events as the last step, as ffx calls in the activation process should not be
   // considered as user initiated actions.
@@ -188,3 +190,13 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
   new TargetStatusBarItem(ctx.subscriptions, setup.ffx);
 }
 
+/**
+ * initialize the component interaction commands (explorer, etc)
+ */
+function setUpComponentInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
+  const componentExplorer = new ComponentExplorerDataProvider(setup.ffx);
+  vscode.window.registerTreeDataProvider('vscode-fuchsia.componentExplorer', componentExplorer);
+  vscode.commands.registerCommand('fuchsia.refreshComponentExplorer', () =>
+    componentExplorer.refresh()
+  );
+}
