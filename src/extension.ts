@@ -12,6 +12,7 @@ import { ComponentExplorerDataProvider } from './components/explorer';
 import { LoggingViewProvider } from './logging/view_provider';
 import { ToolFinder } from './tool_finder';
 import { Ffx } from './ffx';
+import { Fx } from './fx';
 import * as logger from './logger';
 import { TargetStatusBarItem } from './target_status_bar_item';
 import { FuchsiaDevice } from './ffx';
@@ -29,10 +30,15 @@ export class Setup {
    */
   ffx: Ffx;
 
-  constructor(ctx: vscode.ExtensionContext) {
+  /**
+   * a handle to interact with fx
+   */
+  fx: Fx;
 
+  constructor(ctx: vscode.ExtensionContext) {
     const toolFinder = new ToolFinder();
     this.ffx = toolFinder.ffx;
+    this.fx = toolFinder.fx;
   }
 }
 

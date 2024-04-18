@@ -8,6 +8,7 @@ import * as fs from 'fs';
 import * as logger from './logger';
 import * as path from 'path';
 import { Ffx } from './ffx';
+import { Fx } from './fx';
 
 const CONFIG_ROOT_NAME = 'fuchsia';
 
@@ -18,6 +19,7 @@ const CONFIG_ROOT_NAME = 'fuchsia';
 export class ToolFinder {
   private ffxPathInternal: string | undefined;
   private ffxInternal: Ffx;
+  private fxInternal: Fx;
   private readonly onDidUpdateFfxEmitter = new vscode.EventEmitter<{ isInitial: boolean }>();
 
   /**
@@ -30,6 +32,7 @@ export class ToolFinder {
   constructor() {
     const cwd = vscode.workspace.workspaceFolders?.map(folder => folder.uri.path)[0];
     this.ffxInternal = new Ffx(cwd, undefined, this);
+    this.fxInternal = new Fx(cwd);
     this.updateFfxPath(true).catch((err) => logger.error('unable to configure initial ffx location', undefined, err));
     vscode.workspace.onDidChangeConfiguration(event => {
       if (event.affectsConfiguration(`${CONFIG_ROOT_NAME}.ffxPath`)) {
@@ -44,6 +47,14 @@ export class ToolFinder {
    */
   public get ffx(): Ffx {
     return this.ffxInternal;
+  }
+
+  /**
+   * Get the single Fx class instance.
+   * @returns Fx class instance or null of this workspace does not support fx.
+   */
+  public get fx(): Fx {
+    return this.fxInternal;
   }
 
   /**
@@ -85,18 +96,18 @@ export class ToolFinder {
   }
 
   /**
-   * Tests if the ffx path exists and if it's an executable.
+   * Tests if the tool path exists and if it's an executable.
    *
-   * @param ffxPath absolute path to the ffx binary.
+   * @param toolPath absolute path to the ffx binary.
    *
    * @throws error if this test fails.
    */
-  async validateFfxPath(ffxPath: string) {
-    if (!(await fs.promises.stat(ffxPath)).isFile()) {
-      throw new Error(`The path for ffx is not a file. path = "${ffxPath}".`);
+  async validateToolPath(toolPath: string) {
+    if (!(await fs.promises.stat(toolPath)).isFile()) {
+      throw new Error(`The path for ffx is not a file. path = "${toolPath}".`);
     }
     // Check if ffx is executable. This has no effect on Windows.
-    await fs.promises.access(ffxPath, fs.constants.X_OK);
+    await fs.promises.access(toolPath, fs.constants.X_OK);
   }
 
   // TODO(fxbug.dev/98459): Handle searching multiple workspace folders.
@@ -115,7 +126,7 @@ export class ToolFinder {
     for (const ffxPath of ffxPaths) {
       const fullFfxPath = path.join(workspacePath, ffxPath);
       try {
-        await this.validateFfxPath(fullFfxPath);
+        await this.validateToolPath(fullFfxPath);
         return ffxPath;
       } catch (err) {
         if (err instanceof Error) {
@@ -124,6 +135,17 @@ export class ToolFinder {
       }
     }
     throw new Error('Ffx could not be found.');
+  }
+
+  async isFuchsiaDir(workspacePath: string): Promise<boolean> {
+    try {
+      const fxPath = path.join('.jiri_root', 'bin', 'fx');
+      const fullFxPath = path.join(workspacePath, fxPath);
+      await this.validateToolPath(fullFxPath);
+      return true;
+    } catch (err) {
+      return false;
+    }
   }
 
   /**
@@ -139,8 +161,13 @@ export class ToolFinder {
         throw new Error('Could not get the ffxPath configuration.');
       }
 
-      let ffxPath = '';
+      if (workspacePath && await this.isFuchsiaDir(workspacePath)) {
+        this.fxInternal.fuchsiaDir = workspacePath;
+      } else {
+        this.fxInternal.fuchsiaDir = undefined;
+      }
 
+      let ffxPath = '';
       if (configFfxPath.length === 0) {
         ffxPath = await this.findFfxPath(workspacePath);
         // don't update here -- it's unexpected to change the user's configuration for them, and it
@@ -153,7 +180,7 @@ export class ToolFinder {
       }
 
       ffxPath = this.resolveAbsolutePath(ffxPath, workspacePath);
-      await this.validateFfxPath(ffxPath);
+      await this.validateToolPath(ffxPath);
 
       this.ffxPathInternal = ffxPath;
     } catch (err) {

@@ -9,7 +9,8 @@ import { describe, it } from 'mocha';
 import { createSandbox, SinonSandbox, SinonStubbedInstance } from 'sinon';
 
 import { LoggingViewProvider, TOGGLE_LOG_VIEW_COMMAND } from '../../../logging/view_provider';
-import { Ffx, FuchsiaDevice, JsonStreamProcess } from '../../../ffx';
+import { Ffx, FuchsiaDevice } from '../../../ffx';
+import { JsonStreamProcess } from '../../../process';
 import { StubbedSpawn } from '../utils';
 import { ChildProcessWithoutNullStreams } from 'child_process';
 

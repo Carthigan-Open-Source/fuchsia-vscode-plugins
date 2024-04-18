@@ -8,6 +8,7 @@ import {
   TestItem,
 } from 'vscode';
 import { Setup } from '../extension';
+import { Fx } from '../fx';
 
 /**
  * register the test controller and related commands
@@ -21,14 +22,20 @@ export function setUpTestController(ctx: vscode.ExtensionContext, setup: Setup) 
       await discoverTests(controller);
     }
   };
+
+  controller.createRunProfile(
+    'Run',
+    vscode.TestRunProfileKind.Run,
+    (request, token) => {
+      void runTest(controller, setup.fx, request, token);
+    }
+  );
 }
 
 class FuchsiaTestData {
   constructor(
     readonly label: string,
     readonly name: string,
-    readonly packageLabel: string,
-    readonly packageUrl: string,
   ) { }
 
   get prettyName() {
@@ -45,10 +52,6 @@ class FuchsiaTestData {
     return prettyName;
   }
 
-  get uri() {
-    return vscode.Uri.parse(this.packageUrl);
-  }
-
   static fromJSON(object: any): FuchsiaTestData | null {
     const label = object['label'];
     if (typeof label !== 'string') {
@@ -58,23 +61,9 @@ class FuchsiaTestData {
     if (typeof name !== 'string') {
       return null;
     }
-    const packageLabel = object['package_label'];
-    if (typeof packageLabel !== 'string') {
-      return null;
-    }
-    const packageUrl = object['package_url'];
-    if (typeof packageUrl !== 'string') {
-      return null;
-    }
-    return new FuchsiaTestData(label, name, packageLabel, packageUrl);
+    return new FuchsiaTestData(label, name);
   }
 }
-
-/**
- * test data associated with each test item
- * The VS Code docs recommend this approach rather than trying to subclass TestItem.
- */
-const testDataMap = new WeakMap<vscode.TestItem, FuchsiaTestData>();
 
 /**
  * search the workspace for Fuchsia tests
@@ -88,7 +77,13 @@ async function discoverTests(controller: TestController) {
 
   return await Promise.all(
     vscode.workspace.workspaceFolders.map(async (workspaceFolder: vscode.WorkspaceFolder) => {
+      /**
+       * read test items from the given test.json file.
+       */
       async function scanTestsJson(uri: vscode.Uri) {
+        // Remove the old items.
+        controller.items.forEach(item => controller.items.delete(item.id));
+
         const bytes = await vscode.workspace.fs.readFile(uri);
         const content = new TextDecoder().decode(bytes);
         const tests = JSON.parse(content);
@@ -104,13 +99,15 @@ async function discoverTests(controller: TestController) {
           if (controller.items.get(testData.name)) {
             continue;
           }
-          const testItem = controller.createTestItem(testData.name, testData.prettyName,
-            testData.uri);
-          testDataMap.set(testItem, testData);
+          // TODO: Compute the URI of the test from the test label and the workspace folder.
+          const testItem = controller.createTestItem(testData.name, testData.prettyName);
           controller.items.add(testItem);
         }
       }
 
+      /**
+       * watch for a tests.json file in the given build directory.
+       */
       async function scanBuildDir(uri: vscode.Uri) {
         const bytes = await vscode.workspace.fs.readFile(uri);
         const content = new TextDecoder().decode(bytes).trim();
@@ -135,4 +132,81 @@ async function discoverTests(controller: TestController) {
       }
     })
   );
+}
+
+/**
+ * convert a TestItemCollection into an Iterable<vscode.TestItem>
+ */
+function gatherTestItems(collection: vscode.TestItemCollection): Iterable<vscode.TestItem> {
+  const items: vscode.TestItem[] = [];
+  collection.forEach(item => items.push(item));
+  return items;
+}
+
+/**
+ * prepare the given buffer for display in the test results terminal
+ */
+function formatForTerminal(buffer: Buffer) {
+  let string = new TextDecoder().decode(buffer);
+  return string.replace(/\n/g, '\r\n').replace(/\r\r\n/g, '\r\n');
+}
+
+/**
+ * run the given tests
+ */
+async function runTest(
+  controller: TestController,
+  fx: Fx,
+  request: vscode.TestRunRequest,
+  token: vscode.CancellationToken
+) {
+  const run = controller.createTestRun(request);
+  try {
+    const queue: TestItem[] = [];
+    for (const testItem of request.include ?? gatherTestItems(controller.items)) {
+      if (request.exclude?.includes(testItem)) {
+        continue;
+      }
+      queue.push(testItem);
+      run.enqueued(testItem);
+    }
+
+    /**
+     * append the given buffer to the output for the current test run
+     */
+    function handleOutput(buffer: Buffer) {
+      run.appendOutput(formatForTerminal(buffer));
+    }
+
+    for (const testItem of queue) {
+      run.started(testItem);
+
+      const args = ['test', '--style', '--no-status', '--output', testItem.id];
+      const prettyArgs = `fx ${args.join(' ')}`;
+
+      run.appendOutput(`Running: \x1b[1m${prettyArgs}\x1b[0m\r\n`);
+
+      const testProcess = fx.runAsync(args, handleOutput, handleOutput);
+      if (!testProcess) {
+        const message = new vscode.TestMessage(`Cannot start '${prettyArgs}'`);
+        run.errored(testItem, message);
+        continue;
+      }
+
+      const exitCode = await testProcess.exitCode;
+      if (exitCode === 0) {
+        run.passed(testItem);
+      } else {
+        let message: vscode.TestMessage;
+        if (typeof exitCode === 'number') {
+          message = new vscode.TestMessage(`'${prettyArgs}' exited with code ${exitCode}.`);
+        } else {
+          message = new vscode.TestMessage(`'${prettyArgs}' terminated unexpectedly.`);
+        }
+        run.failed(testItem, message);
+      }
+    }
+  } finally {
+    run.end();
+  }
 }

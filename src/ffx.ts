@@ -8,6 +8,7 @@ import * as logger from './logger';
 // @ts-ignore: no @types/jsonparse available.
 import JsonParser from 'jsonparse';
 import { ToolFinder } from './tool_finder';
+import { JsonStreamProcess } from './process';
 
 /**
  * FuchsiaDevice represents the object returned from `ffx target list`.
@@ -531,44 +532,3 @@ export class Ffx {
 }
 
 export type FfxLog = JsonStreamProcess;
-
-/**
- * A stream of JSON Data coming from a process.
- */
-export class JsonStreamProcess {
-  private parser: JsonParser;
-
-  constructor(
-    private process: ChildProcessWithoutNullStreams | undefined,
-    private onData: (data: Object) => void,
-    private onError: (data: string) => void,
-  ) {
-    this.parser = new JsonParser();
-    this.process?.stdout.on('data', (chunk) => {
-      this.parser.write(chunk);
-    });
-    this.process?.stderr.on('data', this.onError);
-    let self = this;
-    this.parser.onValue = function (value: Object) {
-      if (this.stack.length === 0) {
-        self.onData(value);
-      }
-    };
-  }
-
-  /**
-   * Kills the underlying process and all its children.
-   */
-  public stop() {
-    const pid = this.process?.pid;
-    if (pid) {
-      try {
-        // This handles the in-tree use case where `ffx` launches a subprocess `fx ffx`.
-        process.kill(-pid);
-      } catch {
-        // If the process with the given `pid` didn't exist, this error will rise, which we can
-        // just swallow.
-      }
-    }
-  }
-}
