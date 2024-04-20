@@ -4,11 +4,9 @@ node_modules
 .vscode-test/
 *.vsix
 .DS_Store
-webviews/logging/parsing/filters_parser.gen.js
 /vscode-fuchsia-*.vsix
 /vscode-fuchsia-*.zip
 prebuilt/
 test-dist
-test-webview-dist
 *.tsbuildinfo
 testdata/home/.npm

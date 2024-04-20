@@ -49,45 +49,6 @@ const resCfg = esbuild.build({
   logLevel,
 }).catch((res) => res);
 
-const viewCfg = esbuild.build({
-  bundle: true,
-  platform: 'browser',
-  entryPoints: ['./webviews/logging'],
-  outdir: 'dist',
-  outbase: '.',
-  plugins: [peggyPlugin],
-  entryNames: '[dir]-[name]',
-  sourcemap: IS_DEV ? 'linked' : '',
-  loader: {
-    '.ttf': 'file',
-    '.css': 'text',
-  },
-  minify: !IS_DEV,
-  watch: makeWatch("view"),
-  logLevel,
-}).catch((res) => res);
-
-// Export the logging view component as a re-usable UI module that can be used
-// by any external project.
-const viewModuleCfg = esbuild.build({
-  bundle: true,
-  platform: 'node',
-  entryPoints: ['./webviews/logging/module.ts'],
-  outdir: 'dist',
-  outbase: '.',
-  plugins: [peggyPlugin],
-  entryNames: '[dir]-[name]',
-  sourcemap: IS_DEV ? 'linked' : '',
-  loader: {
-    '.ttf': 'file',
-    '.css': 'text',
-  },
-  minify: !IS_DEV,
-  watch: makeWatch("view"),
-  logLevel,
-}).catch((res) => res);
-
-
 const testCfg = esbuild.build({
   bundle: true,
   platform: 'node',
@@ -106,32 +67,12 @@ const testCfg = esbuild.build({
   logLevel,
 }).catch((res) => res);
 
-const webviewTestCfg = (async () => {
-  return await esbuild.build({
-    bundle: true,
-    platform: 'browser',
-    entryPoints: ['all-tests'],
-    external: [],
-    outdir: 'test-webview-dist',
-    sourcemap: true,
-    loader: {
-      '.ttf': 'file',
-    },
-    plugins: [peggyPlugin, testsPlugin('./webviews/**/*.test.ts')],
-    watch: makeWatch('test-webview'),
-    logLevel,
-  });
-})();
-
 // awaiting will print the results, but we want the results as objects (mapped
 // to their names) in case we need to write test xml for CI
 let mainPromises = [
   ['host', hostCfg],
-  ['view', viewCfg],
-  ['viewModule', viewModuleCfg],
   ['resources', resCfg],
   ['test', testCfg],
-  ['webview-test', webviewTestCfg]
 ];
 let resultsWithoutName = await Promise.all(mainPromises.map(([_name, prom]) => prom));
 
@@ -139,7 +80,7 @@ let resultsWithoutName = await Promise.all(mainPromises.map(([_name, prom]) => p
 // doing it in paralell can cause issues.  It doesn't generate any files,
 // so it's not gonna cause bundling issues to do it later.
 let flagsRes = await generateFlags()
-  .then(() => ({errors: [], warnings: []}))
+  .then(() => ({ errors: [], warnings: [] }))
   .catch((res) => {
     let wrapper = new Error("unable to convert flags to settings");
     wrapper.errors = [{

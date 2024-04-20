@@ -22,7 +22,6 @@
   },
   "include": [
     "src",
-    "webviews",
   ],
   "exclude": [
     "node_modules",

@@ -60,9 +60,5 @@ ensure-all() {
     libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
     libgbm1 libxkbcommon0 libasound2 xvfb \
     libsecret-1-dev
-
-    # Install chrome for webview tests.
-    wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-    sudo apt install -y ./google-chrome-stable_current_amd64.deb
   fi
 }

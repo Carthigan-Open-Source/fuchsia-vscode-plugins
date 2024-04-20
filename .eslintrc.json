@@ -46,7 +46,6 @@
   "ignorePatterns": [
     "out",
     "dist",
-    "webviews/logging/parsing/filters_parser.gen.js",
     "**/*.d.ts"
   ]
 }
