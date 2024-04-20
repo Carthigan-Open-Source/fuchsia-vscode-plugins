@@ -3,7 +3,7 @@
 ## Prerequisites
 
 VS Code extension development requires [Node.js][node-official].
-Our development workflow has been tested with 1.17.9, but newer versions should
+Our development workflow has been tested with 1.63, but newer versions should
 work.  Older versions may break.
 
 You can install a recent copy of Node by any of the following

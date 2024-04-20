@@ -8,7 +8,7 @@ import * as logger from './logger';
 // @ts-ignore: no @types/jsonparse available.
 import JsonParser from 'jsonparse';
 import { ToolFinder } from './tool_finder';
-import { JsonStreamProcess } from './process';
+import { DataStreamProcess, JsonStreamProcess } from './process';
 
 /**
  * FuchsiaDevice represents the object returned from `ffx target list`.
@@ -443,6 +443,17 @@ export class Ffx {
     logger.debug(`Running: ${fullargs.cmd}`, 'ffx', fullargs);
     const process = spawn(fullargs.cmd, fullargs.args, { detached: true, ...this.spawnOptions });
     return process;
+  }
+
+  public runFfxAsync(
+    args: string[],
+    onData: (data: Buffer) => void,
+    onError: (data: Buffer) => void): DataStreamProcess | undefined {
+    const process = this.runFfxStreaming(args);
+    if (!process) {
+      return;
+    }
+    return new DataStreamProcess(process, onData, onError);
   }
 
   /**

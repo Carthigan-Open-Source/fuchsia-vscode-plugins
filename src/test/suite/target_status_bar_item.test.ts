@@ -46,7 +46,7 @@ describe('TargetStatusBarItemTest', function () {
       [DEVICE_NAME_1]: device1,
       [DEVICE_NAME_2]: device2
     };
-    this.log = sandbox.spy(vscode.window.createOutputChannel)('test_ffx');
+    this.log = sandbox.spy(vscode.window.createOutputChannel)('test_ffx', { log: true });
     ffxTools = createStubInstance(Ffx);
     ffxTools.getTargetList.callsFake(() => {
       return new Promise((resolve, reject) => {
@@ -100,7 +100,7 @@ describe('TargetStatusBarItemTest', function () {
 
     it('Test Status bar', async () => {
       let statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 0);
-      sandbox.stub(vscode.window, 'createStatusBarItem').callsFake((_id, _alignment, _priority) => {
+      sandbox.stub(vscode.window, 'createStatusBarItem').callsFake((_alignment, _priority) => {
         return statusBarItem;
       });
 
@@ -132,7 +132,7 @@ describe('TargetStatusBarItemTest', function () {
 
     it('Test showQuickPick UI components', async () => {
       let statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 0);
-      sandbox.stub(vscode.window, 'createStatusBarItem').callsFake((_id, _alignment, _priority) => {
+      sandbox.stub(vscode.window, 'createStatusBarItem').callsFake((_alignment, _priority) => {
         return statusBarItem;
       });
       let execStub = sandbox.stub(vscode.commands, 'executeCommand').callsFake((command: string, ...rest: any[]): Thenable<void> => {
@@ -230,7 +230,7 @@ describe('TargetStatusBarItemTest', function () {
 
     it('Update ffx path if not set, when clicking on the status bar icon', () => {
       let statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 0);
-      sandbox.stub(vscode.window, 'createStatusBarItem').callsFake((_id, _alignment, _priority) => {
+      sandbox.stub(vscode.window, 'createStatusBarItem').callsFake((_alignment, _priority) => {
         return statusBarItem;
       });
 

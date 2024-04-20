@@ -9,7 +9,6 @@ import * as vscode from 'vscode';
 import { spawn } from 'child_process';
 import { disposeAnalytics, initAnalytics, setUpAnalyticsEvents } from './analytics/setup';
 import { ComponentExplorerDataProvider } from './components/explorer';
-import { LoggingViewProvider } from './logging/view_provider';
 import { ToolFinder } from './tool_finder';
 import { Ffx } from './ffx';
 import { Fx } from './fx';
@@ -19,6 +18,7 @@ import { FuchsiaDevice } from './ffx';
 import { setUpZxdb } from './zxdb/zxdb';
 import { setUpTestController } from './testing/controller';
 import * as flags from './feature-flags';
+import { LogView } from './log_view';
 
 /**
  * contains common bits needed by the various setup functions below
@@ -74,7 +74,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
     }),
   );
 
-  setUpLoggingView(ctx, setup);
+  setUpLogView(ctx, setup);
   setUpEmulatorInteraction(ctx, setup);
   setUpTargetInteraction(ctx, setup);
   setUpZxdb(ctx, setup);
@@ -97,16 +97,12 @@ export function deactivate() {
 /**
  * initialize the logging view & related commands
  */
-function setUpLoggingView(ctx: vscode.ExtensionContext, setup: Setup) {
-  // initialize the view
-  const loggingProvider = new LoggingViewProvider(ctx.extensionUri, setup.ffx);
-  ctx.subscriptions.push(
-    vscode.window.registerWebviewViewProvider(LoggingViewProvider.viewType, loggingProvider));
+function setUpLogView(ctx: vscode.ExtensionContext, setup: Setup) {
+  const logView = new LogView(setup.ffx);
 
-  // set up command-palette commands
   ctx.subscriptions.push(
     vscode.commands.registerCommand('fuchsia.viewLogs', (device?: FuchsiaDevice) => {
-      void /* in bg */ loggingProvider.resetAndShowView(device);
+      logView.output?.show();
     })
   );
 }

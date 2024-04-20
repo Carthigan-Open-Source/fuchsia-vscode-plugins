@@ -14,7 +14,7 @@
   },
   "version": "1.2022110.0",
   "engines": {
-    "vscode": "^1.63.0"
+    "vscode": "^1.66.0"
   },
   "categories": [
     "Other"
@@ -380,23 +380,7 @@
         ]
       }
     ],
-    "viewsContainers": {
-      "panel": [
-        {
-          "id": "fuchsia-logging",
-          "title": "Fuchsia Logs",
-          "icon": "resources/fuchsia-explorer.png"
-        }
-      ]
-    },
     "views": {
-      "fuchsia-logging": [
-        {
-          "type": "webview",
-          "id": "vscode-fuchsia.loggingView",
-          "name": "Fuchsia Logs"
-        }
-      ],
       "debug": [
         {
           "id": "vscode-fuchsia.componentExplorer",
@@ -448,7 +432,7 @@
     "@types/mocha": "^9.0.0",
     "@types/node": "14.x",
     "@types/sinon": "^10.0.11",
-    "@types/vscode": "^1.62.3",
+    "@types/vscode": "^1.66.0",
     "@types/vscode-webview": "^1.57.0",
     "@typescript-eslint/eslint-plugin": "^5.9.1",
     "@typescript-eslint/parser": "^5.9.1",
