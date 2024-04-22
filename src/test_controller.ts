@@ -7,8 +7,8 @@ import {
   TestController,
   TestItem,
 } from 'vscode';
-import { Setup } from '../extension';
-import { Fx } from '../fx';
+import { Setup } from './extension';
+import { Fx } from './fx';
 
 /**
  * register the test controller and related commands

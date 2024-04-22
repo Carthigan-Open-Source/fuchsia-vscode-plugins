@@ -8,7 +8,7 @@ import * as vscode from 'vscode';
 
 import { spawn } from 'child_process';
 import { disposeAnalytics, initAnalytics, setUpAnalyticsEvents } from './analytics/setup';
-import { ComponentExplorerDataProvider } from './components/explorer';
+import { ComponentExplorerDataProvider } from './components';
 import { ToolFinder } from './tool_finder';
 import { Ffx } from './ffx';
 import { Fx } from './fx';
@@ -16,7 +16,7 @@ import * as logger from './logger';
 import { TargetStatusBarItem } from './target_status_bar_item';
 import { FuchsiaDevice } from './ffx';
 import { setUpZxdb } from './zxdb/zxdb';
-import { setUpTestController } from './testing/controller';
+import { setUpTestController } from './test_controller';
 import { LogView } from './log_view';
 
 /**
