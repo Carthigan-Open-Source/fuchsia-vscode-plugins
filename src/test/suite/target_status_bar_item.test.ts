@@ -6,8 +6,6 @@ import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
 import { createSandbox, createStubInstance } from 'sinon';
 
-import { COMMAND_TARGET_SELECT_ID } from '../../common-config';
-
 import {
   TargetStatusBarItem, TargetPickAction, STATUS_PREFIX_CONNECTED,
   STATUS_PREFIX_NOT_CONNECTED, STATUS_PREFIX_EMPTY
@@ -207,8 +205,8 @@ describe('TargetStatusBarItemTest', function () {
         });
 
       // Journey: [No Default] > Click status bar > Connect to target > NodeA
-      assert.strictEqual(COMMAND_TARGET_SELECT_ID in commands, true);
-      commands[COMMAND_TARGET_SELECT_ID]();
+      assert.strictEqual('fuchsia.target.select' in commands, true);
+      commands['fuchsia.target.select']();
       await new Promise(resolve => setTimeout(resolve, 50));
       assert.strictEqual(showQuickPickErrors, '');
       assert.strictEqual(execStub.args[0][0], 'fuchsia.internal.target.setDefault');
@@ -216,8 +214,8 @@ describe('TargetStatusBarItemTest', function () {
       assert.strictEqual(availableDevices, 2);
 
       // Journey: [Default=NodeA] > Click status bar > Connect to target > NodeB
-      assert.strictEqual(COMMAND_TARGET_SELECT_ID in commands, true);
-      commands[COMMAND_TARGET_SELECT_ID]();
+      assert.strictEqual('fuchsia.target.select' in commands, true);
+      commands['fuchsia.target.select']();
       await new Promise(resolve => setTimeout(resolve, 50));
       assert.strictEqual(showQuickPickErrors, '');
       assert.strictEqual(execStub.args[1][0], 'fuchsia.internal.target.setDefault');
@@ -240,8 +238,8 @@ describe('TargetStatusBarItemTest', function () {
       let toolFinder = createStubInstance(ToolFinder);
       ffxTools.toolFinder = toolFinder;
 
-      assert.strictEqual(COMMAND_TARGET_SELECT_ID in commands, true);
-      commands[COMMAND_TARGET_SELECT_ID]();
+      assert.strictEqual('fuchsia.target.select' in commands, true);
+      commands['fuchsia.target.select']();
       assert(toolFinder.updateFfxPath.calledOnce);
     });
   });

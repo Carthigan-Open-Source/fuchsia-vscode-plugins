@@ -5,7 +5,6 @@
 import * as vscode from 'vscode';
 import { Ffx, FfxEventType, FuchsiaDevice } from './ffx';
 import * as logger from './logger';
-import { COMMAND_TARGET_SELECT_ID } from './common-config';
 
 const STATUS_BAR_PRIORITY = 0;
 
@@ -104,7 +103,7 @@ export class TargetStatusBarItem {
 
     // Menu for target actions
     contextSubscriptions.push(
-      vscode.commands.registerCommand(COMMAND_TARGET_SELECT_ID, async () => {
+      vscode.commands.registerCommand('fuchsia.target.select', async () => {
         // Try to find the ffx path again if it is not set.
         if (this.ffxTools.hasValidFfxPath() === false) {
           await this.ffxTools.toolFinder?.updateFfxPath(false);
@@ -137,7 +136,7 @@ export class TargetStatusBarItem {
     // Target status-bar item
     this.fuchsiaStatusBarItem = vscode.window
       .createStatusBarItem(vscode.StatusBarAlignment.Left, STATUS_BAR_PRIORITY);
-    this.fuchsiaStatusBarItem.command = COMMAND_TARGET_SELECT_ID;
+    this.fuchsiaStatusBarItem.command = 'fuchsia.target.select';
     this.fuchsiaStatusBarItem.tooltip = 'Fuchsia target device.';
     contextSubscriptions.push(this.fuchsiaStatusBarItem);
     this.setBarItemText(/*targetName*/ undefined, /*Connected*/ false);
