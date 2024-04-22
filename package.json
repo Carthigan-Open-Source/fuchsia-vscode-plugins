@@ -223,9 +223,15 @@
         "category": "Fuchsia"
       },
       {
+        "command": "fuchsia.component.show",
+        "title": "Show component details",
+        "category": "Fuchsia"
+      },
+      {
         "command": "fuchsia.refreshComponentExplorer",
-        "title": "Refresh",
-        "icon": "$(refresh)"
+        "title": "Refresh component explorer",
+        "icon": "$(refresh)",
+        "category": "Fuchsia"
       }
     ],
     "configuration": [
@@ -330,7 +336,7 @@
       "view/item/context": [
         {
           "command": "fuchsia.zxdb.attach",
-          "when": "view == vscode-fuchsia.componentExplorer",
+          "when": "view == vscode-fuchsia.componentExplorer && viewItem == running",
           "group": "inline"
         }
       ]

@@ -35,6 +35,8 @@ class ComponentInfo implements DebugTarget {
   constructor(
     readonly moniker: Moniker,
     readonly url: string,
+    readonly isResolved: boolean,
+    readonly isRunning: boolean,
   ) { }
 
   setParent(info: ComponentInfo) {
@@ -53,7 +55,9 @@ class ComponentInfo implements DebugTarget {
   static fromJSON(object: any): ComponentInfo {
     let moniker = new Moniker(object['moniker'] as string);
     let url = object['url'] as string;
-    return new ComponentInfo(moniker, url);
+    let isResolved = !!object['resolved_info'];
+    let isRunning = isResolved && !!object['resolved_info']['execution_info'];
+    return new ComponentInfo(moniker, url, isResolved, isRunning);
   }
 }
 
@@ -141,7 +145,22 @@ class ComponentTreeItem extends vscode.TreeItem {
   ) {
     super(info.moniker.basename, collapsibleState);
     this.description = info.url;
-    this.tooltip = `Moniker: ${info.moniker.value}\nURL: ${info.url}`;
+    this.tooltip = `Moniker: ${info.moniker.value}\nURL: ${info.url}\nComponent State: ${info.isResolved ? 'Resolved' : 'Unresolved'}\nExecution State: ${info.isRunning ? 'Running' : 'Stopped'}`;
     this.iconPath = ComponentTreeItem.icon;
+    this.contextValue = info.isRunning ? 'running' : 'stopped';
+    this.command = {
+      command: 'fuchsia.component.show',
+      title: 'Show details',
+      arguments: [info.moniker.value],
+    };
   }
+}
+
+export async function showComponent(ffx: Ffx, moniker: string) {
+  const contents = await ffx.runFfx(['component', 'show', moniker]);
+  const document = await vscode.workspace.openTextDocument({
+    language: 'plaintext',
+    content: contents
+  });
+  await vscode.window.showTextDocument(document);
 }

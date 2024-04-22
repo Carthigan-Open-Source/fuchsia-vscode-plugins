@@ -8,7 +8,7 @@ import * as vscode from 'vscode';
 
 import { spawn } from 'child_process';
 import { disposeAnalytics, initAnalytics, setUpAnalyticsEvents } from './analytics/setup';
-import { ComponentExplorerDataProvider } from './components';
+import { ComponentExplorerDataProvider, showComponent } from './components';
 import { ToolFinder } from './tool_finder';
 import { Ffx } from './ffx';
 import { Fx } from './fx';
@@ -199,4 +199,17 @@ function setUpComponentInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
   vscode.commands.registerCommand('fuchsia.refreshComponentExplorer', () =>
     componentExplorer.refresh()
   );
+  vscode.commands.registerCommand('fuchsia.component.show', async (moniker?: string) => {
+    if (!moniker) {
+      moniker = await vscode.window.showInputBox({
+        placeHolder: '(e.g. core/ui/scenic)',
+        value: '',
+        prompt: 'Enter a component moniker'
+      });
+    }
+    if (!moniker) {
+      return;
+    }
+    await showComponent(setup.ffx, moniker);
+  });
 }
