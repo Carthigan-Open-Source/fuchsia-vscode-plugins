@@ -17,7 +17,6 @@ import { TargetStatusBarItem } from './target_status_bar_item';
 import { FuchsiaDevice } from './ffx';
 import { setUpZxdb } from './zxdb/zxdb';
 import { setUpTestController } from './testing/controller';
-import * as flags from './feature-flags';
 import { LogView } from './log_view';
 
 /**
@@ -47,8 +46,6 @@ export class Setup {
  * (see package.json for activation points)
  */
 export async function activate(ctx: vscode.ExtensionContext) {
-  flags.activate(ctx.extension.packageJSON.version);
-
   // Initialize the logging first so it can be used by all other code.
   const log = vscode.window.createOutputChannel('Fuchsia SDK');
   logger.initLogger(log);
@@ -91,7 +88,6 @@ export async function activate(ctx: vscode.ExtensionContext) {
  */
 export function deactivate() {
   disposeAnalytics();
-  flags.deactivate();
 }
 
 /**

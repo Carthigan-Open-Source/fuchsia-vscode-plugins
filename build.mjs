@@ -6,7 +6,7 @@ import * as esbuild from 'esbuild';
 import * as fs from 'fs/promises';
 
 import {
-  peggyPlugin, syntaxPlugin, testsPlugin, generateFlags,
+  peggyPlugin, syntaxPlugin, testsPlugin,
   allSyntax, formatMachineOutput, makeWatch, resultsToXML
 } from './build-helpers.mjs';
 
@@ -76,24 +76,8 @@ let mainPromises = [
 ];
 let resultsWithoutName = await Promise.all(mainPromises.map(([_name, prom]) => prom));
 
-// do the flags plugin afterwards, because it messes with package.json and
-// doing it in paralell can cause issues.  It doesn't generate any files,
-// so it's not gonna cause bundling issues to do it later.
-let flagsRes = await generateFlags()
-  .then(() => ({ errors: [], warnings: [] }))
-  .catch((res) => {
-    let wrapper = new Error("unable to convert flags to settings");
-    wrapper.errors = [{
-      text: res.toString(),
-      detail: res,
-    }];
-    wrapper.warnings = [];
-    return wrapper;
-  });
-
 // write the results as test XML if on CI
 let results = mainPromises.map(([name, _p], i) => [name, resultsWithoutName[i]]);
-results.push(['flags', flagsRes]);
 
 if (!!process.env.BUILD_XML_OUTPUT) {
   console.debug('writing build results to test XML');
