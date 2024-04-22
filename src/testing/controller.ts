@@ -27,7 +27,15 @@ export function setUpTestController(ctx: vscode.ExtensionContext, setup: Setup) 
     'Run',
     vscode.TestRunProfileKind.Run,
     (request, token) => {
-      void runTest(controller, setup.fx, request, token);
+      void runTest(controller, setup.fx, false, request, token);
+    }
+  );
+
+  controller.createRunProfile(
+    'Debug',
+    vscode.TestRunProfileKind.Debug,
+    (request, token) => {
+      void runTest(controller, setup.fx, true, request, token);
     }
   );
 }
@@ -157,6 +165,7 @@ function formatForTerminal(buffer: Buffer) {
 async function runTest(
   controller: TestController,
   fx: Fx,
+  debug: boolean,
   request: vscode.TestRunRequest,
   token: vscode.CancellationToken
 ) {
@@ -183,17 +192,29 @@ async function runTest(
 
       const args = ['test', '--style', '--no-status', '--output', testItem.id];
       const prettyArgs = `fx ${args.join(' ')}`;
+      let action = 'Running';
 
-      run.appendOutput(`Running: \x1b[1m${prettyArgs}\x1b[0m\r\n`);
-
-      const testProcess = fx.runAsync(args, handleOutput, handleOutput);
-      if (!testProcess) {
-        const message = new vscode.TestMessage(`Cannot start '${prettyArgs}'`);
-        run.errored(testItem, message);
-        continue;
+      if (debug) {
+        action = 'Debugging';
+        await vscode.commands.executeCommand('fuchsia.zxdb.attach', testItem.id);
       }
 
-      const exitCode = await testProcess.exitCode;
+      let exitCode;
+      try {
+        run.appendOutput(`${action}: \x1b[1m${prettyArgs}\x1b[0m\r\n`);
+        const testProcess = fx.runAsync(args, handleOutput, handleOutput);
+        if (!testProcess) {
+          const message = new vscode.TestMessage(`Cannot start '${prettyArgs}'`);
+          run.errored(testItem, message);
+          continue;
+        }
+
+        exitCode = await testProcess.exitCode;
+      } finally {
+        if (debug) {
+          await vscode.debug.stopDebugging();
+        }
+      }
       if (exitCode === 0) {
         run.passed(testItem);
       } else {

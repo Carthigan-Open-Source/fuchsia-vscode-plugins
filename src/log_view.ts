@@ -50,6 +50,11 @@ export class LogView {
 
     let self = this;
 
+    /**
+     * handle stdout and stderr output from the log process
+     * The data is appended to the output channel.
+     * @param buffer the data received from the log process
+     */
     function handleData(buffer: Buffer) {
       const messages = new TextDecoder().decode(buffer);
       self.output?.append(messages);

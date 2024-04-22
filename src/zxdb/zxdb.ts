@@ -94,7 +94,8 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
         name: 'Attach(zxdb)',
         type: 'zxdb',
         request: 'attach',
-        process: process
+        process: process,
+        recursive: true
       });
     }));
 
@@ -117,9 +118,6 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
  * debug.registerDebugConfigurationProvider.
  */
 export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvider {
-  maxFilterNameLength = 32;
-
-
   private ffx: Ffx;
 
   constructor(ffx: Ffx) {
@@ -141,17 +139,6 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
         'added automatically, if not add it manually (Hint: Add Configuration -> zxdb...).\n' +
         'Next, pick a configuration in the launch configuration dropdown to start debugging.');
       return null;
-    }
-
-    // Trim the process name if it is too long.
-    if (config.process.length > this.maxFilterNameLength) {
-      logger.warn(
-        `Process name [${config.process}] too long. ` +
-        `Trimmed to ${config.process.substring(0, this.maxFilterNameLength)}`);
-
-      config.process = config.process.substring(0, this.maxFilterNameLength);
-
-      void vscode.window.showWarningMessage(`Process name too long. Trimmed to ${config.process}`);
     }
 
     // Check for a target device before attempting to attach or launch.

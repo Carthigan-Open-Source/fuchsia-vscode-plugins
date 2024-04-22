@@ -81,6 +81,11 @@
                 "type": "string",
                 "description": "Name of the process to debug. For components, its usually the component name\ne.g., hello-world-test.\nPartial names are also valid e.g., hello-world.",
                 "default": "${command:PickProcess}"
+              },
+              "recursive": {
+                "type": "boolean",
+                "description": "Whether to also attach to child components.",
+                "default": false
               }
             }
           }
