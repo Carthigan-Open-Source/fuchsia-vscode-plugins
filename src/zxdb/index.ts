@@ -2,9 +2,6 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-// The module 'vscode' contains the VS Code extensibility API
-// Import the module and reference it with the alias vscode in your code below
-
 import * as vscode from 'vscode';
 import {
   CancellationToken,
@@ -22,8 +19,6 @@ import * as logger from '../logger';
 import { Ffx } from '../ffx';
 import { Setup } from '../extension';
 
-export let zxdbConsole: ZxdbConsole;
-
 const TROUBLESHOOTING_URL = 'https://fuchsia.googlesource.com/vscode-plugins/+/refs/heads/main/TROUBLESHOOTING_ZXDB.md';
 
 export interface DebugTarget {
@@ -31,22 +26,31 @@ export interface DebugTarget {
 }
 
 /**
- * Initialize the singleton zxdbConsole instance.
- * @param ffx instance to interact with ffx.
- */
-function startZxdbConsole(ffx: Ffx) {
-  zxdbConsole = new ZxdbConsole(ffx);
-}
-
-/**
  * register the zxdb DAP implementation and related commands
  */
 export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
-  // TODO(fxbug.dev/100579): we should normalize this logging infrastructure so
-  // we don't have multiple logging setups.
+  setUpZxdbPrompts(ctx, setup);
+  setUpZxdbCommands(ctx, setup);
 
-  startZxdbConsole(setup.ffx);
+  const zxdbConsole = new ZxdbConsole(setup.ffx);
 
+  const provider = new ZxdbConfigurationProvider(setup.ffx);
+  ctx.subscriptions.push(
+    vscode.debug.registerDebugConfigurationProvider('zxdb', provider));
+
+  let adapterFactory = new ZxdbDebugAdapterFactory(zxdbConsole);
+  ctx.subscriptions.push(vscode.Disposable.from(
+    vscode.debug.registerDebugAdapterDescriptorFactory('zxdb', adapterFactory)));
+
+  let trackerFactory = new ZxdbDebugAdapterTrackerFactory(zxdbConsole);
+  ctx.subscriptions.push(vscode.Disposable.from(
+    vscode.debug.registerDebugAdapterTrackerFactory('zxdb', trackerFactory)));
+}
+
+/**
+ * register internal zxdb commands for prompting the user
+ */
+function setUpZxdbPrompts(ctx: vscode.ExtensionContext, setup: Setup) {
   ctx.subscriptions.push(vscode.commands.registerCommand(
     'fuchsia.internal.zxdb.pickProcess', (config) => {
       let promptText: string = '';
@@ -78,13 +82,23 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
     }));
 
   ctx.subscriptions.push(vscode.commands.registerCommand(
+    'fuchsia.internal.zxdb.enterAttachFilter', (config) => {
+      return vscode.window.showInputBox({
+        placeHolder: '(e.g. scenic)',
+        value: '',
+        prompt: 'Attach(zxdb): Enter a process or component identifier (name, koid, or URL).'
+      });
+    }));
+}
+
+/**
+ * register zxdb commands
+ */
+function setUpZxdbCommands(ctx: vscode.ExtensionContext, setup: Setup) {
+  ctx.subscriptions.push(vscode.commands.registerCommand(
     'fuchsia.zxdb.attach', async (target?: string | DebugTarget) => {
       if (!target) {
-        target = await vscode.window.showInputBox({
-          placeHolder: '(e.g. scenic)',
-          value: '',
-          prompt: 'Attach(zxdb): Enter a process or component identifier (name, koid, or URL).'
-        });
+        target = await vscode.commands.executeCommand('fuchsia.internal.zxdb.enterAttachFilter');
       }
       if (!target) {
         return;
@@ -98,36 +112,13 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
         recursive: true
       });
     }));
-
-  // register a configuration provider for 'zxdb' debug type
-  const provider = new ZxdbConfigurationProvider(setup.ffx);
-  ctx.subscriptions.push(
-    vscode.debug.registerDebugConfigurationProvider('zxdb', provider));
-
-  let factory = new ZxdbDebugAdapterFactory();
-  ctx.subscriptions.push(vscode.Disposable.from(
-    vscode.debug.registerDebugAdapterDescriptorFactory('zxdb', factory)));
-
-  let dapLogger = new ZxdbDebugAdapterTrackerFactory();
-  ctx.subscriptions.push(vscode.Disposable.from(
-    vscode.debug.registerDebugAdapterTrackerFactory('zxdb', dapLogger)));
 }
 
-/**
- * Formats and validates the input configuration. This provider is registered via
- * debug.registerDebugConfigurationProvider.
- */
 export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvider {
-  private ffx: Ffx;
+  constructor(private readonly ffx: Ffx) { }
 
-  constructor(ffx: Ffx) {
-    this.ffx = ffx;
-  }
-
-  /* This method is called just before launching debug session.
-  Final updates to debug configuration can be done here.
-  */
-
+  // This method is called just before launching debug session.
+  // Final updates to debug configuration can be done here.
   resolveDebugConfigurationWithSubstitutedVariables(
     folder: WorkspaceFolder | undefined, config: DebugConfiguration,
     token?: CancellationToken): ProviderResult<DebugConfiguration> {
@@ -151,7 +142,7 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
 
     // Verify that the request is either 'attach' or 'launch'.
     if (config.request === 'attach') {
-      logger.info(`Attaching to ${config.process}`);
+      logger.info(`Attaching to ${config.process}`, 'zxdb');
     } else if (config.request === 'launch') {
       logger.info(`Launching process ${config.process}`, 'zxdb', config);
     } else {
@@ -165,20 +156,19 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
 }
 
 export class ZxdbDebugAdapterFactory implements vscode.DebugAdapterDescriptorFactory {
-  createDebugAdapterDescriptor(session: vscode.DebugSession):
-    ProviderResult<vscode.DebugAdapterDescriptor> {
-    // Start zxdb console and wait for it to be ready.
-    // Then create a client to start debugging in vscode.
+  constructor(private readonly zxdbConsole: ZxdbConsole) { }
 
-    return zxdbConsole.lauchZxdb(session).then((portNumber) => {
+  async createDebugAdapterDescriptor(session: vscode.DebugSession):
+    Promise<vscode.DebugAdapterDescriptor> {
+    try {
+      const portNumber = await this.zxdbConsole.lauchZxdb(session);
       logger.info('Creating the debug adapter client.');
-      let client = new vscode.DebugAdapterServer(portNumber);
-      return client;
-    }).catch(err => {
+      return new vscode.DebugAdapterServer(portNumber);
+    } catch (err) {
       logger.error(`${err}.\nSee ${TROUBLESHOOTING_URL}`);
       let dap = new ErrorFakeDap(`${err}`);
       return new vscode.DebugAdapterInlineImplementation(dap);
-    });
+    }
   }
 }
 
@@ -187,14 +177,11 @@ export class ZxdbDebugAdapterFactory implements vscode.DebugAdapterDescriptorFac
 // Note: using undefined produces the default error message "Couldn't find a debug adapter
 // descriptor for debug type 'zxdb'...", and throwing an error instead has no effect.
 class ErrorFakeDap implements vscode.DebugAdapter {
-  private errorMessage: string;
   private seq = 1;
   private send = new vscode.EventEmitter<vscode.DebugProtocolMessage>();
   onDidSendMessage: vscode.Event<vscode.DebugProtocolMessage> = this.send.event;
 
-  constructor(msg: string) {
-    this.errorMessage = msg;
-  }
+  constructor(private readonly errorMessage: string) { }
 
   handleMessage(message: DebugProtocol.ProtocolMessage): void {
     if (message.type === 'request') {
@@ -224,10 +211,13 @@ class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
   ignoreError: boolean = false;
   restart: boolean = false;
   launchPID: number | undefined = undefined;
-  constructor(private readonly session: vscode.DebugSession) { this.session = session; }
+
+  constructor(
+    private readonly zxdbConsole: ZxdbConsole,
+    private readonly session: vscode.DebugSession,
+  ) { this.session = session; }
 
   public onWillStartSession() {
-
     vscode.debug.activeDebugConsole.appendLine('will start session');
     this.ignoreError = false;
     logger.debug('Starting debug session:', 'dap-tracker', this.session.configuration);
@@ -267,14 +257,13 @@ class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
     logger.debug('onWillStopSession', 'dap-tracker');
 
     if (!this.restart) {
-      zxdbConsole.destroyZxdbProcess();
+      this.zxdbConsole.destroyZxdbProcess();
     }
     destroyZxdbLaunch(this.launchPID);
     this.launchPID = undefined;
   }
 
   public onError(error: Error) {
-
     logger.error('onError', 'dap-tracker', error);
 
     if (!this.ignoreError) {
@@ -288,9 +277,11 @@ class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
 }
 
 export class ZxdbDebugAdapterTrackerFactory implements DebugAdapterTrackerFactory {
+  constructor(private readonly zxdbConsole: ZxdbConsole) { }
+
   public createDebugAdapterTracker(session: vscode.DebugSession):
     ProviderResult<DebugAdapterTracker> {
-    return new ZxdbDebugAdapterTracker(session);
+    return new ZxdbDebugAdapterTracker(this.zxdbConsole, session);
   }
 }
 

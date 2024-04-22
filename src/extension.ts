@@ -15,7 +15,7 @@ import { Fx } from './fx';
 import * as logger from './logger';
 import { TargetStatusBarItem } from './target_status_bar_item';
 import { FuchsiaDevice } from './ffx';
-import { setUpZxdb } from './zxdb/zxdb';
+import { setUpZxdb } from './zxdb';
 import { setUpTestController } from './test_controller';
 import { LogView } from './log_view';
 

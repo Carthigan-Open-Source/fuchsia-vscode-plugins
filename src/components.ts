@@ -4,7 +4,7 @@
 
 import * as vscode from 'vscode';
 import { Ffx, FuchsiaDevice } from './ffx';
-import { DebugTarget } from './zxdb/zxdb';
+import { DebugTarget } from './zxdb';
 
 class Moniker {
   constructor(readonly value: string) { }
