@@ -36,7 +36,9 @@ export function setUpTestController(ctx: vscode.ExtensionContext, setup: Setup) 
     vscode.TestRunProfileKind.Debug,
     (request, token) => {
       void runTest(controller, setup.fx, true, request, token);
-    }
+    },
+    false,
+    new vscode.TestTag('FuchsiaTest')
   );
 }
 
@@ -44,11 +46,18 @@ class FuchsiaTestData {
   constructor(
     readonly label: string,
     readonly name: string,
+    readonly os: string,
   ) { }
 
   get prettyName() {
-    const FUCHSIA_PKG_PREFIX = 'fuchsia-pkg://fuchsia.com/';
     let prettyName = this.name;
+    let result = prettyName.match(/^([^_:]+)_[^/:]+\/(.+)/);
+    if (result) {
+      let targetName = result[1];
+      let testName = result[2];
+      return `<${targetName}> · ${testName}`;
+    }
+    const FUCHSIA_PKG_PREFIX = 'fuchsia-pkg://fuchsia.com/';
     if (prettyName.startsWith(FUCHSIA_PKG_PREFIX)) {
       prettyName = prettyName.slice(FUCHSIA_PKG_PREFIX.length);
     }
@@ -69,7 +78,11 @@ class FuchsiaTestData {
     if (typeof name !== 'string') {
       return null;
     }
-    return new FuchsiaTestData(label, name);
+    const os = object['os'];
+    if (typeof os !== 'string') {
+      return null;
+    }
+    return new FuchsiaTestData(label, name, os);
   }
 }
 
@@ -109,6 +122,9 @@ async function discoverTests(controller: TestController) {
           }
           // TODO: Compute the URI of the test from the test label and the workspace folder.
           const testItem = controller.createTestItem(testData.name, testData.prettyName);
+          if (testData.os == 'fuchsia') {
+            testItem.tags = [new vscode.TestTag('FuchsiaTest')];
+          }
           controller.items.add(testItem);
         }
       }
