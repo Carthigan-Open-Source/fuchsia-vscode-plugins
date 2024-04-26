@@ -290,6 +290,11 @@
         "language": "cml",
         "scopeName": "source.cml",
         "path": "./dist/resources/cml.tmLanguage.json"
+      },
+      {
+        "language": "fuchsia-log",
+        "scopeName": "source.fuchsia-log",
+        "path": "./dist/resources/fuchsia-log.tmLanguage.json"
       }
     ],
     "languages": [
@@ -314,6 +319,15 @@
         ],
         "extensions": [
           ".cml"
+        ]
+      },
+      {
+        "id": "fuchsia-log",
+        "aliases": [
+          "fuchsia-log"
+        ],
+        "extensions": [
+          ".fuchsia-log"
         ]
       }
     ],

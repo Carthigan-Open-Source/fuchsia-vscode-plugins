@@ -68,6 +68,6 @@ export class LogView {
   }
 
   createOutputChannel() {
-    this.output = vscode.window.createOutputChannel('Fuchsia Logs', 'log');
+    this.output = vscode.window.createOutputChannel('Fuchsia Logs', 'fuchsia-log');
   }
 }
