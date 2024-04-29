@@ -49,7 +49,7 @@ class FuchsiaTestData {
     readonly os: string,
   ) { }
 
-  get prettyName() {
+  get prettyName(): string {
     let prettyName = this.name;
     let result = prettyName.match(/^([^_:]+)_[^/:]+\/(.+)/);
     if (result) {
@@ -67,6 +67,15 @@ class FuchsiaTestData {
       prettyName = prettyName.slice(0, -CM_SUFFIX.length);
     }
     return prettyName;
+  }
+
+  get relativePath(): string | null {
+    let relativePath = this.label;
+    let result = relativePath.match(/^\/\/([^(:]+)(?::[^(]+)?(?:\([^)]+\))?$/);
+    if (result) {
+      return `${result[1]}/BUILD.gn`;
+    }
+    return null;
   }
 
   static fromJSON(object: any): FuchsiaTestData | null {
@@ -120,8 +129,9 @@ async function discoverTests(controller: TestController) {
           if (controller.items.get(testData.name)) {
             continue;
           }
-          // TODO: Compute the URI of the test from the test label and the workspace folder.
-          const testItem = controller.createTestItem(testData.name, testData.prettyName);
+          const relativePath = testData.relativePath;
+          const uri = relativePath ? vscode.Uri.joinPath(workspaceFolder.uri, relativePath) : undefined;
+          const testItem = controller.createTestItem(testData.name, testData.prettyName, uri);
           if (testData.os == 'fuchsia') {
             testItem.tags = [new vscode.TestTag('FuchsiaTest')];
           }
