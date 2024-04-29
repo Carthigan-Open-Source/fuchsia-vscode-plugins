@@ -1,24 +1,62 @@
 Fuchsia extension for VS Code
 ==============================
 
-This VS Code extension implements the commonly needed functionality for Fuchsia development.
+Implements the commonly needed functionality for Fuchsia development.
 
-__This is a Work In Progress__ Currently supporting:
+## Features
 
-* Interacting with the fuchsia target device.
-  * Setting the default target.
-  * Sending commands to the target.
-* Debugging C/C++ components.
-* Filtering and listening to target logs.
-* [FIDL](https://fuchsia.dev/fuchsia-src/concepts/fidl/overview) syntax highlighting
+* View device logs
+* Run and debug tests
+* Explore and debug components
+* [FIDL] and [CML] syntax highlighting
 
-## FFX path settings
+### View device logs
+
+ 1. Select a Fuchsia device using the Device Selector in the bottom toolbar:
+
+    ![Device Selector](resources/device-selector.png)
+
+ 2. Select "Show log for _device name_" from quick picker:
+
+    ![Show log](resources/show-logs.png)
+
+
+ 3. View the logs:
+
+    ![Log viewer](resources/log-viewer.png)
+
+### Run and debug tests
+
+ 1. Select the "Testing" tab from the left navigation bar and view the list of
+    tests in your current build configuration:
+
+    ![Test explorer](resources/debug-test.png)
+
+ 2. Click the "Run Test" or "Debug Test" button to run or debug the test.
+    Double-click the test to jump to the `BUILD.gn` that defines the test.
+
+### Explore and debug components
+
+ 1. Select the "Run and Debug" tab from the left navigtaion bar and expand the
+    "Fuchsia Components" panel to view the components running on the device:
+
+    ![Component explorer](resources/debug-component.png)
+
+ 2. Click the "Attach Debugger" button to attach the debugger to the component.
+    Set a breakpoint by clicking to the left of a line of source code to stop
+    the component on that line of code.
+
+ 3. Click a component to show more information about that component.
+
+## Settings
+
+### FFX path
 
 The FFX tool path can be set under `Settings > Extensions > Fuchsia SDK`.
 If this path is not set, the extension will automatically search for it at:
 
-* ./tools/ffx
-* ./.jiri_root/bin/ffx
+* `./tools/ffx`
+* `./.jiri_root/bin/ffx`
 
 # Recommended extensions
 
@@ -38,3 +76,6 @@ If this path is not set, the extension will automatically search for it at:
 
 Use of the Fuchsia core developer tools is subject to the [Google Terms of Service](https://policies.google.com/terms).
 The [Google Privacy Policy](https://policies.google.com/privacy) describes how data is handled in your use of this service.
+
+[FIDL]: https://fuchsia.dev/fuchsia-src/concepts/fidl/overview
+[CML]: https://fuchsia.dev/fuchsia-src/concepts/components/v2/component_manifests?hl=en

@@ -183,7 +183,7 @@
       },
       {
         "command": "fuchsia.zxdb.attach",
-        "title": "Attach debugger",
+        "title": "Attach Debugger",
         "category": "Fuchsia",
         "icon": "$(debug)"
       },
