@@ -132,7 +132,7 @@ async function discoverTests(controller: TestController) {
           const relativePath = testData.relativePath;
           const uri = relativePath ? vscode.Uri.joinPath(workspaceFolder.uri, relativePath) : undefined;
           const testItem = controller.createTestItem(testData.name, testData.prettyName, uri);
-          if (testData.os == 'fuchsia') {
+          if (testData.os === 'fuchsia') {
             testItem.tags = [new vscode.TestTag('FuchsiaTest')];
           }
           controller.items.add(testItem);

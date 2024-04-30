@@ -156,6 +156,10 @@ class ComponentTreeItem extends vscode.TreeItem {
   }
 }
 
+/**
+ * open a text document with the output of `ffx component show` for the given
+ * component moniker
+ */
 export async function showComponent(ffx: Ffx, moniker: string) {
   const contents = await ffx.runFfx(['component', 'show', moniker]);
   const document = await vscode.workspace.openTextDocument({
