@@ -14,23 +14,23 @@ Implements the commonly needed functionality for Fuchsia development.
 
  1. Select a Fuchsia device using the Device Selector in the bottom toolbar:
 
-    ![Device Selector](resources/device-selector.png)
+    ![Device Selector](https://fuchsia.dev/static/fuchsia-src/images/vscode-plugin/device-selector.png)
 
  2. Select "Show log for _device name_" from quick picker:
 
-    ![Show log](resources/show-logs.png)
+    ![Show log](https://fuchsia.dev/static/fuchsia-src/images/vscode-plugin/show-logs.png)
 
 
  3. View the logs:
 
-    ![Log viewer](resources/log-viewer.png)
+    ![Log viewer](https://fuchsia.dev/static/fuchsia-src/images/vscode-plugin/log-viewer.png)
 
 ### Run and debug tests
 
  1. Select the "Testing" tab from the left navigation bar and view the list of
     tests in your current build configuration:
 
-    ![Test explorer](resources/debug-test.png)
+    ![Test explorer](https://fuchsia.dev/static/fuchsia-src/images/vscode-plugin/debug-test.png)
 
  2. Click the "Run Test" or "Debug Test" button to run or debug the test.
     Double-click the test to jump to the `BUILD.gn` that defines the test.
@@ -40,7 +40,7 @@ Implements the commonly needed functionality for Fuchsia development.
  1. Select the "Run and Debug" tab from the left navigtaion bar and expand the
     "Fuchsia Components" panel to view the components running on the device:
 
-    ![Component explorer](resources/debug-component.png)
+    ![Component explorer](https://fuchsia.dev/static/fuchsia-src/images/vscode-plugin/debug-component.png)
 
  2. Click the "Attach Debugger" button to attach the debugger to the component.
     Set a breakpoint by clicking to the left of a line of source code to stop
