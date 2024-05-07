@@ -14,12 +14,11 @@ Implements the commonly needed functionality for Fuchsia development.
 
  1. Select a Fuchsia device using the Device Selector in the bottom toolbar:
 
-    ![Device Selector](https://fuchsia.dev/static/fuchsia-src/images/vscode-plugin/device-selector.png)
+    ![Device selector](https://fuchsia.dev/static/fuchsia-src/images/vscode-plugin/device-selector.png)
 
  2. Select "Show log for _device name_" from quick picker:
 
     ![Show log](https://fuchsia.dev/static/fuchsia-src/images/vscode-plugin/show-logs.png)
-
 
  3. View the logs:
 
