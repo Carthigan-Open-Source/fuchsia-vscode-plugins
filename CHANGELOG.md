@@ -1,3 +1,10 @@
+## May 2024 stable (1.2024050.0)
+
+- Component explorer lets you see what components are running on the device
+  and debug those components.
+- Test explorer lets you see run and debug tests.
+- Replaced custom log viewer with VS Code's built-in log viewer interface.
+
 ## November 2022 stable (1.2022110.0)
 
 - Stability improvements to the debugger
