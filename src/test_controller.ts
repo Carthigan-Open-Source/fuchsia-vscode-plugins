@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import * as vscode from 'vscode';
+import * as logger from './logger';
 import {
   TestController,
   TestItem,
@@ -146,23 +147,33 @@ async function discoverTests(controller: TestController) {
         const bytes = await vscode.workspace.fs.readFile(uri);
         const content = new TextDecoder().decode(bytes).trim();
 
-        const pattern = new vscode.RelativePattern(workspaceFolder, `${content}/tests.json`);
+        const testsJsonFilePath = `${content}/tests.json`;
+        const pattern = new vscode.RelativePattern(workspaceFolder, testsJsonFilePath);
         const watcher = vscode.workspace.createFileSystemWatcher(pattern);
         watcher.onDidCreate(uri => scanTestsJson(uri));
         watcher.onDidChange(uri => scanTestsJson(uri));
+        const testsJsonFile = vscode.Uri.joinPath(workspaceFolder.uri, testsJsonFilePath);
         // TODO: We need to remove all the test items when this file is deleted.
-        for (const file of await vscode.workspace.findFiles(pattern)) {
-          await scanTestsJson(file);
+        try {
+          await scanTestsJson(testsJsonFile);
+        } catch (ex) {
+          // The tests.json file doesn't exist yet.
+          logger.debug(`Unable to scan tests.json: ${ex}`);
         }
       }
 
-      const pattern = new vscode.RelativePattern(workspaceFolder, '.fx-build-dir');
+      const fxBuildDirFileName = '.fx-build-dir';
+      const pattern = new vscode.RelativePattern(workspaceFolder, fxBuildDirFileName);
       const watcher = vscode.workspace.createFileSystemWatcher(pattern);
       watcher.onDidCreate(uri => scanBuildDir(uri));
       watcher.onDidChange(uri => scanBuildDir(uri));
       // TODO: We need to remove all the test items when this file is deleted.
-      for (const file of await vscode.workspace.findFiles(pattern)) {
-        await scanBuildDir(file);
+      const fxBuildDirFile = vscode.Uri.joinPath(workspaceFolder.uri, fxBuildDirFileName);
+      try {
+        await scanBuildDir(fxBuildDirFile);
+      } catch (ex) {
+        // The .fx-build-dir file doesn't exist yet.
+        logger.debug(`Unable to scan .fx-build-dir: ${ex}`);
       }
     })
   );
