@@ -21,6 +21,8 @@ export function setUpTestController(ctx: vscode.ExtensionContext, setup: Setup) 
   controller.resolveHandler = async (testItem?: TestItem) => {
     if (!testItem) {
       await discoverTests(controller);
+    } else {
+      await discoverTestCases(controller, setup.fx, testItem);
     }
   };
 
@@ -131,10 +133,12 @@ async function discoverTests(controller: TestController) {
             continue;
           }
           const relativePath = testData.relativePath;
-          const uri = relativePath ? vscode.Uri.joinPath(workspaceFolder.uri, relativePath) : undefined;
+          const uri = relativePath ?
+            vscode.Uri.joinPath(workspaceFolder.uri, relativePath) : undefined;
           const testItem = controller.createTestItem(testData.name, testData.prettyName, uri);
           if (testData.os === 'fuchsia') {
             testItem.tags = [new vscode.TestTag('FuchsiaTest')];
+            testItem.canResolveChildren = true;
           }
           controller.items.add(testItem);
         }
@@ -177,6 +181,42 @@ async function discoverTests(controller: TestController) {
       }
     })
   );
+}
+
+/**
+ * discover the test cases within a given test item
+ * We use `fx test --list` to enumerate the test cases.
+ */
+async function discoverTestCases(controller: TestController, fx: Fx, testItem: TestItem) {
+  const args = ['test', '--logpath=-', '--list', testItem.id];
+  const process = fx.runJsonStreaming(args, (object: any) => {
+    const payload = object['payload'];
+    if (typeof payload !== 'object') {
+      return;
+    }
+    const testCases = payload['enumerate_test_cases'];
+    if (typeof testCases !== 'object') {
+      return;
+    }
+    const testCaseNames = testCases['test_case_names'];
+    if (typeof testCaseNames !== 'object') {
+      logger.error(`Invalid test_case_names field: ${testCaseNames}`);
+      return;
+    }
+    for (const testCaseName of testCaseNames) {
+      if (typeof testCaseName !== 'string') {
+        logger.error(`Invalid test_case_names arrray entry: ${testCaseName}`);
+        return;
+      }
+      if (testItem.children.get(testCaseName)) {
+        return;
+      }
+      const testCaseItem = controller.createTestItem(testCaseName, testCaseName, testItem.uri);
+      testItem.children.add(testCaseItem);
+    }
+  });
+
+  await process.exitCode;
 }
 
 /**
@@ -227,7 +267,14 @@ async function runTest(
     for (const testItem of queue) {
       run.started(testItem);
 
-      const args = ['test', '--style', '--no-status', '--output', testItem.id];
+      var args = ['test', '--style', '--no-status', '--output'];
+      const parentTestItem = testItem.parent;
+      if (parentTestItem) {
+        args.push(parentTestItem.id, '--test-filter', testItem.id);
+      } else {
+        args.push(testItem.id);
+      }
+
       const prettyArgs = `fx ${args.join(' ')}`;
       let action = 'Running';
 

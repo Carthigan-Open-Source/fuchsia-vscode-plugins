@@ -78,4 +78,17 @@ export class JsonStreamProcess {
   public stop() {
     this.process?.stop();
   }
+
+  /**
+   * A future that resolves when the process exits.
+   */
+  public get exitCode(): Promise<number | null> {
+    return (async () => {
+      const exitCode = await this.process?.exitCode;
+      if (typeof exitCode === 'undefined') {
+        return null;
+      }
+      return exitCode;
+    })();
+  }
 }

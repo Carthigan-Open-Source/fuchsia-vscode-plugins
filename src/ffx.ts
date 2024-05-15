@@ -415,7 +415,7 @@ export class Ffx {
     device: string | undefined,
     args: string[],
     onData: (data: Object) => void
-  ): FfxLog {
+  ): JsonStreamProcess {
     let ffxArgs = (device ? ['--target', device] : []);
     ffxArgs.push('--machine', 'json');
     ffxArgs.push(...args);
@@ -541,5 +541,3 @@ export class Ffx {
     });
   }
 }
-
-export type FfxLog = JsonStreamProcess;

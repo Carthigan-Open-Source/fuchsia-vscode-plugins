@@ -3,7 +3,8 @@
 // found in the LICENSE file.
 
 import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
-import { DataStreamProcess } from './process';
+import { DataStreamProcess, JsonStreamProcess } from './process';
+import * as logger from './logger';
 
 export class Fx {
   constructor(public fuchsiaDir: string | undefined) {
@@ -29,4 +30,17 @@ export class Fx {
     }
     return new DataStreamProcess(process, onData, onError);
   }
+
+  public runJsonStreaming(
+    args: string[],
+    onData: (data: Object) => void
+  ): JsonStreamProcess {
+    return new JsonStreamProcess(
+      this.runStreaming(args),
+      onData,
+      (data) => {
+        logger.warn(`Error [fx ${args}]: ${data}`);
+      });
+  }
+
 }
