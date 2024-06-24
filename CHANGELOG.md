@@ -1,3 +1,8 @@
+## June 2024 stable (1.2024060.0)
+
+- Fix bug with the test integration when the build directory has been excluded
+  from VS Code's workspace.
+
 ## May 2024 stable (1.2024050.0)
 
 - Component explorer lets you see what components are running on the device
