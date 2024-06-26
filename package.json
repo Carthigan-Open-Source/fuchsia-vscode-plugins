@@ -42,6 +42,9 @@
       },
       {
         "language": "rust"
+      },
+      {
+        "language": "asm"
       }
     ],
     "debuggers": [
@@ -49,9 +52,10 @@
         "type": "zxdb",
         "label": "zxdb",
         "languages": [
-          "cpp",
           "c",
-          "rust"
+          "cpp",
+          "rust",
+          "asm"
         ],
         "configurationAttributes": {
           "launch": {
