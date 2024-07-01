@@ -212,6 +212,9 @@ async function discoverTestCases(controller: TestController, fx: Fx, testItem: T
         return;
       }
       const testCaseItem = controller.createTestItem(testCaseName, testCaseName, testItem.uri);
+      if (testItem.tags.filter(tag => tag.id === 'FuchsiaTest').length > 0) {
+        testCaseItem.tags = [new vscode.TestTag('FuchsiaTest')];
+      }
       testItem.children.add(testCaseItem);
     }
   });
