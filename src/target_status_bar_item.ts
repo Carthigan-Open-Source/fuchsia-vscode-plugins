@@ -44,11 +44,11 @@ export class TargetStatusBarItem {
     if (targetName === undefined) {
       icon = STATUS_PREFIX_EMPTY;
       displayName = 'Not connected';
-      backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
+      backgroundColor = new vscode.ThemeColor('statusBarItem.offlineBackground');
     } else if (!connected) {
       icon = STATUS_PREFIX_NOT_CONNECTED;
       displayName = `${targetName} (not connected)`;
-      backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
+      backgroundColor = new vscode.ThemeColor('statusBarItem.offlineBackground');
     } else {
       icon = STATUS_PREFIX_CONNECTED;
       displayName = targetName;
