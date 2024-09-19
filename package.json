@@ -236,6 +236,11 @@
         "title": "Refresh component explorer",
         "icon": "$(refresh)",
         "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.fx.set",
+        "title": "fx set",
+        "category": "Fuchsia"
       }
     ],
     "configuration": [

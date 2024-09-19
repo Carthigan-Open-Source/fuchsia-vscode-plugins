@@ -77,6 +77,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
   setUpZxdb(ctx, setup);
   setUpComponentInteraction(ctx, setup);
   setUpTestController(ctx, setup);
+  setUpWorkflowInteration(ctx, setup);
 
   // Set up analytics events as the last step, as ffx calls in the activation process should not be
   // considered as user initiated actions.
@@ -211,5 +212,67 @@ function setUpComponentInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
       return;
     }
     await showComponent(setup.ffx, moniker);
-  });
+  }
+  );
+}
+
+/**
+ * initialize fuchsia workflow interaction commands
+ */
+function setUpWorkflowInteration(ctx: vscode.ExtensionContext, setup: Setup) {
+  vscode.commands.registerCommand(
+    'fuchsia.fx.set',
+    async (product?: string, board?: string, packages?: string) => {
+      // TODO(https://fxbug.dev/362331546): fill list from fx `list-products`
+      if (!product) {
+        product = await vscode.window.showInputBox({
+          placeHolder: '(e.g. core)',
+          value: '',
+          prompt: 'Enter fuchsia product',
+        });
+      }
+
+      // TODO(https://fxbug.dev/362331546): fill list from `fx list-boards`
+      if (!board) {
+        board = await vscode.window.showInputBox({
+          placeHolder: '(e.g. x64)',
+          value: '',
+          prompt: 'Enter architecture of product',
+        });
+      }
+
+      if (!packages) {
+        packages = await vscode.window.showInputBox({
+          placeHolder: '(e.g. //examples //examples:tests)',
+          prompt: 'Enter packages to include in universe'
+        });
+      }
+
+      if (!product || !board) {
+        return;
+      }
+
+      let args = ['set', `${product?.trimEnd()}.${board?.trimEnd()}`];
+      if (packages) {
+        let packageList = packages?.split(' ');
+        packageList?.forEach(packageItem => {
+          args.push('--with');
+          args.push(packageItem);
+        });
+      }
+      setup.fx.runAsync(args, handleData, handleData);
+    }
+  );
+
+  /**
+   * callback to handle buffer from process
+   */
+  function handleData(buffer: Buffer) {
+    const msg = new TextDecoder().decode(buffer);
+    if (msg.includes('ERROR')) {
+      void vscode.window.showErrorMessage(msg);
+    } else {
+      void vscode.window.showInformationMessage('fx set completed');
+    }
+  }
 }

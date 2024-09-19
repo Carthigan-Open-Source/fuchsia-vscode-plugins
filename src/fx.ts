@@ -10,6 +10,11 @@ export class Fx {
   constructor(public fuchsiaDir: string | undefined) {
   }
 
+  /**
+   * Spawns a new process running fx with given arguments.
+   * @param args command line arguments to fx
+   * @returns ChildProcess is returned or undefined if there was a problem
+   */
   public runStreaming(args: string[]): ChildProcessWithoutNullStreams | undefined {
     if (!this.fuchsiaDir) {
       return;
@@ -31,6 +36,12 @@ export class Fx {
     return new DataStreamProcess(process, onData, onError);
   }
 
+  /**
+   * Runs fx with given arguments and logs result.
+   * @param args command line arguments to fx
+   * @param onData when data is received this command will be called
+   * @returns fx log process
+   */
   public runJsonStreaming(
     args: string[],
     onData: (data: Object) => void
