@@ -241,6 +241,11 @@
         "command": "fuchsia.fx.set",
         "title": "fx set",
         "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.fx.build",
+        "title": "fx build",
+        "category": "Fuchsia"
       }
     ],
     "configuration": [
