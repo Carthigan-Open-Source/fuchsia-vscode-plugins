@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import * as vscode from 'vscode';
+import { window } from 'vscode';
 import { Setup } from './extension';
 
 /**
@@ -14,18 +15,18 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
     async (product?: string, board?: string, packages?: string) => {
       if (!product) {
         await getList('list-products').then(async (list) => {
-          product = await vscode.window.showQuickPick(list);
+          product = await window.showQuickPick(list);
         });
       }
 
       if (!board) {
         await getList('list-boards').then(async (list) => {
-          board = await vscode.window.showQuickPick(list);
+          board = await window.showQuickPick(list);
         });
       }
 
       if (!packages) {
-        packages = await vscode.window.showInputBox({
+        packages = await window.showInputBox({
           placeHolder: '(e.g. //examples //examples:tests)',
           prompt: 'Enter packages to include in universe'
         });
@@ -43,11 +44,26 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
           args.push(packageItem);
         });
       }
-      setup.fx.runAsync(
-        args,
-        () => void vscode.window.showInformationMessage('fx set completed'),
-        handleErr
-      );
+
+      void window.withProgress({
+        location: vscode.ProgressLocation.Notification,
+        title: 'fx set',
+        cancellable: true
+      }, async (progress, token) => {
+        let cmd = setup.fx.runAsync(
+          args,
+          () => void window.showInformationMessage('fx set completed'),
+          handleErr
+        );
+
+        token.onCancellationRequested(() => {
+          console.log('User canceled fx build operation');
+          cmd?.stop();
+        });
+
+        let exitCode = await cmd?.exitCode;
+        return exitCode === 0 ? Promise.resolve() : Promise.reject(exitCode);
+      });
 
       /**
        * get list of results from fx command
@@ -60,7 +76,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
           (buffer: Buffer) => {
             const msg = new TextDecoder().decode(buffer);
             if (msg.includes('ERROR')) {
-              void vscode.window.showErrorMessage(msg);
+              void window.showErrorMessage(msg);
             } else {
               data.push.apply(data, msg.split('\n').filter(item => item));
             }
@@ -76,13 +92,13 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
        */
       function handleErr(buffer: Buffer) {
         const msg = new TextDecoder().decode(buffer);
-        void vscode.window.showErrorMessage(msg);
+        void window.showErrorMessage(msg);
       }
     }
   );
 
   vscode.commands.registerCommand('fuchsia.fx.build', () => {
-    void vscode.window.withProgress({
+    void window.withProgress({
       location: vscode.ProgressLocation.Notification,
       title: 'fx build',
       cancellable: true
@@ -103,13 +119,13 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         const msg = new TextDecoder().decode(buffer);
         // TODO(https://fxbug.dev/369839772): handle errs w/ task problem matcher
         if (msg.includes('ERROR') || msg.includes('credentials')) {
-          void vscode.window.showErrorMessage(msg);
+          void window.showErrorMessage(msg);
         }
         if (msg.includes('Locked')) {
-          void vscode.window.showWarningMessage(msg);
+          void window.showWarningMessage(msg);
         }
         if (msg.includes('no work to do')) {
-          void vscode.window.showInformationMessage(msg);
+          void window.showInformationMessage(msg);
         }
         if (msg.includes('ACTION') || msg.includes('STAMP')) {
           let match = msg.match(pattern);
