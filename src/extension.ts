@@ -8,7 +8,7 @@ import * as vscode from 'vscode';
 
 import { spawn } from 'child_process';
 import { disposeAnalytics, initAnalytics, setUpAnalyticsEvents } from './analytics/setup';
-import { ComponentExplorerDataProvider, showComponent } from './components';
+import { ComponentExplorerDataProvider, TaskExplorerDataProvider, showComponent } from './components';
 import { ToolFinder } from './tool_finder';
 import { Ffx } from './ffx';
 import { Fx } from './fx';
@@ -213,6 +213,11 @@ function setUpComponentInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
       return;
     }
     await showComponent(setup.ffx, moniker);
-  }
+  });
+
+  const taskExplorer = new TaskExplorerDataProvider(setup.ffx);
+  vscode.window.registerTreeDataProvider('vscode-fuchsia.taskExplorer', taskExplorer);
+  vscode.commands.registerCommand('fuchsia.refreshTaskExplorer', () =>
+    taskExplorer.refresh()
   );
 }

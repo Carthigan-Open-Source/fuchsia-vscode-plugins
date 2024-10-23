@@ -232,6 +232,12 @@
         "category": "Fuchsia"
       },
       {
+        "command": "fuchsia.refreshTaskExplorer",
+        "title": "Refresh task explorer",
+        "icon": "$(refresh)",
+        "category": "Fuchsia"
+      },
+      {
         "command": "fuchsia.fx.set",
         "title": "fx set",
         "category": "Fuchsia"
@@ -344,6 +350,10 @@
         {
           "id": "vscode-fuchsia.componentExplorer",
           "name": "Fuchsia Components"
+        },
+        {
+          "id": "vscode-fuchsia.taskExplorer",
+          "name": "Fuchsia Jobs, Processes, and Threads"
         }
       ]
     },
@@ -353,12 +363,22 @@
           "command": "fuchsia.refreshComponentExplorer",
           "when": "view == vscode-fuchsia.componentExplorer",
           "group": "navigation"
+        },
+        {
+          "command": "fuchsia.refreshTaskExplorer",
+          "when": "view == vscode-fuchsia.taskExplorer",
+          "group": "navigation"
         }
       ],
       "view/item/context": [
         {
           "command": "fuchsia.zxdb.attach",
           "when": "view == vscode-fuchsia.componentExplorer && viewItem == running",
+          "group": "inline"
+        },
+        {
+          "command": "fuchsia.zxdb.attach",
+          "when": "view == vscode-fuchsia.taskExplorer && viewItem == process",
           "group": "inline"
         }
       ]

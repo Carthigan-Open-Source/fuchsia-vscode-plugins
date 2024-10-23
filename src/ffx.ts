@@ -202,6 +202,10 @@ export class Ffx {
     return this.runFfxJson(device?.nodeName, ['component', 'list']);
   }
 
+  public listProcesses(device?: FuchsiaDevice): Promise<Object> {
+    return this.runFfxJson(device?.nodeName, ['process', 'tree']);
+  }
+
   /**
    * Send simple command to target, for example `off`, `reboot`, etc.
    * @param device to apply the command to, otherwise send to default.

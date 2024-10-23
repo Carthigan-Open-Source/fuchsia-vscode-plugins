@@ -168,3 +168,133 @@ export async function showComponent(ffx: Ffx, moniker: string) {
   });
   await vscode.window.showTextDocument(document);
 }
+
+class TaskInfo implements DebugTarget {
+  parent: TaskInfo | null = null;
+  children: Array<TaskInfo> = [];
+
+  constructor(
+    readonly koid: number,
+    readonly parentKoid: number,
+    readonly type: string,
+    readonly name: string,
+  ) { }
+
+  setParent(info: TaskInfo) {
+    if (this.parent) {
+      let index = this.parent.children.indexOf(this);
+      if (index !== -1) {
+        this.parent.children.splice(index, 1);
+      }
+    }
+    this.parent = info;
+    info.children.push(this);
+  }
+
+  get attachDescriptor() { return this.koid.toString(); }
+
+  static fromJSON(object: any): TaskInfo {
+    let koid = object['koid'] as number;
+    let parentKoid = object['parent_koid'] as number;
+    let type = object['type'] as string;
+    let name = object['name'] as string;
+    return new TaskInfo(koid, parentKoid, type, name);
+  }
+}
+
+class TaskTree {
+  readonly map: Map<number, TaskInfo> = new Map();
+  readonly roots: Array<TaskInfo> = [];
+
+  constructor(object: any) {
+    for (const entry of object['Tasks']) {
+      let info = TaskInfo.fromJSON(entry);
+      this.map.set(info.koid, info);
+    }
+    for (const info of this.map.values()) {
+      let parentKoid = info.parentKoid;
+      let parent = this.map.get(parentKoid);
+      if (parent) {
+        info.setParent(parent);
+      } else {
+        this.roots.push(info);
+      }
+    }
+  }
+}
+
+export class TaskExplorerDataProvider implements vscode.TreeDataProvider<TaskInfo> {
+  private currentDevice: FuchsiaDevice | null = null;
+  private tree: TaskTree | null = null;
+
+  constructor(
+    private readonly ffx: Ffx
+  ) {
+    this.ffx.onSetTarget((device: FuchsiaDevice | null) => {
+      if (this.currentDevice?.nodeName !== device?.nodeName) {
+        this.currentDevice = device;
+        this.refresh();
+      }
+    });
+  }
+
+  private _onDidChangeTreeData: vscode.EventEmitter<TaskInfo | undefined | null | void> =
+    new vscode.EventEmitter<TaskInfo | undefined | null | void>();
+  readonly onDidChangeTreeData: vscode.Event<TaskInfo | undefined | null | void> =
+    this._onDidChangeTreeData.event;
+
+  refresh(): void {
+    this.tree = null;
+    this._onDidChangeTreeData.fire();
+  }
+
+  getTreeItem(element: TaskInfo): vscode.TreeItem {
+    let collapsibleState = vscode.TreeItemCollapsibleState.None;
+    if (element.type === 'job') {
+      collapsibleState = vscode.TreeItemCollapsibleState.Expanded;
+    } else if (element.type === 'process') {
+      collapsibleState = vscode.TreeItemCollapsibleState.Collapsed;
+    }
+    return new TaskTreeItem(element, collapsibleState);
+  }
+
+  async getChildren(element?: TaskInfo | undefined): Promise<TaskInfo[]> {
+    if (element) {
+      return element.children;
+    } else if (this.currentDevice) {
+      if (!this.tree) {
+        this.tree = new TaskTree(await this.ffx.listProcesses(this.currentDevice));
+      }
+      return this.tree.roots;
+    } else {
+      return [];
+    }
+  }
+
+  getParent?(element: TaskInfo): vscode.ProviderResult<TaskInfo> {
+    return element.parent;
+  }
+}
+
+class TaskTreeItem extends vscode.TreeItem {
+  static readonly jobIcon = new vscode.ThemeIcon('symbol-folder');
+  static readonly processIcon = new vscode.ThemeIcon('server-process');
+  static readonly threadIcon = new vscode.ThemeIcon('circle-outline');
+
+  constructor(
+    public readonly info: TaskInfo,
+    public readonly collapsibleState: vscode.TreeItemCollapsibleState
+  ) {
+    super(info.name, collapsibleState);
+    this.description = info.koid.toString();
+    this.tooltip = `Type: ${info.type}\nKoid: ${info.koid}\nName: ${info.name}`;
+    if (info.type === 'job') {
+      this.iconPath = TaskTreeItem.jobIcon;
+    } else if (info.type === 'process') {
+      this.iconPath = TaskTreeItem.processIcon;
+    } else if (info.type === 'thread') {
+      this.iconPath = TaskTreeItem.threadIcon;
+    }
+    this.contextValue = info.type;
+  }
+}
