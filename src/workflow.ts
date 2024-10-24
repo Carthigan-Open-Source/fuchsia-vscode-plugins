@@ -115,7 +115,6 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
        * callback to handle buffer from process
        */
       function handleData(buffer: Buffer) {
-        const pattern = /\[(\d+)\/(\d+)\]/;
         const msg = new TextDecoder().decode(buffer);
         // TODO(https://fxbug.dev/369839772): handle errs w/ task problem matcher
         if (msg.includes('ERROR') || msg.includes('credentials')) {
@@ -127,12 +126,12 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         if (msg.includes('no work to do')) {
           void window.showInformationMessage(msg);
         }
-        if (msg.includes('ACTION') || msg.includes('STAMP')) {
-          let match = msg.match(pattern);
+        // TODO(https://fxbug.dev/375234893): move msg to output window
+        if (msg.includes('%')) {
+          let match = msg.match(/\d+%/);
           if (match) {
-            let [_, num, total] = match;
-            let lastPercent = percentage;
-            percentage = Math.floor(Number(num) / Number(total) * 100);
+            let lastPercent = percentage ?? 0;
+            percentage = parseInt(match[0]);
             progress.report({ increment: percentage - lastPercent, message: `\n ${msg}` });
           }
         }
