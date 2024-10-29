@@ -294,6 +294,20 @@
         }
       }
     ],
+    "taskDefinitions": [
+      {
+        "type": "fuchsia",
+        "required": [
+          "task"
+        ],
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "fuchsia tasks"
+          }
+        }
+      }
+    ],
     "grammars": [
       {
         "language": "fidl",

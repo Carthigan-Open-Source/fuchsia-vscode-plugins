@@ -18,6 +18,7 @@ import { FuchsiaDevice } from './ffx';
 import { setUpZxdb } from './zxdb';
 import { setUpTestController } from './test_controller';
 import { setUpWorkflowInteraction } from './workflow';
+import { setUpFuchsiaTaskProvider } from './task_provider';
 import { LogView } from './log_view';
 
 /**
@@ -79,6 +80,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
   setUpComponentInteraction(ctx, setup);
   setUpTestController(ctx, setup);
   setUpWorkflowInteraction(ctx, setup);
+  setUpFuchsiaTaskProvider(ctx);
 
   // Set up analytics events as the last step, as ffx calls in the activation process should not be
   // considered as user initiated actions.

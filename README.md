@@ -57,6 +57,14 @@ If this path is not set, the extension will automatically search for it at:
 * `./tools/ffx`
 * `./.jiri_root/bin/ffx`
 
+## Tips
+
+### Set fx build as default build task
+
+The default build task can be set under `Terminal > Configure Default Build Task...`.
+When set to fx build, the command can be run with <kbd>Cmd+Shift+b</kbd> on Mac
+and <kbd>Ctrl+Shift+b</kbd> on Windows and Linux.
+
 # Recommended extensions
 
 * C/C++ [Extension Pack](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools-extension-pack).
