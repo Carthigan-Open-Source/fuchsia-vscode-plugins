@@ -181,17 +181,20 @@ export class Ffx {
    * Start the emulator.
    * @returns stdout of the command, or error contains the stderr.
    */
-  public async startEmulator(): Promise<string> {
-    let result = await this.runFfx(['emu', 'start'], defaultTimeoutMillis);
-    // Refresh the target list now that the emulator has started, which will
-    // cause us to connect to the emulator if the user has selected that
-    // device.
-    await this.getTargetList();
-    return result;
+  public startEmulator(): Promise<string> {
+    return this.runFfx(['emu', 'start'], defaultTimeoutMillis);
   }
 
   /**
-   * Start the emulator.
+   * Start headless emulator.
+   * @returns stdout of the command, or error contains the stderr.
+   */
+  public startEmulatorHeadless(): Promise<string> {
+    return this.runFfx(['emu', 'start', '--headless'], defaultTimeoutMillis);
+  }
+
+  /**
+   * Stop the emulator.
    * @returns stdout of the command, or error contains the stderr.
    */
   public stopEmulator(): Promise<string> {
@@ -240,6 +243,28 @@ export class Ffx {
    */
   public rebootTarget(device?: FuchsiaDevice): Promise<string> {
     return this.sendTargetCommand(device, 'reboot');
+  }
+
+  /**
+   * Polls target list to check target completed reboot
+   * @param device name of the device where reboot was called.
+  */
+  public targetDidReboot(device: string) {
+    const ffx = this;
+    return new Promise<void>(function (resolve, reject) {
+      (function waitForBoot() {
+        ffx.getTargetList()
+          .then((list) => {
+            if (list[`${device}`].rcsState === 'Y') {
+              return resolve();
+            }
+            setTimeout(waitForBoot, 1000);
+          })
+          .catch((err: any) => {
+            return reject(err);
+          });
+      })();
+    });
   }
 
   /**

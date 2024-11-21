@@ -101,19 +101,30 @@ function setUpEmulatorInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
     command: () => Promise<string>) => {
     ctx.subscriptions.push(
       vscode.commands.registerCommand(commandName,
-        async () => {
-          try {
-            let output = await command();
-            logger.info(output, 'fuchsia');
-          } catch (err: any) {
-            void vscode.window.showErrorMessage(err);
-          }
+        () => {
+          let status = commandName.includes('start') ? 'starting' : 'stopping';
+          void vscode.window.withProgress({
+            location: vscode.ProgressLocation.Window,
+            title: `target ${status}...`,
+          }, async () => {
+            try {
+              let output = await command();
+              await setup.ffx.getTargetList();
+              logger.info(output, 'fuchsia');
+            } catch (err: any) {
+              logger.error(err);
+              void vscode.window.showErrorMessage(
+                `error with ${commandName}, see output for details`);
+            }
+          });
         })
     );
   };
 
   registerSimpleEmulatorCommand('fuchsia.emu.start',
     setup.ffx.startEmulator.bind(setup.ffx));
+  registerSimpleEmulatorCommand('fuchsia.emu.startHeadless',
+    setup.ffx.startEmulatorHeadless.bind(setup.ffx));
   registerSimpleEmulatorCommand('fuchsia.emu.stop',
     setup.ffx.stopEmulator.bind(setup.ffx));
 }
@@ -127,16 +138,32 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
     command: (device?: FuchsiaDevice) => Promise<string>) => {
     ctx.subscriptions.push(
       vscode.commands.registerCommand(commandName,
-        async (device?: FuchsiaDevice) => {
-          try {
-            let output = await command(device);
-            logger.info(output, 'fuchsia');
-          } catch (err: any) {
-            void vscode.window.showErrorMessage(err);
-          }
+        (device?: FuchsiaDevice) => {
+          let status = commandName.includes('reboot') ? 'rebooting' : 'stopping';
+          void vscode.window.withProgress({
+            location: vscode.ProgressLocation.Window,
+            title: `target ${status}...`,
+
+          }, async () => {
+            try {
+              let output = await command(device);
+              logger.info(output, 'fuchsia');
+              if (status === 'rebooting') {
+                await setup.ffx.targetDidReboot(`${device?.nodeName}`);
+              }
+              if (status === 'stopping') {
+                await setup.ffx.getTargetList();
+              }
+            } catch (err: any) {
+              logger.error(err);
+              void vscode.window.showErrorMessage(
+                `error with ${commandName}, see output for details`);
+            }
+          });
         })
     );
   };
+
   // set up commands...
   registerSimpleTargetCommand('fuchsia.target.reboot',
     setup.ffx.rebootTarget.bind(setup.ffx));

@@ -74,6 +74,8 @@ export class TargetStatusBarItem {
         if (device.nodeName === 'fuchsia-emulator') {
           items.push(new TargetPickAction('Start Fuchsia emulator', device,
             'fuchsia.emu.start'));
+          items.push(new TargetPickAction('Start Fuchsia emulator (headless)', device,
+            'fuchsia.emu.startHeadless'));
         }
         continue;
       }

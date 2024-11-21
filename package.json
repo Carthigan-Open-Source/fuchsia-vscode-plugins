@@ -175,6 +175,11 @@
         "category": "Fuchsia"
       },
       {
+        "command": "fuchsia.emu.startHeadless",
+        "title": "Start Emulator (Headless)",
+        "category": "Fuchsia"
+      },
+      {
         "command": "fuchsia.emu.stop",
         "title": "Stop Emulator",
         "category": "Fuchsia"
