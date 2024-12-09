@@ -3,8 +3,108 @@
 // found in the LICENSE file.
 
 import * as vscode from 'vscode';
+import { Setup } from './extension';
 import { Ffx, FuchsiaDevice } from './ffx';
 import { DebugTarget } from './zxdb';
+
+type CommandOptions = {
+  args: Array<string>,
+  requiresURL: boolean
+};
+
+// Setup commands to handle component lifecycle
+const componentCommands: { [key: string]: CommandOptions } = {
+  'fuchsia.component.create': {
+    args: ['component', 'create'],
+    requiresURL: true,
+  },
+  'fuchsia.component.destroy': {
+    args: ['component', 'destroy'],
+    requiresURL: false,
+  },
+  'fuchsia.component.recreate': {
+    args: ['component', 'run', '--recreate'],
+    requiresURL: true,
+  },
+  'fuchsia.component.reload': {
+    args: ['component', 'reload'],
+    requiresURL: false,
+  },
+  'fuchsia.component.run': {
+    args: ['component', 'run'],
+    requiresURL: true,
+  },
+  'fuchsia.component.start': {
+    args: ['component', 'start'],
+    requiresURL: false,
+  },
+  'fuchsia.component.stop': {
+    args: ['component', 'stop'],
+    requiresURL: false,
+  },
+};
+
+/**
+ * initialize the component interaction commands (explorer, etc)
+ */
+export function setUpComponentInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
+  const componentExplorer = new ComponentExplorerDataProvider(setup.ffx);
+  vscode.window.registerTreeDataProvider('vscode-fuchsia.componentExplorer', componentExplorer);
+  vscode.commands.registerCommand('fuchsia.refreshComponentExplorer', () =>
+    componentExplorer.refresh()
+  );
+
+  vscode.commands.registerCommand('fuchsia.component.show', async (moniker?: string) => {
+    if (!moniker) {
+      moniker = await vscode.window.showInputBox({
+        placeHolder: '(e.g. core/ui/scenic)',
+        value: '',
+        prompt: 'Enter a component moniker'
+      });
+    }
+    if (!moniker) {
+      return;
+    }
+    await showComponent(setup.ffx, moniker);
+  });
+
+  for (const command in componentCommands) {
+    const commandOptions = componentCommands[command];
+    vscode.commands.registerCommand(
+      command, async (moniker?: string, componentURL?: string) => {
+        const args = [...commandOptions.args];
+        if (!moniker) {
+          moniker = await vscode.window.showInputBox({
+            placeHolder: '(e.g. core/ui/scenic)',
+            value: '',
+            prompt: 'Enter a component moniker'
+          });
+          args.push(moniker!);
+        }
+        if (!moniker) {
+          return;
+        }
+        if (!componentURL && commandOptions.requiresURL) {
+          componentURL = await vscode.window.showInputBox({
+            placeHolder: '(e.g. fuchsia-pkg://fuchsia.com/hello-world-cpp#meta/hello-world-cpp.cm)',
+            value: '',
+            prompt: 'Enter a component URL'
+          });
+          args.push(componentURL!);
+        }
+        if (!componentURL && commandOptions.requiresURL) {
+          return;
+        }
+        await setup.ffx.runFfx(args);
+      });
+  }
+
+  const taskExplorer = new TaskExplorerDataProvider(setup.ffx);
+  vscode.window.registerTreeDataProvider('vscode-fuchsia.taskExplorer', taskExplorer);
+  vscode.commands.registerCommand('fuchsia.refreshTaskExplorer', () =>
+    taskExplorer.refresh()
+  );
+}
 
 class Moniker {
   constructor(readonly value: string) { }

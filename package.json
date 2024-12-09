@@ -226,8 +226,43 @@
         "category": "Fuchsia"
       },
       {
+        "command": "fuchsia.component.create",
+        "title": "Create component instance",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.component.destroy",
+        "title": "Destroy component instance",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.component.recreate",
+        "title": "Recreate component instance",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.component.reload",
+        "title": "Reload component instance",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.component.run",
+        "title": "Run component instance",
+        "category": "Fuchsia"
+      },
+      {
         "command": "fuchsia.component.show",
         "title": "Show component details",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.component.start",
+        "title": "Start component instance",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.component.stop",
+        "title": "Stop component instance",
         "category": "Fuchsia"
       },
       {

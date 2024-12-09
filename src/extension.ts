@@ -7,7 +7,6 @@
 import * as vscode from 'vscode';
 
 import { spawn } from 'child_process';
-import { ComponentExplorerDataProvider, TaskExplorerDataProvider, showComponent } from './components';
 import { ToolFinder } from './tool_finder';
 import { Ffx } from './ffx';
 import { Fx } from './fx';
@@ -15,9 +14,10 @@ import * as logger from './logger';
 import { TargetStatusBarItem } from './target_status_bar_item';
 import { FuchsiaDevice } from './ffx';
 import { setUpZxdb } from './zxdb';
+import { setUpComponentInteraction } from './components';
 import { setUpTestController } from './test_controller';
-import { setUpWorkflowInteraction } from './workflow';
 import { setUpFuchsiaTaskProvider } from './task_provider';
+import { setUpWorkflowInteraction } from './workflow';
 import { LogView } from './log_view';
 
 /**
@@ -204,34 +204,4 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
 
   // ...and the status bar item
   new TargetStatusBarItem(ctx.subscriptions, setup.ffx);
-}
-
-/**
- * initialize the component interaction commands (explorer, etc)
- */
-function setUpComponentInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
-  const componentExplorer = new ComponentExplorerDataProvider(setup.ffx);
-  vscode.window.registerTreeDataProvider('vscode-fuchsia.componentExplorer', componentExplorer);
-  vscode.commands.registerCommand('fuchsia.refreshComponentExplorer', () =>
-    componentExplorer.refresh()
-  );
-  vscode.commands.registerCommand('fuchsia.component.show', async (moniker?: string) => {
-    if (!moniker) {
-      moniker = await vscode.window.showInputBox({
-        placeHolder: '(e.g. core/ui/scenic)',
-        value: '',
-        prompt: 'Enter a component moniker'
-      });
-    }
-    if (!moniker) {
-      return;
-    }
-    await showComponent(setup.ffx, moniker);
-  });
-
-  const taskExplorer = new TaskExplorerDataProvider(setup.ffx);
-  vscode.window.registerTreeDataProvider('vscode-fuchsia.taskExplorer', taskExplorer);
-  vscode.commands.registerCommand('fuchsia.refreshTaskExplorer', () =>
-    taskExplorer.refresh()
-  );
 }
