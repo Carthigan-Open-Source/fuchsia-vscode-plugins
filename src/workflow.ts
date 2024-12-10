@@ -5,6 +5,7 @@
 import * as vscode from 'vscode';
 import { window } from 'vscode';
 import { Setup } from './extension';
+import * as logger from './logger';
 
 /**
  * initialize fuchsia workflow interaction commands
@@ -143,5 +144,45 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
       let exitCode = await cmd?.exitCode;
       return exitCode === 0 ? Promise.resolve() : Promise.reject(exitCode);
     });
+  });
+
+  vscode.commands.registerCommand('fuchsia.fx.serve', () => {
+    void window.withProgress({
+      location: vscode.ProgressLocation.Notification,
+      title: 'fx serve',
+      cancellable: true
+    }, async (progress, token) => {
+      let cmd = setup.fx.runAsync(['serve', '--background'], handleData, handleData);
+
+      token.onCancellationRequested(() => {
+        console.log('User canceled fx serve operation');
+        cmd?.stop();
+      });
+
+      let exitCode = await cmd?.exitCode;
+      return exitCode === 0 ? Promise.resolve() : Promise.reject(exitCode);
+
+      /** callback to handle buffer from process */
+      function handleData(buffer: Buffer) {
+        const msg = new TextDecoder().decode(buffer);
+        logger.info(msg, 'fuchsia');
+        if (msg.includes('resolve')) {
+          let match = msg.match(/(.*) (\[\w+\])\s+(.*)/);
+          if (match) {
+            progress.report({ message: `${match[match.length - 1]}` });
+          }
+        }
+      }
+    });
+  });
+
+  vscode.commands.registerCommand('fuchsia.repository.server.stop', () => {
+    setup.ffx.runFfx(['repository', 'server', 'stop'])
+      .then(() => {
+        logger.info('Stopped the repository server');
+      })
+      .catch((err) => {
+        logger.error(err);
+      });
   });
 }

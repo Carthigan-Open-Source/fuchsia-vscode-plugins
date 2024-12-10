@@ -278,6 +278,16 @@
         "category": "Fuchsia"
       },
       {
+        "command": "fuchsia.repository.server.stop",
+        "title": "Stop package server",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.fx.serve",
+        "title": "Serve a build",
+        "category": "Fuchsia"
+      },
+      {
         "command": "fuchsia.fx.set",
         "title": "fx set",
         "category": "Fuchsia"
