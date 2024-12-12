@@ -14,15 +14,27 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
   vscode.commands.registerCommand(
     'fuchsia.fx.set',
     async (product?: string, board?: string, packages?: string) => {
+      let status: Record<string, string> = {
+        'product': '',
+        'board': ''
+      };
+      await getStatus(status);
+
       if (!product) {
-        await getList('list-products').then(async (list) => {
-          product = await window.showQuickPick(list);
+        await getList('list-products', status.product).then(async (list) => {
+          const selected = await window.showQuickPick(list, {
+            title: 'Select Product'
+          });
+          product = selected?.label;
         });
       }
 
       if (!board) {
-        await getList('list-boards').then(async (list) => {
-          board = await window.showQuickPick(list);
+        await getList('list-boards', status.board).then(async (list) => {
+          const selected = await window.showQuickPick(list, {
+            title: 'Select Board'
+          });
+          board = selected?.label;
         });
       }
 
@@ -66,12 +78,21 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         return exitCode === 0 ? Promise.resolve() : Promise.reject(exitCode);
       });
 
+      /** Get current target configuration */
+      async function getStatus(status: Record<string, string>) {
+        const process = setup.fx.runJsonStreaming(['status', '--format=json'], (data: any) => {
+          status.product = data.buildInfo.items.products.value;
+          status.board = data.buildInfo.items.boards.value;
+        });
+        await process.exitCode;
+      }
+
       /**
        * get list of results from fx command
        * @param args fx command to run
        */
-      async function getList(arg: string) {
-        let data: string[] = [];
+      async function getList(arg: string, last: string): Promise<vscode.QuickPickItem[]> {
+        let data: vscode.QuickPickItem[] = [];
         let cmd = setup.fx.runAsync(
           [arg],
           (buffer: Buffer) => {
@@ -79,7 +100,19 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
             if (msg.includes('ERROR')) {
               void window.showErrorMessage(msg);
             } else {
-              data.push.apply(data, msg.split('\n').filter(item => item));
+              let items = msg.split('\n').filter(item => item);
+              items.forEach((item) => {
+                if (item === last) {
+                  data.unshift({
+                    label: item,
+                    description: '(Current)'
+                  });
+                  return;
+                }
+                data.push({
+                  label: item
+                });
+              });
             }
           },
           handleErr);
