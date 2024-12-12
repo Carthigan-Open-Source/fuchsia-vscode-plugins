@@ -227,27 +227,27 @@
       },
       {
         "command": "fuchsia.component.create",
-        "title": "Create component instance",
+        "title": "Create component",
         "category": "Fuchsia"
       },
       {
         "command": "fuchsia.component.destroy",
-        "title": "Destroy component instance",
+        "title": "Destroy component",
         "category": "Fuchsia"
       },
       {
         "command": "fuchsia.component.recreate",
-        "title": "Recreate component instance",
+        "title": "Recreate component",
         "category": "Fuchsia"
       },
       {
         "command": "fuchsia.component.reload",
-        "title": "Reload component instance",
+        "title": "Reload component",
         "category": "Fuchsia"
       },
       {
         "command": "fuchsia.component.run",
-        "title": "Run component instance",
+        "title": "Run component",
         "category": "Fuchsia"
       },
       {
@@ -257,12 +257,12 @@
       },
       {
         "command": "fuchsia.component.start",
-        "title": "Start component instance",
+        "title": "Start component",
         "category": "Fuchsia"
       },
       {
         "command": "fuchsia.component.stop",
-        "title": "Stop component instance",
+        "title": "Stop component",
         "category": "Fuchsia"
       },
       {
@@ -435,6 +435,26 @@
         }
       ],
       "view/item/context": [
+        {
+          "command": "fuchsia.component.recreate",
+          "when": "view == vscode-fuchsia.componentExplorer"
+        },
+        {
+          "command": "fuchsia.component.reload",
+          "when": "view == vscode-fuchsia.componentExplorer"
+        },
+        {
+          "command": "fuchsia.component.destroy",
+          "when": "view == vscode-fuchsia.componentExplorer"
+        },
+        {
+          "command": "fuchsia.component.start",
+          "when": "view == vscode-fuchsia.componentExplorer"
+        },
+        {
+          "command": "fuchsia.component.stop",
+          "when": "view == vscode-fuchsia.componentExplorer"
+        },
         {
           "command": "fuchsia.zxdb.attach",
           "when": "view == vscode-fuchsia.componentExplorer && viewItem == running",
