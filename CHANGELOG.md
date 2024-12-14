@@ -1,3 +1,25 @@
+## December 2024 stable (1.2024061.2024120200)
+
+### New Features
+
+* Added a Task Explorer which lets users to view and manage running jobs,
+  processes, and threads. Also added the ability to attach to processes.
+* Introduced an `fx build` task within the task provider.
+
+### Enhancements
+
+* Improved the display of emulator (`fx emu`) state changes (`start`, `stop`,
+  `reboot`) by adding progress indicators in the status bar when triggered
+  through the command palette. Enhanced the `fx build` task progress display to
+  use new message percentages.
+* Updated the VS Code extension engine to v1.75 or greater, simplifying
+  extension activation.
+
+### Bug Fixes
+
+* Removed calls to a deprecated analytics library and lingering references
+  to a removed logging view.
+
 ## June 2024 stable (1.2024060.0)
 
 - Fix bug with the test integration when the build directory has been excluded
