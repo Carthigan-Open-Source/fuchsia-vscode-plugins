@@ -56,7 +56,7 @@ describe('Console', function () {
   let zxdbException: string;
 
   this.beforeEach(function () {
-    const log = vscode.window.createOutputChannel('zxdb_console.test');
+    const log = vscode.window.createOutputChannel('zxdb_console.test', { log: true });
     logger.initLogger(log);
 
     socketCreate = new EventTrigger();

@@ -48,7 +48,7 @@ export class Setup {
  */
 export function activate(ctx: vscode.ExtensionContext) {
   // Initialize the logging first so it can be used by all other code.
-  const log = vscode.window.createOutputChannel('Fuchsia SDK');
+  const log = vscode.window.createOutputChannel('Fuchsia SDK', { log: true });
   logger.initLogger(log);
 
   let setup = new Setup(ctx);

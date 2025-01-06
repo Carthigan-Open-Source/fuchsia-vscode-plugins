@@ -9,11 +9,10 @@
  * extension and proving uniform methods for presenting information and notifications to
  * the user.
  *
- * There are methods for logging at the different levels, debug,info,warn,error.
+ * There are methods for logging at the different levels, trace, debug,info,warn,error.
  *
- * Currently, the only filtering that is done on is on the "Debug" level.
- * These are only logged if IsDebugEnabled() === true.
- * All other levels are logged all the time.
+ * The log level can be set using the "Developer: Set Log Level" command from the Command
+ * Palette.
  *
  * There are also methods to show info,warning, and error messages to the user.
  * These are separate from the log messages since it is common to have log messages
@@ -22,18 +21,14 @@
 
 
 import * as vscode from 'vscode';
-import { CONFIG_DEBUG_FLAG } from './common-config';
+
 
 /**
- * Internal enum for tagging messages.
+ * Internal method for formatting logging category
  */
-enum LogLevel {
-  debug = 'DEBUG',
-  info = 'INFO ',
-  warn = 'WARN ',
-  error = 'ERROR'
+function formatCategory(category?: string) {
+  return category ? `(${category})` : '';
 }
-
 
 /**
   * Logging class.
@@ -46,51 +41,38 @@ enum LogLevel {
   */
 class Logger {
   /// the output channel to which this logger writes
-  private output: vscode.OutputChannel;
+  private output: vscode.LogOutputChannel;
 
-  constructor(output: vscode.OutputChannel) {
+  constructor(output: vscode.LogOutputChannel) {
     this.output = output;
   }
 
+
   /**
-   * Base to send an error of any type. The types are defined in the log functions defined
-   * below.
-   * @param type of log message = {'DEBUG', 'INFO', etc.}
-   * @param message data for the log message.
+   * Log a message at the vscode.LogLevel.Trace level.
+   * @param message data.
+   * @param category optional category for the message.
    */
-  log(type: LogLevel, message: string, category?: string, ...args: any[]) {
-    if (type !== LogLevel.debug || isDebugEnabled()) {
-      const categoryStr = category ? `(${category})` : '';
-      const logMessage = `${type} ${categoryStr} ${message}`;
-      this.output.append(logMessage);
-      for (let value of args) {
-        if (typeof value === 'string' || value instanceof String) {
-          this.output.append(`, ${value}`);
-        } else {
-          this.output.append(`, ${JSON.stringify(value)}`);
-        }
-      }
-      this.output.appendLine('');
-    }
+  trace(message: string, category?: string, ...args: any[]) {
+    this.output.trace(formatCategory(category), message, ...args);
   }
 
   /**
-   * Log a message at the LogLevel.debug.
+   * Log a message at the vscode.LogLevel.Debug level.
    * @param message data.
    * @param category optional category for the message.
    */
   debug(message: string, category?: string, ...args: any[]) {
-    this.log(LogLevel.debug, message, category, args);
+    this.output.debug(formatCategory(category), message, ...args);
   }
 
   /**
-   * Display info log. If show is true, show alert message.
+   * Log a message at the vscode.LogLevel.Info level.
    * @param message data.
-   * @param show alert if true, default = false.
    * @param category optional category for the message.
    */
   info(message: string, category?: string, ...args: any[]) {
-    this.log(LogLevel.info, message, category, args);
+    this.output.info(formatCategory(category), message, ...args);
   }
 
 
@@ -100,7 +82,7 @@ class Logger {
    * @param category optional category for the message.
    */
   warn(message: string, category?: string, ...args: any[]) {
-    this.log(LogLevel.warn, message, category, args);
+    this.output.warn(formatCategory(category), message, ...args);
   }
 
 
@@ -110,7 +92,7 @@ class Logger {
    * @param category optional category for the message.
    */
   error(message: string, category?: string, ...args: any[]) {
-    this.log(LogLevel.error, message, category, args);
+    this.output.error(formatCategory(category), message, ...args);
   }
 }
 
@@ -125,31 +107,23 @@ class Logger {
   */
 export let logger: Logger;
 
-// Cached value of CONFIG_DEBUG_FLAG. A listener for configuration changes
-// is install in `initLogger()`.
-let debugEnabled: boolean = vscode.workspace.getConfiguration().get(CONFIG_DEBUG_FLAG, false);
-
 /** Intializes the logger output channel to use for displaying messages to the user in the Output tab. */
-export function initLogger(channel: vscode.OutputChannel) {
+export function initLogger(channel: vscode.LogOutputChannel) {
   logger = new Logger(channel);
-  vscode.workspace.onDidChangeConfiguration(event => {
-    if (event.affectsConfiguration(CONFIG_DEBUG_FLAG)) {
-      debugEnabled = vscode.workspace.getConfiguration().get(CONFIG_DEBUG_FLAG, false);
-    }
-  });
 }
 
+
 /**
- * Returns the configuration value indicating that debug logging and
- * behaviors are enabled. The value is updated when the configuration changes.
- * @returns true if debug is enabled.
+ * Log a message at the vscode.LogLevel.Trace level.
+ * @param message data.
+ * @param category optional category for the message.
  */
-export function isDebugEnabled(): boolean {
-  return debugEnabled;
+export function trace(message: string, category?: string, ...args: any[]) {
+  logger.trace(message, category, ...args);
 }
 
 /**
- * Log a message at the LogLevel.debug.
+ * Log a message at the vscode.LogLevel.Debug level.
  * @param message data.
  * @param category optional category for the message.
  */
@@ -158,9 +132,8 @@ export function debug(message: string, category?: string, ...args: any[]) {
 }
 
 /**
- * Display info log. If show is true, show alert message.
+ * Log a message at the vscode.LogLevel.Info level.
  * @param message data.
- * @param show alert if true, default = false.
  * @param category optional category for the message.
  */
 export function info(message: string, category?: string, ...args: any[]) {

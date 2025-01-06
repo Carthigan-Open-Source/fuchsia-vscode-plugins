@@ -15,7 +15,7 @@
 export const CONFIG_ROOT_NAME = 'fuchsia';
 
 /**
- * Flag for enabling debug logging and behaviors.
+ * Flag for enabling debug behaviors.
  */
 export const CONFIG_DEBUG_FLAG = `${CONFIG_ROOT_NAME}.debug`;
 

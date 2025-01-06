@@ -60,7 +60,7 @@ describe('ToolFinder', function () {
 
   before(function () {
     workspace = new WorkspaceDirs();
-    const log = vscode.window.createOutputChannel('tool_finder.test');
+    const log = vscode.window.createOutputChannel('tool_finder.test', { log: true });
     logger.initLogger(log);
   });
 

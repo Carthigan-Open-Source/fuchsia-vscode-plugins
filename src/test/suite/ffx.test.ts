@@ -51,7 +51,7 @@ describe('Ffx', function () {
 
   this.beforeEach(function () {
     stubbedSpawn = new StubbedSpawn(sandbox);
-    const log = vscode.window.createOutputChannel('tool_finder.test');
+    const log = vscode.window.createOutputChannel('tool_finder.test', { log: true });
     logger.initLogger(log);
   });
 
