@@ -173,7 +173,7 @@ class ComponentTree {
   readonly roots: Array<ComponentInfo> = [];
 
   constructor(object: any) {
-    for (const entry of object) {
+    for (const entry of object['instances']) {
       let info = ComponentInfo.fromJSON(entry);
       this.map.set(info.moniker.value, info);
     }
