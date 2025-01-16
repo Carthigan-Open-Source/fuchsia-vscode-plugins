@@ -6,6 +6,7 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 
+import { initAnalytics, setUpAnalyticsEvents } from './analytics/setup';
 import { spawn } from 'child_process';
 import { ToolFinder } from './tool_finder';
 import { Ffx } from './ffx';
@@ -46,10 +47,20 @@ export class Setup {
  * called automatically by vscode when activating the plugin
  * (see package.json for activation points)
  */
-export function activate(ctx: vscode.ExtensionContext) {
+export async function activate(ctx: vscode.ExtensionContext) {
   // Initialize the logging first so it can be used by all other code.
   const log = vscode.window.createOutputChannel('Fuchsia SDK', { log: true });
   logger.initLogger(log);
+
+  // Init analytics before possible calls to other Fuchsia tools (e.g. ffx),
+  // such that the extension could display the analytics notices properly.
+  try {
+    await initAnalytics(ctx);
+  } catch (err) {
+    // if analytics fails to initialize, it's not catastrophic,
+    // so just continue on after logging
+    logger.error('Unable to set up analytics, boldly continuing', undefined, err);
+  };
 
   let setup = new Setup(ctx);
 
@@ -71,6 +82,8 @@ export function activate(ctx: vscode.ExtensionContext) {
   setUpTestController(ctx, setup);
   setUpWorkflowInteraction(ctx, setup);
   setUpFuchsiaTaskProvider(ctx);
+
+  setUpAnalyticsEvents(ctx);
 }
 
 /**

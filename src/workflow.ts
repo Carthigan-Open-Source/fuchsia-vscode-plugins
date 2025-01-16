@@ -6,6 +6,7 @@ import * as vscode from 'vscode';
 import { window } from 'vscode';
 import { Setup } from './extension';
 import * as logger from './logger';
+import { registerCommandWithAnalyticsEvent } from './analytics/vscode_events';
 
 /**
  * initialize fuchsia workflow interaction commands
@@ -131,7 +132,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
     }
   );
 
-  vscode.commands.registerCommand('fuchsia.fx.build', () => {
+  registerCommandWithAnalyticsEvent('fuchsia.fx.build', () => {
     void window.withProgress({
       location: vscode.ProgressLocation.Notification,
       title: 'fx build',

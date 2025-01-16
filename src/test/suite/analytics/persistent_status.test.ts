@@ -10,7 +10,7 @@ import * as path from 'path';
 import * as process from 'process';
 
 import * as metric_properties from '../../../analytics/metric_properties';
-import { PersistentStatus } from '../../../analytics/persistent_status';
+import * as persistent_status from '../../../analytics/persistent_status';
 
 const uuidv4Validator = /^[0-9A-F]{8}-[0-9A-F]{4}-[4][0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i;
 
@@ -35,23 +35,22 @@ describe('Analytics persistent status', function () {
   });
 
   it('works as intended', async function () {
-    const persistentStatus = new PersistentStatus('vscode-fuchsia');
 
-    assert.strictEqual(await persistentStatus.isFirstLaunchOfFirstTool(), true);
+    assert.strictEqual(await persistent_status.external.isFirstLaunchOfFirstTool(), true);
 
-    await persistentStatus.enable();
-    assert.strictEqual(await persistentStatus.isEnabled(), true);
-    assert.strictEqual(await persistentStatus.isFirstLaunchOfFirstTool(), false);
+    await persistent_status.external.enable();
+    assert.strictEqual(await persistent_status.external.isEnabled(), true);
+    assert.strictEqual(await persistent_status.external.isFirstLaunchOfFirstTool(), false);
     assert.strictEqual(await metric_properties.exists('uuid'), true);
-    assert.strictEqual(uuidv4Validator.test(await persistentStatus.getUuid() ?? ''), true);
+    assert.strictEqual(uuidv4Validator.test(await persistent_status.getUuid() ?? ''), true);
 
-    await persistentStatus.disable();
-    assert.strictEqual(await persistentStatus.isEnabled(), false);
-    assert.strictEqual(await persistentStatus.isFirstLaunchOfFirstTool(), false);
+    await persistent_status.external.disable();
+    assert.strictEqual(await persistent_status.external.isEnabled(), false);
+    assert.strictEqual(await persistent_status.external.isFirstLaunchOfFirstTool(), false);
     assert.strictEqual(await metric_properties.exists('uuid'), false);
 
-    assert.strictEqual(await persistentStatus.isFirstDirectLaunch(), true);
-    await persistentStatus.markAsDirectlyLaunched();
-    assert.strictEqual(await persistentStatus.isFirstDirectLaunch(), false);
+    assert.strictEqual(await persistent_status.external.isFirstDirectLaunch(), true);
+    await persistent_status.external.markAsDirectlyLaunched();
+    assert.strictEqual(await persistent_status.external.isFirstDirectLaunch(), false);
   });
 });
