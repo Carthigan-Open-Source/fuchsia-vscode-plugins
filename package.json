@@ -170,62 +170,6 @@
     ],
     "commands": [
       {
-        "command": "fuchsia.emu.start",
-        "title": "Start Emulator",
-        "category": "Fuchsia"
-      },
-      {
-        "command": "fuchsia.emu.startHeadless",
-        "title": "Start Emulator (Headless)",
-        "category": "Fuchsia"
-      },
-      {
-        "command": "fuchsia.emu.stop",
-        "title": "Stop Emulator",
-        "category": "Fuchsia"
-      },
-      {
-        "command": "fuchsia.zxdb.attach",
-        "title": "Attach Debugger",
-        "category": "Fuchsia",
-        "icon": "$(debug)"
-      },
-      {
-        "command": "fuchsia.target.reboot",
-        "title": "Reboot Target",
-        "category": "Fuchsia"
-      },
-      {
-        "command": "fuchsia.target.powerOff",
-        "title": "Power off Target",
-        "category": "Fuchsia"
-      },
-      {
-        "command": "fuchsia.target.show",
-        "title": "Target Show",
-        "category": "Fuchsia"
-      },
-      {
-        "command": "fuchsia.target.snapshot",
-        "title": "Capture snapshot",
-        "category": "Fuchsia"
-      },
-      {
-        "command": "fuchsia.sendFeedback",
-        "title": "Send Feedback",
-        "category": "Fuchsia"
-      },
-      {
-        "command": "fuchsia.target.select",
-        "title": "Select default device",
-        "category": "Fuchsia"
-      },
-      {
-        "command": "fuchsia.viewLogs",
-        "title": "View Logs",
-        "category": "Fuchsia"
-      },
-      {
         "command": "fuchsia.component.create",
         "title": "Create component",
         "category": "Fuchsia"
@@ -266,6 +210,36 @@
         "category": "Fuchsia"
       },
       {
+        "command": "fuchsia.emu.start",
+        "title": "Start Emulator",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.emu.startHeadless",
+        "title": "Start Emulator (Headless)",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.emu.stop",
+        "title": "Stop Emulator",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.fx.build",
+        "title": "fx build",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.fx.serve",
+        "title": "Serve a build",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.fx.set",
+        "title": "fx set",
+        "category": "Fuchsia"
+      },
+      {
         "command": "fuchsia.refreshComponentExplorer",
         "title": "Refresh component explorer",
         "icon": "$(refresh)",
@@ -283,24 +257,55 @@
         "category": "Fuchsia"
       },
       {
-        "command": "fuchsia.fx.serve",
-        "title": "Serve a build",
+        "command": "fuchsia.sendFeedback",
+        "title": "Send Feedback",
         "category": "Fuchsia"
       },
       {
-        "command": "fuchsia.fx.set",
-        "title": "fx set",
+        "command": "fuchsia.showOutput",
+        "title": "Show Fuchsia output",
         "category": "Fuchsia"
       },
       {
-        "command": "fuchsia.fx.build",
-        "title": "fx build",
+        "command": "fuchsia.target.reboot",
+        "title": "Reboot Target",
         "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.target.powerOff",
+        "title": "Power off Target",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.target.show",
+        "title": "Target Show",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.target.snapshot",
+        "title": "Capture snapshot",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.target.select",
+        "title": "Select default device",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.viewLogs",
+        "title": "View Logs",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.zxdb.attach",
+        "title": "Attach Debugger",
+        "category": "Fuchsia",
+        "icon": "$(debug)"
       }
     ],
     "configuration": [
       {
-        "title": "Fuchsia SDK",
+        "title": "Fuchsia",
         "id": "fuchsia",
         "properties": {
           "fuchsia.ffxPath": {

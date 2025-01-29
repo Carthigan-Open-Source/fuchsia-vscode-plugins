@@ -94,6 +94,13 @@ class Logger {
   error(message: string, category?: string, ...args: any[]) {
     this.output.error(formatCategory(category), message, ...args);
   }
+
+  /**
+   * Show Fuchsia output channel in vscode
+   */
+  show() {
+    this.output.show();
+  }
 }
 
 /**
@@ -140,7 +147,6 @@ export function info(message: string, category?: string, ...args: any[]) {
   logger.info(message, category, ...args);
 }
 
-
 /**
  * Log warning message.
  * @param message data.
@@ -150,7 +156,6 @@ export function warn(message: string, category?: string, ...args: any[]) {
   logger.warn(message, category, ...args);
 }
 
-
 /**
  * Log error message.
  * @param message data.
@@ -158,4 +163,11 @@ export function warn(message: string, category?: string, ...args: any[]) {
  */
 export function error(message: string, category?: string, ...args: any[]) {
   logger.error(message, category, ...args);
+}
+
+/**
+ * Show output channel
+ */
+export function show() {
+  logger.show();
 }

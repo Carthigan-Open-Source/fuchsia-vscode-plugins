@@ -71,7 +71,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         );
 
         token.onCancellationRequested(() => {
-          console.log('User canceled fx build operation');
+          console.log('User canceled fx set operation');
           cmd?.stop();
         });
 
@@ -135,7 +135,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
   registerCommandWithAnalyticsEvent('fuchsia.fx.build', () => {
     void window.withProgress({
       location: vscode.ProgressLocation.Notification,
-      title: 'fx build',
+      title: 'Building Fuchsia',
       cancellable: true
     }, async (progress, token) => {
       let cmd = setup.fx.runAsync(['build'], handleData, handleData);
@@ -147,13 +147,33 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
       });
 
       /**
+       * Determine log level for output messages
+       */
+      function logOutput(output: string) {
+        let msg = output.toLowerCase();
+        if (msg.includes('error') || msg.includes('failed')) {
+          logger.error(output, 'fx build');
+          return;
+        }
+        if (msg.includes('warn')) {
+          logger.warn(output, 'fx build');
+          return;
+        }
+        logger.info(output, 'fx build');
+      }
+
+      /**
        * callback to handle buffer from process
        */
       function handleData(buffer: Buffer) {
         const msg = new TextDecoder().decode(buffer);
+        logOutput(msg);
+
         // TODO(https://fxbug.dev/369839772): handle errs w/ task problem matcher
-        if (msg.includes('ERROR') || msg.includes('credentials')) {
-          void window.showErrorMessage(msg);
+        if (msg.includes('build stopped')) {
+          void window.showErrorMessage(
+            'Build stopped, [see output for details](command:fuchsia.showOutput)'
+          );
         }
         if (msg.includes('Locked')) {
           void window.showWarningMessage(msg);
@@ -161,22 +181,35 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         if (msg.includes('no work to do')) {
           void window.showInformationMessage(msg);
         }
-        // TODO(https://fxbug.dev/375234893): move msg to output window
         if (msg.includes('%')) {
-          let match = msg.match(/\d+%/);
-          if (match) {
+          let msgmatch = msg.match(/^\[.*?\)/);
+          let percent = msg.match(/\d+%/);
+
+          if (msgmatch && percent) {
             let lastPercent = percentage ?? 0;
-            percentage = parseInt(match[0]);
-            progress.report({ increment: percentage - lastPercent, message: `\n ${msg}` });
+            percentage = parseInt(percent[0]);
+            progress.report({
+              increment: percentage - lastPercent,
+              message: `[(details)](command:fuchsia.showOutput) ${msgmatch[0]}`
+            });
           }
         }
-        if (msg.includes('actions')) {
-          progress.report({ message: `${msg}` });
+        let match = msg.match(/^\[.*?\)/);
+        if (match) {
+          progress.report({
+            message: `[(details)](command:fuchsia.showOutput) ${match[0]}`
+          });
         }
       }
 
       let exitCode = await cmd?.exitCode;
-      return exitCode === 0 ? Promise.resolve() : Promise.reject(exitCode);
+      if (exitCode === 0) {
+        logger.info('fuchsia build complete', 'fx build');
+        return Promise.resolve();
+      }
+      if (exitCode !== 0) {
+        return Promise.reject(exitCode);
+      }
     });
   });
 
@@ -199,7 +232,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
       /** callback to handle buffer from process */
       function handleData(buffer: Buffer) {
         const msg = new TextDecoder().decode(buffer);
-        logger.info(msg, 'fuchsia');
+        logger.info(msg, 'fx serve');
         if (msg.includes('resolve')) {
           let match = msg.match(/(.*) (\[\w+\])\s+(.*)/);
           if (match) {
@@ -213,7 +246,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
   vscode.commands.registerCommand('fuchsia.repository.server.stop', () => {
     setup.ffx.runFfx(['repository', 'server', 'stop'])
       .then(() => {
-        logger.info('Stopped the repository server');
+        logger.info('Stopped the repository server', 'fx serve');
       })
       .catch((err) => {
         logger.error(err);

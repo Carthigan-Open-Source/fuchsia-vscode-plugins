@@ -49,7 +49,7 @@ export class Setup {
  */
 export async function activate(ctx: vscode.ExtensionContext) {
   // Initialize the logging first so it can be used by all other code.
-  const log = vscode.window.createOutputChannel('Fuchsia SDK', { log: true });
+  const log = vscode.window.createOutputChannel('Fuchsia Extension', { log: true });
   logger.initLogger(log);
 
   // Init analytics before possible calls to other Fuchsia tools (e.g. ffx),
@@ -72,6 +72,10 @@ export async function activate(ctx: vscode.ExtensionContext) {
       void /* in bg */ vscode.env.openExternal(vscode.Uri.parse(
         'https://bugs.fuchsia.dev/p/fuchsia/issues/entry?template=Fuchsia+Editor+Tooling'));
     }),
+
+    vscode.commands.registerCommand('fuchsia.showOutput', () => {
+      logger.show();
+    })
   );
 
   setUpLogView(ctx, setup);
