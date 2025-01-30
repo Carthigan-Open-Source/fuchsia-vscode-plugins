@@ -182,7 +182,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
           void window.showInformationMessage(msg);
         }
         if (msg.includes('%')) {
-          let msgmatch = msg.match(/^\[.*?\)/);
+          let msgmatch = msg.match(/^\[.*?\(\d+\)/);
           let percent = msg.match(/\d+%/);
 
           if (msgmatch && percent) {
@@ -194,7 +194,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
             });
           }
         }
-        let match = msg.match(/^\[.*?\)/);
+        let match = msg.match(/^\[.*?\(\d+\)/);
         if (match) {
           progress.report({
             message: `[(details)](command:fuchsia.showOutput) ${match[0]}`
