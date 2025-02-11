@@ -8,6 +8,8 @@ import { Setup } from './extension';
 import * as logger from './logger';
 import { registerCommandWithAnalyticsEvent } from './analytics/vscode_events';
 
+export const BUILD_MATCHER = /^\[.*?\(\d+\)/;
+
 /**
  * initialize fuchsia workflow interaction commands
  */
@@ -22,7 +24,8 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
       await getStatus(status);
 
       if (!product) {
-        await getList('list-products', status.product).then(async (list) => {
+        await setup.fx.runFx(['list-products']).then(async (data) => {
+          const list = toList(data, status.product);
           const selected = await window.showQuickPick(list, {
             title: 'Select Product'
           });
@@ -31,7 +34,8 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
       }
 
       if (!board) {
-        await getList('list-boards', status.board).then(async (list) => {
+        await setup.fx.runFx(['list-boards']).then(async (data) => {
+          const list = toList(data, status.board);
           const selected = await window.showQuickPick(list, {
             title: 'Select Board'
           });
@@ -88,39 +92,6 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         await process.exitCode;
       }
 
-      /**
-       * get list of results from fx command
-       * @param args fx command to run
-       */
-      async function getList(arg: string, last: string): Promise<vscode.QuickPickItem[]> {
-        let data: vscode.QuickPickItem[] = [];
-        let cmd = setup.fx.runAsync(
-          [arg],
-          (buffer: Buffer) => {
-            const msg = new TextDecoder().decode(buffer);
-            if (msg.includes('ERROR')) {
-              void window.showErrorMessage(msg);
-            } else {
-              let items = msg.split('\n').filter(item => item);
-              items.forEach((item) => {
-                if (item === last) {
-                  data.unshift({
-                    label: item,
-                    description: '(Current)'
-                  });
-                  return;
-                }
-                data.push({
-                  label: item
-                });
-              });
-            }
-          },
-          handleErr);
-        let exitCode = await cmd?.exitCode;
-        return exitCode === 0 ? Promise.resolve(data) : Promise.reject(exitCode);
-      }
-
       // TODO(https://fxbug.dev/369839772): handle errs w/ task problem matcher
       /**
        * handle errs from callback
@@ -147,27 +118,12 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
       });
 
       /**
-       * Determine log level for output messages
-       */
-      function logOutput(output: string) {
-        let msg = output.toLowerCase();
-        if (msg.includes('error') || msg.includes('failed')) {
-          logger.error(output, 'fx build');
-          return;
-        }
-        if (msg.includes('warn')) {
-          logger.warn(output, 'fx build');
-          return;
-        }
-        logger.info(output, 'fx build');
-      }
-
-      /**
        * callback to handle buffer from process
        */
       function handleData(buffer: Buffer) {
         const msg = new TextDecoder().decode(buffer);
-        logOutput(msg);
+        let match = msg.match(BUILD_MATCHER);
+        match ? logOutput(msg, true) : logOutput(msg);
 
         // TODO(https://fxbug.dev/369839772): handle errs w/ task problem matcher
         if (msg.includes('build stopped')) {
@@ -182,22 +138,12 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
           void window.showInformationMessage(msg);
         }
         if (msg.includes('%')) {
-          let msgmatch = msg.match(/^\[.*?\(\d+\)/);
           let percent = msg.match(/\d+%/);
-
-          if (msgmatch && percent) {
-            let lastPercent = percentage ?? 0;
-            percentage = parseInt(percent[0]);
-            progress.report({
-              increment: percentage - lastPercent,
-              message: `[(details)](command:fuchsia.showOutput) ${msgmatch[0]}`
-            });
-          }
-        }
-        let match = msg.match(/^\[.*?\(\d+\)/);
-        if (match) {
+          let lastPercent = percentage ?? 0;
+          percentage = parseInt(percent![0]);
           progress.report({
-            message: `[(details)](command:fuchsia.showOutput) ${match[0]}`
+            increment: percentage - lastPercent,
+            message: `[(details)](command:fuchsia.showOutput) ${match![0]}`
           });
         }
       }
@@ -252,4 +198,47 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         logger.error(err);
       });
   });
+}
+
+/**
+ * Determine log level to log output messages
+ * @param output to sort into log level
+ * @param inMatcher If output is in build targets. There are cases
+ * where it appears in the file directory and should not output as an error.
+ * @param logChannel Defaults to the extension logOutputChannel.
+ */
+export function logOutput(output: string, inMatcher: boolean = false, logChannel?: logger.Logger) {
+  let msg = output.toLowerCase();
+  let outputChannel = logChannel ? logChannel : logger;
+  if (msg.includes('error') || msg.includes('failed')) {
+    inMatcher ?
+      outputChannel.info(output, 'fx build') : outputChannel.error(output, 'fx build');
+    return;
+  }
+  if (msg.includes('warn')) {
+    outputChannel.warn(output, 'fx build');
+    return;
+  }
+  outputChannel.info(output, 'fx build');
+}
+
+/**
+ * Convert output to QuickPickItem[] list
+ */
+export function toList(output: string, last?: string): vscode.QuickPickItem[] {
+  let list: vscode.QuickPickItem[] = [];
+  const items = output.split('\n').filter(item => item);
+  items.forEach((item) => {
+    if (item === last) {
+      list.unshift({
+        label: item,
+        description: '(Current)'
+      });
+      return;
+    }
+    list.push({
+      label: item
+    });
+  });
+  return list;
 }

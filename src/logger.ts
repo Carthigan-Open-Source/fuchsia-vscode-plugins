@@ -39,7 +39,7 @@ function formatCategory(category?: string) {
   * of the exports, so things like sinon.spy will break if we try to spy on module methods.
   * Instead, we can spy on the instance of this.
   */
-class Logger {
+export class Logger {
   /// the output channel to which this logger writes
   private output: vscode.LogOutputChannel;
 

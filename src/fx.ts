@@ -37,6 +37,48 @@ export class Fx {
   }
 
   /**
+   * Return fx response data
+   * @param arg
+   * @returns stdout of command or error with stderr.
+   */
+  public runFx(args: string[]): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      let output = '';
+      const cmd = this.runStreaming(args);
+      cmd?.stdout.on('data', (data) => { output += data; });
+
+      let errorOutput = '';
+      cmd?.stderr.on('data', (data) => { errorOutput += data; });
+
+      // Keep track of the error state so that the 'close' event handler below won't handle the
+      // error again.
+      let hasError = false;
+      cmd?.on('error', err => {
+        logger.warn(`exit: ${err}`, 'ffx');
+        hasError = true;
+        return reject(err);
+      });
+
+      // Listen to 'close' instead of 'exit' event to correctly capture the output of ffx.
+      // The 'exit' event may be emitted when the stdio streams of the child process are still
+      // open, while the 'close' event is emitted after the stdio streams of a child process
+      // have been closed.
+      // See https://nodejs.org/api/child_process.html#class-childprocess for more details.
+      cmd?.on('close', (code, signal) => {
+        if (!hasError) {
+          logger.debug(`exit: ${code}: ${signal}`, 'ffx');
+          if (code === 0) {
+            return resolve(output);
+          } else {
+            return reject(
+              new Error(`fx returned with non-zero exit code ${code}: ${errorOutput}`));
+          }
+        }
+      });
+    });
+  }
+
+  /**
    * Runs fx with given arguments and logs result.
    * @param args command line arguments to fx
    * @param onData when data is received this command will be called
