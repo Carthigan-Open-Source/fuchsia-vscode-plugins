@@ -1,3 +1,13 @@
+## February 2024 stable (1.2025020.0)
+
+### New Features
+* When `fx build` is called from the command palette, the progress notification window shows a truncated output of build status. Users can click (details) which navigates to the Fuchsia Extension output pane.
+* Analytics is added to the extension and records `fx build` usage.
+
+### Bug Fixes
+* Fix bug where the component list schema was not parsing correctly in the tree view.
+* Fix bug where `list products` and `list boards` process would sometimes exit before getting the full list of items.
+
 ## December 2024 stable (1.2024061.2024120200)
 
 ### New Features
