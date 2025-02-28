@@ -36,7 +36,7 @@ Implements the commonly needed functionality for Fuchsia development.
 
 ### Explore and debug components
 
- 1. Select the "Run and Debug" tab from the left navigtaion bar and expand the
+ 1. Select the "Run and Debug" tab from the left navigation bar and expand the
     "Fuchsia Components" panel to view the components running on the device:
 
     ![Component explorer](https://fuchsia.dev/static/fuchsia-src/images/vscode-plugin/debug-component.png)
