@@ -198,6 +198,70 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         logger.error(err);
       });
   });
+
+  vscode.commands.registerCommand('fuchsia.fx.ota', () => {
+    void window.withProgress({
+      location: vscode.ProgressLocation.Notification,
+      title: 'fx ota',
+      cancellable: true
+    }, async (progress, token) => {
+      let percentage: number;
+      let cmd = setup.fx.runAsync(['ota', '--build'],
+        (buffer: Buffer) => {
+          let msg = new TextDecoder().decode(buffer);
+          if (msg.includes('%')) {
+            let percent = msg.match(/\d+%/);
+            let match = msg.match(BUILD_MATCHER);
+            let lastPercent = percentage ?? 0;
+            percentage = parseInt(percent![0]);
+            progress.report({
+              increment: percentage - lastPercent,
+              message: `[(details)](command:fuchsia.showOutput) ${match![0]}`
+            });
+          }
+          logger.info(new TextDecoder().decode(buffer), 'fx ota');
+        },
+        (buffer: Buffer) => {
+          logger.error(new TextDecoder().decode(buffer), 'fx ota');
+        });
+
+      token.onCancellationRequested(() => {
+        console.log('User canceled fx ota');
+        cmd?.stop();
+      });
+
+      progress.report({ message: '[(details)](command:fuchsia.showOutput)' });
+
+      let exitCode = await cmd?.exitCode;
+      return exitCode === 0 ? Promise.resolve() : Promise.reject(exitCode);
+    });
+  });
+
+  vscode.commands.registerCommand('fuchsia.fx.ota.nobuild', () => {
+    void window.withProgress({
+      location: vscode.ProgressLocation.Notification,
+      title: 'fx ota',
+      cancellable: true
+    }, async (progress, token) => {
+      let cmd = setup.fx.runAsync(['ota', '--no-build'],
+        (buffer: Buffer) => {
+          logger.info(new TextDecoder().decode(buffer), 'fx ota');
+        },
+        (buffer: Buffer) => {
+          logger.error(new TextDecoder().decode(buffer), 'fx ota');
+        });
+
+      token.onCancellationRequested(() => {
+        console.log('User canceled fx ota');
+        cmd?.stop();
+      });
+
+      progress.report({ message: '[(details)](command:fuchsia.showOutput)' });
+
+      let exitCode = await cmd?.exitCode;
+      return exitCode === 0 ? Promise.resolve() : Promise.reject(exitCode);
+    });
+  });
 }
 
 /**

@@ -21,11 +21,14 @@ export class TargetPickAction implements vscode.QuickPickItem {
   picked?: boolean | undefined;
   device: FuchsiaDevice;
   command: string;
+  kind?: vscode.QuickPickItemKind | undefined;
 
-  constructor(label: string, device: FuchsiaDevice, command: string) {
+  constructor(
+    label: string, device: FuchsiaDevice, command: string, kind?: vscode.QuickPickItemKind) {
     this.label = label;
     this.device = device;
     this.command = command;
+    this.kind = kind;
   }
 }
 
@@ -89,9 +92,19 @@ export class TargetStatusBarItem {
           'fuchsia.target.reboot');
         let poweroffItem = new TargetPickAction(`Power off ${key}`, device,
           'fuchsia.target.powerOff');
+        let otaItem = new TargetPickAction(`OTA (build) for ${key}`, device,
+          'fuchsia.fx.ota');
+        let otaItemNoBuild = new TargetPickAction(`OTA (no build) for ${key}`, device,
+          'fuchsia.fx.ota.nobuild');
         let logItem = new TargetPickAction(`Show log for ${key}`, device,
           'fuchsia.viewLogs');
-        items = [deviceItem, logItem, rebootItem, poweroffItem, ...items];
+        let snapshotItem = new TargetPickAction(`Capture snapshot for ${key}`, device,
+          'fuchsia.target.snapshot');
+        let separator = new TargetPickAction('', device, '', vscode.QuickPickItemKind.Separator);
+        items = [deviceItem, separator,
+          snapshotItem, logItem, separator,
+          otaItem, otaItemNoBuild, separator,
+          rebootItem, poweroffItem, ...items];
       } else {
         items.push(new TargetPickAction(`Set ${key} as default`, device,
           'fuchsia.internal.target.setDefault'));

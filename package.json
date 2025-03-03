@@ -240,6 +240,16 @@
         "category": "Fuchsia"
       },
       {
+        "command": "fuchsia.fx.ota",
+        "title": "fx ota (build)",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.fx.ota.nobuild",
+        "title": "fx ota (no build)",
+        "category": "Fuchsia"
+      },
+      {
         "command": "fuchsia.refreshComponentExplorer",
         "title": "Refresh component explorer",
         "icon": "$(refresh)",
