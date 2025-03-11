@@ -30,29 +30,46 @@ describe('WorkflowTest', function () {
   describe('for fx set', function () {
     const prevBuild = {
       'buildInfo': {
-        'name': 'Build Info', 'items': {
-          'boards': {
-            'title': 'Board', 'value': 'BoardB', 'notes': '//boards/Product1.gni'
-          }, 'products': {
-            'title': 'Product', 'value': 'Product1', 'notes': '//products/BoardB.gni'
+        name: 'Build Info',
+        items: {
+          boards: {
+            notes: '//boards/Product1.gni',
+            title: 'Board',
+            value: 'BoardB'
+          },
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          compilation_mode: {
+            notes: null,
+            title: 'Compilation mode',
+            value: 'debug'
+          },
+          products: {
+            notes: '//products/BoardB.gni',
+            title: 'Product',
+            value: 'Product1'
           }
         }
       }
     };
     const products = 'Product1\nProduct2';
     const boards = 'BoardA\nBoardB\nBoardC';
+    const compilations = ['debug', 'release', 'balanced'];
 
     it('Test data conversion from fx output to list', () => {
       let product = prevBuild.buildInfo.items.products.value;
       let board = prevBuild.buildInfo.items.boards.value;
+      let compilation = prevBuild.buildInfo.items.compilation_mode.value;
 
       const productList = toList(products, product);
       const boardList = toList(boards, board);
+      const compilationList = toList(compilations, compilation);
 
       assert.equal(productList[0].label, product);
       assert.equal(boardList[0].label, board);
+      assert.equal(compilationList[0].label, compilation);
       assert.equal(productList.length, 2);
       assert.equal(boardList.length, 3);
+      assert.equal(compilationList.length, 3);
     });
   });
 

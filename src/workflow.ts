@@ -1,4 +1,4 @@
-// Copyright 2024 The Fuchsia Authors. All rights reserved.
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
@@ -9,6 +9,21 @@ import * as logger from './logger';
 import { registerCommandWithAnalyticsEvent } from './analytics/vscode_events';
 
 export const BUILD_MATCHER = /^\[.*?\(\d+\)/;
+const PRODUCT_PLACEHOLDERS = new Map([
+  ['bringup', 'Minimal viable development target'],
+  ['core', 'Starting point for higher-level product configurations'],
+  ['minimal', 'Smallest thing which can be called Fuchsia'],
+  ['workbench_eng', 'Not consumer-oriented, to explore Fuchsia']
+]);
+
+enum CompilationModes {
+  debug = '',
+  release = '--release',
+  balanced = '--balanced'
+};
+
+// TODO(fxbug.dev/390002761) Add vscode state tracking
+// TODO(fxbug.dev/390002761) side-panel with more complex build configs
 
 /**
  * initialize fuchsia workflow interaction commands
@@ -16,16 +31,17 @@ export const BUILD_MATCHER = /^\[.*?\(\d+\)/;
 export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
   vscode.commands.registerCommand(
     'fuchsia.fx.set',
-    async (product?: string, board?: string, packages?: string) => {
+    async (product?: string, board?: string, compilation?: string) => {
       let status: Record<string, string> = {
-        'product': '',
-        'board': ''
+        'product': 'core',
+        'board': '',
+        'compilation': '',
       };
       await getStatus(status);
 
       if (!product) {
         await setup.fx.runFx(['list-products']).then(async (data) => {
-          const list = toList(data, status.product);
+          const list = toList(data, status.product, PRODUCT_PLACEHOLDERS);
           const selected = await window.showQuickPick(list, {
             title: 'Select Product'
           });
@@ -43,62 +59,77 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         });
       }
 
-      if (!packages) {
-        packages = await window.showInputBox({
-          placeHolder: '(e.g. //examples //examples:tests)',
-          prompt: 'Enter packages to include in universe'
+      if (!compilation) {
+        const list = toList(Object.keys(CompilationModes), status.compilation);
+        const selected = await window.showQuickPick(list, {
+          title: 'Select Compilation Mode'
         });
+        compilation = selected?.label;
       }
 
-      if (!product || !board) {
+      if (!product || !board || !compilation) {
         return;
       }
 
-      let args = ['set', `${product?.trimEnd()}.${board?.trimEnd()}`];
-      if (packages) {
-        let packageList = packages?.split(' ');
-        packageList?.forEach(packageItem => {
-          args.push('--with');
-          args.push(packageItem);
-        });
+      if (didArgsChange()) {
+        return;
       }
 
-      void window.withProgress({
-        location: vscode.ProgressLocation.Notification,
-        title: 'fx set',
-        cancellable: true
-      }, async (progress, token) => {
-        let cmd = setup.fx.runAsync(
-          args,
-          () => void window.showInformationMessage('fx set completed'),
-          handleErr
-        );
+      let args = [
+        'set',
+        `${product?.trimEnd()}.${board?.trimEnd()}`,
+        CompilationModes[compilation as keyof typeof CompilationModes]
+      ];
+      args = args.filter(Boolean);
+      runFuchsiaSet(args);
 
-        token.onCancellationRequested(() => {
-          console.log('User canceled fx set operation');
-          cmd?.stop();
-        });
-
-        let exitCode = await cmd?.exitCode;
-        return exitCode === 0 ? Promise.resolve() : Promise.reject(exitCode);
-      });
+      /** Check if fx set args did change */
+      function didArgsChange(): Boolean {
+        let mode = status.compilation as keyof typeof CompilationModes;
+        let lastSet = `${status.product}.${status.board} ${CompilationModes[mode]}`;
+        mode = compilation as keyof typeof CompilationModes;
+        let set = `${product}.${board} ${CompilationModes[mode]}`;
+        return lastSet === set ? true : false;
+      }
 
       /** Get current target configuration */
       async function getStatus(status: Record<string, string>) {
         const process = setup.fx.runJsonStreaming(['status', '--format=json'], (data: any) => {
           status.product = data.buildInfo.items.products.value;
           status.board = data.buildInfo.items.boards.value;
+          status.compilation = data.buildInfo.items.compilation_mode.value;
         });
         await process.exitCode;
       }
 
       // TODO(https://fxbug.dev/369839772): handle errs w/ task problem matcher
-      /**
-       * handle errs from callback
-       */
+      /** handle errs from callback */
       function handleErr(buffer: Buffer) {
         const msg = new TextDecoder().decode(buffer);
         void window.showErrorMessage(msg);
+      }
+
+      /** Run fx set */
+      function runFuchsiaSet(args: string[]) {
+        void window.withProgress({
+          location: vscode.ProgressLocation.Notification,
+          title: 'fx set',
+          cancellable: true
+        }, async (progress, token) => {
+          let cmd = setup.fx.runAsync(
+            args,
+            () => void window.showInformationMessage('fx set completed'),
+            handleErr
+          );
+
+          token.onCancellationRequested(() => {
+            console.log('User canceled fx set operation');
+            cmd?.stop();
+          });
+
+          let exitCode = await cmd?.exitCode;
+          return exitCode === 0 ? Promise.resolve() : Promise.reject(exitCode);
+        });
       }
     }
   );
@@ -288,20 +319,25 @@ export function logOutput(output: string, inMatcher: boolean = false, logChannel
 
 /**
  * Convert output to QuickPickItem[] list
+ * @param output Array or newline separate string to parse
+ * @param lastPick Last selection
  */
-export function toList(output: string, last?: string): vscode.QuickPickItem[] {
+export function toList(output: string | string[], lastPick?: string,
+  placeholders?: Map<string, string>): vscode.QuickPickItem[] {
   let list: vscode.QuickPickItem[] = [];
-  const items = output.split('\n').filter(item => item);
+  let items = Array.isArray(output) ? output : output.split('\n').filter(item => item);
   items.forEach((item) => {
-    if (item === last) {
+    if (item === lastPick) {
       list.unshift({
         label: item,
-        description: '(Current)'
+        description: '(Current)',
+        detail: placeholders?.get(item)
       });
       return;
     }
     list.push({
-      label: item
+      label: item,
+      detail: placeholders?.get(item)
     });
   });
   return list;
