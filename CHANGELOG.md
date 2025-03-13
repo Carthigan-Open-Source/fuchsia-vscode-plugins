@@ -1,4 +1,4 @@
-## February 2024 stable (1.2025020.0)
+## February 2025 stable (1.2025020.0)
 
 ### New Features
 * When `fx build` is called from the command palette, the progress notification window shows a truncated output of build status. Users can click (details) which navigates to the Fuchsia Extension output pane.
