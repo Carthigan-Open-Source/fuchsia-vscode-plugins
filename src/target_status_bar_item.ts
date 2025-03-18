@@ -5,6 +5,7 @@
 import * as vscode from 'vscode';
 import { Ffx, FfxEventType, FuchsiaDevice } from './ffx';
 import * as logger from './logger';
+import { registerCommandWithAnalyticsEvent } from './analytics/vscode_events';
 
 const STATUS_BAR_PRIORITY = 0;
 
@@ -118,7 +119,7 @@ export class TargetStatusBarItem {
 
     // Menu for target actions
     contextSubscriptions.push(
-      vscode.commands.registerCommand('fuchsia.target.select', async () => {
+      registerCommandWithAnalyticsEvent('fuchsia.target.select', async () => {
         // Try to find the ffx path again if it is not set.
         if (this.ffxTools.hasValidFfxPath() === false) {
           await this.ffxTools.toolFinder?.updateFfxPath(false);

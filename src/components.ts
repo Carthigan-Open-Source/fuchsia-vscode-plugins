@@ -6,6 +6,7 @@ import * as vscode from 'vscode';
 import { Setup } from './extension';
 import { Ffx, FuchsiaDevice } from './ffx';
 import { DebugTarget } from './zxdb';
+import { registerCommandWithAnalyticsEvent } from './analytics/vscode_events';
 
 type CommandOptions = {
   args: Array<string>,
@@ -54,7 +55,7 @@ export function setUpComponentInteraction(ctx: vscode.ExtensionContext, setup: S
     componentExplorer.refresh()
   );
 
-  vscode.commands.registerCommand('fuchsia.component.show', async (moniker?: string) => {
+  registerCommandWithAnalyticsEvent('fuchsia.component.show', async (moniker?: string) => {
     if (!moniker) {
       moniker = await vscode.window.showInputBox({
         placeHolder: '(e.g. core/ui/scenic)',
@@ -70,7 +71,7 @@ export function setUpComponentInteraction(ctx: vscode.ExtensionContext, setup: S
 
   for (const command in componentCommands) {
     const commandOptions = componentCommands[command];
-    vscode.commands.registerCommand(
+    registerCommandWithAnalyticsEvent(
       command, async (info?: ComponentInfo) => {
         const args = [...commandOptions.args];
         let moniker: string | undefined = info?.moniker.value ?? '';

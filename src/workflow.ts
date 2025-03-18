@@ -29,8 +29,7 @@ enum CompilationModes {
  * initialize fuchsia workflow interaction commands
  */
 export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
-  vscode.commands.registerCommand(
-    'fuchsia.fx.set',
+  registerCommandWithAnalyticsEvent('fuchsia.fx.set',
     async (product?: string, board?: string, compilation?: string) => {
       let status: Record<string, string> = {
         'product': 'core',
@@ -190,7 +189,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
     });
   });
 
-  vscode.commands.registerCommand('fuchsia.fx.serve', () => {
+  registerCommandWithAnalyticsEvent('fuchsia.fx.serve', () => {
     void window.withProgress({
       location: vscode.ProgressLocation.Notification,
       title: 'fx serve',
@@ -220,7 +219,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
     });
   });
 
-  vscode.commands.registerCommand('fuchsia.repository.server.stop', () => {
+  registerCommandWithAnalyticsEvent('fuchsia.repository.server.stop', () => {
     setup.ffx.runFfx(['repository', 'server', 'stop'])
       .then(() => {
         logger.info('Stopped the repository server', 'fx serve');
@@ -230,7 +229,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
       });
   });
 
-  vscode.commands.registerCommand('fuchsia.fx.ota', () => {
+  registerCommandWithAnalyticsEvent('fuchsia.fx.ota', () => {
     void window.withProgress({
       location: vscode.ProgressLocation.Notification,
       title: 'fx ota',
@@ -268,7 +267,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
     });
   });
 
-  vscode.commands.registerCommand('fuchsia.fx.ota.nobuild', () => {
+  registerCommandWithAnalyticsEvent('fuchsia.fx.ota.nobuild', () => {
     void window.withProgress({
       location: vscode.ProgressLocation.Notification,
       title: 'fx ota',

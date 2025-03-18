@@ -20,6 +20,7 @@ import { setUpTestController } from './test_controller';
 import { setUpFuchsiaTaskProvider } from './task_provider';
 import { setUpWorkflowInteraction } from './workflow';
 import { LogView } from './log_view';
+import { registerCommandWithAnalyticsEvent } from './analytics/vscode_events';
 
 /**
  * contains common bits needed by the various setup functions below
@@ -73,7 +74,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
         'https://bugs.fuchsia.dev/p/fuchsia/issues/entry?template=Fuchsia+Editor+Tooling'));
     }),
 
-    vscode.commands.registerCommand('fuchsia.showOutput', () => {
+    registerCommandWithAnalyticsEvent('fuchsia.showOutput', () => {
       logger.show();
     })
   );
@@ -103,7 +104,7 @@ function setUpLogView(ctx: vscode.ExtensionContext, setup: Setup) {
   const logView = new LogView(setup.ffx);
 
   ctx.subscriptions.push(
-    vscode.commands.registerCommand('fuchsia.viewLogs', (device?: FuchsiaDevice) => {
+    registerCommandWithAnalyticsEvent('fuchsia.viewLogs', (device?: FuchsiaDevice) => {
       logView.output?.show();
     })
   );
@@ -117,7 +118,7 @@ function setUpEmulatorInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
   let registerSimpleEmulatorCommand = (commandName: string,
     command: () => Promise<string>) => {
     ctx.subscriptions.push(
-      vscode.commands.registerCommand(commandName,
+      registerCommandWithAnalyticsEvent(commandName,
         () => {
           let status = commandName.includes('start') ? 'starting' : 'stopping';
           void vscode.window.withProgress({
@@ -154,7 +155,7 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
   let registerSimpleTargetCommand = (commandName: string,
     command: (device?: FuchsiaDevice) => Promise<string>) => {
     ctx.subscriptions.push(
-      vscode.commands.registerCommand(commandName,
+      registerCommandWithAnalyticsEvent(commandName,
         (device?: FuchsiaDevice) => {
           let status = commandName.includes('reboot') ? 'rebooting' : 'stopping';
           void vscode.window.withProgress({
@@ -190,7 +191,7 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
     setup.ffx.poweroffTarget.bind(setup.ffx));
 
   ctx.subscriptions.push(
-    vscode.commands.registerCommand('fuchsia.target.snapshot',
+    registerCommandWithAnalyticsEvent('fuchsia.target.snapshot',
       async (device?: FuchsiaDevice) => {
         let path = await setup.ffx.exportSnapshotToCWD(device);
         let msg = `snapshot exported to ${path}`;
