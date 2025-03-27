@@ -29,10 +29,11 @@ export class ToolFinder {
    */
   public readonly onDidUpdateFfx = this.onDidUpdateFfxEmitter.event;
 
-  constructor() {
+  constructor(ffxDefaultTarget?: string) {
     const cwd = vscode.workspace.workspaceFolders?.map(folder => folder.uri.path)[0];
-    this.ffxInternal = new Ffx(cwd, undefined, this);
-    this.fxInternal = new Fx(cwd);
+
+    this.ffxInternal = new Ffx(cwd, undefined, ffxDefaultTarget);
+    this.fxInternal = new Fx(cwd, this.ffxInternal);
     this.updateFfxPath(true).catch((err) => logger.error('unable to configure initial ffx location', undefined, err));
     vscode.workspace.onDidChangeConfiguration(event => {
       if (event.affectsConfiguration(`${CONFIG_ROOT_NAME}.ffxPath`)) {

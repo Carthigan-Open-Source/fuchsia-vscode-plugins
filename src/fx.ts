@@ -5,9 +5,10 @@
 import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
 import { DataStreamProcess, JsonStreamProcess } from './process';
 import * as logger from './logger';
+import { Ffx } from './ffx';
 
 export class Fx {
-  constructor(public fuchsiaDir: string | undefined) {
+  constructor(public fuchsiaDir: string | undefined, public readonly ffx: Ffx) {
   }
 
   /**
@@ -21,6 +22,9 @@ export class Fx {
     }
     let env = { ...process.env };
     env['PATH'] = `${this.fuchsiaDir}/.jiri_root/bin:${env.PATH}`;
+    if (this.ffx.targetDevice) {
+      env['FUCHSIA_NODENAME'] = this.ffx.targetDevice.nodeName;
+    }
     const options = { detached: true, cwd: this.fuchsiaDir, env };
     return spawn('fx', args, options);
   }

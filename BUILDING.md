@@ -21,8 +21,8 @@ The development workflows have been tested with Node.js 1.63.
 To build and run the extension:
 
 1. Open this directory (`vscode-plugins`) in VS Code.
-2. Open the terminal window and run `npm install @vscode/vsce`.
-3. Click **Run**.
+2. Open the terminal window and run `npm install`.
+3. On the left side Run/Debug pane, click **Run**.
 
    This opens another VS Code instance with the extension installed.
 

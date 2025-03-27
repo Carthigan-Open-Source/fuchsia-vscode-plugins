@@ -297,8 +297,13 @@
         "category": "Fuchsia"
       },
       {
-        "command": "fuchsia.target.select",
-        "title": "Select default device",
+        "command": "fuchsia.target.attach",
+        "title": "Attach to device",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.target.refresh",
+        "title": "Refresh list of devices",
         "category": "Fuchsia"
       },
       {

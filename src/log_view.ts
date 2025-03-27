@@ -61,10 +61,7 @@ export class LogView {
     }
 
     let args = ['log', '--no-color'];
-    if (this.deviceName) {
-      args = ['--target', this.deviceName, ...args];
-    }
-    this.logProcess = this.ffx.runFfxAsync(args, handleData, handleData);
+    this.logProcess = this.ffx.runFfxAsync(args, handleData, handleData, this.deviceName);
   }
 
   createOutputChannel() {

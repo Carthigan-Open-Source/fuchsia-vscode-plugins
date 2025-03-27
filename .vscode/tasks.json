@@ -5,15 +5,20 @@
   "tasks": [
     {
       "type": "shell",
-      "command": "git clean -Xdf ./testdata/",
+      // Copy configuration to disable git since `StubbedSpawn` can otherwise
+      // capture irrelevant git commands, resulting in flakes.
+      "command": "git clean -Xdf ./testdata/ && mkdir -p ./testdata/workspace/.vscode && cp ./testdata/workspace_settings.json ./testdata/workspace/.vscode/settings.json",
       "presentation": {
         "reveal": "never"
       },
-      "label": "clean testdata",
+      "label": "clean testdata"
     },
     {
       "label": "clean for tests + build",
-      "dependsOn": ["clean testdata", "npm: build"],
+      "dependsOn": [
+        "clean testdata",
+        "npm: build"
+      ]
     },
     {
       "type": "npm",
@@ -36,7 +41,7 @@
           "column": 3,
           "severity": 4,
           "message": 5
-        },
+        }
       },
       "isBackground": false,
       "presentation": {

@@ -28,6 +28,11 @@ import { registerCommandWithAnalyticsEvent } from './analytics/vscode_events';
 export class Setup {
 
   /**
+   * a ToolFinder instance
+   */
+  toolFinder: ToolFinder;
+
+  /**
    * a handle to interact with ffx
    */
   ffx: Ffx;
@@ -38,9 +43,17 @@ export class Setup {
   fx: Fx;
 
   constructor(ctx: vscode.ExtensionContext) {
-    const toolFinder = new ToolFinder();
-    this.ffx = toolFinder.ffx;
-    this.fx = toolFinder.fx;
+    // Initialize ffx with the default target as `$FUCHSIA_NODENAME`
+    // corresponding to the default device from the last VSCode session.
+    //
+    // This allows the extension be in sync with terminal sessions and avoid
+    // race conditions if both are activated upon initialization when VSCode is
+    // opened.
+    const previousSessionDefaultTarget = ctx?.environmentVariableCollection.get('FUCHSIA_NODENAME')?.value;
+
+    this.toolFinder = new ToolFinder(previousSessionDefaultTarget);
+    this.ffx = this.toolFinder.ffx;
+    this.fx = this.toolFinder.fx;
   }
 }
 
@@ -89,6 +102,8 @@ export async function activate(ctx: vscode.ExtensionContext) {
   setUpFuchsiaTaskProvider(ctx);
 
   setUpAnalyticsEvents(ctx);
+
+  await setUpDefaultTargetTerminalInteraction(ctx, setup);
 }
 
 /**
@@ -120,14 +135,13 @@ function setUpEmulatorInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
     ctx.subscriptions.push(
       registerCommandWithAnalyticsEvent(commandName,
         () => {
-          let status = commandName.includes('start') ? 'starting' : 'stopping';
+          let action = commandName.includes('start') ? 'starting' : 'stopping';
           void vscode.window.withProgress({
             location: vscode.ProgressLocation.Window,
-            title: `target ${status}...`,
+            title: `${action} emulator...`,
           }, async () => {
             try {
               let output = await command();
-              await setup.ffx.getTargetList();
               logger.info(output, 'fuchsia');
             } catch (err: any) {
               logger.error(err);
@@ -140,11 +154,11 @@ function setUpEmulatorInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
   };
 
   registerSimpleEmulatorCommand('fuchsia.emu.start',
-    setup.ffx.startEmulator.bind(setup.ffx));
+    () => setup.ffx.startEmulator(false));
   registerSimpleEmulatorCommand('fuchsia.emu.startHeadless',
-    setup.ffx.startEmulatorHeadless.bind(setup.ffx));
+    () => setup.ffx.startEmulator(true));
   registerSimpleEmulatorCommand('fuchsia.emu.stop',
-    setup.ffx.stopEmulator.bind(setup.ffx));
+    () => setup.ffx.stopEmulator());
 }
 
 /**
@@ -152,43 +166,50 @@ function setUpEmulatorInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
  * and status bar item.
  */
 function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
-  let registerSimpleTargetCommand = (commandName: string,
-    command: (device?: FuchsiaDevice) => Promise<string>) => {
-    ctx.subscriptions.push(
-      registerCommandWithAnalyticsEvent(commandName,
-        (device?: FuchsiaDevice) => {
-          let status = commandName.includes('reboot') ? 'rebooting' : 'stopping';
-          void vscode.window.withProgress({
-            location: vscode.ProgressLocation.Window,
-            title: `target ${status}...`,
-
-          }, async () => {
-            try {
-              let output = await command(device);
-              logger.info(output, 'fuchsia');
-              if (status === 'rebooting') {
-                await setup.ffx.targetDidReboot(`${device?.nodeName}`);
-              }
-              if (status === 'stopping') {
-                await setup.ffx.getTargetList();
-              }
-            } catch (err: any) {
-              logger.error(err);
-              void vscode.window.showErrorMessage(
-                `error with ${commandName}, see output for details`);
-            }
-          });
-        })
-    );
-  };
+  let registerSimpleTargetCommand = (
+    commandName: string,
+    message: (device?: FuchsiaDevice) => string,
+    command: (device?: FuchsiaDevice) => Promise<string>,
+  ) => ctx.subscriptions.push(
+    registerCommandWithAnalyticsEvent(commandName,
+      (device?: FuchsiaDevice) => {
+        void vscode.window.withProgress({
+          location: vscode.ProgressLocation.Window,
+          title: message(device),
+        }, async () => {
+          try {
+            let output = await command(device);
+            logger.info(output, commandName);
+          } catch (err: any) {
+            logger.error(`${err}`, commandName);
+            void vscode.window.showErrorMessage(
+              `error with ${commandName}, see output for details`);
+          }
+        });
+      })
+  );
 
   // set up commands...
-  registerSimpleTargetCommand('fuchsia.target.reboot',
-    setup.ffx.rebootTarget.bind(setup.ffx));
-  registerSimpleTargetCommand('fuchsia.target.show',
-    setup.ffx.showTarget.bind(setup.ffx));
-  registerSimpleTargetCommand('fuchsia.target.powerOff',
-    setup.ffx.poweroffTarget.bind(setup.ffx));
+  registerSimpleTargetCommand(
+    'fuchsia.target.refresh',
+    () => 'Refreshing targets...',
+    async () => JSON.stringify(await setup.ffx.refreshTargets()),
+  );
+  registerSimpleTargetCommand(
+    'fuchsia.target.show',
+    device => `Dumping ${device?.nodeName || 'target'} info to Fuchsia Output...`,
+    device => setup.ffx.showTarget(device),
+  );
+  registerSimpleTargetCommand(
+    'fuchsia.target.reboot',
+    device => `Rebooting ${device?.nodeName || 'target'}...`,
+    device => setup.ffx.rebootTarget(device),
+  );
+  registerSimpleTargetCommand(
+    'fuchsia.target.powerOff',
+    device => `Powering off ${device?.nodeName || 'target'}...`,
+    device => setup.ffx.poweroffTarget(device),
+  );
 
   ctx.subscriptions.push(
     registerCommandWithAnalyticsEvent('fuchsia.target.snapshot',
@@ -204,22 +225,49 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
   );
 
   ctx.subscriptions.push(
-    vscode.commands.registerCommand('fuchsia.internal.target.setDefault',
-      async (device?: FuchsiaDevice) => {
+    vscode.commands.registerCommand('fuchsia.internal.target.switch',
+      (device?: FuchsiaDevice) => {
         if (!device) {
           void vscode.window.showErrorMessage('A device must be selected to set as the default target.');
           return;
         }
 
-        try {
-          let output = await setup.ffx.defaultTarget(device);
-          logger.debug(`Result from setting default target: ${output}`);
-        } catch (err: any) {
-          void vscode.window.showErrorMessage(err);
-        }
+        setup.ffx.targetDevice = device;
       })
   );
 
   // ...and the status bar item
-  new TargetStatusBarItem(ctx.subscriptions, setup.ffx);
+  new TargetStatusBarItem(ctx.subscriptions, setup.toolFinder);
+}
+
+/**
+ * initializes the ffx IDE default target and allows the values to be propagated
+ * as ffx default targets to IDE terminal instances.
+ */
+async function setUpDefaultTargetTerminalInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
+  try {
+    // Ffx commands might take a bit longer during initialization.
+    await setup.ffx.refreshTargets(5000);
+  } catch (e) {
+    logger.error('Unable to refresh devices', 'setUpDefaultTargetTerminalInteraction', e);
+  }
+
+  let lastDevice: string | undefined;
+  const propagateFuchsiaNodename = (device: FuchsiaDevice | null) => {
+    if (lastDevice === device?.nodeName) {
+      return;
+    }
+
+    lastDevice = device?.nodeName;
+    if (lastDevice) {
+      ctx.environmentVariableCollection.replace('FUCHSIA_NODENAME', lastDevice, {
+        applyAtProcessCreation: true,
+        applyAtShellIntegration: true,
+      });
+    } else {
+      ctx.environmentVariableCollection.delete('FUCHSIA_NODENAME');
+    }
+  };
+  propagateFuchsiaNodename(setup.ffx.targetDevice);
+  setup.ffx.onSetTarget(propagateFuchsiaNodename);
 }

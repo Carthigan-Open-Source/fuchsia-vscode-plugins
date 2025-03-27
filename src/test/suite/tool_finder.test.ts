@@ -7,7 +7,7 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 
 import { ToolFinder } from '../../tool_finder';
-import { anEventOf } from './utils';
+import { anEventOf, noTimeout, separateTimeoutBudget } from './utils';
 import { describe, it, before, beforeEach, after } from 'mocha';
 import * as logger from '../../logger';
 
@@ -30,16 +30,13 @@ class WorkspaceDirs {
   async teardown() {
   }
 
-  async setFfxPath(newPath: string, tools: ToolFinder) {
+  async setFfxPath(test: Mocha.Context, newPath: string, tools: ToolFinder) {
     // first, register to be notified when the config changes
     // (needa do this before changing it so we don't race)...
     let didChange = anEventOf(tools.onDidUpdateFfx, (evt) => !evt.isInitial);
 
     // ...then, change the config...
-    await vscode.
-      workspace.
-      getConfiguration('fuchsia').
-      update('ffxPath', newPath);
+    await noTimeout(test, vscode.workspace.getConfiguration('fuchsia').update('ffxPath', newPath));
 
     // ... and finally wait till we register that it changes
     await didChange;
@@ -77,12 +74,12 @@ describe('ToolFinder', function () {
         return vscode.workspace.getConfiguration('fuchsia').get('ffxPath') === '';
       });
 
-      await vscode.
-        workspace.
-        getConfiguration('fuchsia').
-        update('ffxPath', '');
+      await noTimeout(
+        this,
+        vscode.workspace.getConfiguration('fuchsia').update('ffxPath', ''),
+      );
 
-      await didChange;
+      await separateTimeoutBudget(this, didChange, 5000);
     }
 
     tools = new ToolFinder();
@@ -90,12 +87,12 @@ describe('ToolFinder', function () {
 
   describe('for FFX', function () {
     it('should accept present absolute paths', async function () {
-      await workspace.setFfxPath(workspace.extFfxPath, tools);
+      await workspace.setFfxPath(this, workspace.extFfxPath, tools);
       assert.strictEqual(tools.ffxPath, workspace.extFfxPath);
     });
 
     it('should reject non-existing absolute paths', async function () {
-      await workspace.setFfxPath('/this/path/is/unknown/ffx', tools);
+      await workspace.setFfxPath(this, '/this/path/is/unknown/ffx', tools);
       assert.strictEqual(tools.ffxPath, undefined);
     });
 
@@ -110,33 +107,33 @@ describe('ToolFinder', function () {
 
     it('should reject non-file paths', async function () {
       // this sets it to a folder, which is not a file, and therefore doesn't work
-      await workspace.setFfxPath(path.dirname(workspace.extFfxPath), tools);
+      await workspace.setFfxPath(this, path.dirname(workspace.extFfxPath), tools);
       assert.strictEqual(tools.ffxPath, undefined);
     });
 
     it('should reject non-executable paths', async function () {
       // this sets it to a folder, which is not a file, and therefore doesn't work
-      await workspace.setFfxPath(path.join(path.dirname(workspace.extFfxPath), 'not-ffx'), tools);
+      await workspace.setFfxPath(this, path.join(path.dirname(workspace.extFfxPath), 'not-ffx'), tools);
       assert.strictEqual(tools.ffxPath, undefined);
     });
 
     it('should expand ~/ to $HOME', async function () {
-      await workspace.setFfxPath('~/fuchsia-sdk/tools/x64/ffx', tools);
+      await workspace.setFfxPath(this, '~/fuchsia-sdk/tools/x64/ffx', tools);
       assert.strictEqual(tools.ffxPath, `${workspace.home}/fuchsia-sdk/tools/x64/ffx`);
     });
     it('should not expand ~foo/ to anything', async function () {
-      await workspace.setFfxPath('~foo/tools/x64/ffx', tools);
+      await workspace.setFfxPath(this, '~foo/tools/x64/ffx', tools);
       assert.strictEqual(tools.ffxPath, `${workspace.path}/~foo/tools/x64/ffx`);
     });
 
     it('should accept present relative paths starting with ./', async function () {
       // leading ./
-      await workspace.setFfxPath('./tools/x64/ffx', tools);
+      await workspace.setFfxPath(this, './tools/x64/ffx', tools);
       assert.strictEqual(tools.ffxPath, `${workspace.path}/tools/x64/ffx`);
     });
 
     it('should accept present relative paths starting with a directory name', async function () {
-      await workspace.setFfxPath('tools/x64/ffx', tools);
+      await workspace.setFfxPath(this, 'tools/x64/ffx', tools);
       assert.strictEqual(tools.ffxPath, `${workspace.path}/tools/x64/ffx`);
     });
   });

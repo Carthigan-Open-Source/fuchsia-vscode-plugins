@@ -6,6 +6,7 @@ import * as vscode from 'vscode';
 import { Ffx, FfxEventType, FuchsiaDevice } from './ffx';
 import * as logger from './logger';
 import { registerCommandWithAnalyticsEvent } from './analytics/vscode_events';
+import { ToolFinder } from './tool_finder';
 
 const STATUS_BAR_PRIORITY = 0;
 
@@ -37,6 +38,7 @@ export class TargetPickAction implements vscode.QuickPickItem {
  * Status bar widget to query and send commands to the target (fuchsia device).
  */
 export class TargetStatusBarItem {
+  private toolFinder: ToolFinder;
   private ffxTools: Ffx;
   private fuchsiaStatusBarItem: vscode.StatusBarItem;
 
@@ -71,8 +73,9 @@ export class TargetStatusBarItem {
   private buildTargetQuickPickItems(targetList: { [key: string]: FuchsiaDevice }):
     TargetPickAction[] {
     let items: TargetPickAction[] = [];
-    for (let key in targetList) {
-      let device = targetList[key];
+    const devices = Object.values(targetList);
+    for (const device of devices) {
+      const nodename = device.nodeName;
       // Ignore devices that are not connected.
       if (!device.connected) {
         if (device.nodeName === 'fuchsia-emulator') {
@@ -84,22 +87,22 @@ export class TargetStatusBarItem {
         continue;
       }
 
-      if (device.isDefault) {
+      if (device.nodeName === this.ffxTools.targetDevice?.nodeName) {
         // Add items to front of list.
-        let deviceItem = new TargetPickAction(`Default target: ${key}`, device,
-          'fuchsia.internal.target.setDefault');
+        let deviceItem = new TargetPickAction(`VSCode target device: ${nodename}`, device,
+          'fuchsia.target.refresh');
         deviceItem.picked = true;
-        let rebootItem = new TargetPickAction(`Reboot ${key}`, device,
+        let rebootItem = new TargetPickAction(`Reboot ${nodename}`, device,
           'fuchsia.target.reboot');
-        let poweroffItem = new TargetPickAction(`Power off ${key}`, device,
+        let poweroffItem = new TargetPickAction(`Power off ${nodename}`, device,
           'fuchsia.target.powerOff');
-        let otaItem = new TargetPickAction(`OTA (build) for ${key}`, device,
+        let otaItem = new TargetPickAction(`OTA (build) for ${nodename}`, device,
           'fuchsia.fx.ota');
-        let otaItemNoBuild = new TargetPickAction(`OTA (no build) for ${key}`, device,
+        let otaItemNoBuild = new TargetPickAction(`OTA (no build) for ${nodename}`, device,
           'fuchsia.fx.ota.nobuild');
-        let logItem = new TargetPickAction(`Show log for ${key}`, device,
+        let logItem = new TargetPickAction(`Show log for ${nodename}`, device,
           'fuchsia.viewLogs');
-        let snapshotItem = new TargetPickAction(`Capture snapshot for ${key}`, device,
+        let snapshotItem = new TargetPickAction(`Capture snapshot for ${nodename}`, device,
           'fuchsia.target.snapshot');
         let separator = new TargetPickAction('', device, '', vscode.QuickPickItemKind.Separator);
         items = [deviceItem, separator,
@@ -107,25 +110,26 @@ export class TargetStatusBarItem {
           otaItem, otaItemNoBuild, separator,
           rebootItem, poweroffItem, ...items];
       } else {
-        items.push(new TargetPickAction(`Set ${key} as default`, device,
-          'fuchsia.internal.target.setDefault'));
+        items.push(new TargetPickAction(`Use target device: ${nodename}`, device,
+          'fuchsia.internal.target.switch'));
       }
     }
     return items;
   }
 
-  constructor(readonly contextSubscriptions: { dispose(): any }[], ffxTools: Ffx) {
-    this.ffxTools = ffxTools;
+  constructor(readonly contextSubscriptions: { dispose(): any }[], toolFinder: ToolFinder) {
+    this.toolFinder = toolFinder;
+    this.ffxTools = toolFinder.ffx;
 
     // Menu for target actions
     contextSubscriptions.push(
-      registerCommandWithAnalyticsEvent('fuchsia.target.select', async () => {
+      registerCommandWithAnalyticsEvent('fuchsia.target.attach', async () => {
         // Try to find the ffx path again if it is not set.
-        if (this.ffxTools.hasValidFfxPath() === false) {
-          await this.ffxTools.toolFinder?.updateFfxPath(false);
+        if (!this.ffxTools.hasValidFfxPath()) {
+          await this.toolFinder?.updateFfxPath(false);
         }
 
-        this.ffxTools.getTargetList().then(async targetList => {
+        this.ffxTools.refreshTargets().then(async targetList => {
           let items = this.buildTargetQuickPickItems(targetList);
           if (items.length > 0) {
             let action = await vscode.window.showQuickPick(items);
@@ -152,17 +156,17 @@ export class TargetStatusBarItem {
     // Target status-bar item
     this.fuchsiaStatusBarItem = vscode.window
       .createStatusBarItem(vscode.StatusBarAlignment.Left, STATUS_BAR_PRIORITY);
-    this.fuchsiaStatusBarItem.command = 'fuchsia.target.select';
+    this.fuchsiaStatusBarItem.command = 'fuchsia.target.attach';
     this.fuchsiaStatusBarItem.tooltip = 'Fuchsia target device.';
     contextSubscriptions.push(this.fuchsiaStatusBarItem);
-    this.setBarItemText(/*targetName*/ undefined, /*Connected*/ false);
+    this.setBarItemText(/*targetName*/ undefined, /*connected*/ false);
     this.fuchsiaStatusBarItem.show();
 
     // Clear the default target if there is no ffx found.
     this.ffxTools.onDidChangeConfiguration(eventType => {
       switch (eventType) {
         case FfxEventType.ffxPathReset:
-          this.setBarItemText(/*targetName*/ undefined, /*Connected*/ false);
+          this.setBarItemText(/*targetName*/ undefined, /*connected*/ false);
           break;
       }
     });

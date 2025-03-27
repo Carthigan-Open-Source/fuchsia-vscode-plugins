@@ -4,7 +4,7 @@
 import assert from 'assert'; // not esm
 import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
-import { createSandbox, createStubInstance } from 'sinon';
+import { createSandbox, createStubInstance, SinonStubbedInstance } from 'sinon';
 
 import {
   TargetStatusBarItem, TargetPickAction, STATUS_PREFIX_CONNECTED,
@@ -14,6 +14,8 @@ import {
 import { Ffx, FfxEventType, FuchsiaDevice } from '../../ffx';
 import { ToolFinder } from '../../tool_finder';
 
+import { macrotask } from './utils';
+
 const DEVICE_NAME_0 = 'NodeA';
 const DEVICE_NAME_1 = 'NodeB';
 const DEVICE_NAME_2 = 'NodeC';
@@ -21,23 +23,25 @@ let device0: FuchsiaDevice;
 let device1: FuchsiaDevice;
 let device2: FuchsiaDevice;
 
-describe('TargetStatusBarItemTest', function () {
+describe('TargetStatusBarItemTest', function() {
   const sandbox = createSandbox();
   let onDidChangeConfiguration: vscode.EventEmitter<FfxEventType>;
-  let onDefaultTargetChange: vscode.EventEmitter<FuchsiaDevice>;
-  let ffxTools: sinon.SinonStubbedInstance<Ffx>;
+  let onDefaultTargetChange: vscode.EventEmitter<FuchsiaDevice | null>;
+  let toolFinder: SinonStubbedInstance<ToolFinder>;
+  let ffxTools: SinonStubbedInstance<Ffx>;
+  let defaultTarget: FuchsiaDevice | null = null;
   let subscriptions: { dispose(): any }[];
   let targetList: { [key: string]: FuchsiaDevice; };
   let commands: { [key: string]: (...args: any[]) => any; };
 
-  this.beforeEach(function () {
+  this.beforeEach(function() {
     // Reset device settings for each test.
     // eslint-disable-next-line @typescript-eslint/naming-convention
     device0 = new FuchsiaDevice({ nodename: DEVICE_NAME_0, rcs_state: 'Y' });
     // eslint-disable-next-line @typescript-eslint/naming-convention
     device1 = new FuchsiaDevice({ nodename: DEVICE_NAME_1, rcs_state: 'Y' });
     // eslint-disable-next-line @typescript-eslint/naming-convention
-    device2 = new FuchsiaDevice({ nodename: DEVICE_NAME_1, rcs_state: 'N' });
+    device2 = new FuchsiaDevice({ nodename: DEVICE_NAME_2, rcs_state: 'N' });
     subscriptions = [];
     targetList = {
       [DEVICE_NAME_0]: device0,
@@ -46,20 +50,10 @@ describe('TargetStatusBarItemTest', function () {
     };
     this.log = sandbox.spy(vscode.window.createOutputChannel)('test_ffx', { log: true });
     ffxTools = createStubInstance(Ffx);
-    ffxTools.getTargetList.callsFake(() => {
-      return new Promise((resolve, reject) => {
-        const defaultTargetName = Object.values(targetList).filter(target => target.isDefault)
-          .map((target): string | undefined => target.nodeName)
-          .reduce((prev, cur) => cur, undefined);
-        let defaultTarget = defaultTargetName ? targetList[defaultTargetName] : null;
-        if (defaultTarget !== null) {
-          onDefaultTargetChange.fire(defaultTarget);
-        }
-        resolve(targetList);
-      });
-    });
+    // eslint-disable-next-line require-await
+    ffxTools.refreshTargets.callsFake(async () => targetList);
     onDidChangeConfiguration = new vscode.EventEmitter<FfxEventType>();
-    onDefaultTargetChange = new vscode.EventEmitter<FuchsiaDevice>();
+    onDefaultTargetChange = new vscode.EventEmitter<FuchsiaDevice | null>();
     (ffxTools as Ffx).onDidChangeConfiguration = onDidChangeConfiguration.event;
     (ffxTools as Ffx).onSetTarget = onDefaultTargetChange.event;
     commands = {};
@@ -69,16 +63,17 @@ describe('TargetStatusBarItemTest', function () {
       return { dispose: () => { } };
     });
 
-    ffxTools.defaultTarget.callsFake((selectedDevice: FuchsiaDevice) => {
-      targetList[selectedDevice.nodeName].isDefault = true;
-      return new Promise((resolve, reject) => {
-        onDefaultTargetChange.fire(selectedDevice);
-        resolve('');
-      });
+    sandbox.stub(ffxTools, 'targetDevice').get(() => defaultTarget);
+    sandbox.stub(ffxTools, 'targetDevice').set((selectedDevice: FuchsiaDevice) => {
+      defaultTarget = selectedDevice;
+      onDefaultTargetChange.fire(selectedDevice);
     });
+
+    toolFinder = createStubInstance(ToolFinder);
+    sandbox.stub(toolFinder, 'ffx').get(() => ffxTools);
   });
 
-  this.afterEach(function () {
+  this.afterEach(function() {
     onDidChangeConfiguration.dispose();
     for (let subscription of subscriptions) {
       subscription.dispose();
@@ -88,14 +83,13 @@ describe('TargetStatusBarItemTest', function () {
     sandbox.restore();
   });
 
-  describe('#constructor', function () {
-    it('creates an instance of TargetStatusBarItem', function () {
-      new TargetStatusBarItem(subscriptions, ffxTools);
+  describe('#constructor', function() {
+    it('creates an instance of TargetStatusBarItem', function() {
+      new TargetStatusBarItem(subscriptions, toolFinder);
     });
   });
 
-  describe('#behavior', function () {
-
+  describe('#behavior', function() {
     it('Test Status bar', async () => {
       let statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 0);
       sandbox.stub(vscode.window, 'createStatusBarItem').callsFake((_alignment, _priority) => {
@@ -103,124 +97,95 @@ describe('TargetStatusBarItemTest', function () {
       });
 
       // FFX path not set / invalid.
-      new TargetStatusBarItem(subscriptions, ffxTools);
+      new TargetStatusBarItem(subscriptions, toolFinder);
       assert.strictEqual(statusBarItem.text, `${STATUS_PREFIX_EMPTY} Not connected`);
 
       // Default target = ${DEVICE_NAME_0}
-      targetList[DEVICE_NAME_0].isDefault = true;
-      onDefaultTargetChange.fire(targetList[DEVICE_NAME_0]);
-      await new Promise(resolve => setTimeout(resolve, 50));
+      ffxTools.targetDevice = targetList[DEVICE_NAME_0];
+      await macrotask();
       assert.strictEqual(statusBarItem.text,
         `${STATUS_PREFIX_CONNECTED} ${DEVICE_NAME_0}`);
 
       // Disconnect default target.
-      targetList[DEVICE_NAME_0].rcsState = 'N';
-      onDefaultTargetChange.fire(targetList[DEVICE_NAME_0]);
-      await new Promise(resolve => setTimeout(resolve, 50));
+      ffxTools.targetDevice = targetList[DEVICE_NAME_2];
+      await macrotask();
       assert.strictEqual(statusBarItem.text,
-        `${STATUS_PREFIX_NOT_CONNECTED} ${DEVICE_NAME_0} (not connected)`);
+        `${STATUS_PREFIX_NOT_CONNECTED} ${DEVICE_NAME_2} (not connected)`);
     });
-
-    let quickPickOption = (val: TargetPickAction | undefined):
-      Promise<TargetPickAction | undefined> => {
-      return new Promise((resolve, reject) => {
-        resolve(val);
-      });
-    };
 
     it('Test showQuickPick UI components', async () => {
       let statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 0);
       sandbox.stub(vscode.window, 'createStatusBarItem').callsFake((_alignment, _priority) => {
         return statusBarItem;
       });
-      let execStub = sandbox.stub(vscode.commands, 'executeCommand').callsFake((command: string, ...rest: any[]): Thenable<void> => {
-        return new Promise((resolve, reject) => {
-          assert.strictEqual(command, 'fuchsia.internal.target.setDefault');
-          assert.strictEqual(rest.length, 1);
-          let defaultDevice = rest[0] as FuchsiaDevice;
-          Object.values(targetList).forEach(d => d.isDefault = false);
-          defaultDevice.isDefault = true;
-          resolve();
-        });
+      // eslint-disable-next-line require-await
+      let execStub = sandbox.stub(vscode.commands, 'executeCommand').callsFake(async (command: string, ...rest: any[]): Promise<void> => {
+        assert.strictEqual(command, 'fuchsia.internal.target.switch');
+        assert.strictEqual(rest.length, 1);
+        ffxTools.targetDevice = rest[0];
       });
-      new TargetStatusBarItem(subscriptions, ffxTools);
+      new TargetStatusBarItem(subscriptions, toolFinder);
 
       // FFX event ffxPathSet, no default target
       ffxTools.hasValidFfxPath.callsFake(() => true);
       onDidChangeConfiguration.fire(FfxEventType.ffxPathSet);
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await macrotask();
       assert.strictEqual(statusBarItem.text, `${STATUS_PREFIX_EMPTY} Not connected`);
 
-      enum State {
-        noDeviceSelected,
-        device0Selected,
-        device1Selected,
-        invalid
-      };
-
-      // Variables used for showQuickPick() stub. showQuickPickErrors saves error that occur inside
-      // the lambda.
-      let state = State.noDeviceSelected;
-      let showQuickPickErrors = '';
-      let availableDevices = 0;
+      // Variables used for showQuickPick() stub. quickPickErrors tracks failed
+      // assertions that occur inside the lambda.
+      let selections = [
+        `Use target device: ${DEVICE_NAME_0}`,
+        `Use target device: ${DEVICE_NAME_1}`,
+        `${DEVICE_NAME_2} not available`,
+      ];
+      let quickPickErrors: Error[] = [];
+      let availableNonDefaultDevices = 0;
 
       // Mock showQuickPick & user behavior.
       sandbox.stub(vscode.window, 'showQuickPick').callsFake(
-        (items, _options, _token): Promise<vscode.QuickPickItem | undefined> => {
-          let selection: string | undefined;
-
-          // Simulate user selection, update state
-          switch (state) {
-            case State.noDeviceSelected: selection = `Set ${DEVICE_NAME_0} as default`; break;
-            case State.device0Selected: selection = `Set ${DEVICE_NAME_1} as default`; break;
-            case State.device1Selected: selection = `${DEVICE_NAME_2} not available`; break;
-            default:
-              throw new Error(`invalid state = ${state}`);
+        async (items, _options, _token): Promise<vscode.QuickPickItem | undefined> => {
+          if (!selections.length) {
+            quickPickErrors.push(new Error('Too many showQuickPick invocations.'));
+            return undefined;
           }
-          state++;
 
-          if ('then' in items) {
-            showQuickPickErrors += 'Error: The items are a promise';
-            return quickPickOption(undefined);
-          } else {
-            availableDevices = (items as TargetPickAction[])
-              .map<number>((item) => item.label.startsWith('Set') ? 1 : 0)
-              .reduce((acc, cur) => acc + cur);
+          const selection = selections.shift();
 
-            // Get Quickpick item.
-            let itemSelection = (items as TargetPickAction[])
-              .map((item) => item.label === selection ? item : undefined)
-              .reduce((acc, cur) => acc ?? cur);
+          items = 'then' in items ? await items : items as TargetPickAction[];
 
-            // Check that the item selected exists.
-            if (itemSelection === undefined) {
-              let itemNames = (items as TargetPickAction[]).map((item): string => item.label || '');
-              showQuickPickErrors +=
-                `Selection = "${selection}" is not in items` +
-                ` = \n\t[${itemNames.toString()}]\n`;
-            }
+          availableNonDefaultDevices = items.filter(item => item.label.startsWith('Use target device: ')).length;
 
-            return quickPickOption(itemSelection);
+          // Get Quickpick item.
+          const itemSelection = items.find(item => item.label === selection);
+
+          // Check that the item selected exists.
+          if (!itemSelection) {
+            quickPickErrors.push(new Error(
+              `Selection = "${selection}" is not in items = [${items.map(e => e.label)}]`
+            ));
           }
+
+          return itemSelection ?? undefined;
         });
 
       // Journey: [No Default] > Click status bar > Connect to target > NodeA
-      assert.strictEqual('fuchsia.target.select' in commands, true);
-      commands['fuchsia.target.select']();
-      await new Promise(resolve => setTimeout(resolve, 50));
-      assert.strictEqual(showQuickPickErrors, '');
-      assert.strictEqual(execStub.args[0][0], 'fuchsia.internal.target.setDefault');
-      assert.deepStrictEqual(execStub.args[0][1], device0);
-      assert.strictEqual(availableDevices, 2);
+      assert.strictEqual('fuchsia.target.attach' in commands, true);
+      commands['fuchsia.target.attach']();
+      await macrotask();
+      assert.deepStrictEqual(quickPickErrors, []);
+      assert.deepStrictEqual(execStub.args[0], ['fuchsia.internal.target.switch', device0]);
+      assert.deepStrictEqual(ffxTools.targetDevice, device0);
+      assert.strictEqual(availableNonDefaultDevices, 2);
 
       // Journey: [Default=NodeA] > Click status bar > Connect to target > NodeB
-      assert.strictEqual('fuchsia.target.select' in commands, true);
-      commands['fuchsia.target.select']();
-      await new Promise(resolve => setTimeout(resolve, 50));
-      assert.strictEqual(showQuickPickErrors, '');
-      assert.strictEqual(execStub.args[1][0], 'fuchsia.internal.target.setDefault');
-      assert.deepStrictEqual(execStub.args[1][1], device1);
-      assert.strictEqual(availableDevices, 1);
+      assert.strictEqual('fuchsia.target.attach' in commands, true);
+      commands['fuchsia.target.attach']();
+      await macrotask();
+      assert.deepStrictEqual(quickPickErrors, []);
+      assert.deepStrictEqual(execStub.args[1], ['fuchsia.internal.target.switch', device1]);
+      assert.deepStrictEqual(ffxTools.targetDevice, device1);
+      assert.strictEqual(availableNonDefaultDevices, 1);
 
       // Verify the number of times we called exec.
       assert.deepStrictEqual(execStub.args.length, 2);
@@ -232,14 +197,11 @@ describe('TargetStatusBarItemTest', function () {
         return statusBarItem;
       });
 
-      new TargetStatusBarItem(subscriptions, ffxTools);
+      new TargetStatusBarItem(subscriptions, toolFinder);
       ffxTools.hasValidFfxPath.callsFake(() => false);
 
-      let toolFinder = createStubInstance(ToolFinder);
-      ffxTools.toolFinder = toolFinder;
-
-      assert.strictEqual('fuchsia.target.select' in commands, true);
-      commands['fuchsia.target.select']();
+      assert.strictEqual('fuchsia.target.attach' in commands, true);
+      commands['fuchsia.target.attach']();
       assert(toolFinder.updateFfxPath.calledOnce);
     });
   });

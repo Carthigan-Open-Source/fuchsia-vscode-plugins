@@ -14,7 +14,7 @@
     "noImplicitReturns": true,
     "noUnusedLocals": true,
     "rootDir": ".",
-    "sourceMap": false,
+    "sourceMap": true,
     "strict": true,
     "target": "es2021",
     "skipLibCheck": true,

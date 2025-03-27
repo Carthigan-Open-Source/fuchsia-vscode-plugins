@@ -7,50 +7,46 @@ import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
 import * as logger from './logger';
 // @ts-ignore: no @types/jsonparse available.
 import JsonParser from 'jsonparse';
-import { ToolFinder } from './tool_finder';
-import { DataStreamProcess, JsonStreamProcess } from './process';
+import { DataStreamProcess } from './process';
 
 /**
  * FuchsiaDevice represents the object returned from `ffx target list`.
+ *
+ * Instances of this object are immutable.
  */
 export class FuchsiaDevice {
+  private readonly _data: { [key: string]: any };
   public readonly nodeName: string;
-  // Maybe rcsState should be bool?
-  public rcsState: string;
+  public readonly connected: boolean;
   public readonly serial: string;
   public readonly targetType: string;
   public readonly targetState: string;
   public readonly addresses: Array<string>;
-  public isDefault: boolean = false;
+  public readonly isFfxDefault: boolean = false;
 
   constructor(data: { [key: string]: any }) {
+    this._data = JSON.parse(JSON.stringify(data));
     this.nodeName = data['nodename'] ?? '<not set>!';
-    this.rcsState = data['rcs_state'] ?? '?';
+    this.connected = data['rcs_state'] === 'Y';
     this.serial = data['serial'] ?? '';
     this.targetType = data['target_type'] ?? '';
     this.targetState = data['target_state'] ?? '';
-    this.isDefault = data['is_default'] ?? '';
+    this.isFfxDefault = !!data['is_default'];
     this.addresses = new Array<string>();
     data['addresses']?.forEach((addr: string) => {
       this.addresses.push(addr);
     });
   }
 
-  clone() {
-    // Do not use JSON.parse(JSON.stringify(obj)) to deepcopy, it creates problems like losing the
-    // ability to utilize methods.
-    return new FuchsiaDevice({
-      // eslint-disable-next-line @typescript-eslint/naming-convention
-      'nodename': this.nodeName, 'rcs_state': this.rcsState, 'serial': this.serial,
-      // eslint-disable-next-line @typescript-eslint/naming-convention
-      'target_type': this.targetType, 'target_state': this.targetState,
-      // eslint-disable-next-line @typescript-eslint/naming-convention
-      'is_default': this.isDefault,
-    });
+  public static fromNodename(nodename: string, connected: boolean = false): FuchsiaDevice {
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    return new FuchsiaDevice({nodename, 'rcs_state': connected ? 'Y' : 'N'});
   }
 
-  disconnect() { this.rcsState = 'N'; }
-  public get connected() { return this.rcsState === 'Y'; }
+  disconnected(): FuchsiaDevice {
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    return new FuchsiaDevice({...this._data, 'rcs_state': 'N'});
+  }
 }
 
 interface SpawnOptions {
@@ -78,69 +74,30 @@ const defaultTimeoutMillis = 1 * 60 * 1000;
 export class Ffx {
   private spawnOptions: SpawnOptions;
   private pathInternal: string | undefined;
-  private deviceMap: { [key: string]: FuchsiaDevice };
-  private ffxEvent: vscode.EventEmitter<FfxEventType>;
-  private defaultTargetEvent = new vscode.EventEmitter<FuchsiaDevice | null>();
-  private lastDefaultDevice?: FuchsiaDevice;
-  // Have we ever used a default device for the IDE? If not and a candidate is available, set it as
-  // default automatically.
-  private hasEverSetDefaultDevice = false;
+  private ffxPathChangedEvent: vscode.EventEmitter<FfxEventType>;
+  private targetChangedEvent = new vscode.EventEmitter<FuchsiaDevice | null>();
+  private defaultTarget: FuchsiaDevice | null = null;
 
   onDidChangeConfiguration: vscode.Event<FfxEventType>;
   onSetTarget: vscode.Event<FuchsiaDevice | null>;
-  toolFinder: ToolFinder | undefined;
 
   private readonly _onFfxInvocation = new vscode.EventEmitter<FfxInvocationEvent>();
   readonly onFfxInvocation = this._onFfxInvocation.event;
 
-  constructor(cwd: string | undefined, ffxPath?: string,
-    toolFinder?: ToolFinder) {
+  constructor(
+    cwd: string | undefined,
+    ffxPath?: string,
+    defaultTarget?: string,
+  ) {
     this.spawnOptions = cwd ? { cwd: cwd } : {};
     this.pathInternal = ffxPath;
-    this.deviceMap = {};
-    this.ffxEvent = new vscode.EventEmitter<FfxEventType>();
-    this.onDidChangeConfiguration = this.ffxEvent.event;
-    this.onSetTarget = this.defaultTargetEvent.event;
-    this.toolFinder = toolFinder;
-  }
+    this.ffxPathChangedEvent = new vscode.EventEmitter<FfxEventType>();
+    this.onDidChangeConfiguration = this.ffxPathChangedEvent.event;
+    this.onSetTarget = this.targetChangedEvent.event;
 
-  /**
-   * Set the default fuchsia target for the IDE. Subscribers to 'onSetTarget' will get notified if
-   * the default target has been changed.
-   *
-   * This is not a setter for the targetDeviceProperty since it should only be called by this
-   * class, and not public.  Typescript does not allow for different visibility for getters
-   *
-   * and setters for a property.
-   * @param target
-   */
-  private setDefaultDeviceIDE(target?: FuchsiaDevice) {
-    if (target !== this.lastDefaultDevice) {
-      if (target) {
-        this.hasEverSetDefaultDevice = true;
-        // Make a deep copy of device so we can compare changes even on the same device.
-        this.lastDefaultDevice = target.clone();
-        this.defaultTargetEvent.fire(target);
-      } else {
-        this.defaultTargetEvent.fire(null);
-      }
+    if (defaultTarget) {
+      this.defaultTarget = FuchsiaDevice.fromNodename(defaultTarget);
     }
-  }
-
-  /**
-   * Gets the target device information.
-   * @returns the target device used when running ffx commands.
-   *     undefined if there is no default device configured.
-   */
-  public get targetDevice(): FuchsiaDevice | null {
-
-    for (let key in this.deviceMap) {
-      let device = this.deviceMap[key];
-      if (device.isDefault) {
-        return device;
-      }
-    }
-    return null;
   }
 
   /**
@@ -150,23 +107,21 @@ export class Ffx {
   public set path(ffxPath: string | undefined) {
     this.pathInternal = ffxPath;
     if (ffxPath === undefined) {
-      this.ffxEvent.fire(FfxEventType.ffxPathReset);
+      this.ffxPathChangedEvent.fire(FfxEventType.ffxPathReset);
     } else {
-      this.ffxEvent.fire(FfxEventType.ffxPathSet);
+      this.ffxPathChangedEvent.fire(FfxEventType.ffxPathSet);
       // This causes the target list to be refreshed using the instance
       // of ffx being set. Any errors are just logged since the developer
       // is not really expecting any errors, and if this is a recurring error,
       // it will be surfaced elsewhere.
-      this.getTargetList().catch(err => { logger.warn(`Unable to refresh target list: ${err}`); });
+      // Increase timeout since this member is often set at extension
+      // initialization time, which may take longer to run ffx commands. This
+      // setter side-effect isn't blocking anyways, so there's no real harm in
+      // letting it run longer.
+      this.refreshTargets(5000).catch(err => {
+        logger.warn(`Unable to refresh target list: ${err}`);
+      });
     }
-  }
-
-  /**
-   * Checks if ffx path has been set.
-   * @returns true if the ffx path has been set.
-   */
-  public hasValidFfxPath() {
-    return this.pathInternal !== undefined;
   }
 
   /**
@@ -178,93 +133,161 @@ export class Ffx {
   }
 
   /**
-   * Start the emulator.
-   * @returns stdout of the command, or error contains the stderr.
+   * Checks if ffx path has been set.
+   * @returns true if the ffx path has been set.
    */
-  public startEmulator(): Promise<string> {
-    return this.runFfx(['emu', 'start'], defaultTimeoutMillis);
+  public hasValidFfxPath() {
+    return this.pathInternal !== undefined;
   }
 
   /**
-   * Start headless emulator.
-   * @returns stdout of the command, or error contains the stderr.
+   * Set the default fuchsia target for the IDE. Subscribers to 'onSetTarget'
+   * will get notified if the default target has been changed.
+   * Note: This is different than and decoupled from the ffx default target.
+   *
+   * @param target
    */
-  public startEmulatorHeadless(): Promise<string> {
-    return this.runFfx(['emu', 'start', '--headless'], defaultTimeoutMillis);
+  public set targetDevice(newTarget: FuchsiaDevice | null) {
+    const oldTarget = this.defaultTarget;
+    this.defaultTarget = newTarget;
+
+    if (
+      newTarget?.nodeName === oldTarget?.nodeName && newTarget?.connected === oldTarget?.connected
+    ) {
+      return;
+    }
+
+    if (newTarget) {
+      this.targetChangedEvent.fire(newTarget);
+    } else {
+      this.targetChangedEvent.fire(null);
+    }
   }
 
   /**
-   * Stop the emulator.
-   * @returns stdout of the command, or error contains the stderr.
+   * Gets the default target device information.
+   * Guaranteed to be non-null if any devices are connected; see
+   * Ffx#findDefaultTarget to see default targets are resolved.
+   *
+   * Note: This is different than and decoupled from the ffx default target.
+   *
+   * @returns the target device used when running ffx commands.
+   *     undefined if there is no default device configured.
    */
-  public stopEmulator(): Promise<string> {
-    return this.runFfx(['emu', 'stop'], defaultTimeoutMillis);
+  public get targetDevice(): FuchsiaDevice | null {
+    return this.defaultTarget;
+  }
+
+  /**
+   * Start the emulator and make it the default target.
+   *
+   * @param headless whether the emulator should be started headless.
+   * @param name the name of the emulator instance.
+   * @returns A promise to track the execution of the steps.
+   */
+  public async startEmulator(headless: boolean, name: string = 'fuchsia-emulator'): Promise<string> {
+    const headlessArg = headless ? ['--headless'] : [];
+    const result = await this.runFfx(['emu', 'start', '--name', name, ...headlessArg], defaultTimeoutMillis, null);
+    const deviceMap = await this.refreshTargets();
+    if (name in deviceMap) {
+      this.targetDevice = deviceMap[name];
+    } else {
+      logger.error(`couldn't discover ${name} after emulator was started`, 'ffx emu');
+    }
+    return result;
+  }
+
+  /**
+   * Stop the emulator and unset from default targets.
+   *
+   * @param headless whether the emulator should be started headless.
+   * @param name the name of the emulator instance.
+   * @returns A promise to track the execution of the steps.
+   */
+  public async stopEmulator(name: string = 'fuchsia-emulator'): Promise<string> {
+    try {
+      const result = await this.runFfx(['emu', 'stop', name], defaultTimeoutMillis, null);
+
+      // Switch to a different default target.
+      if (this.defaultTarget?.nodeName === name) {
+        this.defaultTarget = null;
+      }
+
+      return result;
+    } finally {
+      await this.refreshTargets();
+    }
   }
 
   public listComponents(device?: FuchsiaDevice): Promise<Object> {
-    return this.runFfxJson(device?.nodeName, ['component', 'list']);
+    return this.runFfxJson(['component', 'list'], null, device?.nodeName);
   }
 
   public listProcesses(device?: FuchsiaDevice): Promise<Object> {
-    return this.runFfxJson(device?.nodeName, ['process', 'tree']);
-  }
-
-  /**
-   * Send simple command to target, for example `off`, `reboot`, etc.
-   * @param device to apply the command to, otherwise send to default.
-   * @param command to send to target
-   * @returns stdout of the command, or error containing the stderr.
-   */
-  sendTargetCommand(device: FuchsiaDevice | undefined, ...command: string[]): Promise<string> {
-    let args: string[] = [];
-    if (device) {
-      args.push('--target', device.nodeName);
-    }
-    args.push('target', ...command);
-
-    return this.runFfx(args, defaultTimeoutMillis);
+    return this.runFfxJson(['process', 'tree'], null, device?.nodeName);
   }
 
   /**
    * Powers off the target device.
-   * @param device the device to turn off,otherwise turns off the default device.
    *
+   * @param device the device to turn off, otherwise turns off the default device.
    * @returns stdout of the command, or error contains the stderr.
    */
-  public poweroffTarget(device?: FuchsiaDevice): Promise<string> {
-    return this.sendTargetCommand(device, 'off');
+  public async poweroffTarget(device?: FuchsiaDevice): Promise<string> {
+    const result = await this.runFfx(['target', 'off'], defaultTimeoutMillis, device?.nodeName);
+
+    // Switch to a different default target.
+    if ((device || this.defaultTarget)?.nodeName === this.defaultTarget?.nodeName) {
+      this.defaultTarget = null;
+    }
+
+    await this.refreshTargets();
+    return result;
   }
 
   /**
-   *  Reboot target device.
-   * @param device the device to reboot,otherwise reboots the default device.
+   * Reboot target device and wait for it to become reachable.
    *
+   * @param device the device to reboot, otherwise reboots the default device.
+   * @param timeout the timeout in seconds to wait for the device to become available.
    * @returns stdout of the command, or error contains the stderr.
    */
-  public rebootTarget(device?: FuchsiaDevice): Promise<string> {
-    return this.sendTargetCommand(device, 'reboot');
+  public async rebootTarget(device?: FuchsiaDevice, timeout?: number): Promise<string> {
+    const result = await this.runFfx(['target', 'reboot'], defaultTimeoutMillis, device?.nodeName);
+    await this.waitForTarget(device, timeout);
+    return result;
   }
 
   /**
-   * Polls target list to check target completed reboot
-   * @param device name of the device where reboot was called.
-  */
-  public targetDidReboot(device: string) {
-    const ffx = this;
-    return new Promise<void>(function (resolve, reject) {
-      (function waitForBoot() {
-        ffx.getTargetList()
-          .then((list) => {
-            if (list[`${device}`].rcsState === 'Y') {
-              return resolve();
-            }
-            setTimeout(waitForBoot, 1000);
-          })
-          .catch((err: any) => {
-            return reject(err);
-          });
-      })();
-    });
+   * Waits for a target to become reachable.
+   *
+   * @param device name of the device to wait for.
+   * @param timeout the timeout in seconds to wait for the device to become available.
+   */
+  public async waitForTarget(
+    device?: FuchsiaDevice,
+    timeout: number = 300,
+  ): Promise<FuchsiaDevice> {
+    // TODO(http://fxbug.dev/406324580): Use `ffx target wait` once it's more reliable
+    // instead of repeatedly querying `ffx target list`.
+    const sleep = (millis: number) => new Promise(resolve => setTimeout(resolve, millis));
+
+    const timeLimit = Date.now() + timeout * 1000;
+    for (let curr = timeLimit; curr <= timeLimit; curr = Date.now()) {
+      const targets = await this.refreshTargets().catch((err): {[key: string]: FuchsiaDevice} => {
+        logger.warn('Failed to query list of targets', 'Ffx.waitForTarget', err);
+        return {};
+      });
+      const target = (device ?? this.targetDevice)?.nodeName;
+      if (target !== undefined && targets[target]?.connected) {
+        return targets[target];
+      }
+      await sleep(100);
+    }
+    throw new Error(
+      `Target "${(device ?? this.targetDevice)?.nodeName}" ` +
+      `failed to come online within ${timeout} seconds.`
+    );
   }
 
   /**
@@ -272,141 +295,103 @@ export class Ffx {
    * returned by the target device.
    *
    * @param device the device to use, otherwise uses the default device.
-   *
    * @returns stdout of the command, or error contains the stderr.
    */
   public showTarget(device?: FuchsiaDevice): Promise<string> {
-    return this.sendTargetCommand(device, 'show');
+    return this.runFfx(['target', 'show'], defaultTimeoutMillis, device && device.nodeName);
   }
 
   /**
    * Exports the device's snapshot to the current working directory.
-   * @param device
    *
+   * @param device the device to use, otherwise uses the default device.
    * @returns the path to the snapshot.
    */
   public async exportSnapshotToCWD(device?: FuchsiaDevice): Promise<string> {
     let cwd = this.spawnOptions.cwd ?? './';
-    await this.sendTargetCommand(device, 'snapshot', '-d', cwd);
+    await this.runFfx(['target', 'snapshot', '-d', cwd], defaultTimeoutMillis, device && device.nodeName);
     return cwd;
-  }
-
-  /**
-   * Sets the specified device to be the default target device. This is only
-   * necessary if there are multiple devices.
-   *
-   * @param device the device to use, otherwise uses the default device.
-   *
-   * @returns stdout of the command, or error contains the stderr.
-   */
-  public async defaultTarget(device: FuchsiaDevice): Promise<string> {
-    let args = [];
-    if (!device) {
-      return new Promise<string>((resolve, reject) => {
-        return reject(new Error('device name not known'));
-      });
-    }
-
-    args.push('target', 'default', 'set', device.nodeName);
-
-    // Invoke ffx and await the completion. This is done so when
-    // the target list is refreshed, it will contain the expected
-    // default target.
-    const result = await this.runFfx(args, defaultTimeoutMillis);
-
-    // Refresh the default target.
-    // Any errors are just logged since the developer
-    // is not really expecting any errors, and if this is a recurring error,
-    // it will be surfaced elsewhere.
-    this.getTargetList().catch(err => {
-      logger.info(`Unable to refresh target list: ${err}`);
-    });
-    return result;
   }
 
   /**
    * Gets a dictionary of target device names to FuchsiaDevice objects.
    *
-   * This also sets the flag indicating which device if set as the default,
-   * if any.
+   * Has the side-effect of updating the current default target if it
+   * disconnects.
    *
    * @returns map of string to FuchsiaDevice where the key is the device.nodeName.
    */
-  public async getTargetList(): Promise<{ [key: string]: FuchsiaDevice }> {
+  public async refreshTargets(timeoutMillis?: number): Promise<{ [key: string]: FuchsiaDevice }> {
+    const deviceMap: { [key: string]: FuchsiaDevice } = {};
 
-    let args = ['--machine', 'json', 'target', 'list'];
-    let output: string;
+    if (this.path) {
+      timeoutMillis = timeoutMillis ?? vscode.workspace.getConfiguration().get('fuchsia.connectionTimeout');
+      const devices = await this.runFfxJson(['target', 'list'], timeoutMillis, null);
 
-    let defaultDeviceFFX: FuchsiaDevice | undefined = undefined;
-    // deviceCandidate help us set the default device if no default device has been set for the
-    // IDE. At the moment, this is chosen as the first device that we can connect to.
-    let deviceCandidate: FuchsiaDevice | undefined = undefined;
-    try {
-      const timeoutMillis: number | undefined = vscode.workspace.getConfiguration().get('fuchsia.connectionTimeout');
-      output = await this.runFfx(args, timeoutMillis);
-
-      let newDeviceMap: { [key: string]: FuchsiaDevice } = {};
-      if (output && output.length > 0) {
-        for (let obj of JSON.parse(output)) {
-          let device = new FuchsiaDevice(obj);
-          newDeviceMap[device.nodeName] = device;
-          if (device.isDefault) {
-            defaultDeviceFFX = device;
-          }
-          // Find the first suitable default device candidate.
-          if (!deviceCandidate && device.connected) {
-            deviceCandidate = device;
-          }
-        }
+      for (const obj of devices) {
+        const device = new FuchsiaDevice(obj);
+        deviceMap[device.nodeName] = device;
       }
-      this.deviceMap = newDeviceMap;
-    } catch (err) {
-      return new Promise<{ [key: string]: FuchsiaDevice }>((resolve, reject) => {
-        return reject(new Error(`unable to list devices: ${err}`));
-      });
+      logger.debug('Target list result:', 'ffx', deviceMap);
     }
 
-    let defaultDevice = await this.findDefaultDeviceIDE(defaultDeviceFFX, deviceCandidate);
-    this.setDefaultDeviceIDE(defaultDevice);
-    logger.debug('Target list result:', 'ffx', this.deviceMap);
-
-    return this.deviceMap;
+    this.targetDevice = this.findDefaultTarget(deviceMap);
+    return deviceMap;
   }
 
   /**
-   * Find the IDE default device and if appropriate set the ffx default device.
-   * @param defaultDeviceFFX ffx default device.
-   * @param deviceCandidate cadidate to set as default or undefined.
+   * Determine the IDE default device and if one is available return the
+   * recommended IDE default device.
+   *
+   * The IDE default device is determined by:
+   * 1. Use the current IDE default device and refresh its connected state.
+   * 2. Use the default device reported by ffx.
+   * 3. Use the first connected device reported by ffx.
+   * 4. Use any device reported by ffx.
+   *
+   * May mutate `deviceMap` by inserting a disconnected device.
+   *
+   * @param deviceMap All of the devices discovered by ffx.
    * @returns IDE default device.
    */
-  private async findDefaultDeviceIDE(defaultDeviceFFX?: FuchsiaDevice,
-    deviceCandidate?: FuchsiaDevice): Promise<FuchsiaDevice | undefined> {
-    // first, check if we have a default device.
-    if (defaultDeviceFFX) {
-      return defaultDeviceFFX;
-    }
+  private findDefaultTarget(deviceMap: { [key: string]: FuchsiaDevice }): FuchsiaDevice | null {
+    const discoveredDevices = Object.values(deviceMap);
 
-    // then if not, check if we're missing a last default device
-    // (in which case we want to try and use our new candidate, if appropriate
-    // & present)
-    if (!this.lastDefaultDevice) {
-      if (this.hasEverSetDefaultDevice || !deviceCandidate) { return undefined; }
-      await this.defaultTarget(deviceCandidate); // Make the default device change permanent.
-      return deviceCandidate;
-    }
+    // Determine the default target in the following precedence:
+    // 1. Preserve the last selected device if ffx is still tracking it.
+    const sameDefaultDevice = () => discoveredDevices.find(
+      device => device.nodeName === this.defaultTarget?.nodeName
+    );
 
-    // if we do have a last default device, check if it exists (in which case,
-    // assume the user has meant to un-default it)
-    if (this.lastDefaultDevice.nodeName in this.deviceMap) { return undefined; }
+    // 2. Preserve the last selected device and mark as disconnected.
+    const lostDefaultDevice = () => {
+      if (this.defaultTarget) {
+        const disconnectedDefaultTarget = this.defaultTarget.disconnected();
+        deviceMap[this.defaultTarget.nodeName] = disconnectedDefaultTarget;
+        return disconnectedDefaultTarget;
+      }
+      return null;
+    };
 
-    // otherwise, put it back in the device map but mark it as disconnected
-    // -- we assume it still physically exists, but ffx doesn't know about it
-    // any more...
-    const defaultName = this.lastDefaultDevice.nodeName;
-    let device = this.lastDefaultDevice.clone();
-    device.disconnect();
-    this.deviceMap[defaultName] = device;
-    return device;
+    // 3. Use the ffx default device.
+    const ffxDefaultDevice = () => discoveredDevices.find(
+      device => device.isFfxDefault
+    );
+
+    // 4. Fallback to the first connected device.
+    const firstConnectedDevice = () => discoveredDevices.find(
+      device => device.connected
+    );
+
+    // 5. Fallback to a remaining disconnected device.
+    const anyDiscoveredDevice = () => discoveredDevices[0];
+
+    return sameDefaultDevice()
+        ?? lostDefaultDevice()
+        ?? ffxDefaultDevice()
+        ?? firstConnectedDevice()
+        ?? anyDiscoveredDevice()
+        ?? null;
   }
 
   /**
@@ -423,47 +408,47 @@ export class Ffx {
    *  spawn(cmd.cmd, cmd.args);
    *
    * @param args: command line args to ffx
+   * @param device the name of the target device to use for ffx.
+   *   Defaults to `Ffx.targetDevice?.nodeName` if undefined.
+   *   Use null to omit the `--target` arg, otherwise will throw an exception if
+   *   a device can't be found.
    * @returns object with cmd: the path to ffx, and args, the array of arguments.
    */
-  private buildCommandLine(args: string[]): { cmd: string, args: string[] } | undefined {
-    if (this.path === undefined) {
-      return undefined;
-    }
-    return { cmd: this.path, args: ['--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia', ...args] };
-  }
-
-  /**
-   * Runs ffx --target [device] --machine json with the given arguments.
-   *
-   * @param device the name of the target device to use on ffx log
-   * @param args additional arguments for the `ffx log` process.
-   * @param onData when data is received this command will be called
-   * @returns the ffx log process
-   */
-  public runFfxJsonStreaming(
-    device: string | undefined,
+  private buildCommandLine(
     args: string[],
-    onData: (data: Object) => void
-  ): JsonStreamProcess {
-    let ffxArgs = (device ? ['--target', device] : []);
-    ffxArgs.push('--machine', 'json');
-    ffxArgs.push(...args);
-    return new JsonStreamProcess(
-      this.runFfxStreaming(ffxArgs),
-      onData,
-      (data) => {
-        logger.warn(`Error [${this.path} ${ffxArgs}]: ${data}`);
-      });
+    device?: string | null
+  ): { cmd: string, args: string[] } | undefined {
+    if (!this.path) {
+      return;
+    }
+
+    // Default `device` to the default device's nodeName, if available.
+    if (device === undefined) {
+      if (!this.targetDevice) {
+        throw new Error(`Unable to resolve the default target for ffx command: ${args}`);
+      }
+      device = this.targetDevice.nodeName;
+    }
+
+    const targetArg = device ? ['--target', device] : [];
+    return { cmd: this.path, args: ['--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia', ...targetArg, ...args] };
   }
 
   /**
    * Spawns a new process running ffx with the given arguments.
    *
    * @param args command line arguments to ffx.
+   * @param device the name of the target device to use for ffx.
+   *   Defaults to `Ffx.targetDevice?.nodeName` if undefined.
+   *   Use null to omit the `--target` arg, otherwise will throw an exception if
+   *   a device can't be found.
    * @returns The ChildProcess is returned or undefined if there was a problem.
    */
-  public runFfxStreaming(args: string[]): ChildProcessWithoutNullStreams | undefined {
-    const fullargs = this.buildCommandLine(args);
+  public runFfxStreaming(
+    args: string[],
+    device?: string | null
+  ): ChildProcessWithoutNullStreams | undefined {
+    const fullargs = this.buildCommandLine(args, device);
     if (!fullargs) {
       return undefined;
     }
@@ -474,11 +459,23 @@ export class Ffx {
     return process;
   }
 
+  /**
+   * Spawns a new process running ffx with the given arguments.
+   *
+   * @param args command line arguments to ffx.
+   * @param device the name of the target device to use for ffx.
+   *   Defaults to `Ffx.targetDevice?.nodeName` if undefined.
+   *   Use null to omit the `--target` arg, otherwise will throw an exception if
+   *   a device can't be found.
+   * @returns The ChildProcess is returned or undefined if there was a problem.
+   */
   public runFfxAsync(
     args: string[],
     onData: (data: Buffer) => void,
-    onError: (data: Buffer) => void): DataStreamProcess | undefined {
-    const process = this.runFfxStreaming(args);
+    onError: (data: Buffer) => void,
+    device?: string | null,
+  ): DataStreamProcess | undefined {
+    const process = this.runFfxStreaming(args, device);
     if (!process) {
       return;
     }
@@ -488,30 +485,37 @@ export class Ffx {
   /**
    * Runs ffx --target [device] --machine json with the given arguments.
    *
-   * @param device the name of the target device to use on ffx log
    * @param args additional arguments for the `ffx log` process.
+   * @param timeoutMillis timeout in ms indicating max time to allow ffx to run.
+   * @param device the name of the target device to use for ffx.
+   *   Defaults to `Ffx.targetDevice?.nodeName` if undefined.
+   *   Use null to omit the `--target` arg, otherwise will throw an exception if
+   *   a device can't be found.
    * @returns the data returned by the command parsed as JSON
    */
-  public async runFfxJson(
-    device: string | undefined,
+  async runFfxJson(
     args: string[],
-  ): Promise<Object> {
-    let ffxArgs = (device ? ['--target', device] : []);
-    ffxArgs.push('--machine', 'json');
-    ffxArgs.push(...args);
-    let data = await this.runFfx(ffxArgs);
-    return JSON.parse(data);
+    timeoutMillis?: number | null,
+    device?: string | null,
+  ): Promise<any> {
+    const stdout = await this.runFfx(['--machine', 'json', ...args], timeoutMillis, device);
+    return JSON.parse(stdout);
   }
 
   /**
    * Runs ffx returning the stdout of the command. There is an optional timeout
    * in milliseconds to set the maximum running time of ffx. This is used to avoid
    * waiting too long when there is a communication error.
+   *
    * @param args command line arguments to ffx
    * @param timeoutMillis timeout in ms indicating max time to allow ffx to run.
+   * @param device the name of the target device to use for ffx.
+   *   Defaults to `Ffx.targetDevice?.nodeName` if undefined.
+   *   Use null to omit the `--target` arg, otherwise will throw an exception if
+   *   a device can't be found.
    * @returns stdout of the command, or Error containing stderr.
    */
-  runFfx(args: string[], timeoutMillis?: number): Promise<string> {
+  runFfx(args: string[], timeoutMillis?: number | null, device?: string | null): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       if (!this.path) {
         logger.info('The ffx path was not found');
@@ -519,7 +523,12 @@ export class Ffx {
         return reject(new Error('ffx command not found'));
       }
 
-      const cmd = this.runFfxStreaming(args);
+      let cmd: ChildProcessWithoutNullStreams | undefined;
+      try {
+        cmd = this.runFfxStreaming(args, device);
+      } catch (e) {
+        return reject(e);
+      }
       let hasTimedOut = false;
       let timeout: NodeJS.Timeout | undefined = undefined;
       if (timeoutMillis) {

@@ -4,6 +4,7 @@
 
 import * as path from 'path';
 import * as process from 'process';
+import * as fs from 'fs';
 
 import { runTests, SilentReporter } from '@vscode/test-electron';
 
@@ -26,7 +27,17 @@ async function main() {
     // Passed to --extensionTestsPath
     const extensionTestsPath = path.resolve(__dirname, './suite/index');
 
-    const workspaceDir = path.resolve(extensionDevelopmentPath, 'testdata/workspace');
+    const testDataDir = path.resolve(extensionDevelopmentPath, 'testdata');
+    const workspaceDir = path.resolve(testDataDir, 'workspace');
+
+    // Copy configuration to disable git since `StubbedSpawn` can otherwise
+    // capture irrelevant git commands, resulting in flakes.
+    const testVscodeDir = path.join(workspaceDir, '.vscode');
+    fs.mkdirSync(testVscodeDir, { recursive: true });
+    fs.copyFileSync(
+      path.join(testDataDir, 'workspace_settings.json'),
+      path.join(testVscodeDir, 'settings.json'),
+    );
 
     // Download VS Code, unzip it and run the integration test
     let settings = {
@@ -42,7 +53,9 @@ async function main() {
 
       // Use a silent reporter so that we don't spam CI logs
       reporter: process.env.ON_CI ? new SilentReporter() : undefined,
-      launchArgs: [workspaceDir],
+
+      // Disable unrelated extensions to minimize flakes.
+      launchArgs: ['--disable-extensions', workspaceDir],
     };
     await runTests(settings);
   } catch (err) {
