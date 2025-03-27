@@ -231,7 +231,7 @@
       },
       {
         "command": "fuchsia.fx.serve",
-        "title": "Serve a build",
+        "title": "Start package server",
         "category": "Fuchsia"
       },
       {
