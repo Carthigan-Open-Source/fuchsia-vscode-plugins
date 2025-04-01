@@ -22,6 +22,19 @@ enum CompilationModes {
   balanced = '--balanced'
 };
 
+export interface Packages {
+  title: string,
+  value: Array<string>,
+  notes: string
+}
+
+interface Build {
+  product: string,
+  board: string,
+  compilation: string,
+  packages: Array<Packages>
+}
+
 // TODO(fxbug.dev/390002761) Add vscode state tracking
 // TODO(fxbug.dev/390002761) side-panel with more complex build configs
 
@@ -30,11 +43,16 @@ enum CompilationModes {
  */
 export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
   registerCommandWithAnalyticsEvent('fuchsia.fx.set',
-    async (product?: string, board?: string, compilation?: string) => {
-      let status: Record<string, string> = {
-        'product': 'core',
-        'board': '',
-        'compilation': '',
+    async (product?: string,
+      board?: string,
+      compilation?: string,
+      packages?: Array<vscode.QuickPickItem>
+    ) => {
+      let status: Build = {
+        product: '',
+        board: '',
+        compilation: '',
+        packages: [],
       };
       await getStatus(status);
 
@@ -66,6 +84,15 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         compilation = selected?.label;
       }
 
+      if (status.packages?.length > 1) {
+        const list = packageToList(status.packages);
+        const selected = await window.showQuickPick(list, {
+          title: 'Select Packages',
+          canPickMany: true
+        });
+        packages = selected;
+      }
+
       if (!product || !board || !compilation) {
         return;
       }
@@ -79,6 +106,12 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         `${product?.trimEnd()}.${board?.trimEnd()}`,
         CompilationModes[compilation as keyof typeof CompilationModes]
       ];
+      packages?.forEach((pkg) => {
+        if (pkg.picked) {
+          args.push(`${pkg.description}`);
+          args.push(pkg.label);
+        }
+      });
       args = args.filter(Boolean);
       runFuchsiaSet(args);
 
@@ -92,11 +125,24 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
       }
 
       /** Get current target configuration */
-      async function getStatus(status: Record<string, string>) {
+      async function getStatus(status: Build) {
         const process = setup.fx.runJsonStreaming(['status', '--format=json'], (data: any) => {
-          status.product = data.buildInfo.items.products.value;
-          status.board = data.buildInfo.items.boards.value;
-          status.compilation = data.buildInfo.items.compilation_mode.value;
+          const buildInfo = data.buildInfo.items;
+          for (let item in buildInfo) {
+            switch (item) {
+              case 'boards':
+                status.board = buildInfo[item].value;
+                break;
+              case 'products':
+                status.product = buildInfo[item].value;
+                break;
+              case 'compilation_mode':
+                status.compilation = buildInfo[item].value;
+                break;
+              default:
+                status.packages.push(buildInfo[item]);
+            }
+          }
         });
         await process.exitCode;
       }
@@ -337,6 +383,30 @@ export function toList(output: string | string[], lastPick?: string,
     list.push({
       label: item,
       detail: placeholders?.get(item)
+    });
+  });
+  return list;
+}
+
+/**
+ * Convert Fuchsia packages to QuickPickItem[] list
+ * @param output Fuchsia package object to parse
+ */
+export function packageToList(output: Packages[]): vscode.QuickPickItem[] {
+  let list: vscode.QuickPickItem[] = [];
+  output.forEach((item) => {
+    let packageItems = item.value;
+    let packageArg = item.notes.substring(0, item.notes.indexOf(' '));
+    list.push({
+      label: item.title,
+      kind: vscode.QuickPickItemKind.Separator,
+    });
+    packageItems.forEach((packageItem) => {
+      list.push({
+        label: packageItem,
+        description: packageArg,
+        picked: true,
+      });
     });
   });
   return list;

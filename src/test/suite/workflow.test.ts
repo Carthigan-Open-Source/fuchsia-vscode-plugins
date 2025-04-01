@@ -7,7 +7,7 @@ import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
 import { createSandbox, SinonSpy } from 'sinon';
 import { Logger } from '../../logger';
-import { toList, BUILD_MATCHER, logOutput } from '../../workflow';
+import { toList, BUILD_MATCHER, logOutput, packageToList, Packages } from '../../workflow';
 
 describe('WorkflowTest', function () {
 
@@ -29,7 +29,7 @@ describe('WorkflowTest', function () {
 
   describe('for fx set', function () {
     const prevBuild = {
-      'buildInfo': {
+      buildInfo: {
         name: 'Build Info',
         items: {
           boards: {
@@ -47,6 +47,30 @@ describe('WorkflowTest', function () {
             notes: '//products/BoardB.gni',
             title: 'Product',
             value: 'Product1'
+          },
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          base_package_labels: {
+            notes: '--with-base argument of `fx set`',
+            title: 'Base packages',
+            value: ['//other:tests']
+          },
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          cache_package_labels: {
+            notes: '--with-cache argument of `fx set`',
+            title: 'Cache packages',
+            value: ['//src/other:tests']
+          },
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          developer_test_labels: {
+            notes: '--with-test argument of `fx set`',
+            title: 'Developer tests',
+            value: ['//other:tests']
+          },
+          // eslint-disable-next-line @typescript-eslint/naming-convention
+          universe_package_labels: {
+            notes: '--with argument of `fx set`',
+            title: 'Universe packages',
+            value: ['//examples', '//examples:tests']
           }
         }
       }
@@ -56,13 +80,29 @@ describe('WorkflowTest', function () {
     const compilations = ['debug', 'release', 'balanced'];
 
     it('Test data conversion from fx output to list', () => {
-      let product = prevBuild.buildInfo.items.products.value;
-      let board = prevBuild.buildInfo.items.boards.value;
-      let compilation = prevBuild.buildInfo.items.compilation_mode.value;
+      let board, product, compilation;
+      let packages: Packages[] = [];
+      let items = prevBuild.buildInfo.items;
+      for (let item in items) {
+        switch (item) {
+          case 'boards':
+            board = items[item].value;
+            break;
+          case 'products':
+            product = items[item].value;
+            break;
+          case 'compilation_mode':
+            compilation = items[item].value;
+            break;
+          default:
+            packages.push((items as any)[item]);
+        }
+      }
 
       const productList = toList(products, product);
       const boardList = toList(boards, board);
       const compilationList = toList(compilations, compilation);
+      const packageList = packageToList(packages);
 
       assert.equal(productList[0].label, product);
       assert.equal(boardList[0].label, board);
@@ -70,6 +110,7 @@ describe('WorkflowTest', function () {
       assert.equal(productList.length, 2);
       assert.equal(boardList.length, 3);
       assert.equal(compilationList.length, 3);
+      assert.equal(packageList.length, 9); // 5 packages and 4 separators
     });
   });
 
