@@ -35,7 +35,7 @@ async function initRegistry(grammarDir: string): Promise<tm.Registry> {
         return null;
       }
       const [_source, ext] = parts;
-      const grammarFile = path.join(grammarDir, `${ext}.tmLanguage.json`);
+      const grammarFile = path.join(grammarDir, `${ext}.json`);
       let contents;
       try {
         contents = await fs.readFile(grammarFile, 'utf8');
@@ -45,7 +45,7 @@ async function initRegistry(grammarDir: string): Promise<tm.Registry> {
       }
 
       // need the filename to indicate that this is JSON, no a plist
-      return await tm.parseRawGrammar(contents, `${ext}.tmLanguage.json`);
+      return await tm.parseRawGrammar(contents, `${ext}.json`);
     }
   });
 }
@@ -174,7 +174,7 @@ async function snapTest(sourceFile: string, grammar: tm.IGrammar): Promise<void>
 
 // Dynamically create the syntax tests
 const setupTests = (async () => {
-  const grammarDir = path.join(__dirname, '..', 'dist', 'resources');
+  const grammarDir = path.join(__dirname, '..', 'dist', 'resources', 'syntax');
   const rootSnapDir = path.join(__dirname, '..', 'src', 'test', 'suite', 'snap');
   const kinds = ['fidl', 'cml'];
 

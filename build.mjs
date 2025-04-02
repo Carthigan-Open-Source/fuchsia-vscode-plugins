@@ -35,7 +35,6 @@ const hostCfg = esbuild.build({
   external: ['vscode'],
   sourcemap: IS_DEV ? 'linked' : '',
   minify: !IS_DEV,
-  watch: makeWatch("host"),
   logLevel,
 }).catch((res) => res);
 
@@ -45,7 +44,6 @@ const resCfg = esbuild.build({
   plugins: [syntaxPlugin],
   outbase: '.',
   outdir: 'dist',
-  watch: makeWatch("res"),
   logLevel,
 }).catch((res) => res);
 
@@ -63,7 +61,6 @@ const testCfg = esbuild.build({
   outdir: 'test-dist',
   sourcemap: true,
   plugins: [peggyPlugin, testsPlugin('./src/**/*.test.ts')],
-  watch: makeWatch("test"),
   logLevel,
 }).catch((res) => res);
 
