@@ -1,3 +1,14 @@
+## April 2025 stable (1.2025040.0)
+
+### New Features
+* Add `fx ota` into the command palette with and without build.
+* Reorganize target action list to be more relevant to current target.
+* Adjust `fx set` quickpick options to have placeholders for products, compilation mode selection, and previously selected packages.
+* Analytics is added to all Fuchsia commands called through the extension.
+
+### Bug Fixes
+* Package server language is now symmetrical.
+
 ## February 2025 stable (1.2025020.0)
 
 ### New Features
