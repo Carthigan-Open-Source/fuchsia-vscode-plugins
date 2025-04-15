@@ -42,16 +42,8 @@ export class Setup {
    */
   fx: Fx;
 
-  constructor(ctx: vscode.ExtensionContext) {
-    // Initialize ffx with the default target as `$FUCHSIA_NODENAME`
-    // corresponding to the default device from the last VSCode session.
-    //
-    // This allows the extension be in sync with terminal sessions and avoid
-    // race conditions if both are activated upon initialization when VSCode is
-    // opened.
-    const previousSessionDefaultTarget = ctx?.environmentVariableCollection.get('FUCHSIA_NODENAME')?.value;
-
-    this.toolFinder = new ToolFinder(previousSessionDefaultTarget);
+  constructor() {
+    this.toolFinder = new ToolFinder();
     this.ffx = this.toolFinder.ffx;
     this.fx = this.toolFinder.fx;
   }
@@ -62,6 +54,12 @@ export class Setup {
  * (see package.json for activation points)
  */
 export async function activate(ctx: vscode.ExtensionContext) {
+  // Clean up old $FUCHSIA_NODENAME terminal environment variable contributions.
+  // Do this early since this extension's `activate()` call can race against
+  // terminal spawns on IDE startup.
+  // See https://fxbug.dev/409568762 for more information.
+  ctx.environmentVariableCollection.delete('FUCHSIA_NODENAME');
+
   // Initialize the logging first so it can be used by all other code.
   const log = vscode.window.createOutputChannel('Fuchsia Extension', { log: true });
   logger.initLogger(log);
@@ -76,7 +74,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
     logger.error('Unable to set up analytics, boldly continuing', undefined, err);
   };
 
-  let setup = new Setup(ctx);
+  const setup = new Setup();
 
   // TODO(fxbug.dev/98651): we're currently doing this every program
   // start -- we should find a better activation point
@@ -102,8 +100,6 @@ export async function activate(ctx: vscode.ExtensionContext) {
   setUpFuchsiaTaskProvider(ctx);
 
   setUpAnalyticsEvents(ctx);
-
-  await setUpDefaultTargetTerminalInteraction(ctx, setup);
 }
 
 /**
@@ -238,36 +234,4 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
 
   // ...and the status bar item
   new TargetStatusBarItem(ctx.subscriptions, setup.toolFinder);
-}
-
-/**
- * initializes the ffx IDE default target and allows the values to be propagated
- * as ffx default targets to IDE terminal instances.
- */
-async function setUpDefaultTargetTerminalInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
-  try {
-    // Ffx commands might take a bit longer during initialization.
-    await setup.ffx.refreshTargets(5000);
-  } catch (e) {
-    logger.error('Unable to refresh devices', 'setUpDefaultTargetTerminalInteraction', e);
-  }
-
-  let lastDevice: string | undefined;
-  const propagateFuchsiaNodename = (device: FuchsiaDevice | null) => {
-    if (lastDevice === device?.nodeName) {
-      return;
-    }
-
-    lastDevice = device?.nodeName;
-    if (lastDevice) {
-      ctx.environmentVariableCollection.replace('FUCHSIA_NODENAME', lastDevice, {
-        applyAtProcessCreation: true,
-        applyAtShellIntegration: true,
-      });
-    } else {
-      ctx.environmentVariableCollection.delete('FUCHSIA_NODENAME');
-    }
-  };
-  propagateFuchsiaNodename(setup.ffx.targetDevice);
-  setup.ffx.onSetTarget(propagateFuchsiaNodename);
 }

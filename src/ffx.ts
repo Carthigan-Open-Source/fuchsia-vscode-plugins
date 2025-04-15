@@ -87,17 +87,12 @@ export class Ffx {
   constructor(
     cwd: string | undefined,
     ffxPath?: string,
-    defaultTarget?: string,
   ) {
     this.spawnOptions = cwd ? { cwd: cwd } : {};
     this.pathInternal = ffxPath;
     this.ffxPathChangedEvent = new vscode.EventEmitter<FfxEventType>();
     this.onDidChangeConfiguration = this.ffxPathChangedEvent.event;
     this.onSetTarget = this.targetChangedEvent.event;
-
-    if (defaultTarget) {
-      this.defaultTarget = FuchsiaDevice.fromNodename(defaultTarget);
-    }
   }
 
   /**
