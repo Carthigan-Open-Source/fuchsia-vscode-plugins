@@ -1,4 +1,6 @@
 ## April 2025 stable (1.2025040.0)
+### Patch (1.2025040.1)
+* Remove environment variable for Fuchsia Nodename that would disrupt workflows.
 
 ### New Features
 * Add `fx ota` into the command palette with and without build.
