@@ -382,17 +382,17 @@
       {
         "language": "fidl",
         "scopeName": "source.fidl",
-        "path": "./dist/resources/fidl.tmLanguage.json"
+        "path": "./dist/resources/syntax/fidl.json"
       },
       {
         "language": "cml",
         "scopeName": "source.cml",
-        "path": "./dist/resources/cml.tmLanguage.json"
+        "path": "./dist/resources/syntax/cml.json"
       },
       {
         "language": "fuchsia-log",
         "scopeName": "source.fuchsia-log",
-        "path": "./dist/resources/fuchsia-log.tmLanguage.json"
+        "path": "./dist/resources/syntax/fuchsia-log.json"
       }
     ],
     "languages": [
