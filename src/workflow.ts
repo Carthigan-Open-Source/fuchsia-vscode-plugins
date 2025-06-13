@@ -42,6 +42,8 @@ interface Build {
  * initialize fuchsia workflow interaction commands
  */
 export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
+
+  /** Registers fx.set with analytics */
   registerCommandWithAnalyticsEvent('fuchsia.fx.set',
     async (product?: string,
       board?: string,
@@ -84,7 +86,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         compilation = selected?.label;
       }
 
-      if (status.packages?.length > 1) {
+      if (status.packages?.length > 0) {
         const list = packageToList(status.packages);
         const selected = await window.showQuickPick(list, {
           title: 'Select Packages',
@@ -101,21 +103,9 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         return;
       }
 
-      let args = [
-        'set',
-        `${product?.trimEnd()}.${board?.trimEnd()}`,
-        CompilationModes[compilation as keyof typeof CompilationModes]
-      ];
-      packages?.forEach((pkg) => {
-        if (pkg.picked) {
-          args.push(`${pkg.description}`);
-          args.push(pkg.label);
-        }
-      });
-      args = args.filter(Boolean);
-      runFuchsiaSet(args);
+      runFuchsiaSet(getArgs());
 
-      /** Check if fx set args did change */
+      /** Helper that checks fx set args did change */
       function didArgsChange(): Boolean {
         let mode = status.compilation as keyof typeof CompilationModes;
         let lastSet = `${status.product}.${status.board} ${CompilationModes[mode]}`;
@@ -124,7 +114,24 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         return lastSet === set ? true : false;
       }
 
-      /** Get current target configuration */
+      /** Helper to convert args into array of strings */
+      function getArgs(): Array<string> {
+        let args = [
+          'set',
+          `${product?.trimEnd()}.${board?.trimEnd()}`,
+          CompilationModes[compilation as keyof typeof CompilationModes]
+        ];
+        packages?.forEach((pkg) => {
+          if (pkg.picked) {
+            args.push(`${pkg.description}`);
+            args.push(pkg.label);
+          }
+        });
+        args = args.filter(Boolean);
+        return args;
+      }
+
+      /** Get current target configuration from `fx status`*/
       async function getStatus(status: Build) {
         const process = setup.fx.runJsonStreaming(['status', '--format=json'], (data: any) => {
           const buildInfo = data.buildInfo.items;
@@ -147,13 +154,6 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         await process.exitCode;
       }
 
-      // TODO(https://fxbug.dev/369839772): handle errs w/ task problem matcher
-      /** handle errs from callback */
-      function handleErr(buffer: Buffer) {
-        const msg = new TextDecoder().decode(buffer);
-        void window.showErrorMessage(msg);
-      }
-
       /** Run fx set */
       function runFuchsiaSet(args: string[]) {
         void window.withProgress({
@@ -163,59 +163,84 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         }, async (progress, token) => {
           let cmd = setup.fx.runAsync(
             args,
-            () => void window.showInformationMessage('fx set completed'),
-            handleErr
+            (buffer) => {
+              let msg = new TextDecoder().decode(buffer);
+              logger.info(msg, 'fx set');
+            },
+            (buffer) => {
+              const msg = new TextDecoder().decode(buffer);
+              logger.error(msg, 'fx set');
+            }
           );
 
           token.onCancellationRequested(() => {
-            console.log('User canceled fx set operation');
             cmd?.stop();
           });
 
           let exitCode = await cmd?.exitCode;
-          return exitCode === 0 ? Promise.resolve() : Promise.reject(exitCode);
+          if (exitCode === 0) {
+            void window.showInformationMessage('fx set completed');
+            logger.info('fx set process executed successfully [exit code = 0]', 'fx set');
+            return Promise.resolve();
+          }
+          if (exitCode !== 0) {
+            logger.warn('fx set stopped', 'fx set');
+            return Promise.reject(exitCode);
+          }
         });
       }
     }
   );
 
+  /**
+   * Registers fx.build with analytics
+   */
   registerCommandWithAnalyticsEvent('fuchsia.fx.build', () => {
     void window.withProgress({
       location: vscode.ProgressLocation.Notification,
       title: 'Building Fuchsia',
       cancellable: true
     }, async (progress, token) => {
+      let percentage: number; // updated in callback
       let cmd = setup.fx.runAsync(['build'], handleData, handleData);
-      let percentage: number;
 
       token.onCancellationRequested(() => {
-        console.log('User canceled fx build operation');
+        logger.info('fx build stopped: user cancelled operation', 'fx build');
         cmd?.stop();
       });
 
+      let exitCode = await cmd?.exitCode;
+      if (exitCode === 0) {
+        logger.info('fx build complete: success [code=0]', 'fx build');
+        return Promise.resolve();
+      }
+      if (exitCode === 1) {
+        logger.error('fx build stopped: failed [code=1]', 'fx build');
+        void window.showErrorMessage(
+          'Build stopped, [see output for details](command:fuchsia.showOutput)'
+        );
+        return Promise.reject(exitCode);
+      }
+
       /**
-       * callback to handle buffer from process
+       * Callback to handle buffer to be displayed in vscode UI, sends msg to log
+       * in output window and updates percent in the progress window.
        */
       function handleData(buffer: Buffer) {
         const msg = new TextDecoder().decode(buffer);
         let match = msg.match(BUILD_MATCHER);
-        match ? logOutput(msg, true) : logOutput(msg);
+        match ?
+          logOutput({ message: msg, category: 'fx build', inMatcher: true }) :
+          logOutput({ message: msg, category: 'fx build', inMatcher: false });
 
-        // TODO(https://fxbug.dev/369839772): handle errs w/ task problem matcher
-        if (msg.includes('build stopped')) {
-          void window.showErrorMessage(
-            'Build stopped, [see output for details](command:fuchsia.showOutput)'
-          );
-        }
+        // Surface to user since msg can get lost in output window
         if (msg.includes('Locked')) {
           void window.showWarningMessage(msg);
         }
-        if (msg.includes('no work to do')) {
-          void window.showInformationMessage(msg);
-        }
+
         if (msg.includes('%')) {
-          let percent = msg.match(/\d+%/);
-          let lastPercent = percentage ?? 0;
+          const percent = msg.match(/\d+%/);
+          const lastPercent = percentage ?? 0;
           percentage = parseInt(percent![0]);
           progress.report({
             increment: percentage - lastPercent,
@@ -223,18 +248,10 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
           });
         }
       }
-
-      let exitCode = await cmd?.exitCode;
-      if (exitCode === 0) {
-        logger.info('fuchsia build complete', 'fx build');
-        return Promise.resolve();
-      }
-      if (exitCode !== 0) {
-        return Promise.reject(exitCode);
-      }
     });
   });
 
+  /** Registers fx.serve with analytics */
   registerCommandWithAnalyticsEvent('fuchsia.fx.serve', () => {
     void window.withProgress({
       location: vscode.ProgressLocation.Notification,
@@ -265,6 +282,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
     });
   });
 
+  /** Registers repository.server.stop with analytics */
   registerCommandWithAnalyticsEvent('fuchsia.repository.server.stop', () => {
     setup.ffx.runFfx(['repository', 'server', 'stop'])
       .then(() => {
@@ -275,6 +293,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
       });
   });
 
+  /** Registers fx.ota with analytics */
   registerCommandWithAnalyticsEvent('fuchsia.fx.ota', () => {
     void window.withProgress({
       location: vscode.ProgressLocation.Notification,
@@ -282,27 +301,10 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
       cancellable: true
     }, async (progress, token) => {
       let percentage: number;
-      let cmd = setup.fx.runAsync(['ota', '--build'],
-        (buffer: Buffer) => {
-          let msg = new TextDecoder().decode(buffer);
-          if (msg.includes('%')) {
-            let percent = msg.match(/\d+%/);
-            let match = msg.match(BUILD_MATCHER);
-            let lastPercent = percentage ?? 0;
-            percentage = parseInt(percent![0]);
-            progress.report({
-              increment: percentage - lastPercent,
-              message: `[(details)](command:fuchsia.showOutput) ${match![0]}`
-            });
-          }
-          logger.info(new TextDecoder().decode(buffer), 'fx ota');
-        },
-        (buffer: Buffer) => {
-          logger.error(new TextDecoder().decode(buffer), 'fx ota');
-        });
+      let cmd = setup.fx.runAsync(['ota', '--build'], handleData, handleData);
 
       token.onCancellationRequested(() => {
-        console.log('User canceled fx ota');
+        logger.info('fx ota stopped: user cancelled operation', 'fx ota');
         cmd?.stop();
       });
 
@@ -310,25 +312,48 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
 
       let exitCode = await cmd?.exitCode;
       return exitCode === 0 ? Promise.resolve() : Promise.reject(exitCode);
+
+      /**
+       * Callback to handle buffer to be displayed in vscode UI, sends msg to log
+       * in output window and updates percent in the progress window.
+       */
+      function handleData(buffer: Buffer) {
+        const msg = new TextDecoder().decode(buffer);
+        let match = msg.match(BUILD_MATCHER);
+        match ?
+          logOutput({ message: msg, category: 'fx ota', inMatcher: true }) :
+          logOutput({ message: msg, category: 'fx ota', inMatcher: false });
+
+        // Surface to user since msg can get lost in output window
+        if (msg.includes('Locked')) {
+          void window.showWarningMessage(msg);
+        }
+
+        if (msg.includes('%')) {
+          let percent = msg.match(/\d+%/);
+          let match = msg.match(BUILD_MATCHER);
+          let lastPercent = percentage ?? 0;
+          percentage = parseInt(percent![0]);
+          progress.report({
+            increment: percentage - lastPercent,
+            message: `[(details)](command:fuchsia.showOutput) ${match![0]}`
+          });
+        }
+      }
     });
   });
 
+  /** Registers fx.ota.nobuild with analytics */
   registerCommandWithAnalyticsEvent('fuchsia.fx.ota.nobuild', () => {
     void window.withProgress({
       location: vscode.ProgressLocation.Notification,
       title: 'fx ota',
       cancellable: true
     }, async (progress, token) => {
-      let cmd = setup.fx.runAsync(['ota', '--no-build'],
-        (buffer: Buffer) => {
-          logger.info(new TextDecoder().decode(buffer), 'fx ota');
-        },
-        (buffer: Buffer) => {
-          logger.error(new TextDecoder().decode(buffer), 'fx ota');
-        });
+      let cmd = setup.fx.runAsync(['ota', '--no-build'], handleData, handleData);
 
       token.onCancellationRequested(() => {
-        console.log('User canceled fx ota');
+        logger.info('fx ota stopped: user cancelled operation', 'fx ota');
         cmd?.stop();
       });
 
@@ -336,30 +361,63 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
 
       let exitCode = await cmd?.exitCode;
       return exitCode === 0 ? Promise.resolve() : Promise.reject(exitCode);
+
+      /**
+       * Callback to handle buffer to be displayed in vscode UI, sends msg to log
+       * in output window and updates percent in the progress window.
+       */
+      function handleData(buffer: Buffer) {
+        const msg = new TextDecoder().decode(buffer);
+        let match = msg.match(BUILD_MATCHER);
+        match ?
+          logOutput({ message: msg, category: 'fx ota', inMatcher: true }) :
+          logOutput({ message: msg, category: 'fx ota', inMatcher: false });
+
+        // Surface to user since msg can get lost in output window
+        if (msg.includes('Locked')) {
+          void window.showWarningMessage(msg);
+        }
+      }
     });
   });
 }
 
 /**
- * Determine log level to log output messages
+ * Parameters for the logOutput function
+ */
+type OutputParams = {
+  message: string,
+  category: string,
+  inMatcher: boolean,
+  logChannel?: logger.Logger
+};
+
+/**
+ * Determine log level to log output messages for fx build.
  * @param output to sort into log level
  * @param inMatcher If output is in build targets. There are cases
  * where it appears in the file directory and should not output as an error.
  * @param logChannel Defaults to the extension logOutputChannel.
  */
-export function logOutput(output: string, inMatcher: boolean = false, logChannel?: logger.Logger) {
-  let msg = output.toLowerCase();
-  let outputChannel = logChannel ? logChannel : logger;
+export function logOutput(options: OutputParams) {
+  let msg = options.message.toLowerCase();
+  let outputChannel = options.logChannel ? options.logChannel : logger;
+
+  if (msg.includes('failed: [code=1]')) {
+    outputChannel.error(options.message, options.category);
+    return;
+  }
   if (msg.includes('error') || msg.includes('failed')) {
-    inMatcher ?
-      outputChannel.info(output, 'fx build') : outputChannel.error(output, 'fx build');
+    options.inMatcher ?
+      outputChannel.info(options.message, options.category) :
+      outputChannel.error(options.message, options.category);
     return;
   }
   if (msg.includes('warn')) {
-    outputChannel.warn(output, 'fx build');
+    outputChannel.warn(options.message, options.category);
     return;
   }
-  outputChannel.info(output, 'fx build');
+  outputChannel.info(options.message, options.category);
 }
 
 /**

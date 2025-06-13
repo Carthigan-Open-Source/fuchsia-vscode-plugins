@@ -21,6 +21,7 @@ import { setUpFuchsiaTaskProvider } from './task_provider';
 import { setUpWorkflowInteraction } from './workflow';
 import { LogView } from './log_view';
 import { registerCommandWithAnalyticsEvent } from './analytics/vscode_events';
+import { FuchsiaDocumentLinkProvider } from './doc_provider';
 
 /**
  * contains common bits needed by the various setup functions below
@@ -64,6 +65,12 @@ export async function activate(ctx: vscode.ExtensionContext) {
   const log = vscode.window.createOutputChannel('Fuchsia Extension', { log: true });
   logger.initLogger(log);
 
+  // Selects extension channel to provide languageID later
+  const fuchsiaOutput: vscode.DocumentSelector = {
+    scheme: 'output',
+    pattern: 'fuchsia-authors.vscode-fuchsia.Fuchsia Extension',
+  };
+
   // Init analytics before possible calls to other Fuchsia tools (e.g. ffx),
   // such that the extension could display the analytics notices properly.
   try {
@@ -87,7 +94,10 @@ export async function activate(ctx: vscode.ExtensionContext) {
 
     registerCommandWithAnalyticsEvent('fuchsia.showOutput', () => {
       logger.show();
-    })
+    }),
+
+    vscode.languages.registerDocumentLinkProvider(fuchsiaOutput, new FuchsiaDocumentLinkProvider()
+    ),
   );
 
   setUpLogView(ctx, setup);

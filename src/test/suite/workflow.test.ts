@@ -110,7 +110,23 @@ describe('WorkflowTest', function () {
       assert.equal(productList.length, 2);
       assert.equal(boardList.length, 3);
       assert.equal(compilationList.length, 3);
-      assert.equal(packageList.length, 9); // 5 packages and 4 separators
+      assert.equal(packageList.length, 9); // 5 packages & 4 separators
+    });
+
+    it('Has one package in list', () => {
+      const packageList = packageToList([{
+        'title': 'Universe packages',
+        'value': [
+          '//examples'
+        ],
+        'notes': '--with argument of `fx set`'
+      }] as Array<Packages>);
+      assert.equal(packageList.length, 2); // 1 package & 1 separator
+    });
+
+    it('Has no packages in list if none exists', () => {
+      const packageList = packageToList([] as Array<Packages>);
+      assert.equal(packageList.length, 0);
     });
   });
 
@@ -146,7 +162,12 @@ describe('WorkflowTest', function () {
 
     it('Logs build messages to the output', () => {
       testOutput.forEach((msg) => {
-        logOutput(msg, !!msg.match(BUILD_MATCHER), logger);
+        logOutput({
+          message: msg,
+          category: 'fx build',
+          inMatcher: !!msg.match(BUILD_MATCHER),
+          logChannel: logger
+        });
       });
       sandbox.assert.callCount(info, 5);
       sandbox.assert.callCount(error, 2);
