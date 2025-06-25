@@ -5,11 +5,19 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 
-const BUILD_FILE_MATCHER = /(\.\.\/.*):(\d+):(\d+)/g;
+// Capture Groups | 0:Match | 1: Filepath | 2: Line | 3: Column
+
+// CPP and Rust format of ../../[path]/[file].[extension]:[line]:[column]
+const CPP_RUST_MATCHER = /\.\.\/\.\.(\/.*):(\d+):(\d+)/g;
+
+// GN format of //[path].[extension]:[line]:[column]
+const GN_MATCHER = /(\/\/.*):(\d+):(\d+)/g;
+
+// Python format of [path].[extension]:[line]
+const PY_MATCHER = /(.*.py):(\d+)/g;
 
 /**
- * Provide DocumentLinks for Fuchsia syntax errors that occur in builds that
- * follow the pattern of ../../[path]/[file].[extension]:[line]:[column]
+ * Provide DocumentLinks for Fuchsia syntax errors that occur in Fuchsia builds
  */
 export class FuchsiaDocumentLinkProvider implements vscode.DocumentLinkProvider {
   provideDocumentLinks(
@@ -27,22 +35,26 @@ export class FuchsiaDocumentLinkProvider implements vscode.DocumentLinkProvider 
     const workspacePath = workspaceFolder[0].uri.fsPath;
     const text = document.getText();
 
-    // 0=full match, 1=filepath, 2=line, 3=column
-    let matches = text.matchAll(BUILD_FILE_MATCHER);
+    const matcher = new RegExp(
+      `${CPP_RUST_MATCHER.source}|${GN_MATCHER.source}|${PY_MATCHER.source}`,
+      'g');
+    let matches = text.matchAll(matcher);
 
-    for (const match of matches) {
+    for (const fileMatch of matches) {
+      // Remove null items in matcher groups
+      const match = fileMatch.filter((item) => !!item);
+
       const linkText = match[0];
       const filePath = match[1];
       const line = parseInt(match[2]);
       const column = parseInt(match[3]);
 
-      // Remove `../..` since fx build references out directory
-      const fullPath = path.resolve(workspacePath, filePath.substring(4));
+      const fullPath = path.join(workspacePath, filePath);
       const fileUri = vscode.Uri.file(fullPath);
 
       // The range in the document to underline link
-      const start = document.positionAt(match.index!);
-      const end = document.positionAt(match.index! + linkText.length);
+      const start = document.positionAt(fileMatch.index!);
+      const end = document.positionAt(fileMatch.index! + linkText.length);
       const linkRange = new vscode.Range(start, end);
 
       // Link format is file:///path/to/file.ts#Lline,column
@@ -50,7 +62,8 @@ export class FuchsiaDocumentLinkProvider implements vscode.DocumentLinkProvider 
         linkRange,
         fileUri.with({ fragment: `L${line},${column}` })
       );
-      link.tooltip = `Go to line ${line}, column ${column} in ${path.basename(filePath)}`;
+      link.tooltip =
+        `Go to line ${line}${isNaN(column) ? '' : `:${column}`} in ${path.basename(filePath)}`;
       links.push(link);
     }
     return links;
