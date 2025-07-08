@@ -429,6 +429,24 @@
         ]
       }
     ],
+    "problemMatchers": [
+      {
+        "name": "cpp-rust-build",
+        "owner": "fuchsia",
+        "fileLocation": [
+          "relative",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "\\.\\.\\/\\.\\.(\\/.*):(\\d+):(\\d+): (.*): (.*)",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    ],
     "views": {
       "debug": [
         {

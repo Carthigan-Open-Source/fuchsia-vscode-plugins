@@ -7,6 +7,7 @@ import { window } from 'vscode';
 import { Setup } from './extension';
 import * as logger from './logger';
 import { registerCommandWithAnalyticsEvent } from './analytics/vscode_events';
+import { FuchsiaDiagnostics } from './problem_matcher';
 
 export const BUILD_MATCHER = /^\[.*?\(\d+\)/;
 const PRODUCT_PLACEHOLDERS = new Map([
@@ -42,6 +43,7 @@ interface Build {
  * initialize fuchsia workflow interaction commands
  */
 export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
+  let collection = new FuchsiaDiagnostics();
 
   /** Registers fx.set with analytics */
   registerCommandWithAnalyticsEvent('fuchsia.fx.set',
@@ -196,6 +198,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
    * Registers fx.build with analytics
    */
   registerCommandWithAnalyticsEvent('fuchsia.fx.build', () => {
+    collection.clear();
     void window.withProgress({
       location: vscode.ProgressLocation.Notification,
       title: 'Building Fuchsia',
@@ -232,6 +235,8 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         match ?
           logOutput({ message: msg, category: 'fx build', inMatcher: true }) :
           logOutput({ message: msg, category: 'fx build', inMatcher: false });
+
+        collection.match(msg);
 
         // Surface to user since msg can get lost in output window
         if (msg.includes('Locked')) {

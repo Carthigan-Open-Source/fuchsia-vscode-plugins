@@ -11,11 +11,16 @@ export function setUpFuchsiaTaskProvider(context: vscode.ExtensionContext) {
   vscode.tasks.registerTaskProvider('fuchsia', {
     provideTasks(): vscode.Task[] {
       const buildTask = new vscode.Task(
-        { type: 'fuchsia' },
+        {
+          type: 'fuchsia', 'presentation': {
+            'showReuseMessage': false,
+          }
+        },
         vscode.TaskScope.Workspace,
         'fx build',
         'Fuchsia Extension',
-        new vscode.ProcessExecution('${command:fuchsia.fx.build}')
+        new vscode.ShellExecution('fx build'),
+        '$cpp-rust-build'
       );
       buildTask.group = vscode.TaskGroup.Build;
       return [buildTask];
