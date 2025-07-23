@@ -7,7 +7,7 @@ import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
 import { createSandbox, SinonSpy } from 'sinon';
 import { Logger } from '../../logger';
-import { toList, BUILD_MATCHER, logOutput, packageToList, Packages } from '../../workflow';
+import { toList, BUILD_MATCHER, logOutput, Packages, PkgHistory } from '../../workflow';
 
 describe('WorkflowTest', function () {
 
@@ -28,6 +28,7 @@ describe('WorkflowTest', function () {
   });
 
   describe('for fx set', function () {
+    const pkgHistory = new PkgHistory();
     const prevBuild = {
       buildInfo: {
         name: 'Build Info',
@@ -102,7 +103,8 @@ describe('WorkflowTest', function () {
       const productList = toList(products, product);
       const boardList = toList(boards, board);
       const compilationList = toList(compilations, compilation);
-      const packageList = packageToList(packages);
+      const selection = pkgHistory.update(packages);
+      const packageList = pkgHistory.toList(selection);
 
       assert.equal(productList[0].label, product);
       assert.equal(boardList[0].label, board);
@@ -113,20 +115,28 @@ describe('WorkflowTest', function () {
       assert.equal(packageList.length, 9); // 5 packages & 4 separators
     });
 
-    it('Has one package in list', () => {
-      const packageList = packageToList([{
+    it('Has one package selected in list', () => {
+      const selection = pkgHistory.update([{
         'title': 'Universe packages',
         'value': [
           '//examples'
         ],
         'notes': '--with argument of `fx set`'
       }] as Array<Packages>);
-      assert.equal(packageList.length, 2); // 1 package & 1 separator
+      const packageList = pkgHistory.toList(selection);
+      assert.equal(selection.get('Universe packages'), 1);
+      assert.equal(packageList.length, 9); // 5 package & 4 separators
     });
 
-    it('Has no packages in list if none exists', () => {
-      const packageList = packageToList([] as Array<Packages>);
-      assert.equal(packageList.length, 0);
+    it('Has no packages selected in list', () => {
+      const selection = pkgHistory.update([] as Array<Packages>);
+      const packageList = pkgHistory.toList(selection);
+      packageList.forEach((pkg) => {
+        if (pkg.kind !== -1) {
+          assert.equal(pkg.picked, false);
+        }
+      });
+      assert.equal(packageList.length, 9); // 5 packages & 4 separators
     });
   });
 

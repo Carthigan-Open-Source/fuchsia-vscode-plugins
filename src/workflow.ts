@@ -43,7 +43,8 @@ interface Build {
  * initialize fuchsia workflow interaction commands
  */
 export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
-  let collection = new FuchsiaDiagnostics();
+  let collection = new FuchsiaDiagnostics(ctx.extension.packageJSON);
+  let pkgHistory = new PkgHistory();
 
   /** Registers fx.set with analytics */
   registerCommandWithAnalyticsEvent('fuchsia.fx.set',
@@ -88,8 +89,9 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         compilation = selected?.label;
       }
 
-      if (status.packages?.length > 0) {
-        const list = packageToList(status.packages);
+      if (status.packages?.length > 0 || pkgHistory.get().length > 0) {
+        const prevPkg = pkgHistory.update(status.packages);
+        const list = pkgHistory.toList(prevPkg);
         const selected = await window.showQuickPick(list, {
           title: 'Select Packages',
           canPickMany: true
@@ -97,7 +99,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         packages = selected;
       }
 
-      if (!product || !board || !compilation) {
+      if (!product || !board || !compilation || !packages) {
         return;
       }
 
@@ -107,13 +109,35 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
 
       runFuchsiaSet(getArgs());
 
-      /** Helper that checks fx set args did change */
+      /** Compare last fx set to current fx set */
       function didArgsChange(): Boolean {
-        let mode = status.compilation as keyof typeof CompilationModes;
-        let lastSet = `${status.product}.${status.board} ${CompilationModes[mode]}`;
-        mode = compilation as keyof typeof CompilationModes;
-        let set = `${product}.${board} ${CompilationModes[mode]}`;
-        return lastSet === set ? true : false;
+        const getPackageString =
+          (packages: any[] | undefined, isStatusPackage: boolean): string => {
+            let packageString = '';
+            packages?.forEach((pkg) => {
+              if (isStatusPackage) {
+                const pkgArg = pkg.notes.substring(0, pkg.notes.indexOf(' '));
+                pkg.value.forEach((val: any) => {
+                  packageString += ` ${pkgArg} ${val}`;
+                });
+              }
+              if (!isStatusPackage) {
+                packageString += ` ${pkg.description} ${pkg.label}`;
+              }
+            });
+            return packageString;
+          };
+
+        const lastMode = CompilationModes[
+          status.compilation as keyof typeof CompilationModes];
+        const lastPkg = getPackageString(status.packages, true);
+        const lastSet = `${status.product}.${status.board} ${lastMode}${lastPkg}`;
+
+        const currentMode = CompilationModes[
+          compilation as keyof typeof CompilationModes];
+        const currentPkg = getPackageString(packages, false);
+        const currentSet = `${product}.${board} ${currentMode}${currentPkg}`;
+        return lastSet === currentSet;
       }
 
       /** Helper to convert args into array of strings */
@@ -124,10 +148,8 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
           CompilationModes[compilation as keyof typeof CompilationModes]
         ];
         packages?.forEach((pkg) => {
-          if (pkg.picked) {
-            args.push(`${pkg.description}`);
-            args.push(pkg.label);
-          }
+          args.push(`${pkg.description}`);
+          args.push(pkg.label);
         });
         args = args.filter(Boolean);
         return args;
@@ -452,25 +474,88 @@ export function toList(output: string | string[], lastPick?: string,
 }
 
 /**
- * Convert Fuchsia packages to QuickPickItem[] list
- * @param output Fuchsia package object to parse
+ * Class that tracks the history of the packages in the session.
  */
-export function packageToList(output: Packages[]): vscode.QuickPickItem[] {
-  let list: vscode.QuickPickItem[] = [];
-  output.forEach((item) => {
-    let packageItems = item.value;
-    let packageArg = item.notes.substring(0, item.notes.indexOf(' '));
-    list.push({
-      label: item.title,
-      kind: vscode.QuickPickItemKind.Separator,
-    });
-    packageItems.forEach((packageItem) => {
+export class PkgHistory {
+  private pkgHistory: Array<Packages>;
+
+  constructor(pkgHistory?: Array<Packages>) {
+    this.pkgHistory = pkgHistory ?? [];
+  }
+
+  /** Remove all values from history */
+  clear() {
+    this.pkgHistory = [];
+  }
+
+  /**
+   * Convert Fuchsia packages to QuickPickItem[] list
+   * @param lastIndex Map of index the previous selection goes up to
+  */
+  toList(lastIndex: Map<string, number>): vscode.QuickPickItem[] {
+    let list: vscode.QuickPickItem[] = [];
+    this.pkgHistory.forEach((pkg) => {
+      let isLast = true;
+      if (!lastIndex.get(pkg.title)) {
+        isLast = false;
+      }
+
+      const packageItems = pkg.value;
+      const packageArg = pkg.notes.substring(0, pkg.notes.indexOf(' '));
       list.push({
-        label: packageItem,
-        description: packageArg,
-        picked: true,
+        label: pkg.title,
+        kind: vscode.QuickPickItemKind.Separator,
+      });
+
+      packageItems.forEach((pkgItem, index) => {
+        if (index === lastIndex.get(pkg.title)) {
+          isLast = false;
+        }
+        list.push({
+          label: pkgItem,
+          description: packageArg,
+          picked: isLast,
+        });
       });
     });
-  });
-  return list;
+    return list;
+  }
+
+  /** Get the current package history */
+  get(): Array<Packages> {
+    return this.pkgHistory;
+  }
+
+  /**
+   * Determine selection of packages to display in fx set dropdown
+   * @param statusPkg List of packages to select.
+   * @returns Array to track last selection
+   */
+  update(statusPkg: Packages[]): Map<string, number> {
+    let selection = new Map<string, number>();
+
+    if (statusPkg.length === 0) {
+      return selection;
+    }
+
+    if (this.pkgHistory.length === 0) {
+      statusPkg.forEach((pkg) => {
+        selection.set(pkg.title, pkg.value.length);
+      });
+      this.pkgHistory = statusPkg;
+      return selection;
+    }
+
+    const statusPkgMap = new Map(statusPkg.map(pkg => [pkg.title, pkg.value]));
+    this.pkgHistory.forEach((pkg) => {
+      const newPkgs = statusPkgMap.get(pkg.title);
+      if (newPkgs) {
+        pkg.value.unshift(...newPkgs);
+        const totalLength = pkg.value.length;
+        pkg.value = [...new Set(pkg.value)];
+        selection.set(pkg.title, totalLength - pkg.value.length);
+      }
+    });
+    return selection;
+  }
 }

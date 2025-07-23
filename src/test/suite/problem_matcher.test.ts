@@ -5,6 +5,8 @@
 import { FuchsiaDiagnostics } from '../../problem_matcher';
 import { describe, it } from 'mocha';
 import assert from 'assert';
+import * as vscode from 'vscode';
+
 describe('DiagnosticsCollectionTest', function () {
   let case1 = [
     '../../examples/file.cc:10:1: error: expected expression',
@@ -17,7 +19,8 @@ describe('DiagnosticsCollectionTest', function () {
     '../../examples/file.cc:10:1: error: expected expression',
   ];
 
-  const diagnostics = new FuchsiaDiagnostics();
+  const ext = vscode.extensions.getExtension('fuchsia-authors.vscode-fuchsia');
+  const diagnostics = new FuchsiaDiagnostics(ext?.packageJSON);
 
   this.beforeEach(function () {
     diagnostics.clear();

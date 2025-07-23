@@ -17,7 +17,7 @@ const GN_MATCHER = /(\/\/.*):(\d+):(\d+)/g;
 const PY_MATCHER = /(.*.py):(\d+)/g;
 
 /**
- * Provide DocumentLinks for Fuchsia syntax errors that occur in Fuchsia builds
+ * Provide DocumentLinks for Fuchsia output syntax errors in Fuchsia builds.
  */
 export class FuchsiaDocumentLinkProvider implements vscode.DocumentLinkProvider {
   provideDocumentLinks(

@@ -5,22 +5,6 @@
 import path from 'path';
 import * as vscode from 'vscode';
 
-export const fuchsiaProblemMatcher = [
-  {
-    'name': 'cpp-rust-build',
-    'owner': 'fuchsia',
-    'fileLocation': ['relative', '${workspaceFolder}'],
-    'pattern': {
-      'regexp': '\\.\\.\\/\\.\\.(\\/.*):(\\d+):(\\d+): (.*): (.*)',
-      'file': 1,
-      'line': 2,
-      'column': 3,
-      'severity': 4,
-      'message': 5
-    }
-  }
-];
-
 const buildSeverity: Record<string, vscode.DiagnosticSeverity> = {
   'error': vscode.DiagnosticSeverity.Error,
   'warn': vscode.DiagnosticSeverity.Warning,
@@ -39,13 +23,19 @@ export class FuchsiaDiagnostics {
   private collection = vscode.languages.createDiagnosticCollection('fuchsia');
   private entries: Array<[vscode.Uri, vscode.Diagnostic[]]> = [];
   private fileSet: Set<string> = new Set();
+  private fuchsiaProblemMatcher: any;
+
+  constructor(packageJSON: any) {
+    this.fuchsiaProblemMatcher = packageJSON.contributes.problemMatchers;
+  }
 
   /**
    * Matches message and adds to diagnostics collection
    * @param msg Message to match to problem matcher
    */
   match(msg: string) {
-    const matcher = fuchsiaProblemMatcher.find(item => item.name === 'cpp-rust-build');
+    const matcher = this.fuchsiaProblemMatcher.find(
+      (item: { name: string; }) => item.name === 'cpp-rust-build');
     const pattern = new RegExp(matcher!.pattern.regexp, 'g');
     const matches = msg.matchAll(pattern);
 
