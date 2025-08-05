@@ -270,12 +270,11 @@ async function runTest(
     for (const testItem of queue) {
       run.started(testItem);
 
-      var args = ['test', '--style', '--no-status', '--output'];
-      const parentTestItem = testItem.parent;
-      if (parentTestItem) {
-        args.push(parentTestItem.id, '--test-filter', testItem.id);
-      } else {
-        args.push(testItem.id);
+      const testURL: string = testItem.parent?.id || testItem.id;
+      const args = ['test', '--style', '--no-status', '--output', testURL];
+
+      if (testItem.id !== testURL) {
+        args.push('--test-filter', testItem.id);
       }
 
       const prettyArgs = `fx ${args.join(' ')}`;
@@ -283,7 +282,7 @@ async function runTest(
 
       if (debug) {
         action = 'Debugging';
-        await vscode.commands.executeCommand('fuchsia.zxdb.attach', testItem.id);
+        await vscode.commands.executeCommand('fuchsia.zxdb.attach', testURL);
       }
 
       let exitCode;
