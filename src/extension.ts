@@ -17,7 +17,7 @@ import { FuchsiaDevice } from './ffx';
 import { setUpZxdb } from './zxdb';
 import { setUpComponentInteraction } from './components';
 import { setUpTestController } from './test_controller';
-import { setUpFuchsiaTaskProvider } from './task_provider';
+import { setUpFuchsiaTaskProvider } from './workflow/task_provider';
 import { setUpWorkflowInteraction } from './workflow';
 import { LogView } from './log_view';
 import { registerCommandWithAnalyticsEvent } from './analytics/vscode_events';

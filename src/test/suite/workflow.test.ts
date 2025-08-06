@@ -7,7 +7,8 @@ import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
 import { createSandbox, SinonSpy } from 'sinon';
 import { Logger } from '../../logger';
-import { toList, BUILD_MATCHER, logOutput, Packages, PkgHistory } from '../../workflow';
+import { toList, PkgHistory, Packages } from '../../workflow/set';
+import { BUILD_MATCHER, logOutput } from '../../workflow/build';
 
 describe('WorkflowTest', function () {
 
@@ -76,8 +77,8 @@ describe('WorkflowTest', function () {
         }
       }
     };
-    const products = 'Product1\nProduct2';
-    const boards = 'BoardA\nBoardB\nBoardC';
+    const products = ['Product1', 'Product2'];
+    const boards = ['BoardA', 'BoardB', 'BoardC'];
     const compilations = ['debug', 'release', 'balanced'];
 
     it('Test data conversion from fx output to list', () => {
@@ -124,7 +125,7 @@ describe('WorkflowTest', function () {
         'notes': '--with argument of `fx set`'
       }] as Array<Packages>);
       const packageList = pkgHistory.toList(selection);
-      assert.equal(selection.get('Universe packages'), 1);
+      assert.equal(selection.get('Universe packages')?.size, 1);
       assert.equal(packageList.length, 9); // 5 package & 4 separators
     });
 

@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import { FuchsiaDiagnostics } from '../../problem_matcher';
+import { FuchsiaDiagnostics } from '../../workflow/problem_matcher';
 import { describe, it } from 'mocha';
 import assert from 'assert';
 import * as vscode from 'vscode';
