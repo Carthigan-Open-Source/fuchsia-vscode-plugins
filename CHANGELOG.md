@@ -1,3 +1,13 @@
+## August 2025 stable (1.2025080.0)
+### New Features
+* Build Error Navigation: Added support for file links in build output for C++, Rust, Python, and GN files, allowing for quick navigation to error locations.
+* Build Problem Matcher: Added problem matcher that will route C++ and Rust errors from `fx build` to the "Problems" panel.
+* Package History: The `fx set` command now includes a history of recently used packages in the quick pick menu for easier selection.
+
+### Bug Fixes
+* Fixed an issue where debugging test suites within a test package would fail to attach.
+* Fixed syntax highlighting for CML, FIDL, and Fuchsia Log language configurations.
+
 ## April 2025 stable (1.2025040.0)
 ### Patch (1.2025040.1)
 * Remove environment variable for Fuchsia Nodename that would disrupt workflows.

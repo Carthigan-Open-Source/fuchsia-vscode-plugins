@@ -1,69 +1,60 @@
-Fuchsia extension for VS Code
-==============================
+Fuchsia VS Code Extension
+=========================
 
-Implements the commonly needed functionality for Fuchsia development.
+The Fuchsia VS Code Extension streamlines Fuchsia development by integrating essential tools and workflows within the editor.
+
+Visit the [fuchsia.dev](https://fuchsia.dev/) reference for a detailed walkthrough of this extension's features, [Using the Fuchsia extension for VS Code](https://fuchsia.dev/fuchsia-src/reference/tools/editors/vscode/fuchsia-ext-using?hl=en).
+
+## Setup
+Ensure you have a [Fuchsia source checkout](https://fuchsia.dev/fuchsia-src/get-started/get_fuchsia_source). You may need to configure the path to your ffx tool:
+1. Go to `Settings > Extensions > Fuchsia`
+2. Set the `Fuchsia: Ffx Path` to the absolute path of your ffx executable.
+
+If not set, the extension will search for ffx in `./tools/ffx` and `./.jiri_root/bin/ffx`.
 
 ## Features
+All features are accessible via the VS Code command palette <kbd>Ctrl+Shift+P</kbd> or <kbd>Cmd+Shift+P</kbd>. Type "Fuchsia" to see a list of available commands.
 
-* View device logs
-* Run and debug tests
-* Explore and debug components
-* [FIDL] and [CML] syntax highlighting
+![Command palette](https://fuchsia.dev/static/fuchsia-src/reference/tools/editors/vscode/images/extensions/ext-command-palette-fx.png)
 
-### View device logs
+### Configure and run builds
 
- 1. Select a Fuchsia device using the Device Selector in the bottom toolbar:
+  * **fx set**: Interactively select product, board, compilation mode, and packages.
+  * **fx build**: Run builds, monitor progress and output in VS Code.
+  * **fx serve**: Start and stop the package server.
+  * **fx ota**: Trigger an over-the-air update.
 
-    ![Device selector](https://fuchsia.dev/static/fuchsia-src/images/vscode-plugin/device-selector.png)
+### Target management
+  * **Target discovery:** List and switch between connected Fuchsia targets.
+  * **Target interaction:** Reboot, power off, or capture a snapshot of a connected device.
+  * **Emulator control:** Start and stop the Fuchsia emulator (ffx emu).
+  * **Log viewer:** Stream logs to dedicated output channel.
 
- 2. Select "Show log for _device name_" from quick picker:
+### Debug & test
+  * **Test explorer**: Run and debug tests within the VS Code UI.
+  * **Component explorer**: View and manage component list.
+  * **ZXDB debugger**: Attach the zxdb debugger to running processes or components.
 
-    ![Show log](https://fuchsia.dev/static/fuchsia-src/images/vscode-plugin/show-logs.png)
-
- 3. View the logs:
-
-    ![Log viewer](https://fuchsia.dev/static/fuchsia-src/images/vscode-plugin/log-viewer.png)
-
-### Run and debug tests
-
- 1. Select the "Testing" tab from the left navigation bar and view the list of
-    tests in your current build configuration:
-
-    ![Test explorer](https://fuchsia.dev/static/fuchsia-src/images/vscode-plugin/debug-test.png)
-
- 2. Click the "Run Test" or "Debug Test" button to run or debug the test.
-    Double-click the test to jump to the `BUILD.gn` that defines the test.
-
-### Explore and debug components
-
- 1. Select the "Run and Debug" tab from the left navigation bar and expand the
-    "Fuchsia Components" panel to view the components running on the device:
-
-    ![Component explorer](https://fuchsia.dev/static/fuchsia-src/images/vscode-plugin/debug-component.png)
-
- 2. Click the "Attach Debugger" button to attach the debugger to the component.
-    Set a breakpoint by clicking to the left of a line of source code to stop
-    the component on that line of code.
-
- 3. Click a component to show more information about that component.
-
-## Settings
-
-### FFX path
-
-The FFX tool path can be set under `Settings > Extensions > Fuchsia SDK`.
-If this path is not set, the extension will automatically search for it at:
-
-* `./tools/ffx`
-* `./.jiri_root/bin/ffx`
+### Language support
+  * **Syntax highlighting**: For [FIDL] and Component Manifest ([CML]) files.
+  * **Build output links**: Makes file paths in build logs clickable to jump directly to the source code.
+  * **Problem matcher**: Parses build output to show C++ and Rust errors in the "Problems" panel.
 
 ## Tips
 
-### Set fx build as default build task
+### Keybinds for fx build
+There are two options to set a keybinds for `fx build`.
 
-The default build task can be set under `Terminal > Configure Default Build Task...`.
-When set to fx build, the command can be run with <kbd>Cmd+Shift+b</kbd> on Mac
-and <kbd>Ctrl+Shift+b</kbd> on Windows and Linux.
+Default build task
+1. Open the command palette.
+2. Select `Terminal > Configure Default Build Task...`
+3. Select `Fuchsia Extension: fx build`
+4. The command can be run with <kbd>Cmd+Shift+b</kbd> or <kbd>Ctrl+Shift+b</kbd>.
+
+Custom key
+1. Open `Preferences: Open Keyboard Shortcuts`
+2. Search for `Fuchsia: fx build`
+3. Double click keybinding cell and set desired keybind.
 
 # Recommended extensions
 
@@ -72,8 +63,8 @@ and <kbd>Ctrl+Shift+b</kbd> on Windows and Linux.
 
 # Contributing
 
-* Building and Packaging [documentation](BUILDING.md).
-* [Contributing](CONTRIBUTING.md).
+* [Building the Extension](BUILDING.md): Instructions for development environment setup and building the extension from source.
+* [Contributing](CONTRIBUTING.md): Guide for contributors.
 
 # Issues/feedback
 
