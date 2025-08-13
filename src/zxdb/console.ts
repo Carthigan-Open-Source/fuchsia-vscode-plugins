@@ -13,7 +13,7 @@ import * as logger from '../logger';
 import { ChildProcessWithoutNullStreams } from 'child_process';
 
 
-const ZXDB_COMMAND_OPT = ['debug', 'connect', '--', '--enable-debug-adapter'];
+const ZXDB_COMMAND_OPT = ['debug', 'connect', '--new-agent', '--', '--enable-debug-adapter'];
 // 5 seconds. Usually "ffx debug connect" takes less than 1 second.
 const DEFAULT_ZXDB_TIMEOUT = 5000;
 const INVALID_SERVER_PORT = -1;
