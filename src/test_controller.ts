@@ -282,7 +282,16 @@ async function runTest(
 
       if (debug) {
         action = 'Debugging';
-        await vscode.commands.executeCommand('fuchsia.zxdb.attach', testURL);
+        const hasAttached = await vscode.commands.executeCommand('fuchsia.zxdb.attach', testURL);
+        if (!hasAttached) {
+          const message = new vscode.TestMessage(
+            `Unable to attach zxdb to ${testURL}\n` +
+            'See "Fuchsia Extension" in the `Output` tab for more details.\n' +
+            'Alternatively, you can run the test without debugging.'
+          );
+          run.errored(testItem, message);
+          continue;
+        }
       }
 
       let exitCode;
