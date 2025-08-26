@@ -12,17 +12,129 @@ import { Setup } from './extension';
 import { Fx } from './fx';
 
 /**
+ * Manages a queue of pending `TestItem` discovery requests, allowing retries and batched background
+ * processing.
+ *
+ * Why this is needed:
+ * VSCode treats `TestController.resolveHandler` `reject()` the same as `resolve()`.
+ * The `resolveHandler` also won't be reinvoked/retried against the same `TestItem` if the user
+ * collapses/re-expands the `TestItem` that failed to discover.
+ * Practically this means throwing/`reject()`-ing during a `TestItem` discovery will silently fail,
+ * resulting in an empty list of test cases with no way to recover.
+ *
+ * How `TestcaseDiscoveryQueue` helps:
+ * Rather than propagating `reject()` from `discoverTestCases()` up to
+ * `TestController.resolveHandler`, we display an error toast notification allowing users to retry
+ * discovery across all failed `TestItem` discoveries and defer `resolve()`-ing to a future
+ * `TestcaseDiscoveryQueue.discover()` attempt.
+ * Batching `TestItem` discovery requests helps avoid duplicate error toast notifications.
+ */
+export class TestcaseDiscoveryQueue {
+  private queue: [TestItem, () => void][] = [];
+
+  // If this is `true`, any discoveries pushed onto `this.queue` will be picked up by the current
+  // discovery background task.
+  private isDiscoveringFromQueue: boolean = false;
+
+  constructor(private readonly controller: vscode.TestController, private readonly fx: Fx) {
+  }
+
+  /**
+   * Enqueues a new `TestItem` to be discovered, returning a `Promise` that never rejects and only
+   * resolves when the test cases on `TestItem` are discovered.
+   *
+   * Discovery on all incomplete `TestItem`s are triggered, if needed.
+   *
+   * @param testItem The `TestItem` to discover.
+   * @returns A promise that never rejects and will be resolved eventually when the test cases on
+   *   `TestItem` are discovered successfully.
+   */
+  discover(testItem: TestItem): Promise<void> {
+    return new Promise(resolve => {
+      this.queue.push([testItem, resolve]);
+      void this.discoverFromQueue();
+    });
+  }
+
+  /**
+   * Performs a concurrency-safe batched discovery attempt across all `TestItem`s in `this.queue` in
+   * the background.
+   *
+   * Any errors will result in a error toast notification, allowing `discoverFromQueue()` to be
+   * reattempted.
+   *
+   * @returns A promise that resolves when discovery is attempted for each item in `this.queue`.
+   */
+  private async discoverFromQueue(): Promise<void> {
+    if (this.isDiscoveringFromQueue) {
+      return;
+    }
+
+    // Setting `this.isDiscoveringFromQueue = true`
+    // ** synchronously after `this.queue.push()` in `discover()` **
+    // helps us no-op/avoid duplicate `discoverFromQueue()` background tasks.
+    this.isDiscoveringFromQueue = true;
+
+    // Critical section.
+    const failedDiscoveries: [TestItem, () => void][] = [];
+    for (const [testItem, discoveredCallback] of this.queue) {
+      try {
+        await discoverTestCases(this.controller, this.fx, testItem);
+        discoveredCallback();
+      } catch {
+        failedDiscoveries.push([testItem, discoveredCallback]);
+      }
+    }
+    this.queue = failedDiscoveries;
+
+    // Setting `this.isDiscoveringFromQueue = false`
+    // ** synchronously after the for-of loop completes **
+    // allows `discover()` to trigger another meaningful `discoverFromQueue()` in the background
+    // whenever the test item added by `this.queue.push()` won't be picked up by the above for-of
+    // loop.
+    this.isDiscoveringFromQueue = false;
+
+    // All of the following code must be safe to run concurrently with another `discoverFromQueue()`
+    // background task.
+    if (failedDiscoveries.length) {
+      const presentErrorToast = async () => {
+        const choice = await vscode.window.showErrorMessage(
+          'Failed to discover test cases.',
+          'Retry',
+          'Show Logs',
+          'Dismiss',
+        );
+
+        switch (choice) {
+          case 'Retry':
+            void this.discoverFromQueue();
+            break;
+          case 'Show Logs':
+            logger.show();
+            // Give the user a way to Retry testcase discovery.
+            void presentErrorToast();
+            break;
+        }
+      };
+      void presentErrorToast();
+    }
+  }
+}
+
+/**
  * register the test controller and related commands
  */
 export function setUpTestController(ctx: vscode.ExtensionContext, setup: Setup) {
   const controller = vscode.tests.createTestController('fuchsiaTests', 'Fuchsia Tests');
   ctx.subscriptions.push(controller);
 
+  const testcaseDiscoveryQueue = new TestcaseDiscoveryQueue(controller, setup.fx);
+
   controller.resolveHandler = async (testItem?: TestItem) => {
     if (!testItem) {
       await discoverTests(controller);
     } else {
-      await discoverTestCases(controller, setup.fx, testItem);
+      await testcaseDiscoveryQueue.discover(testItem);
     }
   };
 
@@ -189,37 +301,53 @@ async function discoverTests(controller: TestController) {
  */
 async function discoverTestCases(controller: TestController, fx: Fx, testItem: TestItem) {
   const args = ['test', '--logpath=-', '--list', testItem.id];
+  let error: boolean = false;
+  logger.info(`Running command: ${JSON.stringify(['fx', ...args])}`, 'discoverTestCases');
   const process = fx.runJsonStreaming(args, (object: any) => {
-    const payload = object['payload'];
-    if (typeof payload !== 'object') {
+    const testCaseNames = object?.payload?.enumerate_test_cases?.test_case_names;
+    // Skip irrelevant JSON results.
+    if (!testCaseNames) {
       return;
     }
-    const testCases = payload['enumerate_test_cases'];
-    if (typeof testCases !== 'object') {
-      return;
-    }
-    const testCaseNames = testCases['test_case_names'];
-    if (typeof testCaseNames !== 'object') {
-      logger.error(`Invalid test_case_names field: ${testCaseNames}`);
+    if (!Array.isArray(testCaseNames)) {
+      logger.error(
+        `Invalid test_case_names field: ${JSON.stringify(testCaseNames)}`,
+        'discoverTestCases',
+      );
+      error = true;
       return;
     }
     for (const testCaseName of testCaseNames) {
       if (typeof testCaseName !== 'string') {
-        logger.error(`Invalid test_case_names arrray entry: ${testCaseName}`);
+        logger.error(
+          `Invalid test_case_names array entry: ${JSON.stringify(testCaseName)}`,
+          'discoverTestCases',
+        );
+        error = true;
         return;
       }
       if (testItem.children.get(testCaseName)) {
-        return;
+        continue;
       }
       const testCaseItem = controller.createTestItem(testCaseName, testCaseName, testItem.uri);
-      if (testItem.tags.filter(tag => tag.id === 'FuchsiaTest').length > 0) {
+      if (testItem.tags.some(tag => tag.id === 'FuchsiaTest')) {
         testCaseItem.tags = [new vscode.TestTag('FuchsiaTest')];
       }
       testItem.children.add(testCaseItem);
     }
   });
 
-  await process.exitCode;
+  const exitCode = await process.exitCode;
+  if (exitCode !== 0) {
+    logger.error(`fx exited with code ${exitCode}`, 'discoverTestCases');
+    error = true;
+  }
+
+  if (error) {
+    throw new Error(
+      'Test case discovery failed due to a non-zero exit code or JSON parsing error.'
+    );
+  }
 }
 
 /**

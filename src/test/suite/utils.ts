@@ -83,7 +83,7 @@ export function noTimeout<T>(test: Mocha.Context, task: Thenable<T>): Promise<T>
  * Creates a fake child process.
  * @returns the child process object.
  */
-export function createFakeChildProcess() {
+export function createFakeChildProcess(): child_process.ChildProcess {
   let spawnEvent: child_process.ChildProcess = new EventEmitter() as child_process.ChildProcess;
   spawnEvent.stdout = new EventEmitter() as Readable;
   spawnEvent.stderr = new EventEmitter() as Readable;
@@ -124,62 +124,88 @@ export class StubbedSpawn {
   }
 }
 
-export type MockedFfxInvocation = {
+export const MOCKED_COMMAND_DURATION = 10;
+
+export type MockedCommandInvocation = {
   args: string[];
   output: (string | Error | Object);
 };
 
 /**
- * Mocks a sequence of expected ffx commands and their outputs.
+ * An ffx-specific version of `setupMockedCommand`.
  *
- * All command executions will be captured by this mock.
- * Non-ffx commands will immediately exit with code 0 and be included in the
- * list of `actualInvocations`.
- * Mismatching ffx commands will emit a warning, exit with code 1, and be
- * included in the list of `actualInvocations.
+ * Prepends the specified `ffxPath` and ffx analytics flags onto the `args` in `ffxInvocations`.
+ *
+ * See `setupMockedCommand` for more details.
+ */
+export function setupMockFfx(
+  stubbedSpawn: StubbedSpawn,
+  cwd: string,
+  ffxPath: string,
+  ffxInvocations: MockedCommandInvocation[]
+): {
+  actualInvocations: string[][],
+  expectedInvocations: string[][],
+  singleCommandDuration: () => Promise<void>
+} {
+  const ANALYTICS_FLAG = ['--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia'];
+  return setupMockedCommand(
+    stubbedSpawn,
+    cwd,
+    ffxInvocations.map(inv => ({
+      ...inv,
+      args: [ffxPath, ...ANALYTICS_FLAG, ...inv.args],
+    })),
+  );
+}
+
+/**
+ * Mocks a sequence of expected commands and their outputs.
+ *
+ * All command executions are handled by this mock.
+ * Non-matching command binaries will immediately exit with code 0 and are excluded in the list of
+ * `actualInvocations`.
+ * Mismatching command arguments will emit a warning, exit with code 1, and are included in the list
+ * of `actualInvocations`.
  *
  * Example usage:
  * ```
- * const mockFfx = (...ffxInvocations: MockedFfxInvocation[]) => setupMockFfx(
+ * const mockCommands = (...commandInvocations: MockedCommandInvocation[]) => setupMockedCommand(
  *   stubbedSpawn,
  *   TEST_CWD,
- *   TEST_FFX,
- *   ffxInvocations,
+ *   commandInvocations,
  * );
  *
- * const {actualInvocations, expectedInvocations} = mockFfx(
+ * const {actualInvocations, expectedInvocations} = mockCommands(
  *   {
- *     'args': ['--target', 'sample-device', 'target', 'reboot'],
- *     'output': 'restarted sample-device',
+ *     args: ['fx', 'list-devices'],
+ *     output: '127.0.0.1 fuchsia-emulator',
  *   },
  *   {
- *     'args': ['--target', 'sample-device', 'target', 'wait', '-t', '300'],
- *     'output': new Error(errorMessage),
+ *     args: ['/path/to/ffx', '--target', 'sample-device', 'target', 'reboot'],
+ *     output: {message: 'restarted sample-device', success: true},
  *   },
  *   {
- *     'args': ['--machine', 'json', 'target', 'list'],
- *     'output': [
- *       {'nodename': 'sample-device', 'rcs_state': 'N'},
- *     ],
+ *     args: ['/path/to/ffx', '--target', 'sample-device', 'target', 'wait', '-t', '300'],
+ *     output: new Error('Failed to establish RCS connection to device.'),
  *   },
  * );
  *
- * const ffx = new Ffx(TEST_CWD, TEST_FFX);
- * ffx.targetDevice = SAMPLE_DEVICE;
- *
+ * // This block is fake sample code.
+ * const devices = await enumerateDevices();
+ * assert.strictEqual(devices.length, 1);
  * await assert.rejects(
- *   () => ffx.rebootTarget(),
- *   new Error(`ffx returned with non-zero exit code 1: ${errorMessage}`),
+ *   () => device.rebootAndReconnect(),
+ *   new Error('fuchsia-emulator failed to come back online!').
  * );
  *
  * assert.deepStrictEqual(actualInvocations, expectedInvocations);
  * ```
  *
  * @param stubbedSpawn: A StubbedSpawn instance.
- * @param cwd: The expected working directory that ffx commands are run in.
- * @param ffxPath: The expected ffx binary path to call.
- * @param ffxInvocations an array of objects with the following properties:
- *   args: An array of ffx arguments to match against.
+ * @param cwd: The expected working directory that commands are run in.
+ * @param commandInvocations an array of objects with the following properties:
+ *   args: An array of command and arguments to match against.
  *   output: A string or object to be serialized (for stdout), or an Error
  *     which message will be emitted for stderr. The former will mock exit
  *     code 0 whereas the latter will mock exit code 1.
@@ -187,24 +213,22 @@ export type MockedFfxInvocation = {
  *   actualInvocations: An array of string arrays representing the commands
  *     that were run.
  *   expectedInvocations: An array of string arrays mapped from the input
- *     `ffxInvocations` `args`.
+ *     `commandInvocations` `args`.
  *   singleCommandDuration: A promise that can be `awaited` to wait for a
  *     single ffx command execution macrotask to complete.
  *     This is useful for getter/setter tests in which test code cannot await
  *     getter/setter side-effects involving ffx command execution.
  */
-export function setupMockFfx(
+export function setupMockedCommand(
   stubbedSpawn: StubbedSpawn,
   cwd: string,
-  ffxPath: string,
-  ffxInvocations: MockedFfxInvocation[]
+  commandInvocations: MockedCommandInvocation[]
 ): {
   actualInvocations: string[][],
   expectedInvocations: string[][],
   singleCommandDuration: () => Promise<void>
 } {
-  const ANALYTICS_FLAG = ['--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia'];
-  const expectedInvocations = ffxInvocations.map(inv => [ffxPath, ...ANALYTICS_FLAG, ...inv.args]);
+  const expectedInvocations = commandInvocations.map(inv => inv.args);
   const actualInvocations: string[][] = [];
   let idx = 0;
   stubbedSpawn.spawnStubInfo.callsFake((
@@ -212,55 +236,63 @@ export function setupMockFfx(
     args: readonly string[],
     options: SpawnOptions
   ) => {
-    // Push onto macrotask queue since we need time for ffx to add listeners
-    // for `.on('data')` and `.on('close')`, which may be deferred onto the
-    // microtask queue when invoked within an `async` function context.
+    const fakeSpawnedProcess = createFakeChildProcess();
+
+    // Push onto macrotask queue since we may need time for the command to add listeners for
+    // `.on('data')` and `.on('close')`, which may be deferred onto the microtask queue when invoked
+    // within an `async` function context.
     //
     // Add a 10ms delay to better simulate real-world execution.
     //
-    // For getter/setter tests in which test code cannot await getter/setter
-    // side-effects involving ffx command execution you can use
-    // `await mockFfxResult.singleCommandDuration()` to wait for a single ffx
-    // command execution macrotask to complete.
-    // Note: This alone is insufficient if the getter/setter chains a command
-    // execution macrotask with other macrotasks in series.
-    // In this case, test code will need to await multiple
-    // `singleCommandDuration()` and/or `macrotask()` in series.
+    // For getter/setter tests in which test code cannot await getter/setter side-effects involving
+    // command execution you can use `await mockFfxResult.singleCommandDuration()` to wait for a
+    // single command execution macrotask to complete.
+    // Note: This alone is insufficient if the getter/setter chains a command execution macrotask
+    // with other macrotasks in series.
+    // In this case, test code will need to await multiple `singleCommandDuration()` and/or
+    // `macrotask()` in series.
     setTimeout(() => {
-      if (command !== ffxPath) {
-        console.warn(`[mockFfx] Ignoring non-ffx command ${command}, ${args}, ${options}`);
-        stubbedSpawn.spawnEvent.kill(0);
+      if (command !== expectedInvocations[idx]?.at(0)) {
+        console.warn(
+          `[setupMockedCommand] Ignoring non-matching command ${command}, ${args}, ${options}`
+        );
+        fakeSpawnedProcess.emit('exit', 0);
+        fakeSpawnedProcess.emit('close', 0);
         return;
       }
 
       actualInvocations.push([command, ...args]);
       const [expectedArgs, nextOutput] = [
         expectedInvocations[idx]?.slice(1),
-        ffxInvocations[idx]?.output,
+        commandInvocations[idx]?.output,
       ];
       idx++;
       if (JSON.stringify(expectedArgs) !== JSON.stringify(args) || options.cwd !== cwd) {
-        const errmsg = `[mockFfx] Unexpected call to ffx.
+        const errmsg = `[setupMockedCommand] Unexpected call.
 Expected invocations:\n${expectedInvocations.join('\n')}, CWD=${cwd}
 Actual invocations:\n${actualInvocations.join('\n')}, CWD=${options.cwd}`;
         console.error(errmsg);
-        stubbedSpawn.spawnEvent.stderr?.emit('data', JSON.stringify(errmsg));
-        stubbedSpawn.spawnEvent.kill(1);
+        fakeSpawnedProcess.stderr?.emit('data', JSON.stringify(errmsg));
+        fakeSpawnedProcess.emit('exit', 1);
+        fakeSpawnedProcess.emit('close', 1);
         return;
       }
 
       if (nextOutput instanceof Error) {
-        stubbedSpawn.spawnEvent.stderr?.emit('data', nextOutput.message);
-        stubbedSpawn.spawnEvent.kill(1);
+        fakeSpawnedProcess.stderr?.emit('data', nextOutput.message);
+        fakeSpawnedProcess.emit('exit', 1);
+        fakeSpawnedProcess.emit('close', 1);
       } else if (typeof nextOutput === 'string') {
-        stubbedSpawn.spawnEvent.stdout?.emit('data', nextOutput);
-        stubbedSpawn.spawnEvent.kill(0);
+        fakeSpawnedProcess.stdout?.emit('data', nextOutput);
+        fakeSpawnedProcess.emit('exit', 0);
+        fakeSpawnedProcess.emit('close', 0);
       } else {
-        stubbedSpawn.spawnEvent.stdout?.emit('data', JSON.stringify(nextOutput));
-        stubbedSpawn.spawnEvent.kill(0);
+        fakeSpawnedProcess.stdout?.emit('data', JSON.stringify(nextOutput));
+        fakeSpawnedProcess.emit('exit', 0);
+        fakeSpawnedProcess.emit('close', 0);
       }
-    }, 10);
-    return stubbedSpawn.spawnEvent;
+    }, MOCKED_COMMAND_DURATION);
+    return fakeSpawnedProcess;
   });
 
   return {

@@ -12,7 +12,7 @@ import { createSandbox } from 'sinon';
 import { Ffx, FfxEventType, FuchsiaDevice } from '../../ffx';
 import * as logger from '../../logger';
 
-import { MockedFfxInvocation, StubbedSpawn, noTimeout, setupMockFfx } from './utils';
+import { MockedCommandInvocation, StubbedSpawn, noTimeout, setupMockFfx } from './utils';
 
 describe('FuchsiaDevice', function() {
   describe('#constructor()', function() {
@@ -75,7 +75,7 @@ describe('Ffx', function() {
     'is_default': false
   });
 
-  const mockFfx = (...ffxInvocations: MockedFfxInvocation[]) => setupMockFfx(
+  const mockFfx = (...ffxInvocations: MockedCommandInvocation[]) => setupMockFfx(
     stubbedSpawn,
     TEST_CWD,
     TEST_FFX,
