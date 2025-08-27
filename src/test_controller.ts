@@ -129,10 +129,15 @@ export function setUpTestController(ctx: vscode.ExtensionContext, setup: Setup) 
   ctx.subscriptions.push(controller);
 
   const testcaseDiscoveryQueue = new TestcaseDiscoveryQueue(controller, setup.fx);
+  controller.refreshHandler = async () => {
+    // TODO(https://fxbug.dev/441360934): Re-enable watching when file watchers are properly managed.
+    await discoverTests(controller, /*watch=*/ false);
+  };
 
   controller.resolveHandler = async (testItem?: TestItem) => {
     if (!testItem) {
-      await discoverTests(controller);
+      // TODO(https://fxbug.dev/441360934): Re-enable watching when file watchers are properly managed.
+      await discoverTests(controller, /*watch=*/ false);
     } else {
       await testcaseDiscoveryQueue.discover(testItem);
     }
@@ -215,7 +220,7 @@ class FuchsiaTestData {
  * We look at the `.fx-build-dir` file to find the build directory. Inside the build
  * directory, we look for the `tests.json` file.
  */
-async function discoverTests(controller: TestController) {
+async function discoverTests(controller: TestController, watch: boolean = true) {
   if (!vscode.workspace.workspaceFolders) {
     return [];
   }
@@ -265,9 +270,12 @@ async function discoverTests(controller: TestController) {
 
         const testsJsonFilePath = `${content}/tests.json`;
         const pattern = new vscode.RelativePattern(workspaceFolder, testsJsonFilePath);
-        const watcher = vscode.workspace.createFileSystemWatcher(pattern);
-        watcher.onDidCreate(uri => scanTestsJson(uri));
-        watcher.onDidChange(uri => scanTestsJson(uri));
+        if (watch) {
+          const watcher = vscode.workspace.createFileSystemWatcher(pattern);
+          watcher.onDidCreate(uri => scanTestsJson(uri));
+          watcher.onDidChange(uri => scanTestsJson(uri));
+          // TODO: Dispose of this watcher when the build directory changes or workspace closes.
+        }
         const testsJsonFile = vscode.Uri.joinPath(workspaceFolder.uri, testsJsonFilePath);
         // TODO: We need to remove all the test items when this file is deleted.
         try {
@@ -279,10 +287,13 @@ async function discoverTests(controller: TestController) {
       }
 
       const fxBuildDirFileName = '.fx-build-dir';
-      const pattern = new vscode.RelativePattern(workspaceFolder, fxBuildDirFileName);
-      const watcher = vscode.workspace.createFileSystemWatcher(pattern);
-      watcher.onDidCreate(uri => scanBuildDir(uri));
-      watcher.onDidChange(uri => scanBuildDir(uri));
+      if (watch) {
+        const pattern = new vscode.RelativePattern(workspaceFolder, fxBuildDirFileName);
+        const watcher = vscode.workspace.createFileSystemWatcher(pattern);
+        watcher.onDidCreate(uri => scanBuildDir(uri));
+        watcher.onDidChange(uri => scanBuildDir(uri));
+        // TODO: Dispose of this watcher when the workspace folder is removed.
+      }
       // TODO: We need to remove all the test items when this file is deleted.
       const fxBuildDirFile = vscode.Uri.joinPath(workspaceFolder.uri, fxBuildDirFileName);
       try {
