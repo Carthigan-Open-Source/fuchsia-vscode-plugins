@@ -250,6 +250,11 @@
         "category": "Fuchsia"
       },
       {
+        "command": "fuchsia.fx.use",
+        "title": "Change build directory",
+        "category": "Fuchsia"
+      },
+      {
         "command": "fuchsia.refreshComponentExplorer",
         "title": "Refresh component explorer",
         "icon": "$(refresh)",

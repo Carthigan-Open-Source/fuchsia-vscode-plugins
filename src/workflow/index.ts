@@ -9,7 +9,7 @@ import * as logger from '../logger';
 import { registerCommandWithAnalyticsEvent } from '../analytics/vscode_events';
 import { registerBuildCommands } from './build';
 import { FuchsiaDiagnostics } from './problem_matcher';
-import { PkgHistory, registerSetCommand } from './set';
+import { PkgHistory, registerSetCommand, toList } from './set';
 
 /**
  * initialize fuchsia workflow interaction commands
@@ -62,4 +62,38 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         logger.error(err);
       });
   });
+
+  /** Register `fuchsia.fx.use` */
+  registerCommandWithAnalyticsEvent('fuchsia.fx.use', () => {
+    setup.fx.runAsync(['use'],
+      (data) => {
+        void (async () => {
+          const msg = new TextDecoder().decode(data);
+          const list = toList(msg.split('\n'));
+          const selected = await window.showQuickPick(list, {
+            title: 'Select build directory'
+          });
+          let dir = selected?.label;
+
+          if (!dir?.includes('(current)')) {
+            /** callback to handle buffer from process */
+            function handleData(buffer: Buffer) {
+              logger.info(new TextDecoder().decode(buffer), 'fx use');
+            }
+            let cmd = setup.fx.runAsync(['use', `${dir}`], handleData, handleData);
+
+            let exitCode = await cmd?.exitCode;
+            if (exitCode !== 0) {
+              logger.error(`fx use ${dir} exited with code ${exitCode}`, 'fx use');
+              throw new Error('fx use returned a nonzero exit code');
+            }
+            logger.info(`Build directory changed to: ${dir}`, 'fx use');
+          }
+        })();
+      }, () => {
+        // Ignore since err returns 'INFO: listing build directories:'
+      }
+    );
+  });
+
 }
