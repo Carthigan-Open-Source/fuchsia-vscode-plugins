@@ -416,11 +416,8 @@ async function runTest(
         args.push('--test-filter', testItem.id);
       }
 
-      const prettyArgs = `fx ${args.join(' ')}`;
-      let action = 'Running';
-
       if (debug) {
-        action = 'Debugging';
+        args.push('--break-on-failure');
         const hasAttached = await vscode.commands.executeCommand('fuchsia.zxdb.attach', testURL);
         if (!hasAttached) {
           const message = new vscode.TestMessage(
@@ -433,8 +430,10 @@ async function runTest(
         }
       }
 
+      const prettyArgs = `fx ${args.join(' ')}`;
       let exitCode;
       try {
+        const action = debug ? 'Debugging' : 'Running';
         run.appendOutput(`${action}: \x1b[1m${prettyArgs}\x1b[0m\r\n`);
         const testProcess = fx.runAsync(args, handleOutput, handleOutput);
         if (!testProcess) {
