@@ -417,7 +417,7 @@ async function runTest(
       }
 
       if (debug) {
-        args.push('--break-on-failure');
+        args.push('--break-on-failure', '--use-existing-debugger');
         const hasAttached = await vscode.commands.executeCommand('fuchsia.zxdb.attach', testURL);
         if (!hasAttached) {
           const message = new vscode.TestMessage(
