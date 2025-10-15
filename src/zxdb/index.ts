@@ -18,6 +18,7 @@ import { ZxdbConsole } from './console';
 import * as logger from '../logger';
 import { Ffx } from '../ffx';
 import { Setup } from '../extension';
+import { spawn } from 'child_process';
 
 const TROUBLESHOOTING_URL = 'https://fuchsia.googlesource.com/vscode-plugins/+/refs/heads/main/TROUBLESHOOTING_ZXDB.md';
 
@@ -103,6 +104,16 @@ function setUpZxdbCommands(ctx: vscode.ExtensionContext, setup: Setup) {
       if (!target) {
         return;
       }
+
+      // This prevents attach errors, which can happen when rogue/orphaned zxdb/debug_agent
+      // instances race to attach against the same process we're trying to attach to.
+      // TODO(https://fxbug.dev/439932430, https://fxbug.dev/444045539): Consider removing this once
+      // we properly cleanup interrupted VSCode zxdb debugging sessions and propagate actionable
+      // attach errors.
+      try {
+        await stopAllExistingDebugSessions(setup.ffx);
+      } finally {}
+
       let process = typeof target === 'string' ? target : target.attachDescriptor;
       return await vscode.debug.startDebugging(undefined, {
         name: 'Attach(zxdb)',
@@ -111,6 +122,23 @@ function setUpZxdbCommands(ctx: vscode.ExtensionContext, setup: Setup) {
         process: process,
         recursive: true
       });
+    }));
+
+  ctx.subscriptions.push(vscode.commands.registerCommand(
+    'fuchsia.zxdb.killAll', async () => {
+      try {
+        await stopAllExistingDebugSessions(setup.ffx);
+      } catch (err) {
+        const choice = await vscode.window.showErrorMessage(
+          'Could not stop existing debuggers.',
+          'Show Logs',
+          'Dismiss',
+        );
+
+        if (choice === 'Show Logs') {
+          logger.show();
+        }
+      }
     }));
 }
 
@@ -309,5 +337,42 @@ function destroyZxdbLaunch(pid: number | undefined) {
   if (pid) {
     logger.info(`zxdb launch (PID:${pid}) is destroyed.`);
     process.kill(-pid, 2);  // SIGINT
+  }
+}
+
+function _runCommand(cmd: string, ...args: string[]): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const process = spawn(cmd, args);
+    process.on('close', code => {
+      if (code) {
+        reject(new Error(`Command "${JSON.stringify([cmd, ...args])}" exited with code ${code}.`));
+      } else {
+        resolve();
+      }
+    });
+
+    process.on('error', err => {
+      reject(new Error(`Failed to start command ${JSON.stringify([cmd, ...args])}: ${err}`));
+    });
+  });
+}
+
+/**
+ * Stops the current debugging session and all running zxdb/debug_agent instances,
+ * even ones that weren't launched by this extension.
+ */
+async function stopAllExistingDebugSessions(ffx: Ffx) {
+  try {
+    await Promise.allSettled([
+      vscode.debug.stopDebugging(),
+      _runCommand('killall', 'zxdb'),
+    ]);
+  } catch {}
+
+  try {
+    await ffx.runFfx(['component', 'stop', 'core/debugger']);
+  } catch (err) {
+    logger.error(`Unable to stop existing zxdb sessions: ${err}`, 'zxdb');
+    throw err;
   }
 }
