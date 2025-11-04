@@ -1,15 +1,36 @@
-// Copyright 2024 The Fuchsia Authors. All rights reserved.
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
 import * as vscode from 'vscode';
-import * as logger from './logger';
+import * as logger from '../logger';
 import {
   TestController,
   TestItem,
 } from 'vscode';
-import { Setup } from './extension';
-import { Fx } from './fx';
+import { Setup } from '../extension';
+import { FuchsiaTestData } from './test_data';
+import { Fx } from '../fx';
+
+/**
+ * Adds a `refreshHandler` and `resolveHandler` to a given `TestController`.
+ */
+export function setUpTestControllerDiscovery(controller: TestController, setup: Setup) {
+  const testcaseDiscoveryQueue = new TestcaseDiscoveryQueue(controller, setup.fx);
+  controller.refreshHandler = async () => {
+    // TODO(https://fxbug.dev/441360934): Re-enable watching when file watchers are properly managed.
+    await discoverTests(controller, /*watch=*/ false);
+  };
+
+  controller.resolveHandler = async (testItem?: TestItem) => {
+    if (!testItem) {
+      // TODO(https://fxbug.dev/441360934): Re-enable watching when file watchers are properly managed.
+      await discoverTests(controller, /*watch=*/ false);
+    } else {
+      await testcaseDiscoveryQueue.discover(testItem);
+    }
+  };
+}
 
 /**
  * Manages a queue of pending `TestItem` discovery requests, allowing retries and batched background
@@ -99,7 +120,7 @@ export class TestcaseDiscoveryQueue {
     if (failedDiscoveries.length) {
       const presentErrorToast = async () => {
         const choice = await vscode.window.showErrorMessage(
-          'Failed to discover test cases.',
+          'Failed to discover some test cases.',
           'Retry',
           'Show Logs',
           'Dismiss',
@@ -118,100 +139,6 @@ export class TestcaseDiscoveryQueue {
       };
       void presentErrorToast();
     }
-  }
-}
-
-/**
- * register the test controller and related commands
- */
-export function setUpTestController(ctx: vscode.ExtensionContext, setup: Setup) {
-  const controller = vscode.tests.createTestController('fuchsiaTests', 'Fuchsia Tests');
-  ctx.subscriptions.push(controller);
-
-  const testcaseDiscoveryQueue = new TestcaseDiscoveryQueue(controller, setup.fx);
-  controller.refreshHandler = async () => {
-    // TODO(https://fxbug.dev/441360934): Re-enable watching when file watchers are properly managed.
-    await discoverTests(controller, /*watch=*/ false);
-  };
-
-  controller.resolveHandler = async (testItem?: TestItem) => {
-    if (!testItem) {
-      // TODO(https://fxbug.dev/441360934): Re-enable watching when file watchers are properly managed.
-      await discoverTests(controller, /*watch=*/ false);
-    } else {
-      await testcaseDiscoveryQueue.discover(testItem);
-    }
-  };
-
-  controller.createRunProfile(
-    'Run',
-    vscode.TestRunProfileKind.Run,
-    (request, token) => {
-      void runTest(controller, setup.fx, false, request, token);
-    }
-  );
-
-  controller.createRunProfile(
-    'Debug',
-    vscode.TestRunProfileKind.Debug,
-    (request, token) => {
-      void runTest(controller, setup.fx, true, request, token);
-    },
-    false,
-    new vscode.TestTag('FuchsiaTest')
-  );
-}
-
-class FuchsiaTestData {
-  constructor(
-    readonly label: string,
-    readonly name: string,
-    readonly os: string,
-  ) { }
-
-  get prettyName(): string {
-    let prettyName = this.name;
-    let result = prettyName.match(/^([^_:]+)_[^/:]+\/(.+)/);
-    if (result) {
-      let targetName = result[1];
-      let testName = result[2];
-      return `<${targetName}> · ${testName}`;
-    }
-    const FUCHSIA_PKG_PREFIX = 'fuchsia-pkg://fuchsia.com/';
-    if (prettyName.startsWith(FUCHSIA_PKG_PREFIX)) {
-      prettyName = prettyName.slice(FUCHSIA_PKG_PREFIX.length);
-    }
-    prettyName = prettyName.replace('#meta/', ' · ');
-    const CM_SUFFIX = '.cm';
-    if (prettyName.endsWith(CM_SUFFIX)) {
-      prettyName = prettyName.slice(0, -CM_SUFFIX.length);
-    }
-    return prettyName;
-  }
-
-  get relativePath(): string | null {
-    let relativePath = this.label;
-    let result = relativePath.match(/^\/\/([^(:]+)(?::[^(]+)?(?:\([^)]+\))?$/);
-    if (result) {
-      return `${result[1]}/BUILD.gn`;
-    }
-    return null;
-  }
-
-  static fromJSON(object: any): FuchsiaTestData | null {
-    const label = object['label'];
-    if (typeof label !== 'string') {
-      return null;
-    }
-    const name = object['name'];
-    if (typeof name !== 'string') {
-      return null;
-    }
-    const os = object['os'];
-    if (typeof os !== 'string') {
-      return null;
-    }
-    return new FuchsiaTestData(label, name, os);
   }
 }
 
@@ -358,109 +285,5 @@ async function discoverTestCases(controller: TestController, fx: Fx, testItem: T
     throw new Error(
       'Test case discovery failed due to a non-zero exit code or JSON parsing error.'
     );
-  }
-}
-
-/**
- * convert a TestItemCollection into an Iterable<vscode.TestItem>
- */
-function gatherTestItems(collection: vscode.TestItemCollection): Iterable<vscode.TestItem> {
-  const items: vscode.TestItem[] = [];
-  collection.forEach(item => items.push(item));
-  return items;
-}
-
-/**
- * prepare the given buffer for display in the test results terminal
- */
-function formatForTerminal(buffer: Buffer) {
-  let string = new TextDecoder().decode(buffer);
-  return string.replace(/\n/g, '\r\n').replace(/\r\r\n/g, '\r\n');
-}
-
-/**
- * run the given tests
- */
-async function runTest(
-  controller: TestController,
-  fx: Fx,
-  debug: boolean,
-  request: vscode.TestRunRequest,
-  token: vscode.CancellationToken
-) {
-  const run = controller.createTestRun(request);
-  try {
-    const queue: TestItem[] = [];
-    for (const testItem of request.include ?? gatherTestItems(controller.items)) {
-      if (request.exclude?.includes(testItem)) {
-        continue;
-      }
-      queue.push(testItem);
-      run.enqueued(testItem);
-    }
-
-    /**
-     * append the given buffer to the output for the current test run
-     */
-    function handleOutput(buffer: Buffer) {
-      run.appendOutput(formatForTerminal(buffer));
-    }
-
-    for (const testItem of queue) {
-      run.started(testItem);
-
-      const testURL: string = testItem.parent?.id || testItem.id;
-      const args = ['test', '--style', '--no-status', '--output', testURL];
-
-      if (testItem.id !== testURL) {
-        args.push('--test-filter', testItem.id);
-      }
-
-      if (debug) {
-        args.push('--break-on-failure', '--use-existing-debugger');
-        const hasAttached = await vscode.commands.executeCommand('fuchsia.zxdb.attach', testURL);
-        if (!hasAttached) {
-          const message = new vscode.TestMessage(
-            `Unable to attach zxdb to ${testURL}\n` +
-            'See "Fuchsia Extension" in the `Output` tab for more details.\n' +
-            'Alternatively, you can run the test without debugging.'
-          );
-          run.errored(testItem, message);
-          continue;
-        }
-      }
-
-      const prettyArgs = `fx ${args.join(' ')}`;
-      let exitCode;
-      try {
-        const action = debug ? 'Debugging' : 'Running';
-        run.appendOutput(`${action}: \x1b[1m${prettyArgs}\x1b[0m\r\n`);
-        const testProcess = fx.runAsync(args, handleOutput, handleOutput);
-        if (!testProcess) {
-          const message = new vscode.TestMessage(`Cannot start '${prettyArgs}'`);
-          run.errored(testItem, message);
-          continue;
-        }
-
-        exitCode = await testProcess.exitCode;
-      } finally {
-        if (debug) {
-          await vscode.debug.stopDebugging();
-        }
-      }
-      if (exitCode === 0) {
-        run.passed(testItem);
-      } else {
-        let message: vscode.TestMessage;
-        if (typeof exitCode === 'number') {
-          message = new vscode.TestMessage(`'${prettyArgs}' exited with code ${exitCode}.`);
-        } else {
-          message = new vscode.TestMessage(`'${prettyArgs}' terminated unexpectedly.`);
-        }
-        run.failed(testItem, message);
-      }
-    }
-  } finally {
-    run.end();
   }
 }

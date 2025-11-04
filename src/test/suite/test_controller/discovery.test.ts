@@ -7,12 +7,12 @@ import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
 import {createSandbox} from 'sinon';
 
-import {Fx} from '../../fx';
-import {TestcaseDiscoveryQueue} from '../../test_controller';
+import {Fx} from '../../../fx';
+import {TestcaseDiscoveryQueue} from '../../../test_controller/discovery';
 
-import {macrotask, MockedCommandInvocation, MOCKED_COMMAND_DURATION, setupMockedCommand, StubbedSpawn} from './utils';
-import {Logger, initLogger} from '../../logger';
-import {Ffx} from '../../ffx';
+import {macrotask, MockedCommandInvocation, MOCKED_COMMAND_DURATION, setupMockedCommand, StubbedSpawn} from '../utils';
+import {Logger, initLogger} from '../../../logger';
+import {Ffx} from '../../../ffx';
 
 describe('TestcaseDiscoveryQueue', function() {
   const sandbox = createSandbox();

@@ -340,6 +340,9 @@ function destroyZxdbLaunch(pid: number | undefined) {
   }
 }
 
+/**
+ * Runs a command and returns a promise that resolves when the command completes successfully.
+ */
 function _runCommand(cmd: string, ...args: string[]): Promise<void> {
   return new Promise((resolve, reject) => {
     const process = spawn(cmd, args);

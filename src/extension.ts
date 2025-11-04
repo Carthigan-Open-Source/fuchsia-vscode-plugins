@@ -16,7 +16,7 @@ import { TargetStatusBarItem } from './target_status_bar_item';
 import { FuchsiaDevice } from './ffx';
 import { setUpZxdb } from './zxdb';
 import { setUpComponentInteraction } from './components';
-import { setUpTestController } from './test_controller';
+import { setUpTestController } from './test_controller/test_controller';
 import { setUpFuchsiaTaskProvider } from './workflow/task_provider';
 import { setUpWorkflowInteraction } from './workflow';
 import { LogView } from './log_view';
