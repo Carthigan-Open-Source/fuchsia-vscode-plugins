@@ -16,7 +16,7 @@ import { Fx } from '../fx';
  * Adds a `refreshHandler` and `resolveHandler` to a given `TestController`.
  */
 export function setUpTestControllerDiscovery(controller: TestController, setup: Setup) {
-  const testcaseDiscoveryQueue = new TestcaseDiscoveryQueue(controller, setup.fx);
+  const testcaseDiscoveryQueue = TestcaseDiscoveryQueue.create(controller, setup.fx);
   controller.refreshHandler = async () => {
     // TODO(https://fxbug.dev/441360934): Re-enable watching when file watchers are properly managed.
     await discoverTests(controller, /*watch=*/ false);
@@ -31,6 +31,12 @@ export function setUpTestControllerDiscovery(controller: TestController, setup: 
     }
   };
 }
+
+type DiscoverTestCasesFn = (
+  controller: vscode.TestController,
+  fx: Fx,
+  testItem: vscode.TestItem
+) => Promise<void>;
 
 /**
  * Manages a queue of pending `TestItem` discovery requests, allowing retries and batched background
@@ -57,7 +63,22 @@ export class TestcaseDiscoveryQueue {
   // discovery background task.
   private isDiscoveringFromQueue: boolean = false;
 
-  constructor(private readonly controller: vscode.TestController, private readonly fx: Fx) {
+  private constructor(
+    private readonly controller: vscode.TestController,
+    private readonly fx: Fx,
+    private readonly discoverTestCasesFn: DiscoverTestCasesFn
+  ) {}
+
+  static create(controller: vscode.TestController, fx: Fx) {
+    return new TestcaseDiscoveryQueue(controller, fx, discoverTestCases);
+  }
+
+  static createForTesting(
+    controller: vscode.TestController,
+    fx: Fx,
+    discoverTestCasesFn: DiscoverTestCasesFn
+  ) {
+    return new TestcaseDiscoveryQueue(controller, fx, discoverTestCasesFn);
   }
 
   /**
@@ -100,7 +121,7 @@ export class TestcaseDiscoveryQueue {
     const failedDiscoveries: [TestItem, () => void][] = [];
     for (const [testItem, discoveredCallback] of this.queue) {
       try {
-        await discoverTestCases(this.controller, this.fx, testItem);
+        await this.discoverTestCasesFn(this.controller, this.fx, testItem);
         discoveredCallback();
       } catch {
         failedDiscoveries.push([testItem, discoveredCallback]);
@@ -237,7 +258,7 @@ async function discoverTests(controller: TestController, watch: boolean = true) 
  * discover the test cases within a given test item
  * We use `fx test --list` to enumerate the test cases.
  */
-async function discoverTestCases(controller: TestController, fx: Fx, testItem: TestItem) {
+export async function discoverTestCases(controller: TestController, fx: Fx, testItem: TestItem) {
   const args = ['test', '--logpath=-', '--list', testItem.id];
   let error: boolean = false;
   logger.info(`Running command: ${JSON.stringify(['fx', ...args])}`, 'discoverTestCases');
