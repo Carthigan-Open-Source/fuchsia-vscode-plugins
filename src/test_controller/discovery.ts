@@ -5,6 +5,7 @@
 import * as vscode from 'vscode';
 import * as logger from '../logger';
 import {
+  Memento,
   TestController,
   TestItem,
 } from 'vscode';
@@ -15,8 +16,12 @@ import { Fx } from '../fx';
 /**
  * Adds a `refreshHandler` and `resolveHandler` to a given `TestController`.
  */
-export function setUpTestControllerDiscovery(controller: TestController, setup: Setup) {
-  const testcaseDiscoveryQueue = TestcaseDiscoveryQueue.create(controller, setup.fx);
+export function setUpTestControllerDiscovery(
+  controller: TestController,
+  setup: Setup,
+  savedState: Memento,
+) {
+  const testcaseDiscoveryQueue = TestcaseDiscoveryQueue.create(controller, setup.fx, savedState);
   controller.refreshHandler = async () => {
     // TODO(https://fxbug.dev/441360934): Re-enable watching when file watchers are properly managed.
     await discoverTests(controller, /*watch=*/ false);
@@ -35,12 +40,13 @@ export function setUpTestControllerDiscovery(controller: TestController, setup: 
 type DiscoverTestCasesFn = (
   controller: vscode.TestController,
   fx: Fx,
-  testItem: vscode.TestItem
+  testItem: vscode.TestItem,
+  savedState: Memento,
 ) => Promise<void>;
 
 /**
- * Manages a queue of pending `TestItem` discovery requests, allowing retries and batched background
- * processing.
+ * Manages a queue of pending `TestItem` discovery requests, allowing retries and concurrent
+ * background processing.
  *
  * Why this is needed:
  * VSCode treats `TestController.resolveHandler` `reject()` the same as `resolve()`.
@@ -58,34 +64,39 @@ type DiscoverTestCasesFn = (
  */
 export class TestcaseDiscoveryQueue {
   private queue: [TestItem, () => void][] = [];
-
-  // If this is `true`, any discoveries pushed onto `this.queue` will be picked up by the current
-  // discovery background task.
-  private isDiscoveringFromQueue: boolean = false;
+  private pendingDiscoveries: number = 0;
 
   private constructor(
     private readonly controller: vscode.TestController,
     private readonly fx: Fx,
-    private readonly discoverTestCasesFn: DiscoverTestCasesFn
+    private readonly discoverTestCasesFn: DiscoverTestCasesFn,
+    private readonly savedState: Memento,
   ) {}
 
-  static create(controller: vscode.TestController, fx: Fx) {
-    return new TestcaseDiscoveryQueue(controller, fx, discoverTestCases);
+  static create(controller: vscode.TestController, fx: Fx, savedState: Memento) {
+    return new TestcaseDiscoveryQueue(controller, fx, discoverTestCases, savedState);
   }
 
   static createForTesting(
     controller: vscode.TestController,
     fx: Fx,
-    discoverTestCasesFn: DiscoverTestCasesFn
+    discoverTestCasesFn: DiscoverTestCasesFn,
+
+    // Disable caching in tests by default.
+    savedState: Memento = {
+      keys: () => [],
+      get: () => {},
+      update: async () => {},
+    },
   ) {
-    return new TestcaseDiscoveryQueue(controller, fx, discoverTestCasesFn);
+    return new TestcaseDiscoveryQueue(controller, fx, discoverTestCasesFn, savedState);
   }
 
   /**
    * Enqueues a new `TestItem` to be discovered, returning a `Promise` that never rejects and only
    * resolves when the test cases on `TestItem` are discovered.
    *
-   * Discovery on all incomplete `TestItem`s are triggered, if needed.
+   * Has the side-effect of retrying failed `TestItem` discoveries.
    *
    * @param testItem The `TestItem` to discover.
    * @returns A promise that never rejects and will be resolved eventually when the test cases on
@@ -94,72 +105,64 @@ export class TestcaseDiscoveryQueue {
   discover(testItem: TestItem): Promise<void> {
     return new Promise(resolve => {
       this.queue.push([testItem, resolve]);
-      void this.discoverFromQueue();
+      this.discoverFromQueue();
     });
   }
 
   /**
-   * Performs a concurrency-safe batched discovery attempt across all `TestItem`s in `this.queue` in
-   * the background.
+   * Synchronously dequeues and triggers testcase discovery on all `TestItem`s in `this.queue`.
    *
-   * Any errors will result in a error toast notification, allowing `discoverFromQueue()` to be
-   * reattempted.
+   * All testcase discoveries are performed concurrently in the background.
    *
-   * @returns A promise that resolves when discovery is attempted for each item in `this.queue`.
+   * Once all background testcase discoveries are settled, any failed discoveries will result in an
+   * error toast notification, allowing `discoverFromQueue()` to be reattempted.
    */
-  private async discoverFromQueue(): Promise<void> {
-    if (this.isDiscoveringFromQueue) {
-      return;
-    }
-
-    // Setting `this.isDiscoveringFromQueue = true`
-    // ** synchronously after `this.queue.push()` in `discover()` **
-    // helps us no-op/avoid duplicate `discoverFromQueue()` background tasks.
-    this.isDiscoveringFromQueue = true;
-
-    // Critical section.
-    const failedDiscoveries: [TestItem, () => void][] = [];
+  private discoverFromQueue() {
+    // Since the increment of `this.pendingDiscoveries` and draining of `this.queue` happens
+    // ** synchronously after `this.queue.push()` in `discover()`, **
+    // we won't need to worry about erroneous failed discovery messages within the async
+    // `discoverTestCasesFn` result handler.
+    this.pendingDiscoveries += this.queue.length;
     for (const [testItem, discoveredCallback] of this.queue) {
-      try {
-        await this.discoverTestCasesFn(this.controller, this.fx, testItem);
-        discoveredCallback();
-      } catch {
-        failedDiscoveries.push([testItem, discoveredCallback]);
-      }
-    }
-    this.queue = failedDiscoveries;
-
-    // Setting `this.isDiscoveringFromQueue = false`
-    // ** synchronously after the for-of loop completes **
-    // allows `discover()` to trigger another meaningful `discoverFromQueue()` in the background
-    // whenever the test item added by `this.queue.push()` won't be picked up by the above for-of
-    // loop.
-    this.isDiscoveringFromQueue = false;
-
-    // All of the following code must be safe to run concurrently with another `discoverFromQueue()`
-    // background task.
-    if (failedDiscoveries.length) {
-      const presentErrorToast = async () => {
-        const choice = await vscode.window.showErrorMessage(
-          'Failed to discover some test cases.',
-          'Retry',
-          'Show Logs',
-          'Dismiss',
-        );
-
-        switch (choice) {
-          case 'Retry':
-            void this.discoverFromQueue();
-            break;
-          case 'Show Logs':
-            logger.show();
-            // Give the user a way to Retry testcase discovery.
-            void presentErrorToast();
-            break;
+      void (async () => {
+        try {
+          await this.discoverTestCasesFn(this.controller, this.fx, testItem, this.savedState);
+          discoveredCallback();
+        } catch (e) {
+          // Defer this failed discovery for a future user-initiated event, such as clicking 'Retry'
+          // or starting testcase discovery for a different test.
+          this.queue.push([testItem, discoveredCallback]);
+          logger.error(`Testcase discovery failed: ${testItem.id}`, 'discoverFromQueue');
+          logger.trace(`Error details: ${e}`, 'discoverFromQueue');
         }
-      };
-      void presentErrorToast();
+
+        // After all pending discoveries settle, check if any were nonsuccessful and present an
+        // error notification.
+        if (--this.pendingDiscoveries === 0 && this.queue.length) {
+          const presentErrorToast = async () => {
+            const choice = await vscode.window.showErrorMessage(
+              'Failed to discover some test cases.',
+              'Retry',
+              'Show Logs',
+              'Dismiss',
+            );
+
+            switch (choice) {
+              case 'Retry':
+                void this.discoverFromQueue();
+                break;
+              case 'Show Logs':
+                logger.show();
+                // Give the user a way to Retry testcase discovery.
+                void presentErrorToast();
+                break;
+            }
+          };
+          void presentErrorToast();
+        }
+      })();
     }
+    this.queue = [];
   }
 }
 
@@ -255,12 +258,123 @@ async function discoverTests(controller: TestController, watch: boolean = true) 
 }
 
 /**
- * discover the test cases within a given test item
+ * Performs discovery on `testItem` and inserts the results into `testItem.children`.
+ *
+ * Discovery sources are tiered and fetched in parallel in the following order to deliver fast and
+ * accurate results to users:
+ * 1. Test cases are populated from cache, which were saved in the last run of step #3.
+ * 2. Test cases are populated, bypassing the build with `fx test --list <test> --no-build`.
+ * 3. Test cases are populated with the most accurate result, obtained by running
+ *    `fx test --list <test>`. The result of this is cached for a future step #1.
+ *
+ * Since the slower later steps are expected to be more accurate, they'll take precedence over
+ * earlier step results as their results become available.
+ */
+async function discoverTestCases(
+  controller: TestController,
+  fx: Fx,
+  testItem: TestItem,
+  savedState: Memento,
+) {
+  await discoverTestCasesLogic(
+    () => queryTestCaseCache(savedState, controller, testItem.id),
+    () => fxListTestCases(controller, fx, testItem, true),
+    () => fxListTestCases(controller, fx, testItem, false),
+    (children: TestItem[]) => testItem.children.replace(children),
+    (children: TestItem[]) => cacheTestCases(savedState, testItem.id, children)
+  );
+}
+
+/**
+ * The core logic for `discoverTestCases`.
+ *
+ * This is a separate function to make it easier to test.
+ * See `discoverTestCases` for more details.
+ */
+export async function discoverTestCasesLogic(
+  queryCache: () => TestItem[] | undefined,
+  listTestCasesNoBuild: () => Promise<TestItem[]>,
+  listTestCasesWithBuild: () => Promise<TestItem[]>,
+  updateChildren: (children: TestItem[]) => void,
+  cacheResult: (children: TestItem[]) => Promise<void>
+) {
+  // 1. Restore test cases from cache, if available.
+  let children = queryCache();
+  if (children) {
+    updateChildren(children);
+  }
+
+  // 2. Populate test cases with `fx test --list <test> --no-build`.
+  // Allow the result to be ignored in the unlikely case that step #3 completes before this one.
+  let ignoreIntermediateResult = false;
+  void listTestCasesNoBuild().then(async (children: TestItem[]) => {
+    if (!ignoreIntermediateResult) {
+      updateChildren(children);
+      await cacheResult(children);
+    }
+  });
+
+  // 3. Populate the most accurate list of test cases with `fx test --list <test>`.
+  children = await listTestCasesWithBuild();
+  updateChildren(children);
+  ignoreIntermediateResult = true;
+  await cacheResult(children);
+}
+
+/**
+ * Saves the `testCases` associated with a `testId` to `savedState`.
+ */
+export async function cacheTestCases(
+  savedState: Memento,
+  testId: string,
+  testCases: TestItem[],
+) {
+  await savedState.update(testId, testCases.map(testCase => ({
+    id: testCase.id,
+    label: testCase.label,
+    uri: testCase.uri?.toString(),
+    tags: testCase.tags.map(tag => tag.id),
+  })));
+}
+
+/**
+ * Restores a list of TestItem cases associated with `testId` from `savedState`.
+ */
+export function queryTestCaseCache(
+  savedState: Memento,
+  controller: TestController,
+  testId: string,
+): TestItem[] | undefined {
+  return savedState.get<{id: string, label: string, uri?: string, tags: string[]}[]>(testId)
+    ?.map(({id, label, uri, tags}) => {
+      const child = controller.createTestItem(
+        id,
+        label,
+        uri === undefined ? undefined : vscode.Uri.parse(uri),
+      );
+      child.tags = tags.map(tag => new vscode.TestTag(tag));
+      return child;
+    });
+}
+
+/**
+ * Returns a list of test cases discovered with `testItem`.
+ *
  * We use `fx test --list` to enumerate the test cases.
  */
-export async function discoverTestCases(controller: TestController, fx: Fx, testItem: TestItem) {
+export async function fxListTestCases(
+  controller: TestController,
+  fx: Fx,
+  testItem: TestItem,
+  skipBuild: boolean,
+): Promise<TestItem[]> {
   const args = ['test', '--logpath=-', '--list', testItem.id];
+  if (skipBuild) {
+    args.push('--no-build');
+  }
   let error: boolean = false;
+  const testCases: TestItem[] = [];
+  const seenTestCases = new Set<string>();
   logger.info(`Running command: ${JSON.stringify(['fx', ...args])}`, 'discoverTestCases');
   const process = fx.runJsonStreaming(args, (object: any) => {
     const testCaseNames = object?.payload?.enumerate_test_cases?.test_case_names;
@@ -285,26 +399,36 @@ export async function discoverTestCases(controller: TestController, fx: Fx, test
         error = true;
         return;
       }
-      if (testItem.children.get(testCaseName)) {
+      if (seenTestCases.has(testCaseName)) {
+        // This can happen for tests like `netstack3-bin-instrumented_test` for an unknown reason.
+        logger.warn(`Deduplicating test case name "${testCaseName}".`, 'discoverTestCases');
         continue;
       }
       const testCaseItem = controller.createTestItem(testCaseName, testCaseName, testItem.uri);
       if (testItem.tags.some(tag => tag.id === 'FuchsiaTest')) {
         testCaseItem.tags = [new vscode.TestTag('FuchsiaTest')];
       }
-      testItem.children.add(testCaseItem);
+      testCases.push(testCaseItem);
+      seenTestCases.add(testCaseName);
     }
   });
 
   const exitCode = await process.exitCode;
   if (exitCode !== 0) {
-    logger.error(`fx exited with code ${exitCode}`, 'discoverTestCases');
+    // Since `discoverTestCases` races the same discovery with and without `--no-build`, omit this
+    // error message to reduce logger noise, since `fx test --list <test> --no-build` failures are
+    // non-fatal and expected to fail often.
+    if (!skipBuild) {
+      logger.error(`fx exited with code ${exitCode}`, 'discoverTestCases');
+    }
     error = true;
   }
 
   if (error) {
     throw new Error(
       'Test case discovery failed due to a non-zero exit code or JSON parsing error.'
+      + `\nCommand output:\n${process.rawOutput}`
     );
   }
+  return testCases;
 }

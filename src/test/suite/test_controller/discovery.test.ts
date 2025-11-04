@@ -5,10 +5,16 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
-import {createSandbox} from 'sinon';
+import {createSandbox, SinonStub} from 'sinon';
 
 import {Fx} from '../../../fx';
-import {discoverTestCases, TestcaseDiscoveryQueue} from '../../../test_controller/discovery';
+import {
+  cacheTestCases,
+  discoverTestCasesLogic,
+  fxListTestCases,
+  queryTestCaseCache,
+  TestcaseDiscoveryQueue,
+} from '../../../test_controller/discovery';
 
 import {macrotask, MockedCommandInvocation, setupMockedCommand, StubbedSpawn} from '../utils';
 import {Logger, initLogger} from '../../../logger';
@@ -33,7 +39,7 @@ describe('Test Controller Discovery', function() {
     sandbox.restore();
   });
 
-  describe('discoverTestCases', function() {
+  describe('#fxListTestCases', function() {
     let stubbedSpawn: StubbedSpawn;
 
     this.beforeEach(function() {
@@ -57,9 +63,9 @@ describe('Test Controller Discovery', function() {
 
       const testItem = controller.createTestItem(TEST_URL, 'foo');
 
-      await discoverTestCases(controller, fx, testItem);
+      const result = await fxListTestCases(controller, fx, testItem, false);
 
-      assert.strictEqual(testItem.children.size, 0);
+      assert.strictEqual(result.length, 0);
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
@@ -86,12 +92,101 @@ describe('Test Controller Discovery', function() {
 
       const testItem = controller.createTestItem(TEST_URL, 'bar');
 
-      await discoverTestCases(controller, fx, testItem);
+      const result = await fxListTestCases(controller, fx, testItem, false);
 
-      assert.strictEqual(testItem.children.size, 3);
-      assert.ok(testItem.children.get('BarTest.testA'));
-      assert.ok(testItem.children.get('BarTest.testB'));
-      assert.ok(testItem.children.get('BarTest.testC'));
+      assert.strictEqual(result.length, 3);
+      assert.ok(result.find(item => item.id === 'BarTest.testA'));
+      assert.ok(result.find(item => item.id === 'BarTest.testB'));
+      assert.ok(result.find(item => item.id === 'BarTest.testC'));
+      assert.deepStrictEqual(actualInvocations, expectedInvocations);
+    });
+
+    it('specifies --no-build', async function() {
+      const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/bar_test_component.cm';
+      const {actualInvocations, expectedInvocations} = mockCommands(
+        {
+          args: ['fx', 'test', '--logpath=-', '--list', TEST_URL, '--no-build'],
+          output: {
+            payload: {
+              // eslint-disable-next-line @typescript-eslint/naming-convention
+              enumerate_test_cases: {
+                // eslint-disable-next-line @typescript-eslint/naming-convention
+                test_case_names: [
+                  'BarTest.testA',
+                ]
+              }
+            }
+          },
+        },
+      );
+
+      const testItem = controller.createTestItem(TEST_URL, 'bar');
+
+      const result = await fxListTestCases(controller, fx, testItem, true);
+
+      assert.strictEqual(result.length, 1);
+      assert.strictEqual(result[0].id, 'BarTest.testA');
+      assert.deepStrictEqual(actualInvocations, expectedInvocations);
+    });
+
+    it('attaches the FuchsiaTest tag', async function() {
+      const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/bar_test_component.cm';
+      const {actualInvocations, expectedInvocations} = mockCommands(
+        {
+          args: ['fx', 'test', '--logpath=-', '--list', TEST_URL],
+          output: {
+            payload: {
+              // eslint-disable-next-line @typescript-eslint/naming-convention
+              enumerate_test_cases: {
+                // eslint-disable-next-line @typescript-eslint/naming-convention
+                test_case_names: [
+                  'BarTest.testA',
+                ]
+              }
+            }
+          },
+        },
+      );
+
+      const testItem = controller.createTestItem(TEST_URL, 'bar');
+      testItem.tags = [new vscode.TestTag('FuchsiaTest')];
+
+      const result = await fxListTestCases(controller, fx, testItem, false);
+
+      assert.strictEqual(result.length, 1);
+      assert.strictEqual(result[0].id, 'BarTest.testA');
+      assert.strictEqual(result[0].tags.length, 1);
+      assert.strictEqual(result[0].tags[0].id, 'FuchsiaTest');
+      assert.deepStrictEqual(actualInvocations, expectedInvocations);
+    });
+
+    it('does not attach the FuchsiaTest tag', async function() {
+      const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/bar_test_component.cm';
+      const {actualInvocations, expectedInvocations} = mockCommands(
+        {
+          args: ['fx', 'test', '--logpath=-', '--list', TEST_URL],
+          output: {
+            payload: {
+              // eslint-disable-next-line @typescript-eslint/naming-convention
+              enumerate_test_cases: {
+                // eslint-disable-next-line @typescript-eslint/naming-convention
+                test_case_names: [
+                  'BarTest.testA',
+                ]
+              }
+            }
+          },
+        },
+      );
+
+      const testItem = controller.createTestItem(TEST_URL, 'bar');
+      testItem.tags = [new vscode.TestTag('NonFuchsiaTest')];
+
+      const result = await fxListTestCases(controller, fx, testItem, false);
+
+      assert.strictEqual(result.length, 1);
+      assert.strictEqual(result[0].id, 'BarTest.testA');
+      assert.strictEqual(result[0].tags.length, 0);
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
@@ -106,9 +201,7 @@ describe('Test Controller Discovery', function() {
 
       const testItem = controller.createTestItem(TEST_URL, 'foo');
 
-      await assert.rejects(discoverTestCases(controller, fx, testItem));
-
-      assert.strictEqual(testItem.children.size, 0);
+      await assert.rejects(fxListTestCases(controller, fx, testItem, false));
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
@@ -164,10 +257,10 @@ describe('Test Controller Discovery', function() {
 
       const testItem = controller.createTestItem(TEST_URL, 'foo');
 
-      await discoverTestCases(controller, fx, testItem);
+      const result = await fxListTestCases(controller, fx, testItem, false);
 
-      assert.strictEqual(testItem.children.size, 1);
-      assert.ok(testItem.children.get('FooTest.testA'));
+      assert.strictEqual(result.length, 1);
+      assert.ok(result.find(item => item.id === 'FooTest.testA'));
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
@@ -198,12 +291,12 @@ describe('Test Controller Discovery', function() {
 
       const testItem = controller.createTestItem(TEST_URL, 'foo');
 
-      await discoverTestCases(controller, fx, testItem);
+      const result = await fxListTestCases(controller, fx, testItem, false);
 
-      assert.strictEqual(testItem.children.size, 3);
-      assert.ok(testItem.children.get('FooTest.testA'));
-      assert.ok(testItem.children.get('FooTest.testB'));
-      assert.ok(testItem.children.get('FooTest.testC'));
+      assert.strictEqual(result.length, 3);
+      assert.ok(result.find(item => item.id === 'FooTest.testA'));
+      assert.ok(result.find(item => item.id === 'FooTest.testB'));
+      assert.ok(result.find(item => item.id === 'FooTest.testC'));
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
@@ -228,9 +321,7 @@ describe('Test Controller Discovery', function() {
 
       const testItem = controller.createTestItem(TEST_URL, 'foo');
 
-      await assert.rejects(discoverTestCases(controller, fx, testItem));
-
-      assert.strictEqual(testItem.children.size, 0);
+      await assert.rejects(fxListTestCases(controller, fx, testItem, false));
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
@@ -255,9 +346,7 @@ describe('Test Controller Discovery', function() {
 
       const testItem = controller.createTestItem(TEST_URL, 'foo');
 
-      await assert.rejects(discoverTestCases(controller, fx, testItem));
-
-      assert.strictEqual(testItem.children.size, 0);
+      await assert.rejects(fxListTestCases(controller, fx, testItem, false));
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
   });
@@ -270,13 +359,9 @@ describe('Test Controller Discovery', function() {
 
         // eslint-disable-next-line require-await
         const discoverFn = sandbox.stub().callsFake(async (_controller, _fx, testItem) => {
-          if (testItem === fooTestItem) {
-            const child = controller.createTestItem('FooTest.testCase', 'FooTest.testCase');
-            fooTestItem.children.add(child);
-          } else if (testItem === barTestItem) {
-            const child = controller.createTestItem('BarTest.testCase', 'BarTest.testCase');
-            barTestItem.children.add(child);
-          }
+          testItem.children.add(
+            controller.createTestItem(`${testItem.id}.testCase`, `${testItem.id}.testCase`)
+          );
         });
 
         const queue = TestcaseDiscoveryQueue.createForTesting(controller, fx, discoverFn);
@@ -285,10 +370,44 @@ describe('Test Controller Discovery', function() {
         await queue.discover(barTestItem);
 
         assert.strictEqual(fooTestItem.children.size, 1);
-        assert.ok(fooTestItem.children.get('FooTest.testCase'));
+        assert.ok(fooTestItem.children.get('foo.testCase'));
         assert.strictEqual(barTestItem.children.size, 1);
-        assert.ok(barTestItem.children.get('BarTest.testCase'));
+        assert.ok(barTestItem.children.get('bar.testCase'));
         assert.ok(discoverFn.calledTwice);
+        assert.ok(discoverFn.firstCall.calledWith(controller, fx, fooTestItem));
+        assert.ok(discoverFn.secondCall.calledWith(controller, fx, barTestItem));
+      });
+
+      it('performs TestItem discovery requests in parallel', async function() {
+        const fooTestItem = controller.createTestItem('foo', 'foo');
+        const barTestItem = controller.createTestItem('bar', 'bar');
+
+        const discoverFn = sandbox.stub().callsFake(async (_controller, _fx, testItem) => {
+          await new Promise(resolve => setTimeout(resolve, 50));
+          testItem.children.add(
+            controller.createTestItem(`${testItem.id}.testCase`, `${testItem.id}.testCase`)
+          );
+        });
+
+        const queue = TestcaseDiscoveryQueue.createForTesting(controller, fx, discoverFn);
+
+        let finishedDiscoveries = 0;
+        void queue.discover(fooTestItem).then(() => finishedDiscoveries++);
+        void queue.discover(barTestItem).then(() => finishedDiscoveries++);
+
+        // Both discoveries should start in the background immediately.
+        await macrotask();
+        assert.ok(discoverFn.calledTwice);
+        assert.strictEqual(finishedDiscoveries, 0);
+
+        // Wait for both discoveries to finish.
+        await new Promise(resolve => setTimeout(resolve, 50));
+        assert.strictEqual(finishedDiscoveries, 2);
+
+        assert.strictEqual(fooTestItem.children.size, 1);
+        assert.ok(fooTestItem.children.get('foo.testCase'));
+        assert.strictEqual(barTestItem.children.size, 1);
+        assert.ok(barTestItem.children.get('bar.testCase'));
         assert.ok(discoverFn.firstCall.calledWith(controller, fx, fooTestItem));
         assert.ok(discoverFn.secondCall.calledWith(controller, fx, barTestItem));
       });
@@ -673,6 +792,343 @@ describe('Test Controller Discovery', function() {
         assert.strictEqual(fooTestItem.children.size, 0);
         assert.strictEqual(barTestItem.children.size, 0);
       });
+    });
+  });
+
+  describe('Test Case Caching', function() {
+    let memento: vscode.Memento;
+
+    this.beforeEach(function() {
+      const storage = new Map<string, any>();
+      memento = {
+        keys: () => [...storage.keys()],
+        get: <T>(key: string, defaultValue?: T): T | undefined =>
+          storage.has(key) ? storage.get(key) : defaultValue,
+        // eslint-disable-next-line require-await
+        update: async (key: string, value: any): Promise<void> => void storage.set(key, value),
+      };
+    });
+
+    it('saves and restores TestItems from the cache', async function() {
+      const TEST_ID = 'fuchsia-pkg://a_repo/test_pkg#meta/foo_test_component.cm';
+      const TEST_URI = vscode.Uri.parse('file:///path/to/workspace/foo_test.cc');
+      const testCases: vscode.TestItem[] = [
+        controller.createTestItem('FooTest.testA', 'FooTest.testA', TEST_URI),
+        controller.createTestItem('FooTest.testB', 'FooTest.testB', TEST_URI),
+      ];
+      testCases[0].tags = [new vscode.TestTag('FuchsiaTest')];
+
+      await cacheTestCases(memento, TEST_ID, testCases);
+      const restoredTestCases = queryTestCaseCache(memento, controller, TEST_ID);
+
+      assert.strictEqual(restoredTestCases?.length, 2);
+
+      const restoredTestA = restoredTestCases?.find(item => item.id === 'FooTest.testA');
+      assert.ok(restoredTestA);
+      assert.strictEqual(restoredTestA.label, 'FooTest.testA');
+      assert.strictEqual(restoredTestA.uri?.toString(), TEST_URI.toString());
+      assert.strictEqual(restoredTestA.tags.length, 1);
+      assert.strictEqual(restoredTestA.tags[0].id, 'FuchsiaTest');
+
+      const restoredTestB = restoredTestCases?.find(item => item.id === 'FooTest.testB');
+      assert.ok(restoredTestB);
+      assert.strictEqual(restoredTestB.label, 'FooTest.testB');
+      assert.strictEqual(restoredTestB.uri?.toString(), TEST_URI.toString());
+      assert.strictEqual(restoredTestB.tags.length, 0);
+    });
+
+    it('returns undefined for a cache miss', function() {
+      const restoredTestCases = queryTestCaseCache(memento, controller, 'non-existent-id');
+      assert.deepStrictEqual(restoredTestCases, undefined);
+    });
+
+    it('handles test items without URIs or tags', async function() {
+      const TEST_ID = 'test-id-no-uri';
+      const testCases: vscode.TestItem[] = [
+        controller.createTestItem('NoUri.test', 'NoUri.test'),
+      ];
+
+      await cacheTestCases(memento, TEST_ID, testCases);
+      const restoredTestCases = queryTestCaseCache(memento, controller, TEST_ID);
+
+      assert.strictEqual(restoredTestCases?.length, 1);
+      const restoredTest = restoredTestCases[0];
+      assert.strictEqual(restoredTest.id, 'NoUri.test');
+      assert.strictEqual(restoredTest.label, 'NoUri.test');
+      assert.strictEqual(restoredTest.uri, undefined);
+      assert.strictEqual(restoredTest.tags.length, 0);
+    });
+  });
+
+  describe('#discoverTestCasesLogic', function() {
+    let queryCacheStub: SinonStub;
+    let listTestCasesNoBuildStub: SinonStub;
+    let listTestCasesWithBuildStub: SinonStub;
+    let updateChildrenStub: SinonStub;
+    let cacheResultStub: SinonStub;
+
+    this.beforeEach(function() {
+      queryCacheStub = sandbox.stub();
+      listTestCasesNoBuildStub = sandbox.stub();
+      listTestCasesWithBuildStub = sandbox.stub();
+      updateChildrenStub = sandbox.stub();
+      cacheResultStub = sandbox.stub();
+    });
+
+    it('should populate children from cache first, then no-build, then with-build', async function() {
+      const cachedChildren = [controller.createTestItem('cached', 'Testcase (cached)')];
+      const noBuildChildren = [controller.createTestItem('no-build', 'Testcase (no-build)')];
+      const withBuildChildren = [controller.createTestItem('with-build', 'Testcase (with-build)')];
+
+      queryCacheStub.returns(cachedChildren);
+      listTestCasesNoBuildStub.resolves(noBuildChildren);
+      listTestCasesWithBuildStub.resolves(withBuildChildren);
+      cacheResultStub.resolves();
+
+      await discoverTestCasesLogic(
+        queryCacheStub,
+        listTestCasesNoBuildStub,
+        listTestCasesWithBuildStub,
+        updateChildrenStub,
+        cacheResultStub
+      );
+
+      // Verify that the cache query, cached children update, no-build discovery, and with-build
+      // discovery are all stated synchronously.
+      assert.ok(queryCacheStub.calledOnce);
+      assert.ok(updateChildrenStub.calledWith(cachedChildren));
+      assert.ok(listTestCasesNoBuildStub.calledOnce);
+      assert.ok(listTestCasesWithBuildStub.calledOnce);
+
+      // Wait for both outstanding listTestCases discovery promises to resolve.
+      await macrotask();
+
+      // Verify children are populated in the correct order.
+      assert.strictEqual(updateChildrenStub.callCount, 3);
+      assert.ok(updateChildrenStub.getCall(0).calledWith(cachedChildren));
+      assert.ok(updateChildrenStub.getCall(1).calledWith(noBuildChildren));
+      assert.ok(updateChildrenStub.getCall(2).calledWith(withBuildChildren));
+
+      // Verify cache is updated with the no-build results, then with the with-build results.
+      assert.strictEqual(cacheResultStub.callCount, 2);
+      assert.ok(cacheResultStub.getCall(0).calledWith(noBuildChildren));
+      assert.ok(cacheResultStub.getCall(1).calledWith(withBuildChildren));
+    });
+
+    it('should not block on no-build results', async function() {
+      const cachedChildren = [controller.createTestItem('cached', 'Testcase (cached)')];
+      const withBuildChildren = [controller.createTestItem('with-build', 'Testcase (with-build)')];
+
+      queryCacheStub.returns(cachedChildren);
+      listTestCasesNoBuildStub.returns(new Promise(() => {})); // Never finishes.
+      listTestCasesWithBuildStub.resolves(withBuildChildren); // Finishes quickly.
+      cacheResultStub.resolves();
+
+      await discoverTestCasesLogic(
+        queryCacheStub,
+        listTestCasesNoBuildStub,
+        listTestCasesWithBuildStub,
+        updateChildrenStub,
+        cacheResultStub
+      );
+
+      // Verify that the cache query, cached children update, no-build discovery, and with-build
+      // discovery are all stated synchronously.
+      assert.ok(queryCacheStub.calledOnce);
+      assert.ok(updateChildrenStub.calledWith(cachedChildren));
+      assert.ok(listTestCasesNoBuildStub.calledOnce);
+      assert.ok(listTestCasesWithBuildStub.calledOnce);
+
+      // Wait for withBuildChildren to resolve.
+      await macrotask();
+
+      // Verify children are populated in the correct order.
+      assert.strictEqual(updateChildrenStub.callCount, 2);
+      assert.ok(updateChildrenStub.getCall(0).calledWith(cachedChildren));
+      assert.ok(updateChildrenStub.getCall(1).calledWith(withBuildChildren));
+
+      // Verify cache is updated only with the with-build results.
+      assert.strictEqual(cacheResultStub.callCount, 1);
+      assert.ok(cacheResultStub.calledWith(withBuildChildren));
+    });
+
+    it('should reject and update with no-build results if with-build fails', async function() {
+      const cachedChildren = [controller.createTestItem('cached', 'Testcase (cached)')];
+      const noBuildChildren = [controller.createTestItem('no-build', 'Testcase (no-build)')];
+
+      queryCacheStub.returns(cachedChildren);
+      listTestCasesNoBuildStub.resolves(noBuildChildren);
+      listTestCasesWithBuildStub.rejects(new Error('Build failed'));
+      cacheResultStub.resolves();
+
+      // discoverTestCasesLogic should reject, which helps TestcaseDiscoveryQueue present an error
+      // notification.
+      await assert.rejects(discoverTestCasesLogic(
+        queryCacheStub,
+        listTestCasesNoBuildStub,
+        listTestCasesWithBuildStub,
+        updateChildrenStub,
+        cacheResultStub
+      ));
+
+
+      // Verify that the cache query, cached children update, no-build discovery, and with-build
+      // discovery are all stated synchronously.
+      assert.ok(queryCacheStub.calledOnce);
+      assert.ok(updateChildrenStub.calledWith(cachedChildren));
+      assert.ok(listTestCasesNoBuildStub.calledOnce);
+      assert.ok(listTestCasesWithBuildStub.calledOnce);
+
+      // Wait for noBuildChildren to resolve.
+      await macrotask();
+
+      // Verify children are populated in the correct order.
+      assert.strictEqual(updateChildrenStub.callCount, 2);
+      assert.ok(updateChildrenStub.getCall(0).calledWith(cachedChildren));
+      assert.ok(updateChildrenStub.getCall(1).calledWith(noBuildChildren));
+
+      // Verify cache is updated only with the no-build results.
+      assert.strictEqual(cacheResultStub.callCount, 1);
+      assert.ok(cacheResultStub.calledWith(noBuildChildren));
+    });
+
+    it('should not update with no-build results if with-build has already updated', async function() {
+      const cachedChildren = [controller.createTestItem('cached', 'Testcase (cached)')];
+      const noBuildChildren = [controller.createTestItem('no-build', 'Testcase (no-build)')];
+      const withBuildChildren = [controller.createTestItem('with-build', 'Testcase (with-build)')];
+
+      queryCacheStub.returns(cachedChildren);
+      listTestCasesNoBuildStub.returns(new Promise(
+        resolve => setTimeout(() => resolve(noBuildChildren), 50)
+      )); // Finishes slower.
+      listTestCasesWithBuildStub.resolves(withBuildChildren); // Finishes quicker.
+      cacheResultStub.resolves();
+
+      await discoverTestCasesLogic(
+        queryCacheStub,
+        listTestCasesNoBuildStub,
+        listTestCasesWithBuildStub,
+        updateChildrenStub,
+        cacheResultStub
+      );
+
+      // Verify that the cache query, cached children update, no-build discovery, and with-build
+      // discovery are all stated synchronously.
+      assert.ok(queryCacheStub.calledOnce);
+      assert.ok(updateChildrenStub.calledWith(cachedChildren));
+      assert.ok(listTestCasesNoBuildStub.calledOnce);
+      assert.ok(listTestCasesWithBuildStub.calledOnce);
+
+      // Wait for both promises to resolve.
+      await macrotask();
+      await new Promise(resolve => setTimeout(resolve, 50));
+
+      // Verify `noBuildChildren` is not populated into the list of children.
+      assert.strictEqual(updateChildrenStub.callCount, 2);
+      assert.ok(updateChildrenStub.getCall(0).calledWith(cachedChildren));
+      assert.ok(updateChildrenStub.getCall(1).calledWith(withBuildChildren));
+
+      // Verify cache is updated only with the with-build results.
+      assert.strictEqual(cacheResultStub.callCount, 1);
+      assert.ok(cacheResultStub.calledWith(withBuildChildren));
+    });
+
+    it('should populate from no-build, then with-build when cache is unavailable', async function() {
+      const noBuildChildren = [controller.createTestItem('no-build', 'Testcase (no-build)')];
+      const withBuildChildren = [controller.createTestItem('with-build', 'Testcase (with-build)')];
+
+      queryCacheStub.returns(undefined); // Cache is unavailable
+      listTestCasesNoBuildStub.resolves(noBuildChildren);
+      listTestCasesWithBuildStub.resolves(withBuildChildren);
+      cacheResultStub.resolves();
+
+      await discoverTestCasesLogic(
+        queryCacheStub,
+        listTestCasesNoBuildStub,
+        listTestCasesWithBuildStub,
+        updateChildrenStub,
+        cacheResultStub
+      );
+
+
+      // Verify that the cache query, and both discoveries are all stated synchronously.
+      assert.ok(queryCacheStub.calledOnce);
+      assert.ok(listTestCasesNoBuildStub.calledOnce);
+      assert.ok(listTestCasesWithBuildStub.calledOnce);
+
+      // Wait for both promises to resolve.
+      await macrotask();
+
+      // Verify children are populated in the correct order.
+      assert.strictEqual(updateChildrenStub.callCount, 2);
+      assert.ok(updateChildrenStub.getCall(0).calledWith(noBuildChildren));
+      assert.ok(updateChildrenStub.getCall(1).calledWith(withBuildChildren));
+
+      // Verify cache is updated with the no-build results, then with the with-build results.
+      assert.strictEqual(cacheResultStub.callCount, 2);
+      assert.ok(cacheResultStub.getCall(0).calledWith(noBuildChildren));
+      assert.ok(cacheResultStub.getCall(1).calledWith(withBuildChildren));
+    });
+
+    it('should handle when no test cases are available from any source', async function() {
+      queryCacheStub.returns(undefined);
+      listTestCasesNoBuildStub.rejects(new Error('failed to connect to target device'));
+      listTestCasesWithBuildStub.rejects(new Error('failed to connect to target device'));
+      cacheResultStub.resolves();
+
+      await assert.rejects(discoverTestCasesLogic(
+        queryCacheStub,
+        listTestCasesNoBuildStub,
+        listTestCasesWithBuildStub,
+        updateChildrenStub,
+        cacheResultStub
+      ));
+
+      // Verify that the cache query, no-build discovery, and with-build discovery are all called.
+      assert.ok(queryCacheStub.calledOnce);
+      assert.ok(listTestCasesNoBuildStub.calledOnce);
+      assert.ok(listTestCasesWithBuildStub.calledOnce);
+
+      // Wait for promises to resolve.
+      await macrotask();
+
+      // Verify children aren't updated.
+      assert.strictEqual(updateChildrenStub.callCount, 0);
+
+      // Verify cache isn't updated.
+      assert.strictEqual(cacheResultStub.callCount, 0);
+    });
+
+    it('resolves when only built testcase results are available', async function() {
+      const withBuildChildren = [controller.createTestItem('with-build', 'Testcase (with-build)')];
+      queryCacheStub.returns(undefined);
+      listTestCasesNoBuildStub.rejects(new Error('test not built yet'));
+      listTestCasesWithBuildStub.resolves(withBuildChildren);
+      cacheResultStub.resolves();
+
+      await discoverTestCasesLogic(
+        queryCacheStub,
+        listTestCasesNoBuildStub,
+        listTestCasesWithBuildStub,
+        updateChildrenStub,
+        cacheResultStub
+      );
+
+      // Verify that the cache query, no-build discovery, and with-build discovery are all called.
+      assert.ok(queryCacheStub.calledOnce);
+      assert.ok(listTestCasesNoBuildStub.calledOnce);
+      assert.ok(listTestCasesWithBuildStub.calledOnce);
+
+      // Wait for promises to resolve.
+      await macrotask();
+
+      // Verify children are only populated with the with-build results.
+      assert.strictEqual(updateChildrenStub.callCount, 1);
+      assert.ok(updateChildrenStub.calledWith(withBuildChildren));
+
+      // Verify cache is only updated with the with-build results.
+      assert.strictEqual(cacheResultStub.callCount, 1);
+      assert.ok(cacheResultStub.calledWith(withBuildChildren));
     });
   });
 });

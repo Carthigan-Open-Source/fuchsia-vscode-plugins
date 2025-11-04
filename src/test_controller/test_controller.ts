@@ -18,7 +18,7 @@ export function setUpTestController(ctx: vscode.ExtensionContext, setup: Setup) 
   const controller = vscode.tests.createTestController('fuchsiaTests', 'Fuchsia Tests');
   ctx.subscriptions.push(controller);
 
-  setUpTestControllerDiscovery(controller, setup);
+  setUpTestControllerDiscovery(controller, setup, ctx.workspaceState);
 
   controller.createRunProfile(
     'Run',

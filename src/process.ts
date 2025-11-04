@@ -10,13 +10,28 @@ import JsonParser from 'jsonparse';
  * A stream of Data coming from a process.
  */
 export class DataStreamProcess {
+  private outputChunks: Buffer[] = [];
+
   constructor(
     private process: ChildProcessWithoutNullStreams,
     onData: (data: Buffer) => void,
     onError: (data: Buffer) => void,
   ) {
-    this.process.stdout.on('data', onData);
-    this.process.stderr.on('data', onError);
+    this.process.stdout.on('data', chunk => {
+      this.outputChunks.push(chunk);
+      onData(chunk);
+    });
+    this.process.stderr.on('data', chunk => {
+      this.outputChunks.push(chunk);
+      onError(chunk);
+    });
+  }
+
+  /**
+   * Returns the combined stdout and stderr that the process has written so far.
+   */
+  public get output(): string {
+    return this.outputChunks.map(chunk => chunk.toString()).join('');
   }
 
   /**
@@ -77,6 +92,13 @@ export class JsonStreamProcess {
    */
   public stop() {
     this.process?.stop();
+  }
+
+  /**
+   * Returns the raw combined stdout and stderr that the process has written so far.
+   */
+  public get rawOutput(): string {
+    return this.process?.output ?? '';
   }
 
   /**
