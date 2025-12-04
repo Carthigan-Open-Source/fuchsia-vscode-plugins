@@ -8,28 +8,29 @@
 import * as Net from 'net';
 import * as vscode from 'vscode';
 import { CONFIG_CONNECT_TIMEOUT } from '../common-config';
-import { Ffx } from '../ffx';
 import * as logger from '../logger';
 import { ChildProcessWithoutNullStreams } from 'child_process';
+import { Fx } from '../fx';
 
 
-const ZXDB_COMMAND_OPT = ['debug', 'connect', '--new-agent', '--', '--enable-debug-adapter'];
-// 5 seconds. Usually "ffx debug connect" takes less than 1 second.
-const DEFAULT_ZXDB_TIMEOUT = 5000;
+const ZXDB_COMMAND_OPT = ['debug', '--new-agent', '--', '--enable-debug-adapter'];
+// Although `ffx debug connect` typically services requests within a second of launch,
+// `fx debug` might start a temporary package server, so use a 30 second timeout.
+const DEFAULT_ZXDB_TIMEOUT = 30_000;
 const INVALID_SERVER_PORT = -1;
 
 /**
- * Manage the initial connection and the lifetime of the zxdb process (`ffx debug`).
+ * Manage the initial connection and the lifetime of the zxdb process (`fx debug`).
  * The zxdb process communicates with the IDE debug adapter through a socket.
  */
 export class ZxdbConsole {
-  ffx: Ffx;
+  fx: Fx;
   zxdbProcess?: ZxdbProcess;
   // Overwrite the default waittime (for debugging).
   public retryWaitTimeMs?: number;
 
-  public constructor(ffx: Ffx) {
-    this.ffx = ffx;
+  public constructor(fx: Fx) {
+    this.fx = fx;
   }
 
   // Send port 0 to ask the OS to allocate a port.
@@ -135,7 +136,7 @@ export class ZxdbConsole {
         });
       };
 
-      let zxdbProcess = new ZxdbProcess(this.ffx, session, portNumber, onCloseCallback);
+      let zxdbProcess = new ZxdbProcess(this.fx, session, portNumber, onCloseCallback);
       this.zxdbProcess = zxdbProcess;
       connect();
 
@@ -167,16 +168,16 @@ export class ZxdbProcess {
   zxdbProcess?: ChildProcessWithoutNullStreams;
 
   /**
- * Invoke `ffx debug connect` process and monitor its state and data.
+ * Invoke `fx debug` process and monitor its state and data.
  * @param session vscode debug session.
  * @param portNumber that the zxdb debugger should utilize.
  * @returns
  */
-  constructor(ffx: Ffx, session: vscode.DebugSession, portNumber: number,
+  constructor(fx: Fx, session: vscode.DebugSession, portNumber: number,
     onCloseCallback: (errorMsg: string) => void) {
     try {
       logger.debug(`Starting new zxdb process connected to port ${portNumber}`, 'zxdb-console');
-      this.zxdbProcess = ffx.runFfxStreaming(ZXDB_COMMAND_OPT.concat(['--debug-adapter-port', `${portNumber}`]));
+      this.zxdbProcess = fx.runStreaming(ZXDB_COMMAND_OPT.concat(['--debug-adapter-port', `${portNumber}`]));
       if (!this.zxdbProcess) {
         logger.warn('Cannot start zxdb, no path to ffx');
         return;

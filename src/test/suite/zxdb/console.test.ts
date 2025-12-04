@@ -6,7 +6,7 @@ import { createSandbox, createStubInstance, SinonStub, /*stub*/ } from 'sinon';
 import * as logger from '../../../logger';
 import { createFakeChildProcess } from '../utils';
 
-import { Ffx } from '../../../ffx';
+import { Fx } from '../../../fx';
 import { ZxdbConsole } from '../../../zxdb/console';
 
 import type * as child_process from 'child_process';
@@ -101,8 +101,8 @@ describe('Console', function () {
 
     ffxCallArgs = [];
     zxdbProcessesRunning = [];
-    let ffxTools = createStubInstance(Ffx);
-    ffxTools.runFfxStreaming.callsFake((args: string[]) => {
+    let fxTool = createStubInstance(Fx);
+    fxTool.runStreaming.callsFake((args: string[]) => {
       ffxCallArgs.push([...args]);
       void onZxdbProcess();
       zxdbProcess = createFakeChildProcess() as child_process.ChildProcessWithoutNullStreams;
@@ -113,7 +113,7 @@ describe('Console', function () {
       return zxdbProcess;
     });
 
-    console = new ZxdbConsole(ffxTools);
+    console = new ZxdbConsole(fxTool);
     console.retryWaitTimeMs = 1;
 
     let portNumber = START_PORT;
@@ -161,8 +161,8 @@ describe('Console', function () {
       assert.deepStrictEqual(zxdbPortNumber, undefined);
       assertIncludes(zxdbException, 'zxdb process terminated');
       assert.deepStrictEqual(ffxCallArgs.length, 2);
-      assert.deepStrictEqual(ffxCallArgs[0], ['debug', 'connect', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
-      assert.deepStrictEqual(ffxCallArgs[1], ['debug', 'connect', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', (START_PORT + 1).toString()]);
+      assert.deepStrictEqual(ffxCallArgs[0], ['debug', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
+      assert.deepStrictEqual(ffxCallArgs[1], ['debug', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', (START_PORT + 1).toString()]);
       assert.deepStrictEqual(socketConnectCallCount, 2);
       assert.deepStrictEqual(socketDestroyCallCount, socketConnectCallCount);
       assert.deepStrictEqual(zxdbProcessesRunning, [false, false]);
@@ -182,8 +182,8 @@ describe('Console', function () {
       assert.deepStrictEqual(zxdbPortNumber, undefined);
       assertIncludes(zxdbException, 'could not connect to port');
       assert.deepStrictEqual(ffxCallArgs.length, 2);
-      assert.deepStrictEqual(ffxCallArgs[0], ['debug', 'connect', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
-      assert.deepStrictEqual(ffxCallArgs[1], ['debug', 'connect', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', (START_PORT + 1).toString()]);
+      assert.deepStrictEqual(ffxCallArgs[0], ['debug', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
+      assert.deepStrictEqual(ffxCallArgs[1], ['debug', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', (START_PORT + 1).toString()]);
       assert.deepStrictEqual(socketConnectCallCount, 2);
       assert.deepStrictEqual(socketDestroyCallCount, socketConnectCallCount);
       assert.deepStrictEqual(zxdbProcessesRunning, [false, false]);
@@ -201,7 +201,7 @@ describe('Console', function () {
       assert.deepStrictEqual(zxdbPortNumber, START_PORT);
       assert.deepStrictEqual(zxdbException, '');
       assert.deepStrictEqual(ffxCallArgs.length, 1);
-      assert.deepStrictEqual(ffxCallArgs[0], ['debug', 'connect', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
+      assert.deepStrictEqual(ffxCallArgs[0], ['debug', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
       assert.deepStrictEqual(socketConnectCallCount, 1);
       assert.deepStrictEqual(socketDestroyCallCount, socketConnectCallCount);
       assert.deepStrictEqual(zxdbProcessesRunning, [true]);
@@ -225,7 +225,7 @@ describe('Console', function () {
       assert.deepStrictEqual(zxdbPortNumber, START_PORT);
       assert.deepStrictEqual(zxdbException, '');
       assert.deepStrictEqual(ffxCallArgs.length, 1);
-      assert.deepStrictEqual(ffxCallArgs[0], ['debug', 'connect', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
+      assert.deepStrictEqual(ffxCallArgs[0], ['debug', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
       assert.deepStrictEqual(socketConnectCallCount, 3);
       assert.deepStrictEqual(socketDestroyCallCount, socketConnectCallCount);
       assert.deepStrictEqual(zxdbProcessesRunning, [true]);
@@ -254,8 +254,8 @@ describe('Console', function () {
       assert.deepStrictEqual(zxdbPortNumber, START_PORT + 1);
       assert.deepStrictEqual(zxdbException, '');
       assert.deepStrictEqual(ffxCallArgs.length, 2);
-      assert.deepStrictEqual(ffxCallArgs[0], ['debug', 'connect', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
-      assert.deepStrictEqual(ffxCallArgs[1], ['debug', 'connect', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', (START_PORT + 1).toString()]);
+      assert.deepStrictEqual(ffxCallArgs[0], ['debug', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
+      assert.deepStrictEqual(ffxCallArgs[1], ['debug', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', (START_PORT + 1).toString()]);
       assert.deepStrictEqual(socketConnectCallCount, 4);
       assert.deepStrictEqual(socketDestroyCallCount, socketConnectCallCount);
       assert.deepStrictEqual(zxdbProcessesRunning, [false, true]);
@@ -277,7 +277,7 @@ describe('Console', function () {
       assert.deepStrictEqual(zxdbPortNumber, undefined);
       assertIncludes(zxdbException, 'timeout');
       assert.deepStrictEqual(ffxCallArgs.length, 1);
-      assert.deepStrictEqual(ffxCallArgs[0], ['debug', 'connect', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
+      assert.deepStrictEqual(ffxCallArgs[0], ['debug', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
       assert.deepStrictEqual(socketConnectCallCount, 3);
       assert.deepStrictEqual(socketDestroyCallCount, socketConnectCallCount);
       assert.deepStrictEqual(zxdbProcessesRunning, [false]);
@@ -304,8 +304,8 @@ describe('Console', function () {
       assert.deepStrictEqual(zxdbPortNumber, undefined);
       assertIncludes(zxdbException, 'timeout');
       assert.deepStrictEqual(ffxCallArgs.length, 2);
-      assert.deepStrictEqual(ffxCallArgs[0], ['debug', 'connect', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
-      assert.deepStrictEqual(ffxCallArgs[1], ['debug', 'connect', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', (START_PORT + 1).toString()]);
+      assert.deepStrictEqual(ffxCallArgs[0], ['debug', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', START_PORT.toString()]);
+      assert.deepStrictEqual(ffxCallArgs[1], ['debug', '--new-agent', '--', '--enable-debug-adapter', '--debug-adapter-port', (START_PORT + 1).toString()]);
       assert.deepStrictEqual(socketConnectCallCount, 5);
       assert.deepStrictEqual(socketDestroyCallCount, socketConnectCallCount);
       assert.deepStrictEqual(zxdbProcessesRunning, [false, false]);

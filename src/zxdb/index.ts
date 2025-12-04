@@ -33,7 +33,7 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
   setUpZxdbPrompts(ctx, setup);
   setUpZxdbCommands(ctx, setup);
 
-  const zxdbConsole = new ZxdbConsole(setup.ffx);
+  const zxdbConsole = new ZxdbConsole(setup.fx);
 
   const provider = new ZxdbConfigurationProvider(setup.ffx);
   ctx.subscriptions.push(
