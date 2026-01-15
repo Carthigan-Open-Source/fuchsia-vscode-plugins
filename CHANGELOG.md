@@ -1,3 +1,15 @@
+# January 2026 stable (1.2026010.0)
+
+### New Features
+* Significantly speed up test case discovery using multi-stage loading.
+* Enabled `--break-on-failure` by default when debugging tests.
+* Added a command to change the build output directory.
+
+### Bug Fixes
+* Improved debugger reliability by using `fx debug` to manage package servers.
+* Made test case discovery more robust with retries, error handling, and manual refresh.
+* Fixed issues with rogue debug processes and ensured old sessions are cleaned up before starting new ones.
+
 ## August 2025 stable (1.2025080.0)
 ### New Features
 * Build Error Navigation: Added support for file links in build output for C++, Rust, Python, and GN files, allowing for quick navigation to error locations.
