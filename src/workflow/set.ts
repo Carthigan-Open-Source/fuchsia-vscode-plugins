@@ -64,18 +64,36 @@ export function toList(
 
 /**
  * Manages the history of package selections within the session.
- * TODO(fxbug.dev/390002761) Add vscode state tracking
  */
 export class PkgHistory {
   private pkgHistory: Packages[] = [];
 
-  constructor(pkgHistory?: Packages[]) {
-    this.pkgHistory = pkgHistory ?? [];
+  constructor(private memento: vscode.Memento, pkgHistory?: Packages[]) {
+    this.pkgHistory = pkgHistory ?? memento.get<Packages[]>('pkgHistory') ?? [];
   }
 
   /** Clears all package history. */
   clear(): void {
     this.pkgHistory = [];
+    void this.memento.update('pkgHistory', []);
+  }
+
+  /**
+   * Remove specific packages from history.
+   * @param packages List of packages to remove.
+   */
+  remove(items: { title: string; value: string }[]): void {
+    const removePackageFromGroup = (title: string, value: string) => {
+      const group = this.pkgHistory.find((p) => p.title === title);
+      if (group) {
+        group.value = group.value.filter((v) => v !== value);
+      }
+    };
+    items.forEach((item) => removePackageFromGroup(item.title, item.value));
+    // Remove empty groups
+    this.pkgHistory = this.pkgHistory.filter((p) => p.value.length > 0);
+
+    void this.memento.update('pkgHistory', this.pkgHistory);
   }
 
   /**
@@ -130,6 +148,7 @@ export class PkgHistory {
     // If history is empty, adopt the current status.
     if (this.pkgHistory.length === 0) {
       this.pkgHistory = statusPkgs;
+      void this.memento.update('pkgHistory', this.pkgHistory);
       return lastSelected;
     }
 
@@ -147,6 +166,7 @@ export class PkgHistory {
       existingPkg.value = [...new Set(combined)];
     });
 
+    void this.memento.update('pkgHistory', this.pkgHistory);
     return lastSelected;
   }
 }
@@ -432,6 +452,78 @@ export function registerSetCommand(
       );
 
       runFuchsiaSet(setup, args);
+    }
+  );
+}
+
+/** Registers the `fuchsia.clearPackageHistory` command. */
+export function registerClearPackageHistoryCommand(
+  ctx: vscode.ExtensionContext,
+  pkgHistory: PkgHistory
+) {
+  registerCommandWithAnalyticsEvent(
+    'fuchsia.clearPackageHistory',
+    () => {
+      pkgHistory.clear();
+      void window.showInformationMessage('Fuchsia package history cleared.');
+    }
+  );
+}
+
+/** Registers the `fuchsia.removePackageFromHistory` command. */
+export function registerRemovePackageCommand(
+  ctx: vscode.ExtensionContext,
+  pkgHistory: PkgHistory
+) {
+  registerCommandWithAnalyticsEvent(
+    'fuchsia.removePackageFromHistory',
+    async () => {
+      const history = pkgHistory.get();
+      if (history.length === 0) {
+        void window.showInformationMessage('No package history to remove.');
+        return;
+      }
+
+      // Map QuickPickItems back to their source group and value
+      const itemMap = new Map<
+        vscode.QuickPickItem,
+        { title: string; value: string }
+      >();
+      const list: vscode.QuickPickItem[] = [];
+
+      history.forEach((pkg) => {
+        list.push({
+          label: pkg.title,
+          kind: vscode.QuickPickItemKind.Separator,
+        });
+
+        const packageArg = pkg.notes.substring(0, pkg.notes.indexOf(' '));
+
+        pkg.value.forEach((pkgItem) => {
+          const item: vscode.QuickPickItem = {
+            label: pkgItem,
+            description: packageArg,
+          };
+          list.push(item);
+          itemMap.set(item, { title: pkg.title, value: pkgItem });
+        });
+      });
+
+      const selected = await window.showQuickPick(list, {
+        title: 'Select packages to remove from history',
+        canPickMany: true,
+      });
+
+      if (selected && selected.length > 0) {
+        const itemsToRemove = selected
+          .map((item) => itemMap.get(item))
+          .filter((i): i is { title: string; value: string } => !!i);
+
+        pkgHistory.remove(itemsToRemove);
+        void window.showInformationMessage(
+          `Removed ${itemsToRemove.length} item(s) from package history.`
+        );
+      }
     }
   );
 }

@@ -9,17 +9,19 @@ import * as logger from '../logger';
 import { registerCommandWithAnalyticsEvent } from '../analytics/vscode_events';
 import { registerBuildCommands } from './build';
 import { FuchsiaDiagnostics } from './problem_matcher';
-import { PkgHistory, registerSetCommand, toList } from './set';
+import { PkgHistory, registerClearPackageHistoryCommand, registerRemovePackageCommand, registerSetCommand, toList } from './set';
 
 /**
  * initialize fuchsia workflow interaction commands
  */
 export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
   let collection = new FuchsiaDiagnostics(ctx.extension.packageJSON);
-  let pkgHistory = new PkgHistory();
+  let pkgHistory = new PkgHistory(ctx.workspaceState);
 
   registerBuildCommands(ctx, setup, collection);
   registerSetCommand(ctx, setup, pkgHistory);
+  registerClearPackageHistoryCommand(ctx, pkgHistory);
+  registerRemovePackageCommand(ctx, pkgHistory);
 
   /** Registers fx.serve with analytics */
   registerCommandWithAnalyticsEvent('fuchsia.fx.serve', () => {

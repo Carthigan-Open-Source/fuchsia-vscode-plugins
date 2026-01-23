@@ -236,7 +236,7 @@
       },
       {
         "command": "fuchsia.fx.set",
-        "title": "fx set",
+        "title": "Run fx set",
         "category": "Fuchsia"
       },
       {
@@ -327,6 +327,16 @@
         "title": "Kill Debuggers",
         "category": "Fuchsia",
         "icon": "$(debug)"
+      },
+      {
+        "command": "fuchsia.clearPackageHistory",
+        "title": "Clear `fx set` Package History",
+        "category": "Fuchsia"
+      },
+      {
+        "command": "fuchsia.removePackageFromHistory",
+        "title": "Remove `fx set` Packages from History",
+        "category": "Fuchsia"
       }
     ],
     "configuration": [

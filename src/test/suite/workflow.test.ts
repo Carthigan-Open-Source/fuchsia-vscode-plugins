@@ -29,7 +29,11 @@ describe('WorkflowTest', function () {
   });
 
   describe('for fx set', function () {
-    const pkgHistory = new PkgHistory();
+    const mockMemento = {
+      get: sandbox.stub(),
+      update: sandbox.stub()
+    } as unknown as vscode.Memento;
+    const pkgHistory = new PkgHistory(mockMemento);
     const prevBuild = {
       buildInfo: {
         name: 'Build Info',
