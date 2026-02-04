@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
+import * as vscode from 'vscode';
 import { DataStreamProcess, JsonStreamProcess } from './process';
 import * as logger from './logger';
 import { Ffx } from './ffx';
@@ -26,7 +27,8 @@ export class Fx {
       env['FUCHSIA_NODENAME'] = this.ffx.targetDevice.nodeName;
     }
     const options = { detached: true, cwd: this.fuchsiaDir, env };
-    return spawn('fx', args, options);
+    const invoker = `--invoker=Extension: ${vscode.env.appName}`;
+    return spawn('fx', [invoker, ...args], options);
   }
 
   public runAsync(

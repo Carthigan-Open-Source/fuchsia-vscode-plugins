@@ -426,7 +426,7 @@ export class Ffx {
     }
 
     const targetArg = device ? ['--target', device] : [];
-    return { cmd: this.path, args: ['--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia', ...targetArg, ...args] };
+    return { cmd: this.path, args: ['--config', `fuchsia.analytics.ffx_invoker=Extension: ${vscode.env.appName}`, ...targetArg, ...args] };
   }
 
   /**

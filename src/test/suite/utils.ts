@@ -148,7 +148,7 @@ export function setupMockFfx(
   expectedInvocations: string[][],
   singleCommandDuration: () => Promise<void>
 } {
-  const ANALYTICS_FLAG = ['--config', 'fuchsia.analytics.ffx_invoker=vscode-fuchsia'];
+  const ANALYTICS_FLAG = ['--config', `fuchsia.analytics.ffx_invoker=Extension: ${vscode.env.appName}`];
   return setupMockedCommand(
     stubbedSpawn,
     cwd,

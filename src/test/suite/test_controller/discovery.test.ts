@@ -56,7 +56,7 @@ describe('Test Controller Discovery', function() {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/foo_test_component.cm';
       const {actualInvocations, expectedInvocations} = mockCommands(
         {
-          args: ['fx', 'test', '--logpath=-', '--list', TEST_URL],
+          args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: {},
         },
       );
@@ -73,7 +73,7 @@ describe('Test Controller Discovery', function() {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/bar_test_component.cm';
       const {actualInvocations, expectedInvocations} = mockCommands(
         {
-          args: ['fx', 'test', '--logpath=-', '--list', TEST_URL],
+          args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: {
             payload: {
               // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -105,7 +105,7 @@ describe('Test Controller Discovery', function() {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/bar_test_component.cm';
       const {actualInvocations, expectedInvocations} = mockCommands(
         {
-          args: ['fx', 'test', '--logpath=-', '--list', TEST_URL, '--no-build'],
+          args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL, '--no-build'],
           output: {
             payload: {
               // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -133,7 +133,7 @@ describe('Test Controller Discovery', function() {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/bar_test_component.cm';
       const {actualInvocations, expectedInvocations} = mockCommands(
         {
-          args: ['fx', 'test', '--logpath=-', '--list', TEST_URL],
+          args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: {
             payload: {
               // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -164,7 +164,7 @@ describe('Test Controller Discovery', function() {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/bar_test_component.cm';
       const {actualInvocations, expectedInvocations} = mockCommands(
         {
-          args: ['fx', 'test', '--logpath=-', '--list', TEST_URL],
+          args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: {
             payload: {
               // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -194,7 +194,7 @@ describe('Test Controller Discovery', function() {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/foo_test_component.cm';
       const {actualInvocations, expectedInvocations} = mockCommands(
         {
-          args: ['fx', 'test', '--logpath=-', '--list', TEST_URL],
+          args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: new Error('{}'),
         },
       );
@@ -250,7 +250,7 @@ describe('Test Controller Discovery', function() {
       ];
       const {actualInvocations, expectedInvocations} = mockCommands(
         {
-          args: ['fx', 'test', '--logpath=-', '--list', TEST_URL],
+          args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: MOCK_FX_JSON_OUTPUTS.map(obj => JSON.stringify(obj)).join('\n'),
         },
       );
@@ -268,7 +268,7 @@ describe('Test Controller Discovery', function() {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/foo_test_component.cm';
       const {actualInvocations, expectedInvocations} = mockCommands(
         {
-          args: ['fx', 'test', '--logpath=-', '--list', TEST_URL],
+          args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: JSON.stringify({
             payload: {
               // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -304,7 +304,7 @@ describe('Test Controller Discovery', function() {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/foo_test_component.cm';
       const {actualInvocations, expectedInvocations} = mockCommands(
         {
-          args: ['fx', 'test', '--logpath=-', '--list', TEST_URL],
+          args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: {
             payload: {
               // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -329,7 +329,7 @@ describe('Test Controller Discovery', function() {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/foo_test_component.cm';
       const {actualInvocations, expectedInvocations} = mockCommands(
         {
-          args: ['fx', 'test', '--logpath=-', '--list', TEST_URL],
+          args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: {
             payload: {
               // eslint-disable-next-line @typescript-eslint/naming-convention
