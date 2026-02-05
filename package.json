@@ -255,6 +255,11 @@
         "category": "Fuchsia"
       },
       {
+        "command": "fuchsia.openInCodeSearch",
+        "title": "Open in OSS Code Search (main)",
+        "category": "Fuchsia"
+      },
+      {
         "command": "fuchsia.refreshComponentExplorer",
         "title": "Refresh component explorer",
         "icon": "$(refresh)",
@@ -481,6 +486,18 @@
       ]
     },
     "menus": {
+      "editor/context": [
+        {
+          "command": "fuchsia.openInCodeSearch",
+          "when": "fuchsia.isFuchsiaProject"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "fuchsia.openInCodeSearch",
+          "when": "resourceScheme == file && fuchsia.isFuchsiaProject"
+        }
+      ],
       "view/title": [
         {
           "command": "fuchsia.refreshComponentExplorer",

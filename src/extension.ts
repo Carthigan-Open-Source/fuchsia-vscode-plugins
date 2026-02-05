@@ -22,6 +22,7 @@ import { setUpWorkflowInteraction } from './workflow';
 import { LogView } from './log_view';
 import { registerCommandWithAnalyticsEvent } from './analytics/vscode_events';
 import { FuchsiaDocumentLinkProvider } from './doc_provider';
+import { setUpGitHelper } from './git_helper';
 
 /**
  * contains common bits needed by the various setup functions below
@@ -100,6 +101,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
     ),
   );
 
+  setUpContext(ctx, setup);
   setUpLogView(ctx, setup);
   setUpEmulatorInteraction(ctx, setup);
   setUpTargetInteraction(ctx, setup);
@@ -108,6 +110,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
   setUpTestController(ctx, setup);
   setUpWorkflowInteraction(ctx, setup);
   setUpFuchsiaTaskProvider(ctx);
+  setUpGitHelper(ctx);
 
   setUpAnalyticsEvents(ctx);
 }
@@ -244,4 +247,20 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
 
   // ...and the status bar item
   new TargetStatusBarItem(ctx.subscriptions, setup.toolFinder);
+}
+
+/**
+ * Sets up the `fuchsia.isFuchsiaProject` context key.
+ */
+function setUpContext(ctx: vscode.ExtensionContext, setup: Setup) {
+  let disposable: vscode.Disposable;
+  const updateFuchsiaContext = () => {
+    if (setup.toolFinder.fx.fuchsiaDir) {
+      void vscode.commands.executeCommand('setContext', 'fuchsia.isFuchsiaProject', true);
+      disposable?.dispose();
+    }
+  };
+  disposable = setup.toolFinder.onDidUpdateFfx(() => updateFuchsiaContext());
+  ctx.subscriptions.push(disposable);
+  updateFuchsiaContext();
 }
