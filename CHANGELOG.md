@@ -1,3 +1,9 @@
+# February 2026 stable (1.2026020.0)
+
+### New Features
+* Open files in Fuchsia Code Search through context menu in the editor and file explorer.
+* History of packages is now persistent across sessions.
+
 # January 2026 stable (1.2026010.0)
 
 ### New Features
