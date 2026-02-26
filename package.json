@@ -27,6 +27,71 @@
   ],
   "main": "./dist/extension",
   "contributes": {
+    "walkthroughs": [
+      {
+        "id": "fuchsia.welcome",
+        "title": "Fuchsia Analytics",
+        "description": "Configure analytics and telemetry preferences.",
+        "steps": [
+          {
+            "id": "fuchsia.analytics.internal_on",
+            "title": "Analytics & Telemetry",
+            "media": {
+              "markdown": "resources/walkthrough/analytics_internal_on.md"
+            },
+            "when": "fuchsia.analytics.messageId == internal_on"
+          },
+          {
+            "id": "fuchsia.analytics.internal_off",
+            "title": "Analytics & Telemetry",
+            "media": {
+              "markdown": "resources/walkthrough/analytics_internal_off.md"
+            },
+            "when": "fuchsia.analytics.messageId == internal_off"
+          },
+          {
+            "id": "fuchsia.analytics.first_run_first_tool_telemetry_on",
+            "title": "Analytics & Telemetry",
+            "media": {
+              "markdown": "resources/walkthrough/analytics_first_run_first_tool_telemetry_on.md"
+            },
+            "when": "fuchsia.analytics.messageId == first_run_first_tool_telemetry_on"
+          },
+          {
+            "id": "fuchsia.analytics.first_run_first_tool_telemetry_off",
+            "title": "Analytics & Telemetry",
+            "media": {
+              "markdown": "resources/walkthrough/analytics_first_run_first_tool_telemetry_off.md"
+            },
+            "when": "fuchsia.analytics.messageId == first_run_first_tool_telemetry_off"
+          },
+          {
+            "id": "fuchsia.analytics.first_run_other_tool_disabled",
+            "title": "Analytics & Telemetry",
+            "media": {
+              "markdown": "resources/walkthrough/analytics_first_run_other_tool_disabled.md"
+            },
+            "when": "fuchsia.analytics.messageId == first_run_other_tool_disabled"
+          },
+          {
+            "id": "fuchsia.analytics.first_run_other_tool_enabled_telemetry_on",
+            "title": "Analytics & Telemetry",
+            "media": {
+              "markdown": "resources/walkthrough/analytics_first_run_other_tool_enabled_telemetry_on.md"
+            },
+            "when": "fuchsia.analytics.messageId == first_run_other_tool_enabled_telemetry_on"
+          },
+          {
+            "id": "fuchsia.analytics.first_run_other_tool_enabled_telemetry_off",
+            "title": "Analytics & Telemetry",
+            "media": {
+              "markdown": "resources/walkthrough/analytics_first_run_other_tool_enabled_telemetry_off.md"
+            },
+            "when": "fuchsia.analytics.messageId == first_run_other_tool_enabled_telemetry_off"
+          }
+        ]
+      }
+    ],
     "breakpoints": [
       {
         "language": "c"

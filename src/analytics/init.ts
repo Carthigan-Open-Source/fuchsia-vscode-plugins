@@ -5,7 +5,6 @@
 // Analytics initializers.
 
 import * as vscode from 'vscode';
-import * as messages from './messages';
 import * as persistent_status from './persistent_status';
 import * as logger from '../logger';
 
@@ -57,11 +56,21 @@ export async function init(context: vscode.ExtensionContext): Promise<void> {
 }
 
 /**
- * Show a modal message to the user.
- * @param message - The message to show
+ * Show an analytics consent message via the walkthrough.
+ * @param messageId - The message ID to show in the walkthrough
  */
-function showMessage(message: string): void {
-  void vscode.window.showInformationMessage(message, { modal: true });
+async function showMessage(messageId: string): Promise<void> {
+  // Set the context key to control which walkthrough step is visible.
+  await vscode.commands.executeCommand('setContext', 'fuchsia.analytics.messageId', messageId);
+
+  await vscode.commands.executeCommand(
+    'workbench.action.openWalkthrough',
+    {
+      category: 'fuchsia-authors.vscode-fuchsia#fuchsia.welcome',
+      step: `fuchsia-authors.vscode-fuchsia#fuchsia.analytics.${messageId}`,
+    },
+    false // force: false
+  );
 }
 
 namespace external {
@@ -70,9 +79,9 @@ namespace external {
    */
   export async function initFirstRunOfFirstTool(): Promise<void> {
     if (vscode.env.isTelemetryEnabled) {
-      showMessage(messages.MESSAGE_FIRST_RUN_FIRST_TOOL_TELEMETRY_ON);
+      await showMessage('first_run_first_tool_telemetry_on');
     } else {
-      showMessage(messages.MESSAGE_FIRST_RUN_FIRST_TOOL_TELEMETRY_OFF);
+      await showMessage('first_run_first_tool_telemetry_off');
     }
 
     await persistent_status.external.enable();
@@ -88,12 +97,12 @@ namespace external {
   export async function initFirstRunOfOtherTool(): Promise<void> {
     if (await persistent_status.external.isEnabled()) {
       if (vscode.env.isTelemetryEnabled) {
-        showMessage(messages.MESSAGE_FIRST_RUN_OTHER_TOOL_ENABLED_TELEMETRY_ON);
+        await showMessage('first_run_other_tool_enabled_telemetry_on');
       } else {
-        showMessage(messages.MESSAGE_FIRST_RUN_OTHER_TOOL_ENABLED_TELEMETRY_OFF);
+        await showMessage('first_run_other_tool_enabled_telemetry_off');
       }
     } else {
-      showMessage(messages.MESSAGE_FIRST_RUN_OTHER_TOOL_DISABLED);
+      await showMessage('first_run_other_tool_disabled');
     }
     await persistent_status.external.markAsDirectlyLaunched();
   }
@@ -119,9 +128,9 @@ namespace internal {
     if (await persistent_status.internal.isNewUser()
       || await persistent_status.internal.isExistingUnmigratedOptedInUser()) {
       if (vscode.env.isTelemetryEnabled) {
-        showMessage(messages.MESSAGE_INTERNAL_TELEMETRY_ON);
+        await showMessage('internal_on');
       } else {
-        showMessage(messages.MESSAGE_INTERNAL_TELEMETRY_OFF);
+        await showMessage('internal_off');
       }
     } else if (await persistent_status.internal.isExistingUnmigratedOptedOutUser()) {
       console.log('Analytics: OPTOUT!!!!!!!');
