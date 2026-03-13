@@ -1,3 +1,6 @@
+# March 2026 stable (1.2026030.0)
+* Moved analytics notice to walkthrough.
+
 # February 2026 stable (1.2026020.0)
 
 ### New Features
