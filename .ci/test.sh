@@ -1,37 +1,32 @@
 #!/usr/bin/env bash
-
 # Copyright 2022 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+# This script runs Typechecks, Lint, and Tests.
 
 set -eo pipefail
 
-ci_dir="$(dirname -- "${BASH_SOURCE[0]}")"
-source ${ci_dir:?unable to figure out script dir}/common.sh
-cd ${root_dir:?unable to find root dir}
+source "$(dirname -- "${BASH_SOURCE[0]}")/common.sh"
+cd "${root_dir}" || exit 1
 
-# run tests & lints
+echo "=== //.ci/test.sh - Typecheck (1/3) ==="
+node "${ci_dir}/ci-tsc.mjs" 2>&1 | tee "${TYPECHECK_LOG_OUTPUT:-/dev/null}"
 
-# run tests & lint & typecheck separately for better output
-echo "running typecheck..." >&2
-node ${ci_dir}/ci-tsc.mjs &>${TYPECHECK_LOG_OUTPUT}
-echo "  (done with typechecking)"
+echo "=== //.ci/test.sh - Lint (2/3) ==="
+lint_status=0
+{
+  npm run --silent lint -- "--format=${ci_dir}/eslint-formatter.js" 2>&1 1>&3 \
+    | tee "${LINT_LOG_OUTPUT:-/dev/null}"
+} 3>"${LINT_XML_OUTPUT:-/dev/null}" || lint_status=$?
 
-echo "running lints..." >&2
-# run this, but continue on because we almost never want to stop from running
-# the tests if we fail lints
-lint_res=$(npm run --silent lint -- --format=${ci_dir}/eslint-formatter.js >${LINT_XML_OUTPUT} 2>${LINT_LOG_OUTPUT} || echo "fail")
-echo "  (done with lints: ${lint_res:-"success"})" >&2
+echo "=== //.ci/test.sh - Test (3/3) ==="
+xvfb-run -a timeout -k 1m 5m npm run test:ci 2>&1 | tee "${TEST_LOG_OUTPUT:-/dev/null}"
 
-echo "running node tests..." >&2
-xvfb-run -a npm run test:ci &>${TEST_LOG_OUTPUT}
-echo "  (done with tests)" >&2
-
-# fail later if we fail the lints
-if [[ ${lint_res} == "fail" ]]; then
+# Lint failures are deferred to allow both lint and test results in be seen in a single CI run.
+if [[ "${lint_status}" -ne 0 ]]; then
   echo "(failed on lints)"
-  exit 1;
+  exit "${lint_status}"
 fi
 
-echo "...done testing!" >&2
+echo "=== //.ci/test.sh - Presubmits Passed ==="
