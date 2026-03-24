@@ -21,7 +21,7 @@ lint_status=0
 } 3>"${LINT_XML_OUTPUT:-/dev/null}" || lint_status=$?
 
 echo "=== //.ci/test.sh - Test (3/3) ==="
-xvfb-run -a timeout -k 1m 5m npm run test:ci 2>&1 | tee "${TEST_LOG_OUTPUT:-/dev/null}"
+timeout -k 1m 5m npm run test:ci 2>&1 | tee "${TEST_LOG_OUTPUT:-/dev/null}"
 
 # Lint failures are deferred to allow both lint and test results in be seen in a single CI run.
 if [[ "${lint_status}" -ne 0 ]]; then

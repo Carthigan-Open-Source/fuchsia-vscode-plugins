@@ -5,8 +5,40 @@
 import * as path from 'path';
 import * as process from 'process';
 import * as fs from 'fs';
+import { spawnSync } from 'child_process';
 
 import { runTests, SilentReporter } from '@vscode/test-electron';
+
+/**
+ * Checks if headless test execution is needed and relaunch with xvfb-run if necessary.
+ */
+function checkXvfb() {
+  if (process.platform !== 'linux' || process.env.DISPLAY) {
+    return; // Not on Linux or already have a display.
+  }
+
+  // Check if xvfb-run is available
+  const check = spawnSync('command -v xvfb-run', { shell: true });
+  if (check.status !== 0) {
+    console.error('Error: xvfb-run is not available, but required for headless testing on Linux.');
+    console.error(
+      'Please install xvfb-run and ensure it is in your PATH, ' +
+      'or run the tests with the DISPLAY environment variable set.',
+    );
+    process.exit(1);
+  }
+
+  // Relaunch with xvfb-run
+  const args = ['-a', process.argv[0], ...process.argv.slice(1)];
+  const res = spawnSync('xvfb-run', args, { stdio: 'inherit' });
+
+  if (res.error) {
+    console.error('Failed to spawn xvfb-run:', res.error);
+  }
+  process.exit(res.status ?? 1);
+}
+
+checkXvfb();
 
 /**
  * download vscode as necessary & run tests
@@ -38,6 +70,10 @@ async function main() {
       path.join(testDataDir, 'workspace_settings.json'),
       path.join(testVscodeDir, 'settings.json'),
     );
+
+    // Unset ELECTRON_RUN_AS_NODE to force the tests to run under electron instead of node, since
+    // the `--disable-extensions` test arg isn't recognized when running under node.
+    delete process.env.ELECTRON_RUN_AS_NODE;
 
     // Download VS Code, unzip it and run the integration test
     let settings = {
