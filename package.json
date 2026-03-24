@@ -541,6 +541,11 @@
     "views": {
       "debug": [
         {
+          "id": "vscode-fuchsia.asyncBacktraceView",
+          "name": "Async Backtrace",
+          "when": "debugType == 'zxdb'"
+        },
+        {
           "id": "vscode-fuchsia.componentExplorer",
           "name": "Fuchsia Components"
         },

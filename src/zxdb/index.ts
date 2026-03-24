@@ -18,6 +18,7 @@ import { ZxdbConsole } from './console';
 import * as logger from '../logger';
 import { Ffx } from '../ffx';
 import { Setup } from '../extension';
+import { setUpAsyncBacktrace } from './async_backtrace';
 import { spawn } from 'child_process';
 
 const TROUBLESHOOTING_URL = 'https://fuchsia.googlesource.com/vscode-plugins/+/refs/heads/main/TROUBLESHOOTING_ZXDB.md';
@@ -32,6 +33,7 @@ export interface DebugTarget {
 export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
   setUpZxdbPrompts(ctx, setup);
   setUpZxdbCommands(ctx, setup);
+  setUpAsyncBacktrace(ctx, setup);
 
   const zxdbConsole = new ZxdbConsole(setup.fx);
 
@@ -39,13 +41,13 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
   ctx.subscriptions.push(
     vscode.debug.registerDebugConfigurationProvider('zxdb', provider));
 
-  let adapterFactory = new ZxdbDebugAdapterFactory(zxdbConsole);
-  ctx.subscriptions.push(vscode.Disposable.from(
-    vscode.debug.registerDebugAdapterDescriptorFactory('zxdb', adapterFactory)));
+  const adapterFactory = new ZxdbDebugAdapterFactory(zxdbConsole);
+  ctx.subscriptions.push(
+    vscode.debug.registerDebugAdapterDescriptorFactory('zxdb', adapterFactory));
 
-  let trackerFactory = new ZxdbDebugAdapterTrackerFactory(zxdbConsole);
-  ctx.subscriptions.push(vscode.Disposable.from(
-    vscode.debug.registerDebugAdapterTrackerFactory('zxdb', trackerFactory)));
+  const trackerFactory = new ZxdbDebugAdapterTrackerFactory(zxdbConsole);
+  ctx.subscriptions.push(
+    vscode.debug.registerDebugAdapterTrackerFactory('zxdb', trackerFactory));
 }
 
 /**
