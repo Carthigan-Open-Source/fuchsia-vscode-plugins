@@ -1,4 +1,12 @@
-# March 2026 stable (1.2026030.0)
+# March 2026 stable (1.2026030.1)
+### Patch (1.2026030.1)
+### New Features
+* Added an async backtrace debugging pane, which appears under zxdb debug sessions and provides an
+  analogous view to VSCode's built-in stack trace pane. \
+  NOTE: Support is currently limited to Rust, but support for future languages (e.g., C++) will
+  automatically be realized as zxdb adds support for these.
+
+### Stable (1.2026030.0)
 * Moved analytics notice to walkthrough.
 
 # February 2026 stable (1.2026020.0)
