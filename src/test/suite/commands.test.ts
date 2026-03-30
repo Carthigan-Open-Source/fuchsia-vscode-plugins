@@ -2,12 +2,12 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import * as vscode from 'vscode';
-import * as path from 'path';
+import * as assert from 'assert';
 import * as fs from 'fs/promises';
+import * as path from 'path';
+import * as vscode from 'vscode';
 
 import { describe, it, before } from 'mocha';
-import { expect } from 'chai';
 
 describe('commands', function() {
   let userCommands: string[];
@@ -28,8 +28,15 @@ describe('commands', function() {
   // two separate equalities to make the errors a bit clearer
 
   it('should be listed in both code and package.json (unless they are fuchsia.internal commands)', function () {
-    expect(registeredCommands).to.include.members(userCommands, 'registered commands (actual) should contain all package.json commands (expected)');
+    // registered commands (actual) should contain all package.json commands (expected)
+    for (const cmd of userCommands) {
+      assert.ok(registeredCommands.includes(cmd), `Missing expected command: ${cmd}`);
+    }
+
+    // package.json commands (actual) should contain registered non-internal commands (expected)
     const nonInternalRegistered = registeredCommands.filter((cmd) => !cmd.startsWith('fuchsia.internal.'));
-    expect(userCommands).to.include.members(nonInternalRegistered, 'package.json commands (actual) should contain registered non-internal commands (expected)');
+    for (const cmd of nonInternalRegistered) {
+      assert.ok(userCommands.includes(cmd), `Unexpected registered command: ${cmd}`);
+    }
   });
 });

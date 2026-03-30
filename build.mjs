@@ -6,7 +6,7 @@ import * as esbuild from 'esbuild';
 import * as fs from 'fs/promises';
 
 import {
-  peggyPlugin, syntaxPlugin, testsPlugin,
+  syntaxPlugin, testsPlugin,
   allSyntax, formatMachineOutput, makeWatch, resultsToXML
 } from './build-helpers.mjs';
 
@@ -54,13 +54,12 @@ const testCfg = esbuild.build({
     'vscode',
     'canvas' /* conditional import, not in use */,
     'mocha' /* does funky things */,
-    'jsdom' /* does funky things */,
     'vscode-oniguruma', /* we import files from it via require.resolve */
   ],
   entryPoints: ['./src/test/run_test.ts', './src/test/suite/index.ts', 'all-tests'],
   outdir: 'test-dist',
   sourcemap: true,
-  plugins: [peggyPlugin, testsPlugin('./src/**/*.test.ts')],
+  plugins: [testsPlugin('./src/**/*.test.ts')],
   logLevel,
 }).catch((res) => res);
 

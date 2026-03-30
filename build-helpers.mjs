@@ -7,22 +7,7 @@ import * as vm from 'vm';
 import * as fs from 'fs/promises';
 
 import * as esbuild from 'esbuild';
-import peggy from 'peggy'; // not esm
 import glob from 'glob';
-
-/// processes peggy .pegjs files --> to js (esm) source
-export const peggyPlugin = {
-  name: 'peggy',
-  setup(build) {
-    build.onLoad({ filter: /.pegjs$/ }, async (args) => {
-      let pegSource = await fs.readFile(args.path, 'utf8');
-      return {
-        contents: peggy.generate(pegSource, { output: 'source', format: 'es' }),
-        loader: 'js',
-      }
-    });
-  },
-}
 
 /// processes syntax-generating scripts to equivalent json files
 export const syntaxPlugin = {
