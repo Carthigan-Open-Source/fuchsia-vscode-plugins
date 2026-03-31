@@ -87,8 +87,8 @@ export function noTimeout<T>(test: Mocha.Context, task: Thenable<T>): Promise<T>
  */
 export function createFakeChildProcess(): ChildProcess {
   const spawnEvent: ChildProcess = new EventEmitter() as ChildProcess;
-  spawnEvent.stdout = new Readable({ read() {} });
-  spawnEvent.stderr = new Readable({ read() {} });
+  spawnEvent.stdout = new Readable({ read() { /* noop */ } });
+  spawnEvent.stderr = new Readable({ read() { /* noop */ } });
 
   spawnEvent.kill = (signal?: number) => {
     spawnEvent.emit('exit', signal);
@@ -128,10 +128,10 @@ export class StubbedSpawn {
 
 export const MOCKED_COMMAND_DURATION = 10;
 
-export type MockedCommandInvocation = {
+export interface MockedCommandInvocation {
   args: string[];
   output: (string | Error | object);
-};
+}
 
 /**
  * An ffx-specific version of `setupMockedCommand`.

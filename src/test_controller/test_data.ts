@@ -11,7 +11,7 @@ export class FuchsiaTestData {
 
   get prettyName(): string {
     let prettyName = this.name;
-    const result = prettyName.match(/^([^_:]+)_[^/:]+\/(.+)/);
+    const result = /^([^_:]+)_[^/:]+\/(.+)/.exec(prettyName);
     if (result) {
       const targetName = result[1];
       const testName = result[2];
@@ -31,7 +31,7 @@ export class FuchsiaTestData {
 
   get relativePath(): string | null {
     const relativePath = this.label;
-    const result = relativePath.match(/^\/\/([^(:]+)(?::[^(]+)?(?:\([^)]+\))?$/);
+    const result = /^\/\/([^(:]+)(?::[^(]+)?(?:\([^)]+\))?$/.exec(relativePath);
     if (result) {
       return `${result[1]}/BUILD.gn`;
     }
@@ -43,15 +43,15 @@ export class FuchsiaTestData {
       return null;
     }
     const obj = object as Record<string, unknown>;
-    const label = obj['label'];
+    const label = obj.label;
     if (typeof label !== 'string') {
       return null;
     }
-    const name = obj['name'];
+    const name = obj.name;
     if (typeof name !== 'string') {
       return null;
     }
-    const os = obj['os'];
+    const os = obj.os;
     if (typeof os !== 'string') {
       return null;
     }

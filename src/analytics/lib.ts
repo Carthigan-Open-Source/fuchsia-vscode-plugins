@@ -52,7 +52,7 @@ export async function addEvent(event: Event): Promise<void> {
     });
 
   const measurement: Measurement =
-    createMeasurement(AnalyticsInfo.uuid as string, [event], userProperties);
+    createMeasurement(AnalyticsInfo.uuid!, [event], userProperties);
 
 
   await send(measurement, AnalyticsState.debugLevel);

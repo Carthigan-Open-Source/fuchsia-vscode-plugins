@@ -22,9 +22,9 @@ export class Fx {
       return;
     }
     const env = { ...process.env };
-    env['PATH'] = `${this.fuchsiaDir}/.jiri_root/bin:${env.PATH}`;
+    env.PATH = `${this.fuchsiaDir}/.jiri_root/bin:${env.PATH}`;
     if (this.ffx.targetDevice) {
-      env['FUCHSIA_NODENAME'] = this.ffx.targetDevice.nodeName;
+      env.FUCHSIA_NODENAME = this.ffx.targetDevice.nodeName;
     }
     const options = { detached: true, cwd: this.fuchsiaDir, env };
     const invoker = `--invoker=Extension: ${vscode.env.appName}`;

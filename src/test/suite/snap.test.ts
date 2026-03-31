@@ -32,7 +32,7 @@ async function initRegistry(grammarDir: string): Promise<tm.Registry> {
       // scope is this weird thing that's usually "source.${ext}",
       // but is basically just a way to generically name an file type
       // (it's a weird textmate quirk)
-      const parts = scopeName.match(/^source\.(.+)$/);
+      const parts = /^source\.(.+)$/.exec(scopeName);
       if (!parts) {
         // unknown scope, not source.ext
         console.error('unknown grammar requested, scope not in source.ext form', scopeName);
@@ -121,7 +121,7 @@ function parseSnapshot(snapshot: string): TokenizedLine[] {
         // It's human readable?
 
         // split out the raw parts
-        const splitOut = contents.match(/^(\s*)(\^+) (.+)$/);
+        const splitOut = /^(\s*)(\^+) (.+)$/.exec(contents);
         if (!splitOut) {
           throw new Error(`malformed token line '${contents}' in snapshot`);
         }
@@ -183,7 +183,7 @@ const setupTests = (async () => {
   const rootSnapDir = path.join(__dirname, '..', 'src', 'test', 'suite', 'snap');
   const kinds = ['fidl', 'cml'];
 
-  const snapFiles: Map<string, [string, string][]> = new Map();
+  const snapFiles = new Map<string, [string, string][]>();
 
   for (const kind of kinds) {
     const snapDir = path.join(rootSnapDir, kind);

@@ -100,8 +100,8 @@ function getMetricBaseDirectory(): string {
     return path.join(os.homedir(), 'Library', 'Application Support');
   }
 
-  if (process.env['XDG_DATA_HOME'] !== undefined) {
-    return process.env['XDG_DATA_HOME'];
+  if (process.env.XDG_DATA_HOME !== undefined) {
+    return process.env.XDG_DATA_HOME;
   }
 
   return path.join(os.homedir(), '.local', 'share');

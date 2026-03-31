@@ -6,38 +6,36 @@
 
 // Format of language definition JSON
 const tmSchema = 'https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json';
-type TmCaptures = { [k: string]: { name: string } };
-type TmIncludePattern = { include: string };
-type TmMatchPattern = {
+type TmCaptures = Record<string, { name: string }>;
+interface TmIncludePattern { include: string }
+interface TmMatchPattern {
   name?: string;
   match: string;
   captures?: TmCaptures;
-};
-type TmBlockPattern = {
+}
+interface TmBlockPattern {
   name?: string;
   begin: string;
   beginCaptures?: TmCaptures;
   end: string;
   endCaptures?: TmCaptures;
   patterns: TmPattern[];
-};
+}
 type TmPattern = TmIncludePattern | TmMatchPattern | TmBlockPattern;
-type TmLanguage = {
+interface TmLanguage {
   $schema: string;
   name: string;
   scopeName: string;
   patterns: TmPattern[];
-  repository: {
-    [key: string]: { patterns: TmPattern[] };
-  };
-};
+  repository: Record<string, { patterns: TmPattern[] }>;
+}
 
 class NamedPattern {
   readonly re: string;
   readonly names: string[];
   constructor(re: string, names?: string[]) {
     this.re = re;
-    this.names = names || [];
+    this.names = names ?? [];
     // Hack to only validate if there are no unresolved recursive groups
     const recursiveRE = /\\g<(.*?)>/g;
     let match;
@@ -91,7 +89,7 @@ class NamedPattern {
  * @returns dictionary
  */
 function getCaptures(pattern: Pattern): TmCaptures {
-  const captures: { [k: string]: { name: string } } = {};
+  const captures: Record<string, { name: string }> = {};
   const names = getPatternNames(pattern);
   for (let i = 0; i < names.length; i++) {
     captures[`${i + 1}`] = { name: names[i] };
@@ -151,7 +149,7 @@ function block(args: {
   name: string;
   begin: Pattern;
   end: Pattern;
-  patterns: Array<Pattern | TmPattern>;
+  patterns: (Pattern | TmPattern)[];
 }): TmBlockPattern {
   const tmPatterns: TmPattern[] = args.patterns.map(anonMatch);
   return {
@@ -172,7 +170,7 @@ function block(args: {
 function kvArrayDictionary(args: {
   name: string;
   begin: Pattern;
-  inner: Array<Pattern | TmPattern>;
+  inner: (Pattern | TmPattern)[];
 }): TmBlockPattern {
   return keyValue(
     args.name,
@@ -190,7 +188,7 @@ function kvArrayDictionary(args: {
 function kvDictionary(args: {
   name: string;
   begin: Pattern;
-  inner: Array<Pattern | TmPattern>;
+  inner: (Pattern | TmPattern)[];
 }): TmBlockPattern {
   return keyValue(
     args.name,
@@ -204,10 +202,8 @@ function kvDictionary(args: {
  * @param valid is an array block a valid type?
  * @returns pattern struct for the output json.
  */
-function arrayBlock(pattern?: Array<Pattern | TmPattern>, valid?: boolean): TmBlockPattern {
-  if (pattern === undefined) {
-    pattern = [patterns.anyString()];
-  }
+function arrayBlock(pattern?: (Pattern | TmPattern)[], valid?: boolean): TmBlockPattern {
+  pattern ??= [patterns.anyString()];
   valid = valid ?? true;
   return block({
     name: 'meta.meta-array-block',
@@ -236,7 +232,7 @@ function arrayBlock(pattern?: Array<Pattern | TmPattern>, valid?: boolean): TmBl
  * @param valid is the dictionary a valid value type?
  * @returns
  */
-function dictionaryBlock(pattern: Array<Pattern | TmPattern>, valid?: boolean): TmBlockPattern {
+function dictionaryBlock(pattern: (Pattern | TmPattern)[], valid?: boolean): TmBlockPattern {
   valid = valid ?? true;
   return block({
     name: 'meta.meta-dictionary-block',
@@ -267,11 +263,9 @@ function dictionaryBlock(pattern: Array<Pattern | TmPattern>, valid?: boolean): 
  * @returns pattern struct for the output json.
  */
 function keyValue(name: string,
-  pattern?: Array<Pattern | TmPattern>,
+  pattern?: (Pattern | TmPattern)[],
   key?: NamedPattern): TmBlockPattern {
-  if (pattern === undefined) {
-    pattern = [patterns.anyString()];
-  }
+  pattern ??= [patterns.anyString()];
   const keyPattern = key ?? patterns.oneFrom(
     patterns.named(name, 'keyword.control'),
     patterns.oneString(name, 'keyword.control')
@@ -460,7 +454,7 @@ const patterns = {
    * @param name keyword identifier
    * @returns NamedPattern
    */
-  keyword: function (keyword: string, name: string = 'keyword.control') {
+  keyword: function (keyword: string, name = 'keyword.control') {
     return patterns.word(patterns.named(keyword, name));
   },
 };
@@ -471,8 +465,8 @@ const patterns = {
  * @returns An array of patterns.
  */
 function valueOrArray(
-  pattern: Array<Pattern | TmPattern> = [patterns.anyString()]
-): Array<Pattern | TmPattern> {
+  pattern: (Pattern | TmPattern)[] = [patterns.anyString()]
+): (Pattern | TmPattern)[] {
   return [...pattern, arrayBlock(pattern)];
 }
 

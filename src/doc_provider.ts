@@ -27,7 +27,7 @@ export class FuchsiaDocumentLinkProvider implements vscode.DocumentLinkProvider 
     const links: vscode.DocumentLink[] = [];
     const workspaceFolder = vscode.workspace.workspaceFolders;
 
-    if (!workspaceFolder || workspaceFolder[0].name !== 'fuchsia') {
+    if (workspaceFolder?.[0].name !== 'fuchsia') {
       return [];
     }
 

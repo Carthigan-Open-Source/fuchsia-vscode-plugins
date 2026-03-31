@@ -70,7 +70,7 @@ export class TargetStatusBarItem {
   // The first item in the list is the default target, followed by the actions
   // that can be performed on that target.
   // Items to set the other targets as the default follow.
-  private buildTargetQuickPickItems(targetList: { [key: string]: FuchsiaDevice }):
+  private buildTargetQuickPickItems(targetList: Record<string, FuchsiaDevice>):
   TargetPickAction[] {
     let items: TargetPickAction[] = [];
     const devices = Object.values(targetList);

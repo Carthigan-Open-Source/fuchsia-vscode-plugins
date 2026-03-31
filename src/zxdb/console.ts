@@ -43,7 +43,7 @@ export class ZxdbConsole {
         // so that something else can bind to it.
         s.close(() => resolve(addr.port));
       });
-      s.on('error', reject);
+      s.on('error', (err: Error) => reject(err));
     });
   }
 

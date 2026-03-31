@@ -39,8 +39,8 @@ export interface PackageJsonStub {
  */
 export class FuchsiaDiagnostics {
   private collection = vscode.languages.createDiagnosticCollection('fuchsia');
-  private entries: Array<[vscode.Uri, vscode.Diagnostic[]]> = [];
-  private fileSet: Set<string> = new Set();
+  private entries: [vscode.Uri, vscode.Diagnostic[]][] = [];
+  private fileSet = new Set<string>();
   private fuchsiaProblemMatcher: ProblemMatcher[];
 
   constructor(packageJSON: PackageJsonStub) {
@@ -97,8 +97,8 @@ export class FuchsiaDiagnostics {
    * Returns current list of matches for a uri resource
    * @returns
    */
-  get(): Array<[vscode.Uri, vscode.Diagnostic[]]> {
-    const collection: Array<[vscode.Uri, vscode.Diagnostic[]]> = [];
+  get(): [vscode.Uri, vscode.Diagnostic[]][] {
+    const collection: [vscode.Uri, vscode.Diagnostic[]][] = [];
     this.entries.forEach((entry) => {
       console.log(entry[0]);
       const uri = entry[0];

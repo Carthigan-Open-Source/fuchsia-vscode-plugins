@@ -6,38 +6,36 @@
 
 // Format of language definition JSON
 const tmSchema = 'https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json';
-type TmCaptures = { [k: string]: { name: string } };
-type TmIncludePattern = { include: string };
-type TmMatchPattern = {
+type TmCaptures = Record<string, { name: string }>;
+interface TmIncludePattern { include: string }
+interface TmMatchPattern {
   name?: string;
   match: string;
   captures?: TmCaptures;
-};
-type TmBlockPattern = {
+}
+interface TmBlockPattern {
   name?: string;
   begin: string;
   beginCaptures?: TmCaptures;
   end: string;
   endCaptures?: TmCaptures;
   patterns: TmPattern[];
-};
+}
 type TmPattern = TmIncludePattern | TmMatchPattern | TmBlockPattern;
-type TmLanguage = {
+interface TmLanguage {
   $schema: string;
   name: string;
   scopeName: string;
   patterns: TmPattern[];
-  repository: {
-    [key: string]: { patterns: TmPattern[] };
-  };
-};
+  repository: Record<string, { patterns: TmPattern[] }>;
+}
 
 class NamedPattern {
   readonly re: string;
   readonly names: string[];
   constructor(re: string, names?: string[]) {
     this.re = re;
-    this.names = names || [];
+    this.names = names ?? [];
     // Hack to only validate if there are no unresolved recursive groups
     const recursiveRE = /\\g<(.*?)>/g;
     let match;
@@ -91,7 +89,7 @@ class NamedPattern {
  * @returns dictionary
  */
 function getCaptures(pattern: Pattern): TmCaptures {
-  const captures: { [k: string]: { name: string } } = {};
+  const captures: Record<string, { name: string }> = {};
   const names = getPatternNames(pattern);
   for (let i = 0; i < names.length; i++) {
     captures[`${i + 1}`] = { name: names[i] };
@@ -151,7 +149,7 @@ function block(args: {
   name: string;
   begin: Pattern;
   end: Pattern;
-  patterns: Array<Pattern | TmPattern>;
+  patterns: (Pattern | TmPattern)[];
 }): TmBlockPattern {
   const tmPatterns: TmPattern[] = args.patterns.map(anonMatch);
   return {
@@ -288,7 +286,7 @@ const patterns = {
    * @param name keyword identifier
    * @returns NamedPattern
    */
-  keyword: function (keyword: string, name: string = 'keyword.control') {
+  keyword: function (keyword: string, name = 'keyword.control') {
     return patterns.word(patterns.named(keyword, name));
   },
 };

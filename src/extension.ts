@@ -119,6 +119,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
  * called automatically by vscode when deactivating the plugin
  */
 export function deactivate() {
+  // Currently noop
 }
 
 /**
@@ -206,17 +207,17 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
   );
   registerSimpleTargetCommand(
     'fuchsia.target.show',
-    device => `Dumping ${device?.nodeName || 'target'} info to Fuchsia Output...`,
+    device => `Dumping ${device?.nodeName ?? 'target'} info to Fuchsia Output...`,
     device => setup.ffx.showTarget(device),
   );
   registerSimpleTargetCommand(
     'fuchsia.target.reboot',
-    device => `Rebooting ${device?.nodeName || 'target'}...`,
+    device => `Rebooting ${device?.nodeName ?? 'target'}...`,
     device => setup.ffx.rebootTarget(device),
   );
   registerSimpleTargetCommand(
     'fuchsia.target.powerOff',
-    device => `Powering off ${device?.nodeName || 'target'}...`,
+    device => `Powering off ${device?.nodeName ?? 'target'}...`,
     device => setup.ffx.poweroffTarget(device),
   );
 

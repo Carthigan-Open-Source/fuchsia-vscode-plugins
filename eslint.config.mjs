@@ -17,6 +17,12 @@ export default defineConfig(
     // Only apply type-checked rules to TypeScript files.
     files: ['**/*.ts'],
   })),
+  ...tseslint.configs.stylisticTypeChecked.map(config => ({
+    ...config,
+
+    // Only apply type-checked rules to TypeScript files.
+    files: ['**/*.ts'],
+  })),
   [
     {
       ignores: ['.vscode-test/**', 'dist/**', 'test-dist/**'],

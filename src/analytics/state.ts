@@ -33,8 +33,9 @@ export class AnalyticsState {
   private debugLevelInternal = 0;
   private disableAnalyticsForSession = false;
 
-  /* Singleton */
-  private constructor() { }
+  private constructor() {
+    // Singleton
+  }
 
   private static get instance() {
     if (!AnalyticsState.instanceInternal) {

@@ -49,7 +49,7 @@ describe('Console', function () {
   const START_PORT = 14567;
   let console: ZxdbConsole;
   let zxdbProcess: ChildProcessWithoutNullStreams;
-  let ffxCallArgs: Array<Array<string>>;
+  let ffxCallArgs: string[][];
   let socketEvents: EventEmitter;
   let socketConnectCallCount: number;
   let socketDestroyCallCount: number;
@@ -141,7 +141,7 @@ describe('Console', function () {
     });
     sandbox.stub(mutableNet, 'createServer').returns(server);
 
-    const session = <vscode.DebugSession>{};
+    const session = {} as vscode.DebugSession;
     zxdbPortNumber = undefined;
     zxdbException = '';
     return console.lauchZxdb(session, /*timeout ms*/ 50).then((portNumber) => {

@@ -101,7 +101,7 @@ function setUpZxdbPrompts(ctx: vscode.ExtensionContext) {
 function setUpZxdbCommands(ctx: vscode.ExtensionContext, setup: Setup) {
   ctx.subscriptions.push(vscode.commands.registerCommand(
     'fuchsia.zxdb.attach', async (target?: string | DebugTarget) => {
-      if (!target) {
+      if (target === undefined || target === '') {
         target = await vscode.commands.executeCommand('fuchsia.internal.zxdb.enterAttachFilter');
       }
       if (!target) {
@@ -219,7 +219,7 @@ class ErrorFakeDap implements vscode.DebugAdapter {
 
   handleMessage(message: DebugProtocol.ProtocolMessage): void {
     if (message.type === 'request') {
-      if ((<DebugProtocol.Request>message).command === 'initialize') {
+      if ((message as DebugProtocol.Request).command === 'initialize') {
         this.send.fire({
           body: { error: undefined },
           // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -242,8 +242,8 @@ class ErrorFakeDap implements vscode.DebugAdapter {
  * messages.
  */
 class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
-  ignoreError: boolean = false;
-  restart: boolean = false;
+  ignoreError = false;
+  restart = false;
   launchPID: number | undefined = undefined;
 
   constructor(

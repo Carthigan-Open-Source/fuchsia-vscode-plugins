@@ -13,16 +13,16 @@ const BOT_ENVIRONMENTS = EnvironmentStatus.TEST_ONLY.botEnvrionments;
 describe('Analytics environment status', function () {
   describe('isDisabledByEnvironment()', function () {
     it('returns false when FUCHSIA_ANALYTICS_DISABLED is not set', function () {
-      delete process.env['FUCHSIA_ANALYTICS_DISABLED'];
+      delete process.env.FUCHSIA_ANALYTICS_DISABLED;
       assert.strictEqual(EnvironmentStatus.isDisabledByEnvironment(), false);
     });
 
     it('returns true when FUCHSIA_ANALYTICS_DISABLED is set', function () {
-      process.env['FUCHSIA_ANALYTICS_DISABLED'] = '1';
+      process.env.FUCHSIA_ANALYTICS_DISABLED = '1';
       assert.strictEqual(EnvironmentStatus.isDisabledByEnvironment(), true);
-      process.env['FUCHSIA_ANALYTICS_DISABLED'] = '0';
+      process.env.FUCHSIA_ANALYTICS_DISABLED = '0';
       assert.strictEqual(EnvironmentStatus.isDisabledByEnvironment(), true);
-      process.env['FUCHSIA_ANALYTICS_DISABLED'] = '';
+      process.env.FUCHSIA_ANALYTICS_DISABLED = '';
       assert.strictEqual(EnvironmentStatus.isDisabledByEnvironment(), true);
     });
   });
@@ -39,11 +39,11 @@ describe('Analytics environment status', function () {
     });
 
     it('returns true when any in BOT_ENVIRONMENTS is set', function () {
-      process.env['TEST_ONLY_ENV'] = '1';
+      process.env.TEST_ONLY_ENV = '1';
       assert.strictEqual(EnvironmentStatus.isRunByBot(), true);
-      delete process.env['TEST_ONLY_ENV'];
+      delete process.env.TEST_ONLY_ENV;
       assert.strictEqual(EnvironmentStatus.isRunByBot(), false);
-      process.env['TEST_ONLY_ENV_END'] = '1';
+      process.env.TEST_ONLY_ENV_END = '1';
       assert.strictEqual(EnvironmentStatus.isRunByBot(), true);
     });
   });

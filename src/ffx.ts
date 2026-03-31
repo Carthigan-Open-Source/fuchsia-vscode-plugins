@@ -20,24 +20,24 @@ export class FuchsiaDevice {
   public readonly serial: string;
   public readonly targetType: string;
   public readonly targetState: string;
-  public readonly addresses: Array<string>;
+  public readonly addresses: string[];
   public readonly isFfxDefault: boolean = false;
 
   constructor(data: Record<string, unknown>) {
     this._data = JSON.parse(JSON.stringify(data)) as Record<string, unknown>;
-    this.nodeName = (data['nodename'] as string) ?? '<not set>!';
-    this.connected = data['rcs_state'] === 'Y';
-    this.serial = (data['serial'] as string) ?? '';
-    this.targetType = (data['target_type'] as string) ?? '';
-    this.targetState = (data['target_state'] as string) ?? '';
-    this.isFfxDefault = !!data['is_default'];
+    this.nodeName = (data.nodename as string) ?? '<not set>!';
+    this.connected = data.rcs_state === 'Y';
+    this.serial = (data.serial as string) ?? '';
+    this.targetType = (data.target_type as string) ?? '';
+    this.targetState = (data.target_state as string) ?? '';
+    this.isFfxDefault = !!data.is_default;
     this.addresses = new Array<string>();
-    (data['addresses'] as string[])?.forEach((addr: string) => {
+    (data.addresses as string[])?.forEach((addr: string) => {
       this.addresses.push(addr);
     });
   }
 
-  public static fromNodename(nodename: string, connected: boolean = false): FuchsiaDevice {
+  public static fromNodename(nodename: string, connected = false): FuchsiaDevice {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     return new FuchsiaDevice({nodename, 'rcs_state': connected ? 'Y' : 'N'});
   }
@@ -179,7 +179,7 @@ export class Ffx {
    * @param name the name of the emulator instance.
    * @returns A promise to track the execution of the steps.
    */
-  public async startEmulator(headless: boolean, name: string = 'fuchsia-emulator'): Promise<string> {
+  public async startEmulator(headless: boolean, name = 'fuchsia-emulator'): Promise<string> {
     const headlessArg = headless ? ['--headless'] : [];
     const result = await this.runFfx(['emu', 'start', '--name', name, ...headlessArg], defaultTimeoutMillis, null);
     const deviceMap = await this.refreshTargets();
@@ -198,7 +198,7 @@ export class Ffx {
    * @param name the name of the emulator instance.
    * @returns A promise to track the execution of the steps.
    */
-  public async stopEmulator(name: string = 'fuchsia-emulator'): Promise<string> {
+  public async stopEmulator(name = 'fuchsia-emulator'): Promise<string> {
     try {
       const result = await this.runFfx(['emu', 'stop', name], defaultTimeoutMillis, null);
 
@@ -231,7 +231,7 @@ export class Ffx {
     const result = await this.runFfx(['target', 'off'], defaultTimeoutMillis, device?.nodeName);
 
     // Switch to a different default target.
-    if ((device || this.defaultTarget)?.nodeName === this.defaultTarget?.nodeName) {
+    if ((device ?? this.defaultTarget)?.nodeName === this.defaultTarget?.nodeName) {
       this.defaultTarget = null;
     }
 
@@ -260,7 +260,7 @@ export class Ffx {
    */
   public async waitForTarget(
     device?: FuchsiaDevice,
-    timeout: number = 300,
+    timeout = 300,
   ): Promise<FuchsiaDevice> {
     // TODO(http://fxbug.dev/406324580): Use `ffx target wait` once it's more reliable
     // instead of repeatedly querying `ffx target list`.
@@ -268,7 +268,7 @@ export class Ffx {
 
     const timeLimit = Date.now() + timeout * 1000;
     for (let curr = timeLimit; curr <= timeLimit; curr = Date.now()) {
-      const targets = await this.refreshTargets().catch((err): {[key: string]: FuchsiaDevice} => {
+      const targets = await this.refreshTargets().catch((err): Record<string, FuchsiaDevice> => {
         logger.warn('Failed to query list of targets', 'Ffx.waitForTarget', err);
         return {};
       });
@@ -292,7 +292,7 @@ export class Ffx {
    * @returns stdout of the command, or error contains the stderr.
    */
   public showTarget(device?: FuchsiaDevice): Promise<string> {
-    return this.runFfx(['target', 'show'], defaultTimeoutMillis, device && device.nodeName);
+    return this.runFfx(['target', 'show'], defaultTimeoutMillis, device?.nodeName);
   }
 
   /**
@@ -303,7 +303,7 @@ export class Ffx {
    */
   public async exportSnapshotToCWD(device?: FuchsiaDevice): Promise<string> {
     const cwd = this.spawnOptions.cwd ?? './';
-    await this.runFfx(['target', 'snapshot', '-d', cwd], defaultTimeoutMillis, device && device.nodeName);
+    await this.runFfx(['target', 'snapshot', '-d', cwd], defaultTimeoutMillis, device?.nodeName);
     return cwd;
   }
 
@@ -315,8 +315,8 @@ export class Ffx {
    *
    * @returns map of string to FuchsiaDevice where the key is the device.nodeName.
    */
-  public async refreshTargets(timeoutMillis?: number): Promise<{ [key: string]: FuchsiaDevice }> {
-    const deviceMap: { [key: string]: FuchsiaDevice } = {};
+  public async refreshTargets(timeoutMillis?: number): Promise<Record<string, FuchsiaDevice>> {
+    const deviceMap: Record<string, FuchsiaDevice> = {};
 
     if (this.path) {
       timeoutMillis = timeoutMillis ?? vscode.workspace.getConfiguration().get('fuchsia.connectionTimeout');
@@ -348,7 +348,7 @@ export class Ffx {
    * @param deviceMap All of the devices discovered by ffx.
    * @returns IDE default device.
    */
-  private findDefaultTarget(deviceMap: { [key: string]: FuchsiaDevice }): FuchsiaDevice | null {
+  private findDefaultTarget(deviceMap: Record<string, FuchsiaDevice>): FuchsiaDevice | null {
     const discoveredDevices = Object.values(deviceMap);
 
     // Determine the default target in the following precedence:

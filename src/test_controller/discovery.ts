@@ -74,7 +74,7 @@ interface FxJsonOutput {
  */
 export class TestcaseDiscoveryQueue {
   private queue: [TestItem, () => void][] = [];
-  private pendingDiscoveries: number = 0;
+  private pendingDiscoveries = 0;
 
   private constructor(
     private readonly controller: vscode.TestController,
@@ -95,8 +95,8 @@ export class TestcaseDiscoveryQueue {
     // Disable caching in tests by default.
     savedState: Memento = {
       keys: () => [],
-      get: () => {},
-      update: async () => {},
+      get: () => { /* mock */ },
+      update: async () => { /* mock */ },
     },
   ) {
     return new TestcaseDiscoveryQueue(controller, fx, discoverTestCasesFn, savedState);
@@ -181,7 +181,7 @@ export class TestcaseDiscoveryQueue {
  * We look at the `.fx-build-dir` file to find the build directory. Inside the build
  * directory, we look for the `tests.json` file.
  */
-async function discoverTests(controller: TestController, watch: boolean = true) {
+async function discoverTests(controller: TestController, watch = true) {
   if (!vscode.workspace.workspaceFolders) {
     return [];
   }
@@ -389,7 +389,7 @@ export async function fxListTestCases(
   if (skipBuild) {
     args.push('--no-build');
   }
-  let error: boolean = false;
+  let error = false;
   const testCases: TestItem[] = [];
   const seenTestCases = new Set<string>();
   logger.info(`Running command: ${JSON.stringify(['fx', ...args])}`, 'discoverTestCases');

@@ -80,7 +80,7 @@ export class ToolFinder {
     // `~[omg:zsh]` or other shell- and os-specific variants
     // (which is why `.startsWith('~')` is insufficient)
     const toolPath = inputPath;
-    if (toolPath.match(/^~($|\/|\\)/) /* are we `~`, `~/` or `~\` */) {
+    if (/^~($|\/|\\)/.exec(toolPath) /* are we `~`, `~/` or `~\` */) {
       if (!process.env.HOME) {
         throw new Error(`Unable to locate $HOME to expand ~ in tool path. path = "${toolPath}".`);
       }

@@ -32,7 +32,7 @@ describe('TargetStatusBarItemTest', function() {
   let ffxTools: SinonStubbedInstance<Ffx>;
   let defaultTarget: FuchsiaDevice | null = null;
   let subscriptions: vscode.Disposable[];
-  let targetList: { [key: string]: FuchsiaDevice; };
+  let targetList: Record<string, FuchsiaDevice>;
   let commands: Record<string, (...args: unknown[]) => unknown>;
 
   this.beforeEach(function() {
@@ -60,8 +60,8 @@ describe('TargetStatusBarItemTest', function() {
     commands = {};
 
     sandbox.stub(vscode.commands, 'registerCommand').callsFake((command, callback) => {
-      commands[command] = callback;
-      return { dispose: () => { } };
+      commands[command] = callback as (...args: unknown[]) => unknown;
+      return { dispose: () => { /* mock */ } };
     });
 
     sandbox.stub(ffxTools, 'targetDevice').get(() => defaultTarget);

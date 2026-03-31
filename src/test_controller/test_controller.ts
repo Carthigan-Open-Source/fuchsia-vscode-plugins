@@ -86,7 +86,7 @@ async function runTest(
     for (const testItem of queue) {
       run.started(testItem);
 
-      const testURL: string = testItem.parent?.id || testItem.id;
+      const testURL: string = testItem.parent?.id ?? testItem.id;
       const args = ['test', '--style', '--no-status', '--output', testURL];
 
       if (testItem.id !== testURL) {

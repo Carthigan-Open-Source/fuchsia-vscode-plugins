@@ -8,11 +8,11 @@ import { Ffx, FuchsiaDevice } from './ffx';
 import { type DebugTarget } from './zxdb';
 import { registerCommandWithAnalyticsEvent } from './analytics/vscode_events';
 
-type CommandOptions = {
-  args: Array<string>,
+interface CommandOptions {
+  args: string[],
   requiresURL?: boolean,
   refresh?: boolean
-};
+}
 
 interface ComponentJson {
   moniker: string;
@@ -42,7 +42,7 @@ export interface TaskListJson {
 }
 
 // Setup commands to handle component lifecycle
-const componentCommands: { [key: string]: CommandOptions } = {
+const componentCommands: Record<string, CommandOptions> = {
   /* eslint-disable @typescript-eslint/naming-convention */
   'fuchsia.component.create': {
     args: ['component', 'create'],
@@ -85,7 +85,7 @@ export function setUpComponentInteraction(_ctx: vscode.ExtensionContext, setup: 
   );
 
   registerCommandWithAnalyticsEvent('fuchsia.component.show', async (moniker?: string) => {
-    if (!moniker) {
+    if (moniker === undefined || moniker === '') {
       moniker = await vscode.window.showInputBox({
         placeHolder: '(e.g. core/ui/scenic)',
         value: '',
@@ -106,7 +106,7 @@ export function setUpComponentInteraction(_ctx: vscode.ExtensionContext, setup: 
         let moniker: string | undefined = info?.moniker.value;
         let url: string | undefined = info?.url;
 
-        if (!moniker) {
+        if (moniker === undefined || moniker === '') {
           moniker = await vscode.window.showInputBox({
             placeHolder: '(e.g. core/ui/scenic)',
             value: '',
@@ -119,7 +119,7 @@ export function setUpComponentInteraction(_ctx: vscode.ExtensionContext, setup: 
         args.push(moniker);
 
         if (commandOptions.requiresURL) {
-          if (!url) {
+          if (url === undefined || url === '') {
             url = await vscode.window.showInputBox({
               placeHolder: '(e.g. fuchsia-pkg://fuchsia.com/hello-world-cpp#meta/hello-world-cpp.cm)',
               value: '',
@@ -171,7 +171,7 @@ class Moniker {
 
 class ComponentInfo implements DebugTarget {
   parent: ComponentInfo | null = null;
-  children: Array<ComponentInfo> = [];
+  children: ComponentInfo[] = [];
 
   constructor(
     readonly moniker: Moniker,
@@ -203,8 +203,8 @@ class ComponentInfo implements DebugTarget {
 }
 
 class ComponentTree {
-  readonly map: Map<string, ComponentInfo> = new Map();
-  readonly roots: Array<ComponentInfo> = [];
+  readonly map = new Map<string, ComponentInfo>();
+  readonly roots: ComponentInfo[] = [];
 
   constructor(object: ComponentListJson) {
     for (const entry of object.instances) {
@@ -313,7 +313,7 @@ export async function showComponent(ffx: Ffx, moniker: string) {
 
 class TaskInfo implements DebugTarget {
   parent: TaskInfo | null = null;
-  children: Array<TaskInfo> = [];
+  children: TaskInfo[] = [];
 
   constructor(
     readonly koid: number,
@@ -345,8 +345,8 @@ class TaskInfo implements DebugTarget {
 }
 
 class TaskTree {
-  readonly map: Map<number, TaskInfo> = new Map();
-  readonly roots: Array<TaskInfo> = [];
+  readonly map = new Map<number, TaskInfo>();
+  readonly roots: TaskInfo[] = [];
 
   constructor(object: TaskListJson) {
     for (const entry of object.Tasks) {

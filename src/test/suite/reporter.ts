@@ -72,7 +72,7 @@ export default class TestReporter extends mocha.reporters.Base {
 
     runner.on('suite end', () => {
       if (suiteStack.length > 0) {
-        const parentSuite = suiteStack.pop() as Suite;
+        const parentSuite = suiteStack.pop()!;
         parentSuite.children.push(currentSuite);
         parentSuite.tests += currentSuite.tests;
         parentSuite.failures += currentSuite.failures;

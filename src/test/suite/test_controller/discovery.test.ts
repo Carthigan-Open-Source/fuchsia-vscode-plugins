@@ -943,7 +943,7 @@ describe('Test Controller Discovery', function() {
       const withBuildChildren = [controller.createTestItem('with-build', 'Testcase (with-build)')];
 
       queryCacheStub.returns(cachedChildren);
-      listTestCasesNoBuildStub.returns(new Promise(() => {})); // Never finishes.
+      listTestCasesNoBuildStub.returns(new Promise(() => { /* Never finishes. */ }));
       listTestCasesWithBuildStub.resolves(withBuildChildren); // Finishes quickly.
       cacheResultStub.resolves();
 

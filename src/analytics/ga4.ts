@@ -25,7 +25,7 @@ export interface Measurement {
 
 export interface Event {
   name: string;
-  params?: { [key: string]: string | number | boolean | undefined } & { items?: Item[] };
+  params?: Record<string, string | number | boolean | undefined> & { items?: Item[] };
   timestamp_micros?: number;
 }
 
@@ -34,14 +34,10 @@ export interface UserProperty<T extends string | number | boolean> {
   timestamp_micros?: number;
 }
 
-export interface UserProperties {
-  [key: string]: UserProperty<string | number | boolean> | undefined;
-}
+export type UserProperties = Record<string, UserProperty<string | number | boolean> | undefined>;
 
 
-export interface Item {
-  [key: string]: string | number | boolean;
-}
+export type Item = Record<string, string | number | boolean>;
 
 
 /**
@@ -97,9 +93,9 @@ export async function send(measurement: Measurement, debugLevel = 0): Promise<vo
           });
         }
 
-        if (!resp || !resp.statusCode || resp.statusCode < 200 || resp.statusCode > 300) {
+        if (!resp?.statusCode || resp.statusCode < 200 || resp.statusCode > 300) {
           logger.error(
-            `Failed to send analytics ${resp && resp.statusCode}: ${resp && resp.statusMessage}`);
+            `Failed to send analytics ${resp?.statusCode}: ${resp?.statusMessage}`);
         }
         resolve();
       });
@@ -139,7 +135,7 @@ function getTimestampMicros(): number {
  */
 export function createEvent(
   name: string,
-  params?: { [key: string]: string | number | boolean | undefined }): Event {
+  params?: Record<string, string | number | boolean | undefined>): Event {
   const event: Event = {
     name: name,
     timestamp_micros: getTimestampMicros()

@@ -14,12 +14,12 @@ export const BUILD_MATCHER = /^\[.*?\(\d+\)/;
 /**
  * Parameters for the logOutput function
  */
-type OutputParams = {
+interface OutputParams {
   message: string;
   category: string;
   inMatcher: boolean;
   logChannel?: logger.Logger;
-};
+}
 
 /**
  * Determine log level to log output messages for fx build.
@@ -30,7 +30,7 @@ type OutputParams = {
  */
 export function logOutput(options: OutputParams) {
   const msg = options.message.toLowerCase();
-  const outputChannel = options.logChannel ? options.logChannel : logger;
+  const outputChannel = options.logChannel ?? logger;
 
   if (msg.includes('failed: [code=1]')) {
     outputChannel.error(options.message, options.category);
@@ -67,7 +67,7 @@ function handleData(
   percentage: { value: number }
 ) {
   const msg = new TextDecoder().decode(buffer);
-  const match = msg.match(BUILD_MATCHER);
+  const match = BUILD_MATCHER.exec(msg);
 
   logOutput({ message: msg, category, inMatcher: !!match });
 
@@ -79,7 +79,7 @@ function handleData(
   }
 
   if (match && msg.includes('%')) {
-    const percentMatch = msg.match(/\d+%/);
+    const percentMatch = /\d+%/.exec(msg);
     if (percentMatch) {
       const currentPercentage = parseInt(percentMatch[0]);
       const increment = currentPercentage - percentage.value;

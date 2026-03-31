@@ -18,15 +18,15 @@ describe('Analytics properties', function () {
   // Running tests in a folder independent of user's actual XDG_DATA_HOME
   beforeEach(async function () {
     tmpPath = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-fuchsia-'));
-    realXdgDataHome = process.env['XDG_DATA_HOME'];
-    process.env['XDG_DATA_HOME'] = tmpPath;
+    realXdgDataHome = process.env.XDG_DATA_HOME;
+    process.env.XDG_DATA_HOME = tmpPath;
   });
 
   afterEach(async function () {
     if (realXdgDataHome === undefined) {
-      delete process.env['XDG_DATA_HOME'];
+      delete process.env.XDG_DATA_HOME;
     } else {
-      process.env['XDG_DATA_HOME'] = realXdgDataHome;
+      process.env.XDG_DATA_HOME = realXdgDataHome;
     }
     await fs.rm(tmpPath, { force: true, recursive: true });
   });
@@ -99,11 +99,11 @@ describe('Analytics property storage migration', function () {
   // Running tests in a folder independent of user's actual XDG_DATA_HOME and HOME
   beforeEach(async function () {
     tmpPath = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-fuchsia-'));
-    realHome = process.env['HOME'];
+    realHome = process.env.HOME;
     assert.notStrictEqual(realHome, undefined);
-    realXdgDataHome = process.env['XDG_DATA_HOME'];
-    process.env['HOME'] = tmpPath;
-    delete process.env['XDG_DATA_HOME'];
+    realXdgDataHome = process.env.XDG_DATA_HOME;
+    process.env.HOME = tmpPath;
+    delete process.env.XDG_DATA_HOME;
 
     oldMetricDirectory = path.join(tmpPath, '.fuchsia', 'metrics');
     if (os.platform() === 'darwin') {
@@ -117,9 +117,9 @@ describe('Analytics property storage migration', function () {
   });
 
   afterEach(async function () {
-    process.env['HOME'] = realHome;
+    process.env.HOME = realHome;
     if (realXdgDataHome !== undefined) {
-      process.env['XDG_DATA_HOME'] = realXdgDataHome;
+      process.env.XDG_DATA_HOME = realXdgDataHome;
     }
     await fs.rm(tmpPath, { force: true, recursive: true });
   });

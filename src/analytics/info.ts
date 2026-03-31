@@ -14,15 +14,15 @@ export class AnalyticsInfo {
   private static instanceInternal: AnalyticsInfo;
 
   private uuidInternal?: string;
-  private isRunInProductionModeInternal: boolean = false;
+  private isRunInProductionModeInternal = false;
   private extensionVersionInternal?: string;
   private osInternal?: string;
   private archInternal?: string;
-  private isInternalUserInternal: boolean = false;
+  private isInternalUserInternal = false;
 
-
-  /* Singleton */
-  private constructor() { }
+  private constructor() {
+    // Singleton
+  }
 
   private static get instance() {
     if (!AnalyticsInfo.instanceInternal) {

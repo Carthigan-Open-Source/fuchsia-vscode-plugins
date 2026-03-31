@@ -127,14 +127,14 @@ describe('WorkflowTest', function () {
           '//examples'
         ],
         'notes': '--with argument of `fx set`'
-      }] as Array<Packages>);
+      }] as Packages[]);
       const packageList = pkgHistory.toList(selection);
       assert.equal(selection.get('Universe packages')?.size, 1);
       assert.equal(packageList.length, 9); // 5 package & 4 separators
     });
 
     it('Has no packages selected in list', () => {
-      const selection = pkgHistory.update([] as Array<Packages>);
+      const selection = pkgHistory.update([] as Packages[]);
       const packageList = pkgHistory.toList(selection);
       packageList.forEach((pkg) => {
         if (pkg.kind !== vscode.QuickPickItemKind.Separator) {

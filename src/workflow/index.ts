@@ -51,7 +51,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
           // Group 1: Prefix (e.g., "2026-03-30 18:23:38")
           // Group 2: Status indicator (e.g., "[serve]")
           // Group 3: Suffix/Message (e.g., "Starting repository server")
-          const match = msg.match(/(.*) (\[\w+\])\s+(.*)/);
+          const match = /(.*) (\[\w+\])\s+(.*)/.exec(msg);
           if (match) {
             progress.report({ message: `${match[match.length - 1]}` });
           }

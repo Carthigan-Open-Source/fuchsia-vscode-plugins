@@ -28,12 +28,12 @@ describe('FuchsiaDevice', function() {
         };
 
         const device = new FuchsiaDevice(data);
-        assert.strictEqual(device.nodeName, data['nodename']);
-        assert.strictEqual(device.connected, data['rcs_state'] === 'Y');
-        assert.strictEqual(device.serial, data['serial']);
-        assert.strictEqual(device.targetType, data['target_type']);
-        assert.strictEqual(device.targetState, data['target_state']);
-        const testAddresses = data['addresses'];
+        assert.strictEqual(device.nodeName, data.nodename);
+        assert.strictEqual(device.connected, data.rcs_state === 'Y');
+        assert.strictEqual(device.serial, data.serial);
+        assert.strictEqual(device.targetType, data.target_type);
+        assert.strictEqual(device.targetState, data.target_state);
+        const testAddresses = data.addresses;
         const actualAddresses = device.addresses;
         for (const [i, address] of testAddresses.entries()) {
           assert.strictEqual(address, actualAddresses[i]);
@@ -863,7 +863,7 @@ describe('Ffx', function() {
 
       // Previous Target: sample-device; New Target: device2.
       // Previous Target: device2; New Target: device2.
-      ffx.targetDevice = (await ffx.refreshTargets())['device2'];
+      ffx.targetDevice = (await ffx.refreshTargets()).device2;
       await singleCommandDuration();
       assert.deepStrictEqual(seenDevices, [
         ['device1', false],
@@ -1004,12 +1004,12 @@ describe('Ffx', function() {
       assert.strictEqual(Object.entries(deviceMap).length, 4);
       assert.strictEqual(deviceMap['another-device']?.nodeName, 'another-device');
       assert.strictEqual(deviceMap['another-device']?.connected, false);
-      assert.strictEqual(deviceMap['dev1']?.nodeName, 'dev1');
-      assert.strictEqual(deviceMap['dev1']?.connected, true);
-      assert.strictEqual(deviceMap['dev2']?.nodeName, 'dev2');
-      assert.strictEqual(deviceMap['dev2']?.connected, true);
-      assert.strictEqual(deviceMap['dev3']?.nodeName, 'dev3');
-      assert.strictEqual(deviceMap['dev3']?.connected, false);
+      assert.strictEqual(deviceMap.dev1?.nodeName, 'dev1');
+      assert.strictEqual(deviceMap.dev1?.connected, true);
+      assert.strictEqual(deviceMap.dev2?.nodeName, 'dev2');
+      assert.strictEqual(deviceMap.dev2?.connected, true);
+      assert.strictEqual(deviceMap.dev3?.nodeName, 'dev3');
+      assert.strictEqual(deviceMap.dev3?.connected, false);
       assert.deepStrictEqual(ffx.targetDevice, deviceMap['another-device']);
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });

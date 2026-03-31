@@ -328,7 +328,7 @@ function didArgsChange(
   const currentSet = [
     `${current.product}.${current.board}`,
     currentMode,
-    ...getPackageArgs(current.packages || []),
+    ...getPackageArgs(current.packages ?? []),
   ]
     .filter(Boolean)
     .join(' ');

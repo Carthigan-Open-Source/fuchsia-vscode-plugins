@@ -28,6 +28,7 @@ class WorkspaceDirs {
   }
 
   async teardown() {
+    // Currently noop.
   }
 
   async setFfxPath(test: Mocha.Context, newPath: string, tools: ToolFinder) {

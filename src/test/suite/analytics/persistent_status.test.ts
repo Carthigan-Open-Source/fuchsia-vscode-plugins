@@ -21,15 +21,15 @@ describe('Analytics persistent status', function () {
   // Running tests in a folder independent of user's actual XDG_DATA_HOME
   before(async function () {
     tmpPath = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-fuchsia-'));
-    realXdgDataHome = process.env['XDG_DATA_HOME'];
-    process.env['XDG_DATA_HOME'] = tmpPath;
+    realXdgDataHome = process.env.XDG_DATA_HOME;
+    process.env.XDG_DATA_HOME = tmpPath;
   });
 
   after(async function () {
     if (realXdgDataHome === undefined) {
-      delete process.env['XDG_DATA_HOME'];
+      delete process.env.XDG_DATA_HOME;
     } else {
-      process.env['XDG_DATA_HOME'] = realXdgDataHome;
+      process.env.XDG_DATA_HOME = realXdgDataHome;
     }
     await fs.rm(tmpPath, { force: true, recursive: true });
   });
