@@ -9,10 +9,10 @@ import * as vscode from 'vscode';
 
 import { describe, it, before } from 'mocha';
 
-describe('commands', function() {
+describe('commands', function () {
   let userCommands: string[];
   let registeredCommands: string[];
-  before(async function() {
+  before(async function () {
     const packageDir = path.join(__dirname, '..');
     const packageJSON = JSON.parse(await fs.readFile(path.join(packageDir, 'package.json'), 'utf8')) as {
       contributes: {
@@ -21,12 +21,12 @@ describe('commands', function() {
     };
 
     // sort to make comparison easier
-    userCommands = packageJSON.contributes.commands.
-      map((cmd: {command: string}) => cmd.command).
-      sort();
-    registeredCommands = (await vscode.commands.getCommands(true /* filterInternal */)).
-      filter((cmd) => cmd.startsWith('fuchsia.')).
-      sort();
+    userCommands = packageJSON.contributes.commands
+      .map((cmd: { command: string }) => cmd.command)
+      .sort();
+    registeredCommands = (await vscode.commands.getCommands(true /* filterInternal */))
+      .filter(cmd => cmd.startsWith('fuchsia.'))
+      .sort();
   });
 
   // two separate equalities to make the errors a bit clearer
@@ -38,7 +38,7 @@ describe('commands', function() {
     }
 
     // package.json commands (actual) should contain registered non-internal commands (expected)
-    const nonInternalRegistered = registeredCommands.filter((cmd) => !cmd.startsWith('fuchsia.internal.'));
+    const nonInternalRegistered = registeredCommands.filter(cmd => !cmd.startsWith('fuchsia.internal.'));
     for (const cmd of nonInternalRegistered) {
       assert.ok(userCommands.includes(cmd), `Unexpected registered command: ${cmd}`);
     }

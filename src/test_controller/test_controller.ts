@@ -25,7 +25,7 @@ export function setUpTestController(ctx: vscode.ExtensionContext, setup: Setup) 
     vscode.TestRunProfileKind.Run,
     (request) => {
       void runTest(controller, setup.fx, false, request);
-    }
+    },
   );
 
   controller.createRunProfile(
@@ -35,7 +35,7 @@ export function setUpTestController(ctx: vscode.ExtensionContext, setup: Setup) 
       void runTest(controller, setup.fx, true, request);
     },
     false,
-    new vscode.TestTag('FuchsiaTest')
+    new vscode.TestTag('FuchsiaTest'),
   );
 }
 
@@ -63,7 +63,7 @@ async function runTest(
   controller: TestController,
   fx: Fx,
   debug: boolean,
-  request: vscode.TestRunRequest
+  request: vscode.TestRunRequest,
 ) {
   const run = controller.createTestRun(request);
   try {
@@ -100,7 +100,7 @@ async function runTest(
           const message = new vscode.TestMessage(
             `Unable to attach zxdb to ${testURL}\n` +
             'See "Fuchsia Extension" in the `Output` tab for more details.\n' +
-            'Alternatively, you can run the test without debugging.'
+            'Alternatively, you can run the test without debugging.',
           );
           run.errored(testItem, message);
           continue;

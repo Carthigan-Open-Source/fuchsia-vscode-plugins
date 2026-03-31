@@ -28,7 +28,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
     void window.withProgress({
       location: vscode.ProgressLocation.Notification,
       title: 'fx serve',
-      cancellable: true
+      cancellable: true,
     }, async (progress, token) => {
       const cmd = setup.fx.runAsync(['serve', '--background'], handleData, handleData);
 
@@ -38,9 +38,9 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
       });
 
       const exitCode = await cmd?.exitCode;
-      return exitCode === 0
-        ? Promise.resolve()
-        : Promise.reject(new Error(`fx serve failed with exit code ${exitCode}`));
+      return exitCode === 0 ?
+          Promise.resolve() :
+          Promise.reject(new Error(`fx serve failed with exit code ${exitCode}`));
 
       /** callback to handle buffer from process */
       function handleData(buffer: Buffer) {
@@ -79,7 +79,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
           const msg = new TextDecoder().decode(data);
           const list = toList(msg.split('\n'));
           const selected = await window.showQuickPick(list, {
-            title: 'Select build directory'
+            title: 'Select build directory',
           });
           const dir = selected?.label;
 
@@ -100,8 +100,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         })();
       }, () => {
         // Ignore since err returns 'INFO: listing build directories:'
-      }
+      },
     );
   });
-
 }

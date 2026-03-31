@@ -14,17 +14,17 @@ import * as logger from '../../logger';
 
 import { type MockedCommandInvocation, StubbedSpawn, noTimeout, setupMockFfx } from './utils';
 
-describe('FuchsiaDevice', function() {
-  describe('#constructor()', function() {
+describe('FuchsiaDevice', function () {
+  describe('#constructor()', function () {
     it('creates an instance of FuchsiaDevice from the json returned from ffx target list',
-      function() {
+      function () {
         const data = {
-          'nodename': 'test-device',
-          'rcs_state': 'Y',
-          'serial': '<unknown>',
-          'target_type': 'workstation.qemu-x64',
-          'target_state': 'Product',
-          'addresses': ['fe80::3bee:1d4:e205:777e%brqemu', '172.1.1.1']
+          nodename: 'test-device',
+          rcs_state: 'Y',
+          serial: '<unknown>',
+          target_type: 'workstation.qemu-x64',
+          target_state: 'Product',
+          addresses: ['fe80::3bee:1d4:e205:777e%brqemu', '172.1.1.1'],
         };
 
         const device = new FuchsiaDevice(data);
@@ -42,30 +42,30 @@ describe('FuchsiaDevice', function() {
   });
 });
 
-describe('Ffx', function() {
+describe('Ffx', function () {
   const sandbox = createSandbox();
   const TEST_FFX = '/path/to/ffx';
   const TEST_CWD = '/path/to/workspace';
   let stubbedSpawn: StubbedSpawn;
 
-  this.beforeEach(function() {
+  this.beforeEach(function () {
     stubbedSpawn = new StubbedSpawn(sandbox);
     const log = vscode.window.createOutputChannel('tool_finder.test', { log: true });
     logger.initLogger(log);
   });
 
-  this.afterEach(function() {
+  this.afterEach(function () {
     sandbox.restore();
   });
 
   const SAMPLE_DEVICE = new FuchsiaDevice({
-    'nodename': 'sample-device',
-    'rcs_state': 'Y',
-    'serial': 'serial-54321',
-    'target_type': 'sample-product',
-    'target_state': 'Product',
-    'addresses': ['fe80::f76b:3c1e:a01c:0851%en12'],
-    'is_default': false
+    nodename: 'sample-device',
+    rcs_state: 'Y',
+    serial: 'serial-54321',
+    target_type: 'sample-product',
+    target_state: 'Product',
+    addresses: ['fe80::f76b:3c1e:a01c:0851%en12'],
+    is_default: false,
   });
 
   const mockFfx = (...ffxInvocations: MockedCommandInvocation[]) => setupMockFfx(
@@ -75,33 +75,33 @@ describe('Ffx', function() {
     ffxInvocations,
   );
 
-  describe('#constructor', function() {
-    it('creates an instance of ffx', function() {
+  describe('#constructor', function () {
+    it('creates an instance of ffx', function () {
       new Ffx(TEST_CWD, TEST_FFX);
     });
   });
 
-  describe('#rebootTarget', function() {
-    it('calls ffx target reboot for the default device successfully', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+  describe('#rebootTarget', function () {
+    it('calls ffx target reboot for the default device successfully', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['--target', 'sample-device', 'target', 'reboot'],
-          'output': 'restarted sample-device',
+          args: ['--target', 'sample-device', 'target', 'reboot'],
+          output: 'restarted sample-device',
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [],
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [],
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'sample-device', 'rcs_state': 'N'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'sample-device', rcs_state: 'N' },
           ],
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'sample-device', 'rcs_state': 'Y'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'sample-device', rcs_state: 'Y' },
           ],
         },
       );
@@ -118,8 +118,8 @@ describe('Ffx', function() {
       assert.strictEqual(ffx.targetDevice?.connected, true);
     });
 
-    it('does not call ffx target reboot without a target', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx();
+    it('does not call ffx target reboot without a target', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx();
 
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
@@ -128,30 +128,30 @@ describe('Ffx', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('calls ffx target reboot the specified device', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+    it('calls ffx target reboot the specified device', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['--target', 'test-device', 'target', 'reboot'],
-          'output': 'restarted test-device',
+          args: ['--target', 'test-device', 'target', 'reboot'],
+          output: 'restarted test-device',
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'sample-device', 'rcs_state': 'Y'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'sample-device', rcs_state: 'Y' },
           ],
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'sample-device', 'rcs_state': 'Y'},
-            {'nodename': 'test-device', 'rcs_state': 'N'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'sample-device', rcs_state: 'Y' },
+            { nodename: 'test-device', rcs_state: 'N' },
           ],
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'sample-device', 'rcs_state': 'Y'},
-            {'nodename': 'test-device', 'rcs_state': 'Y'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'sample-device', rcs_state: 'Y' },
+            { nodename: 'test-device', rcs_state: 'Y' },
           ],
         },
       );
@@ -159,7 +159,7 @@ describe('Ffx', function() {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
       ffx.targetDevice = SAMPLE_DEVICE;
 
-      const device = new FuchsiaDevice({ 'nodename': 'test-device' });
+      const device = new FuchsiaDevice({ nodename: 'test-device' });
       const stdout = await ffx.rebootTarget(device);
       assert.strictEqual(stdout, 'restarted test-device');
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
@@ -169,12 +169,12 @@ describe('Ffx', function() {
       assert.strictEqual(ffx.targetDevice?.connected, true);
     });
 
-    it('fails when the reboot command fails to issue', async function() {
+    it('fails when the reboot command fails to issue', async function () {
       const errorMessage = 'Cannot reboot device';
-      const {actualInvocations, expectedInvocations} = mockFfx(
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['--target', 'sample-device', 'target', 'reboot'],
-          'output': new Error(errorMessage),
+          args: ['--target', 'sample-device', 'target', 'reboot'],
+          output: new Error(errorMessage),
         },
       );
 
@@ -188,20 +188,20 @@ describe('Ffx', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('handles target list errors', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+    it('handles target list errors', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['--target', 'sample-device', 'target', 'reboot'],
-          'output': 'restarted sample-device',
+          args: ['--target', 'sample-device', 'target', 'reboot'],
+          output: 'restarted sample-device',
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': new Error('sample error'),
+          args: ['--machine', 'json', 'target', 'list'],
+          output: new Error('sample error'),
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'sample-device', 'rcs_state': 'Y'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'sample-device', rcs_state: 'Y' },
           ],
         },
       );
@@ -218,20 +218,20 @@ describe('Ffx', function() {
       assert.strictEqual(ffx.targetDevice?.connected, true);
     });
 
-    it('fails when device does not reconnect', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+    it('fails when device does not reconnect', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['--target', 'sample-device', 'target', 'reboot'],
-          'output': 'restarted sample-device',
+          args: ['--target', 'sample-device', 'target', 'reboot'],
+          output: 'restarted sample-device',
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [],
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [],
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'sample-device', 'rcs_state': 'N'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'sample-device', rcs_state: 'N' },
           ],
         },
       );
@@ -240,7 +240,7 @@ describe('Ffx', function() {
       ffx.targetDevice = SAMPLE_DEVICE;
 
       await assert.rejects(
-        () => ffx.rebootTarget(SAMPLE_DEVICE, .19),
+        () => ffx.rebootTarget(SAMPLE_DEVICE, 0.19),
         new Error('Target "sample-device" failed to come online within 0.19 seconds.'),
       );
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
@@ -251,18 +251,18 @@ describe('Ffx', function() {
     });
   });
 
-  describe('#startEmulator', function() {
-    it('calls ffx emu start with the default emulator name and updates default target', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+  describe('#startEmulator', function () {
+    it('calls ffx emu start with the default emulator name and updates default target', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['emu', 'start', '--name', 'fuchsia-emulator'],
-          'output': 'started fuchsia-emulator',
+          args: ['emu', 'start', '--name', 'fuchsia-emulator'],
+          output: 'started fuchsia-emulator',
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'sample-device', 'rcs_state': 'Y', 'is_default': true},
-            {'nodename': 'fuchsia-emulator', 'rcs_state': 'Y'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'sample-device', rcs_state: 'Y', is_default: true },
+            { nodename: 'fuchsia-emulator', rcs_state: 'Y' },
           ],
         },
       );
@@ -279,17 +279,17 @@ describe('Ffx', function() {
       assert.strictEqual(ffx.targetDevice?.connected, true);
     });
 
-    it('calls ffx emu start headless with a specified emulator name and updates default target', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+    it('calls ffx emu start headless with a specified emulator name and updates default target', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['emu', 'start', '--name', 'fuchsia-emulator2', '--headless'],
-          'output': 'started fuchsia-emulator2',
+          args: ['emu', 'start', '--name', 'fuchsia-emulator2', '--headless'],
+          output: 'started fuchsia-emulator2',
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'sample-device', 'rcs_state': 'Y', 'is_default': true},
-            {'nodename': 'fuchsia-emulator2', 'rcs_state': 'Y'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'sample-device', rcs_state: 'Y', is_default: true },
+            { nodename: 'fuchsia-emulator2', rcs_state: 'Y' },
           ],
         },
       );
@@ -306,12 +306,12 @@ describe('Ffx', function() {
       assert.strictEqual(ffx.targetDevice?.connected, true);
     });
 
-    it('handles emu start failures', async function() {
+    it('handles emu start failures', async function () {
       const errorMessage = 'Cannot start the emulator';
-      const {actualInvocations, expectedInvocations} = mockFfx(
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['emu', 'start', '--name', 'fuchsia-emulator'],
-          'output': new Error(errorMessage),
+          args: ['emu', 'start', '--name', 'fuchsia-emulator'],
+          output: new Error(errorMessage),
         },
       );
 
@@ -330,17 +330,17 @@ describe('Ffx', function() {
     });
   });
 
-  describe('#stopEmulator', function() {
-    it('calls ffx emu stop for the default emulator name', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+  describe('#stopEmulator', function () {
+    it('calls ffx emu stop for the default emulator name', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['emu', 'stop', 'fuchsia-emulator'],
-          'output': 'stopped fuchsia-emulator',
+          args: ['emu', 'stop', 'fuchsia-emulator'],
+          output: 'stopped fuchsia-emulator',
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'test-device', 'rcs_state': 'Y'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'test-device', rcs_state: 'Y' },
           ],
         },
       );
@@ -357,16 +357,16 @@ describe('Ffx', function() {
       assert.strictEqual(ffx.targetDevice?.connected, false);
     });
 
-    it('calls ffx emu stop with a specified emulator name', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+    it('calls ffx emu stop with a specified emulator name', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['emu', 'stop', 'fuchsia-emulator2'],
-          'output': 'stopped fuchsia-emulator2',
+          args: ['emu', 'stop', 'fuchsia-emulator2'],
+          output: 'stopped fuchsia-emulator2',
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'default-device', 'rcs_state': 'Y', 'is_default': true},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'default-device', rcs_state: 'Y', is_default: true },
           ],
         },
       );
@@ -383,16 +383,16 @@ describe('Ffx', function() {
       assert.strictEqual(ffx.targetDevice?.connected, false);
     });
 
-    it('switches to a new default target if the emulator default is stopped', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+    it('switches to a new default target if the emulator default is stopped', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['emu', 'stop', 'sample-device'],
-          'output': 'stopped sample-device',
+          args: ['emu', 'stop', 'sample-device'],
+          output: 'stopped sample-device',
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'new-default-device', 'rcs_state': 'Y'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'new-default-device', rcs_state: 'Y' },
           ],
         },
       );
@@ -409,17 +409,17 @@ describe('Ffx', function() {
       assert.strictEqual(ffx.targetDevice?.connected, true);
     });
 
-    it('fails and refreshes target status but does not switch default target', async function() {
+    it('fails and refreshes target status but does not switch default target', async function () {
       const errorMessage = 'Cannot stop the emulator';
-      const {actualInvocations, expectedInvocations} = mockFfx(
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['emu', 'stop', 'fuchsia-emulator'],
-          'output': new Error(errorMessage),
+          args: ['emu', 'stop', 'fuchsia-emulator'],
+          output: new Error(errorMessage),
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'default-device', 'rcs_state': 'Y', 'is_default': true},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'default-device', rcs_state: 'Y', is_default: true },
           ],
         },
       );
@@ -439,17 +439,17 @@ describe('Ffx', function() {
     });
   });
 
-  describe('#poweroffTarget', function() {
-    it('calls ffx target off for the default device successfully', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+  describe('#poweroffTarget', function () {
+    it('calls ffx target off for the default device successfully', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['--target', 'sample-device', 'target', 'off'],
-          'output': 'powered off sample-device',
+          args: ['--target', 'sample-device', 'target', 'off'],
+          output: 'powered off sample-device',
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'test-device', 'rcs_state': 'Y'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'test-device', rcs_state: 'Y' },
           ],
         },
       );
@@ -466,26 +466,26 @@ describe('Ffx', function() {
       assert.strictEqual(ffx.targetDevice?.connected, true);
     });
 
-    it('does not call ffx target off without a target', async function() {
+    it('does not call ffx target off without a target', async function () {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       const errorMessage = 'Unable to resolve the default target for ffx command: target off';
-      const {actualInvocations, expectedInvocations} = mockFfx();
+      const { actualInvocations, expectedInvocations } = mockFfx();
       await assert.rejects(() => ffx.poweroffTarget(), new Error(errorMessage));
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('calls ffx target off the specified device', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+    it('calls ffx target off the specified device', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['--target', 'test-device', 'target', 'off'],
-          'output': 'powered off test-device',
+          args: ['--target', 'test-device', 'target', 'off'],
+          output: 'powered off test-device',
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'sample-device', 'rcs_state': 'Y'},
-            {'nodename': 'default-device', 'rcs_state': 'Y', 'is_default': true},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'sample-device', rcs_state: 'Y' },
+            { nodename: 'default-device', rcs_state: 'Y', is_default: true },
           ],
         },
       );
@@ -493,7 +493,7 @@ describe('Ffx', function() {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
       ffx.targetDevice = SAMPLE_DEVICE;
 
-      const device = new FuchsiaDevice({ 'nodename': 'test-device' });
+      const device = new FuchsiaDevice({ nodename: 'test-device' });
       const stdout = await ffx.poweroffTarget(device);
       assert.strictEqual(stdout, 'powered off test-device');
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
@@ -503,12 +503,12 @@ describe('Ffx', function() {
       assert.strictEqual(ffx.targetDevice?.connected, true);
     });
 
-    it('fails when target off command fails to issue', async function() {
+    it('fails when target off command fails to issue', async function () {
       const errorMessage = 'Cannot power off the device';
-      const {actualInvocations, expectedInvocations} = mockFfx(
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['--target', 'sample-device', 'target', 'off'],
-          'output': new Error(errorMessage),
+          args: ['--target', 'sample-device', 'target', 'off'],
+          output: new Error(errorMessage),
         },
       );
 
@@ -523,35 +523,35 @@ describe('Ffx', function() {
     });
   });
 
-  describe('#waitForTarget', function() {
-    it('calls ffx target list repeatedly on the specified device', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+  describe('#waitForTarget', function () {
+    it('calls ffx target list repeatedly on the specified device', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'default-device', 'rcs_state': 'Y'},
-            {'nodename': 'test-device', 'rcs_state': 'N'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'default-device', rcs_state: 'Y' },
+            { nodename: 'test-device', rcs_state: 'N' },
           ],
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'default-device', 'rcs_state': 'Y'},
-            {'nodename': 'test-device', 'rcs_state': 'N'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'default-device', rcs_state: 'Y' },
+            { nodename: 'test-device', rcs_state: 'N' },
           ],
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'default-device', 'rcs_state': 'Y'},
-            {'nodename': 'test-device', 'rcs_state': 'N'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'default-device', rcs_state: 'Y' },
+            { nodename: 'test-device', rcs_state: 'N' },
           ],
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'default-device', 'rcs_state': 'Y'},
-            {'nodename': 'test-device', 'rcs_state': 'Y'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'default-device', rcs_state: 'Y' },
+            { nodename: 'test-device', rcs_state: 'Y' },
           ],
         },
       );
@@ -571,27 +571,27 @@ describe('Ffx', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('throws when ffx target wait times out', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+    it('throws when ffx target wait times out', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'default-device', 'rcs_state': 'Y'},
-            {'nodename': 'test-device', 'rcs_state': 'N'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'default-device', rcs_state: 'Y' },
+            { nodename: 'test-device', rcs_state: 'N' },
           ],
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'default-device', 'rcs_state': 'Y'},
-            {'nodename': 'test-device', 'rcs_state': 'N'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'default-device', rcs_state: 'Y' },
+            { nodename: 'test-device', rcs_state: 'N' },
           ],
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'default-device', 'rcs_state': 'Y'},
-            {'nodename': 'test-device', 'rcs_state': 'N'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'default-device', rcs_state: 'Y' },
+            { nodename: 'test-device', rcs_state: 'N' },
           ],
         },
       );
@@ -606,20 +606,19 @@ describe('Ffx', function() {
 
       // Wait for `test-device` to be available.
       await assert.rejects(
-        () => ffx.waitForTarget(testDevice, .19),
+        () => ffx.waitForTarget(testDevice, 0.19),
         new Error('Target "test-device" failed to come online within 0.19 seconds.'),
       );
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
   });
 
-
-  describe('#showTarget', function() {
-    it('calls ffx target show for the default device successfully', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+  describe('#showTarget', function () {
+    it('calls ffx target show for the default device successfully', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['--target', 'sample-device', 'target', 'show'],
-          'output': 'TARGET_SHOW_SENTINAL',
+          args: ['--target', 'sample-device', 'target', 'show'],
+          output: 'TARGET_SHOW_SENTINAL',
         },
       );
 
@@ -631,12 +630,12 @@ describe('Ffx', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('calls ffx target show for the default device and fails', async function() {
+    it('calls ffx target show for the default device and fails', async function () {
       const errorMessage = 'Cannot show device';
-      const {actualInvocations, expectedInvocations} = mockFfx(
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['--target', 'sample-device', 'target', 'show'],
-          'output': new Error(errorMessage),
+          args: ['--target', 'sample-device', 'target', 'show'],
+          output: new Error(errorMessage),
         },
       );
 
@@ -650,8 +649,8 @@ describe('Ffx', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('does not call ffx target show without a target', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx();
+    it('does not call ffx target show without a target', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx();
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       const errorMessage = 'Unable to resolve the default target for ffx command: target show';
@@ -659,30 +658,30 @@ describe('Ffx', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('calls ffx target show for the specified device', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+    it('calls ffx target show for the specified device', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['--target', 'test-device', 'target', 'show'],
-          'output': 'TARGET_SHOW_SENTINAL',
+          args: ['--target', 'test-device', 'target', 'show'],
+          output: 'TARGET_SHOW_SENTINAL',
         },
       );
 
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
       ffx.targetDevice = SAMPLE_DEVICE;
 
-      const device = new FuchsiaDevice({ 'nodename': 'test-device' });
+      const device = new FuchsiaDevice({ nodename: 'test-device' });
       const stdout = await ffx.showTarget(device);
       assert.strictEqual(stdout, 'TARGET_SHOW_SENTINAL');
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
   });
 
-  describe('#ExportSnapshot', function() {
-    it('calls ffx target snapshot for the default device successfully', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+  describe('#ExportSnapshot', function () {
+    it('calls ffx target snapshot for the default device successfully', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['--target', 'sample-device', 'target', 'snapshot', '-d', TEST_CWD],
-          'output': 'TARGET_SNAPSHOT_SENTINAL',
+          args: ['--target', 'sample-device', 'target', 'snapshot', '-d', TEST_CWD],
+          output: 'TARGET_SNAPSHOT_SENTINAL',
         },
       );
 
@@ -694,12 +693,12 @@ describe('Ffx', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('calls ffx target snapshot for the default device and fails', async function() {
+    it('calls ffx target snapshot for the default device and fails', async function () {
       const errorMessage = 'Cannot snapshot device';
-      const {actualInvocations, expectedInvocations} = mockFfx(
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['--target', 'sample-device', 'target', 'snapshot', '-d', TEST_CWD],
-          'output': new Error(errorMessage),
+          args: ['--target', 'sample-device', 'target', 'snapshot', '-d', TEST_CWD],
+          output: new Error(errorMessage),
         },
       );
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
@@ -712,8 +711,8 @@ describe('Ffx', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('does not call ffx target snapshot without a target', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx();
+    it('does not call ffx target snapshot without a target', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx();
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       const errorMessage = 'Unable to resolve the default target for ffx command: target snapshot -d /path/to/workspace';
@@ -721,40 +720,40 @@ describe('Ffx', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('calls ffx target snapshot for the specified device', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+    it('calls ffx target snapshot for the specified device', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
-          'args': ['--target', 'test-device', 'target', 'snapshot', '-d', TEST_CWD],
-          'output': 'TARGET_SNAPSHOT_SENTINAL',
+          args: ['--target', 'test-device', 'target', 'snapshot', '-d', TEST_CWD],
+          output: 'TARGET_SNAPSHOT_SENTINAL',
         },
       );
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
       ffx.targetDevice = SAMPLE_DEVICE;
 
-      const device = new FuchsiaDevice({ 'nodename': 'test-device' });
+      const device = new FuchsiaDevice({ nodename: 'test-device' });
       const output = await ffx.exportSnapshotToCWD(device);
       assert.strictEqual(output, TEST_CWD);
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
   });
 
-  describe('#events', function() {
-    it('Verify set path events', async function() {
-      const {actualInvocations, expectedInvocations, singleCommandDuration} = mockFfx(
+  describe('#events', function () {
+    it('Verify set path events', async function () {
+      const { actualInvocations, expectedInvocations, singleCommandDuration } = mockFfx(
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': new Error('should be caught'),
+          args: ['--machine', 'json', 'target', 'list'],
+          output: new Error('should be caught'),
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'test-device', 'rcs_state': 'Y'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'test-device', rcs_state: 'Y' },
           ],
         },
       );
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
       let lastEvent: FfxEventType | undefined;
-      ffx.onDidChangeConfiguration(event => {
+      ffx.onDidChangeConfiguration((event) => {
         lastEvent = event;
       });
       await singleCommandDuration(); // constructor shouldn't have any command execution side-effects.
@@ -780,50 +779,54 @@ describe('Ffx', function() {
     });
   });
 
-  describe('#onSetTarget', function() {
-    it('fired events are consistent with ffx targetDevice', async function() {
-      const {actualInvocations, expectedInvocations, singleCommandDuration} = mockFfx(
+  describe('#onSetTarget', function () {
+    it('fired events are consistent with ffx targetDevice', async function () {
+      const { actualInvocations, expectedInvocations, singleCommandDuration } = mockFfx(
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [],
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [],
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [{'nodename': 'device1'}],
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [{ nodename: 'device1' }],
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [
-            {'nodename': 'sample-device', 'rcs_state': 'N'},
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [
+            { nodename: 'sample-device', rcs_state: 'N' },
           ],
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [{'nodename': 'device2', 'rcs_state': 'Y'}],
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [{ nodename: 'device2', rcs_state: 'Y' }],
         },
         {
-          'args': ['--machine', 'json', 'target', 'list'],
-          'output': [{'nodename': 'device2', 'rcs_state': 'Y'}],
+          args: ['--machine', 'json', 'target', 'list'],
+          output: [{ nodename: 'device2', rcs_state: 'Y' }],
         },
       );
 
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
       const seenDevices: ([Error | string | undefined, Error | boolean | undefined])[] = [];
-      ffx.onSetTarget(dev => {
+      ffx.onSetTarget((dev) => {
         seenDevices.push([
-          ffx.targetDevice?.nodeName === dev?.nodeName ? dev?.nodeName : (
-            new Error(
-              `onSetTarget device ${dev?.nodeName} !== ` +
-              `ffx.targetDevice?.nodeName ${ffx.targetDevice?.nodeName}`
-            )
-          ),
-          ffx.targetDevice?.connected === dev?.connected ? dev?.connected : (
-            new Error(
-              `onSetTarget connected ${dev?.connected} !== ` +
-              `ffx.targetDevice?.connected ${ffx.targetDevice?.connected}`
-            )
-          ),
+          ffx.targetDevice?.nodeName === dev?.nodeName ?
+            dev?.nodeName :
+              (
+                new Error(
+                  `onSetTarget device ${dev?.nodeName} !== ` +
+                  `ffx.targetDevice?.nodeName ${ffx.targetDevice?.nodeName}`,
+                )
+              ),
+          ffx.targetDevice?.connected === dev?.connected ?
+            dev?.connected :
+              (
+                new Error(
+                  `onSetTarget connected ${dev?.connected} !== ` +
+                  `ffx.targetDevice?.connected ${ffx.targetDevice?.connected}`,
+                )
+              ),
         ]);
       });
 
@@ -875,71 +878,71 @@ describe('Ffx', function() {
     });
   });
 
-  describe('#refreshTargets', function() {
+  describe('#refreshTargets', function () {
     // targetListData: Targets = 2, DefaultTargetCount = 1, ConnectedTargetCount = 2
     const targetListData = [
       {
-        'nodename': 'test-device',
-        'rcs_state': 'Y',
-        'serial': 'serial-11111',
-        'target_type': 'test-product',
-        'target_state': 'Product',
-        'addresses': ['fe80::41e7:ace8:59b7:3cb7%en11'],
-        'is_default': false
+        nodename: 'test-device',
+        rcs_state: 'Y',
+        serial: 'serial-11111',
+        target_type: 'test-product',
+        target_state: 'Product',
+        addresses: ['fe80::41e7:ace8:59b7:3cb7%en11'],
+        is_default: false,
       },
       {
-        'nodename': 'another-device',
-        'rcs_state': 'Y',
-        'serial': 'serial-222222',
-        'target_type': 'test-product',
-        'target_state': 'Product',
-        'addresses': ['fe80::1010:1010:1010:1010%en11'],
-        'is_default': true
-      }
+        nodename: 'another-device',
+        rcs_state: 'Y',
+        serial: 'serial-222222',
+        target_type: 'test-product',
+        target_state: 'Product',
+        addresses: ['fe80::1010:1010:1010:1010%en11'],
+        is_default: true,
+      },
     ];
 
     // newTargetList: Targets = 3, DefaultTargetCount = 1, ConnectedTargetCount = 2
     const newTargetList = [
       {
-        'nodename': 'dev1',
-        'rcs_state': 'Y',
-        'serial': 'na', 'target_type': 'na', 'target_state': 'na', 'addresses': ['127.0.0.1'],
-        'is_default': true
+        nodename: 'dev1',
+        rcs_state: 'Y',
+        serial: 'na', target_type: 'na', target_state: 'na', addresses: ['127.0.0.1'],
+        is_default: true,
       },
       {
-        'nodename': 'dev2',
-        'rcs_state': 'Y',
-        'serial': 'na', 'target_type': 'na', 'target_state': 'na', 'addresses': ['127.0.0.1'],
-        'is_default': false
+        nodename: 'dev2',
+        rcs_state: 'Y',
+        serial: 'na', target_type: 'na', target_state: 'na', addresses: ['127.0.0.1'],
+        is_default: false,
       },
       {
-        'nodename': 'dev3',
-        'rcs_state': 'N',
-        'serial': 'na', 'target_type': 'na', 'target_state': 'na', 'addresses': ['127.0.0.1'],
-        'is_default': false
-      }
+        nodename: 'dev3',
+        rcs_state: 'N',
+        serial: 'na', target_type: 'na', target_state: 'na', addresses: ['127.0.0.1'],
+        is_default: false,
+      },
     ];
 
     // newTargetListError: Targets = 2, DefaultTargetCount = 0, ConnectedTargetCount = 0
     const newTargetListError = [
       {
-        'nodename': '<unknown1>',
-        'rcs_state': 'N',
-        'serial': 'na', 'target_type': 'na', 'target_state': 'na', 'addresses': ['127.0.0.1'],
-        'is_default': false
+        nodename: '<unknown1>',
+        rcs_state: 'N',
+        serial: 'na', target_type: 'na', target_state: 'na', addresses: ['127.0.0.1'],
+        is_default: false,
       },
       {
-        'nodename': '<unknown2>',
-        'rcs_state': 'N',
-        'serial': 'na', 'target_type': 'na', 'target_state': 'na', 'addresses': ['127.0.0.1'],
-        'is_default': false
-      }
+        nodename: '<unknown2>',
+        rcs_state: 'N',
+        serial: 'na', target_type: 'na', target_state: 'na', addresses: ['127.0.0.1'],
+        is_default: false,
+      },
     ];
 
     const TARGET_LIST_ARGS = ['--machine', 'json', 'target', 'list'];
 
-    it('gets a map of device name to FuchsiaDevice and sets default to ffx default target', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+    it('gets a map of device name to FuchsiaDevice and sets default to ffx default target', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
           args: TARGET_LIST_ARGS,
           output: targetListData,
@@ -958,8 +961,8 @@ describe('Ffx', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('Verify device list and same default target after targetListData and then empty', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+    it('Verify device list and same default target after targetListData and then empty', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
           args: TARGET_LIST_ARGS,
           output: targetListData,
@@ -983,8 +986,8 @@ describe('Ffx', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('Verify device list and same default target after targetListData and then newTargetList', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+    it('Verify device list and same default target after targetListData and then newTargetList', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
           args: TARGET_LIST_ARGS,
           output: targetListData,
@@ -1014,8 +1017,8 @@ describe('Ffx', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('Verify device list and same default target after targetListData and then newTargetListError', async function() {
-      const {actualInvocations, expectedInvocations} = mockFfx(
+    it('Verify device list and same default target after targetListData and then newTargetListError', async function () {
+      const { actualInvocations, expectedInvocations } = mockFfx(
         {
           args: TARGET_LIST_ARGS,
           output: targetListData,
@@ -1044,10 +1047,10 @@ describe('Ffx', function() {
     });
   });
 
-  it('Timeout while calling FFX Target List', async function() {
+  it('Timeout while calling FFX Target List', async function () {
     const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
-    stubbedSpawn.spawnStubInfo.callsFake(function() {
+    stubbedSpawn.spawnStubInfo.callsFake(function () {
       return stubbedSpawn.spawnEvent;
     });
 
@@ -1064,10 +1067,10 @@ describe('Ffx', function() {
     }
   });
 
-  it('calling FFX Target List with custom timeout', async function() {
+  it('calling FFX Target List with custom timeout', async function () {
     const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
-    stubbedSpawn.spawnStubInfo.callsFake(function() {
+    stubbedSpawn.spawnStubInfo.callsFake(function () {
       setTimeout(() => {
         stubbedSpawn.spawnEvent.stdout?.emit('data', '[]');
         stubbedSpawn.spawnEvent.kill(0);

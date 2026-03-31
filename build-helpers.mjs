@@ -56,7 +56,7 @@ export const syntaxPlugin = {
         watchFiles: [srcFile],
       };
     });
-  }
+  },
 };
 
 /// locates and bundles all test files
@@ -92,10 +92,10 @@ export const testsPlugin = (testFilesGlob) => {
  *   (e.g., 'syntax/cpp').
  */
 export async function allSyntax() {
-  return (await fs.readdir('syntax')).
-    filter((file) => path.extname(file) === '.ts').
-    map((file) => path.basename(file).slice(0, -3)).
-    map((name) => `syntax/${name}`);
+  return (await fs.readdir('syntax'))
+    .filter(file => path.extname(file) === '.ts')
+    .map(file => path.basename(file).slice(0, -3))
+    .map(name => `syntax/${name}`);
 }
 
 /**
@@ -109,8 +109,8 @@ export async function allSyntax() {
  */
 export function formatMachineOutput({ errors, warnings }, name) {
   return [
-    ...(errors ?? []).map((err) => formatMessageForMachine(err, 'error', name)),
-    ...(warnings ?? []).map((warning) => formatMessageForMachine(warning, 'warning', name)),
+    ...(errors ?? []).map(err => formatMessageForMachine(err, 'error', name)),
+    ...(warnings ?? []).map(warning => formatMessageForMachine(warning, 'warning', name)),
   ].join('\n');
 }
 
@@ -149,11 +149,14 @@ export function makeWatch(name) {
           // on the incremental API.
           if (error) {
             const out = formatMachineOutput(error, name);
-            if (out) { console.error(out); }
-          }
-          else {
+            if (out) {
+              console.error(out);
+            }
+          } else {
             const out = formatMachineOutput(result, name);
-            if (out) { console.log(out); }
+            if (out) {
+              console.log(out);
+            }
           }
         },
       };
@@ -180,11 +183,11 @@ export function resultsToXML(results) {
 </${tag}>
 `;
   };
-  let cases = results.
-    map(([name, { errors, warnings }]) => {
+  let cases = results
+    .map(([name, { errors, warnings }]) => {
       return `    <testcase name="${name}" status="run" result="completed">
-      ${errors.map((msg) => formatMessage('error', msg))}
-      ${warnings.map((msg) => formatMessage('warning', msg))}
+      ${errors.map(msg => formatMessage('error', msg))}
+      ${warnings.map(msg => formatMessage('warning', msg))}
     </testcase>`;
     });
 

@@ -42,10 +42,10 @@ class AsyncObject {
 
   constructor(
     { viewId, name, children }: {
-      viewId: string,
-      name: string,
-      children: AsyncTask[]
-    }
+      viewId: string;
+      name: string;
+      children: AsyncTask[];
+    },
   ) {
     this.viewId = viewId;
     this.name = name;
@@ -110,6 +110,7 @@ export class AsyncBacktraceProvider implements
 
   private _onDidChangeTreeData: vscode.EventEmitter<AsyncObject | void> =
     new vscode.EventEmitter<AsyncObject | void>();
+
   readonly onDidChangeTreeData: vscode.Event<AsyncObject | void> = this._onDidChangeTreeData.event;
 
   /**
@@ -130,16 +131,16 @@ export class AsyncBacktraceProvider implements
   public getTreeItem(element: AsyncObject): vscode.TreeItem {
     // Task names often come with verbose, less useful namespace prefixes, so truncate them to
     // better fit the relevant part of that name.
-    const label = element instanceof AsyncTask && element.name.length > kMaxLabelLength
-      ? '…' + element.name.slice(-(kMaxLabelLength - 1))
-      : element.name;
+    const label = element instanceof AsyncTask && element.name.length > kMaxLabelLength ?
+      '…' + element.name.slice(-(kMaxLabelLength - 1)) :
+      element.name;
     const item = new vscode.TreeItem(label);
     item.id = element.viewId;
 
     if (element.children.length) {
-      item.collapsibleState = this.expandedViewIds.has(element.viewId)
-        ? vscode.TreeItemCollapsibleState.Expanded
-        : vscode.TreeItemCollapsibleState.Collapsed;
+      item.collapsibleState = this.expandedViewIds.has(element.viewId) ?
+        vscode.TreeItemCollapsibleState.Expanded :
+        vscode.TreeItemCollapsibleState.Collapsed;
     } else {
       item.collapsibleState = vscode.TreeItemCollapsibleState.None;
     }
@@ -151,13 +152,13 @@ export class AsyncBacktraceProvider implements
     } else if (element instanceof AsyncTask && element.file) {
       item.description = `${path.basename(element.file)}${element.line ? `:${element.line}` : ''}`;
 
-      const filePath = path.isAbsolute(element.file)
-        ? element.file
-        : path.resolve(this.workspaceRoot, element.file);
+      const filePath = path.isAbsolute(element.file) ?
+        element.file :
+          path.resolve(this.workspaceRoot, element.file);
       const args: unknown[] = [vscode.Uri.file(filePath)];
       if (element.line) {
         args.push({
-          selection: new vscode.Range(element.line - 1, 0, element.line - 1, 0)
+          selection: new vscode.Range(element.line - 1, 0, element.line - 1, 0),
         });
       }
 
@@ -185,7 +186,7 @@ export class AsyncBacktraceProvider implements
       throw new Error('AsyncBacktrace.threadExists must be true.');
     }
     const existingIndex = this.asyncBacktraces.findIndex(
-      t => t.sessionId === backtrace.sessionId && t.koid === backtrace.koid
+      t => t.sessionId === backtrace.sessionId && t.koid === backtrace.koid,
     );
     // This `backtrace`'s thread is either new or has been updated.
     // Either add it to the async-backtrace pane, or update the existing entry if it's already
@@ -210,7 +211,7 @@ export class AsyncBacktraceProvider implements
       throw new Error('AsyncBacktrace.threadExists must be false.');
     }
     const existingIndex = this.asyncBacktraces.findIndex(
-      t => t.sessionId === thread.sessionId && t.koid === thread.koid
+      t => t.sessionId === thread.sessionId && t.koid === thread.koid,
     );
     if (existingIndex === -1) {
       logger.error(
@@ -223,7 +224,7 @@ export class AsyncBacktraceProvider implements
 
     // Prune `expandedViewIds`.
     this.expandedViewIds.delete(thread.viewId);
-    this.expandedViewIds.forEach(id => {
+    this.expandedViewIds.forEach((id) => {
       if (id.startsWith(`${thread.viewId}::`)) {
         this.expandedViewIds.delete(id);
       }
@@ -253,7 +254,7 @@ export class AsyncBacktraceProvider implements
    */
   public reset(sessionId: string) {
     this.asyncBacktraces = this.asyncBacktraces.filter(t => t.sessionId !== sessionId);
-    this.expandedViewIds.forEach(id => {
+    this.expandedViewIds.forEach((id) => {
       if (id.startsWith(`${sessionId}::`)) {
         this.expandedViewIds.delete(id);
       }
@@ -271,11 +272,11 @@ export class AsyncBacktraceProvider implements
  */
 export function setUpAsyncBacktrace(ctx: vscode.ExtensionContext, setup: Setup) {
   const provider = new AsyncBacktraceProvider(
-    setup.fx.fuchsiaDir
-      ?? vscode.workspace.workspaceFolders?.[0]?.uri.fsPath
-      ?? process.cwd()
+    setup.fx.fuchsiaDir ??
+    vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ??
+    process.cwd(),
   );
-  const asyncBacktraceUpdateListener = vscode.debug.onDidReceiveDebugSessionCustomEvent(e => {
+  const asyncBacktraceUpdateListener = vscode.debug.onDidReceiveDebugSessionCustomEvent((e) => {
     if (e.session.type !== kSessionType || e.event !== kEventName) {
       return;
     }
@@ -304,12 +305,12 @@ export function setUpAsyncBacktrace(ctx: vscode.ExtensionContext, setup: Setup) 
   const expandListener = treeView.onDidExpandElement(
     (e: vscode.TreeViewExpansionEvent<AsyncObject>) => {
       provider.updateTreeItemExpanded(e.element, true);
-    }
+    },
   );
   const collapseListener = treeView.onDidCollapseElement(
     (e: vscode.TreeViewExpansionEvent<AsyncObject>) => {
       provider.updateTreeItemExpanded(e.element, false);
-    }
+    },
   );
 
   const debugSessionTerminateListener = vscode.debug.onDidTerminateDebugSession(
@@ -317,7 +318,7 @@ export function setUpAsyncBacktrace(ctx: vscode.ExtensionContext, setup: Setup) 
       if (session.type === kSessionType) {
         provider.reset(session.id);
       }
-    }
+    },
   );
 
   ctx.subscriptions.push(

@@ -11,7 +11,6 @@
 import * as https from 'https';
 import * as logger from '../logger';
 
-
 const QUERY_STRING = '?measurement_id=G-HHSGJ8EXW0&api_secret=Am2AYuPcTnK1KtJJloeLRg';
 
 export interface Measurement {
@@ -36,9 +35,7 @@ export interface UserProperty<T extends string | number | boolean> {
 
 export type UserProperties = Record<string, UserProperty<string | number | boolean> | undefined>;
 
-
 export type Item = Record<string, string | number | boolean>;
-
 
 /**
  * Send a measurement to GA4 endpoint
@@ -127,7 +124,6 @@ function getTimestampMicros(): number {
   return Date.now() * 1000;
 }
 
-
 /**
  * Create an Event with name and params.
  * @param name Event name
@@ -138,7 +134,7 @@ export function createEvent(
   params?: Record<string, string | number | boolean | undefined>): Event {
   const event: Event = {
     name: name,
-    timestamp_micros: getTimestampMicros()
+    timestamp_micros: getTimestampMicros(),
   };
   if (params !== undefined) {
     event.params = params;
@@ -160,7 +156,7 @@ export function createMeasurement(
     client_id: client_id,
     events: events,
     timestamp_micros: getTimestampMicros(),
-    non_personalized_ads: true
+    non_personalized_ads: true,
   };
   if (user_properties !== undefined) {
     measurement.user_properties = user_properties;

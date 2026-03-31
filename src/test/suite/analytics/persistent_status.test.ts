@@ -35,7 +35,6 @@ describe('Analytics persistent status', function () {
   });
 
   it('works as intended', async function () {
-
     assert.strictEqual(await PersistentStatus.external.isFirstLaunchOfFirstTool(), true);
 
     await PersistentStatus.external.enable();

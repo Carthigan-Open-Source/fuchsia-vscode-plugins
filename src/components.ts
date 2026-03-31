@@ -9,9 +9,9 @@ import { type DebugTarget } from './zxdb';
 import { registerCommandWithAnalyticsEvent } from './analytics/vscode_events';
 
 interface CommandOptions {
-  args: string[],
-  requiresURL?: boolean,
-  refresh?: boolean
+  args: string[];
+  requiresURL?: boolean;
+  refresh?: boolean;
 }
 
 interface ComponentJson {
@@ -81,7 +81,7 @@ export function setUpComponentInteraction(_ctx: vscode.ExtensionContext, setup: 
   const componentExplorer = new ComponentExplorerDataProvider(setup.ffx);
   vscode.window.registerTreeDataProvider('vscode-fuchsia.componentExplorer', componentExplorer);
   vscode.commands.registerCommand('fuchsia.refreshComponentExplorer', () =>
-    componentExplorer.refresh()
+    componentExplorer.refresh(),
   );
 
   registerCommandWithAnalyticsEvent('fuchsia.component.show', async (moniker?: string) => {
@@ -89,7 +89,7 @@ export function setUpComponentInteraction(_ctx: vscode.ExtensionContext, setup: 
       moniker = await vscode.window.showInputBox({
         placeHolder: '(e.g. core/ui/scenic)',
         value: '',
-        prompt: 'Enter a component moniker'
+        prompt: 'Enter a component moniker',
       });
     }
     if (!moniker) {
@@ -110,7 +110,7 @@ export function setUpComponentInteraction(_ctx: vscode.ExtensionContext, setup: 
           moniker = await vscode.window.showInputBox({
             placeHolder: '(e.g. core/ui/scenic)',
             value: '',
-            prompt: 'Enter a component moniker'
+            prompt: 'Enter a component moniker',
           });
         }
         if (!moniker) {
@@ -123,7 +123,7 @@ export function setUpComponentInteraction(_ctx: vscode.ExtensionContext, setup: 
             url = await vscode.window.showInputBox({
               placeHolder: '(e.g. fuchsia-pkg://fuchsia.com/hello-world-cpp#meta/hello-world-cpp.cm)',
               value: '',
-              prompt: 'Enter a component URL'
+              prompt: 'Enter a component URL',
             });
           }
           if (!url) {
@@ -143,7 +143,7 @@ export function setUpComponentInteraction(_ctx: vscode.ExtensionContext, setup: 
   const taskExplorer = new TaskExplorerDataProvider(setup.ffx);
   vscode.window.registerTreeDataProvider('vscode-fuchsia.taskExplorer', taskExplorer);
   vscode.commands.registerCommand('fuchsia.refreshTaskExplorer', () =>
-    taskExplorer.refresh()
+    taskExplorer.refresh(),
   );
 }
 
@@ -232,7 +232,7 @@ export class ComponentExplorerDataProvider implements vscode.TreeDataProvider<Co
   private tree: ComponentTree | null = null;
 
   constructor(
-    private readonly ffx: Ffx
+    private readonly ffx: Ffx,
   ) {
     this.ffx.onSetTarget((device: FuchsiaDevice | null) => {
       if (this.currentDevice?.nodeName !== device?.nodeName) {
@@ -244,6 +244,7 @@ export class ComponentExplorerDataProvider implements vscode.TreeDataProvider<Co
 
   private _onDidChangeTreeData: vscode.EventEmitter<ComponentInfo | undefined | null | void> =
     new vscode.EventEmitter<ComponentInfo | undefined | null | void>();
+
   readonly onDidChangeTreeData: vscode.Event<ComponentInfo | undefined | null | void> =
     this._onDidChangeTreeData.event;
 
@@ -283,7 +284,7 @@ class ComponentTreeItem extends vscode.TreeItem {
 
   constructor(
     public readonly info: ComponentInfo,
-    public readonly collapsibleState: vscode.TreeItemCollapsibleState
+    public readonly collapsibleState: vscode.TreeItemCollapsibleState,
   ) {
     super(info.moniker.basename, collapsibleState);
     this.description = info.url;
@@ -306,7 +307,7 @@ export async function showComponent(ffx: Ffx, moniker: string) {
   const contents = await ffx.runFfx(['component', 'show', moniker]);
   const document = await vscode.workspace.openTextDocument({
     language: 'plaintext',
-    content: contents
+    content: contents,
   });
   await vscode.window.showTextDocument(document);
 }
@@ -370,7 +371,7 @@ export class TaskExplorerDataProvider implements vscode.TreeDataProvider<TaskInf
   private tree: TaskTree | null = null;
 
   constructor(
-    private readonly ffx: Ffx
+    private readonly ffx: Ffx,
   ) {
     this.ffx.onSetTarget((device: FuchsiaDevice | null) => {
       if (this.currentDevice?.nodeName !== device?.nodeName) {
@@ -382,6 +383,7 @@ export class TaskExplorerDataProvider implements vscode.TreeDataProvider<TaskInf
 
   private _onDidChangeTreeData: vscode.EventEmitter<TaskInfo | undefined | null | void> =
     new vscode.EventEmitter<TaskInfo | undefined | null | void>();
+
   readonly onDidChangeTreeData: vscode.Event<TaskInfo | undefined | null | void> =
     this._onDidChangeTreeData.event;
 
@@ -426,7 +428,7 @@ class TaskTreeItem extends vscode.TreeItem {
 
   constructor(
     public readonly info: TaskInfo,
-    public readonly collapsibleState: vscode.TreeItemCollapsibleState
+    public readonly collapsibleState: vscode.TreeItemCollapsibleState,
   ) {
     super(info.name, collapsibleState);
     this.description = info.koid.toString();

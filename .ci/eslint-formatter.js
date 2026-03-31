@@ -21,7 +21,7 @@ const rootDir = path.resolve(__dirname, '..');
  * @param {string} file - The file name.
  * @returns {string} The XML representation of the message.
  */
-function formatMessage({ruleId, severity, message, line, column}, file) {
+function formatMessage({ ruleId, severity, message, line, column }, file) {
   const tag = severity >= 2 ? 'error' : 'failure';
   const type = severity >= 2 ? 'Error' : 'Warning';
   return `      <${tag} message="${message.replace(/"/g, '&quot;')}" type="lint">
@@ -36,22 +36,22 @@ function formatMessage({ruleId, severity, message, line, column}, file) {
 // (x.y.ClassName), and therefore would only ever display `ts`, which is not
 // helpful.  otoh, testcase names are displayed in full
 
-module.exports = function(results) {
+module.exports = function (results) {
   const suites = results.map((file) => {
     const fileName = path.relative(rootDir, file.filePath);
-    let cases = file.messages.map((inst) => formatMessage(inst, fileName));
+    let cases = file.messages.map(inst => formatMessage(inst, fileName));
     return `  <testcase name="${fileName}" classname="eslint">
 ${cases.join('\n')}
   </testcase>`;
   });
 
   const numErrs = results.reduce(
-    (total, file) => total + file.messages.filter((msg) => msg.severity >= 2).length,
-    0
+    (total, file) => total + file.messages.filter(msg => msg.severity >= 2).length,
+    0,
   );
   const numOther = results.reduce(
-    (total, file) => total + file.messages.filter((msg) => msg.severity === 1).length,
-    0
+    (total, file) => total + file.messages.filter(msg => msg.severity === 1).length,
+    0,
   );
   return `
 <testsuites>

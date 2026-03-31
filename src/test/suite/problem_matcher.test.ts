@@ -11,7 +11,7 @@ describe('DiagnosticsCollectionTest', function () {
   const case1 = [
     '../../examples/file.cc:10:1: error: expected expression',
     '../../examples/file.cc:15:3: note: this should be logged :)',
-    'The fog in SF is nicknamed Karl'
+    'The fog in SF is nicknamed Karl',
   ];
 
   const case2 = [

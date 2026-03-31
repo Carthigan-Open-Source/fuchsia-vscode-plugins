@@ -48,16 +48,18 @@ export async function macrotask(): Promise<void> {
 export async function separateTimeoutBudget<T>(
   test: Mocha.Context,
   task: Thenable<T>,
-  timeout: number | null
+  timeout: number | null,
 ): Promise<T> {
   const testTimeout = test.timeout();
   test.timeout(0);
   const initial = Date.now();
-  const taskDeadline = timeout === null ? [] : [
-    new Promise<T>((_, reject) =>
-      setTimeout(() => reject(new Error(`Task timeout budget ${timeout} exceeded.`)), timeout)
-    )
-  ];
+  const taskDeadline = timeout === null ?
+      [] :
+      [
+        new Promise<T>((_, reject) =>
+          setTimeout(() => reject(new Error(`Task timeout budget ${timeout} exceeded.`)), timeout),
+        ),
+      ];
   const result = await Promise.race([
     task,
     ...taskDeadline,
@@ -111,9 +113,9 @@ export class StubbedSpawn {
     // imports.  this is a teeensy bit janky, but we're on thin
     // ice with runtime stubs anyway.  we should prob use something
     // like jest or esbuild's module-replacing functionality
-    this.spawnStubInfo = sandbox.
-      stub(childProcess, 'spawn').
-      returns(this.spawnEvent) as
+    this.spawnStubInfo = sandbox
+      .stub(childProcess, 'spawn')
+      .returns(this.spawnEvent) as
       SinonStub<[
         command: string,
         args: readonly string[],
@@ -144,11 +146,11 @@ export function setupMockFfx(
   stubbedSpawn: StubbedSpawn,
   cwd: string,
   ffxPath: string,
-  ffxInvocations: MockedCommandInvocation[]
+  ffxInvocations: MockedCommandInvocation[],
 ): {
-  actualInvocations: string[][],
-  expectedInvocations: string[][],
-  singleCommandDuration: () => Promise<void>
+  actualInvocations: string[][];
+  expectedInvocations: string[][];
+  singleCommandDuration: () => Promise<void>;
 } {
   const ANALYTICS_FLAG = ['--config', `fuchsia.analytics.ffx_invoker=Extension: ${vscode.env.appName}`];
   return setupMockedCommand(
@@ -224,11 +226,11 @@ export function setupMockFfx(
 export function setupMockedCommand(
   stubbedSpawn: StubbedSpawn,
   cwd: string,
-  commandInvocations: MockedCommandInvocation[]
+  commandInvocations: MockedCommandInvocation[],
 ): {
-  actualInvocations: string[][],
-  expectedInvocations: string[][],
-  singleCommandDuration: () => Promise<void>
+  actualInvocations: string[][];
+  expectedInvocations: string[][];
+  singleCommandDuration: () => Promise<void>;
 } {
   const expectedInvocations = commandInvocations.map(inv => inv.args);
   const actualInvocations: string[][] = [];
@@ -236,7 +238,7 @@ export function setupMockedCommand(
   stubbedSpawn.spawnStubInfo.callsFake((
     command: string,
     args: readonly string[],
-    options: SpawnOptions
+    options: SpawnOptions,
   ) => {
     const fakeSpawnedProcess = createFakeChildProcess();
 
@@ -257,7 +259,7 @@ export function setupMockedCommand(
       if (command !== expectedInvocations[idx]?.at(0)) {
         console.warn(
           `[setupMockedCommand] Ignoring non-matching command ${command}, ` +
-          `${JSON.stringify(args)}, ${JSON.stringify(options)}`
+          `${JSON.stringify(args)}, ${JSON.stringify(options)}`,
         );
         fakeSpawnedProcess.emit('exit', 0);
         fakeSpawnedProcess.emit('close', 0);

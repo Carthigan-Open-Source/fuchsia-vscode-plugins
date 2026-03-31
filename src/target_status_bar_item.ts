@@ -129,7 +129,7 @@ export class TargetStatusBarItem {
           await this.toolFinder?.updateFfxPath(false);
         }
 
-        this.ffxTools.refreshTargets().then(async targetList => {
+        this.ffxTools.refreshTargets().then(async (targetList) => {
           const items = this.buildTargetQuickPickItems(targetList);
           if (items.length > 0) {
             const action = await vscode.window.showQuickPick(items);
@@ -139,18 +139,19 @@ export class TargetStatusBarItem {
             await vscode.commands.executeCommand(action.command, action.device);
           } else {
             const msg = Object.keys(targetList).length > 0 ?
-              'No available devices found.' : 'No devices found.';
+              'No available devices found.' :
+              'No devices found.';
             logger.warn(msg);
             void vscode.window.showWarningMessage(msg);
           }
         })
           // If there is a problem getting the list, just log it. The quickpick
           // will be empty.
-          .catch(err => {
+          .catch((err) => {
             logger.warn(`Could not build target list: ${err}`);
             void vscode.window.showWarningMessage('Failed to retrieve devices.');
           });
-      })
+      }),
     );
 
     // Target status-bar item
@@ -159,20 +160,20 @@ export class TargetStatusBarItem {
     this.fuchsiaStatusBarItem.command = 'fuchsia.target.attach';
     this.fuchsiaStatusBarItem.tooltip = 'Fuchsia target device.';
     contextSubscriptions.push(this.fuchsiaStatusBarItem);
-    this.setBarItemText(/*targetName*/ undefined, /*connected*/ false);
+    this.setBarItemText(/* targetName */ undefined, /* connected */ false);
     this.fuchsiaStatusBarItem.show();
 
     // Clear the default target if there is no ffx found.
-    this.ffxTools.onDidChangeConfiguration(eventType => {
+    this.ffxTools.onDidChangeConfiguration((eventType) => {
       switch (eventType) {
         case FfxEventType.ffxPathReset:
-          this.setBarItemText(/*targetName*/ undefined, /*connected*/ false);
+          this.setBarItemText(/* targetName */ undefined, /* connected */ false);
           break;
       }
     });
 
     // When the default target is set, update the item text.
-    this.ffxTools.onSetTarget(target => {
+    this.ffxTools.onSetTarget((target) => {
       this.setBarItemText(target?.nodeName, target?.connected ?? false);
     });
   }

@@ -9,22 +9,20 @@ import * as vscode from 'vscode';
 import * as PersistentStatus from './persistent_status';
 import { AnalyticsInfo } from './info';
 
-
 /* eslint-disable @typescript-eslint/naming-convention */
 /**
  * Specifies whether/how to send analytics when the extension is running
  * in development mode or test mode.
  */
 enum AnalyticsModeInDevOrTest {
-  NO_SEND,  // this should be the default behavior
+  NO_SEND, // this should be the default behavior
   // The following two modes are for development/debugging of the analytics library itself
-  DEBUG,  // send analytics to debug endpoint (non-logging) for validation
-  SEND    // send analytics directly (recommended to be used with a test GA account/property)
+  DEBUG, // send analytics to debug endpoint (non-logging) for validation
+  SEND, // send analytics directly (recommended to be used with a test GA account/property)
 }
 /* eslint-enable @typescript-eslint/naming-convention */
 
 const ANALYTICS_MODE_IN_DEV_OR_TEST: AnalyticsModeInDevOrTest = AnalyticsModeInDevOrTest.NO_SEND;
-
 
 export class AnalyticsState {
   private static instanceInternal: AnalyticsState;

@@ -28,7 +28,6 @@ import { setUpGitHelper } from './git_helper';
  * contains common bits needed by the various setup functions below
  */
 export class Setup {
-
   /**
    * a ToolFinder instance
    */
@@ -97,7 +96,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
       logger.show();
     }),
 
-    vscode.languages.registerDocumentLinkProvider(fuchsiaOutput, new FuchsiaDocumentLinkProvider()
+    vscode.languages.registerDocumentLinkProvider(fuchsiaOutput, new FuchsiaDocumentLinkProvider(),
     ),
   );
 
@@ -131,7 +130,7 @@ function setUpLogView(ctx: vscode.ExtensionContext, setup: Setup) {
   ctx.subscriptions.push(
     registerCommandWithAnalyticsEvent('fuchsia.viewLogs', () => {
       logView.output?.show();
-    })
+    }),
   );
 }
 
@@ -159,7 +158,7 @@ function setUpEmulatorInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
                 `error with ${commandName}, see output for details`);
             }
           });
-        })
+        }),
     );
   };
 
@@ -196,7 +195,7 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
               `error with ${commandName}, see output for details`);
           }
         });
-      })
+      }),
   );
 
   // set up commands...
@@ -231,7 +230,7 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
         if (await vscode.window.showInformationMessage(msg, 'Open folder')) {
           spawn('xdg-open', [path]);
         }
-      })
+      }),
   );
 
   ctx.subscriptions.push(
@@ -243,7 +242,7 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
         }
 
         setup.ffx.targetDevice = device;
-      })
+      }),
   );
 
   // ...and the status bar item

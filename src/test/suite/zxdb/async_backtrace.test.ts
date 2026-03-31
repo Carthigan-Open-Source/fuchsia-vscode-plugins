@@ -99,7 +99,7 @@ describe('AsyncTask', function () {
 
         const child = result.children[0];
         assert.strictEqual(child.viewId, 'root::task1::file1.ts::123::task2::file2.ts::0');
-      }
+      },
     );
 
     it('should create a nested AsyncTasks without ids, files, or lines', function () {
@@ -220,11 +220,11 @@ describe('AsyncBacktraceProvider', function () {
               name: 'task-b1',
               file: '/path/to/b1.ts',
               line: 20,
-              children: []
-            }
-          ]
-        }
-      ]
+              children: [],
+            },
+          ],
+        },
+      ],
     }, 'session-1');
 
     threadFoo2 = new AsyncBacktrace({
@@ -242,11 +242,11 @@ describe('AsyncBacktraceProvider', function () {
               name: 'task-b2',
               file: '/path/to/b2.ts',
               line: 21,
-              children: []
-            }
-          ]
-        }
-      ]
+              children: [],
+            },
+          ],
+        },
+      ],
     }, 'session-2');
 
     threadBar = new AsyncBacktrace({
@@ -258,15 +258,15 @@ describe('AsyncBacktraceProvider', function () {
           name: longName,
           file: 'relative/path/to/long.ts',
           line: 12,
-          children: []
-        }
-      ]
+          children: [],
+        },
+      ],
     }, 'session-1');
 
     threadBaz = new AsyncBacktrace({
       id: 3,
       name: 'baz',
-      tasks: []
+      tasks: [],
     }, 'session-1');
 
     taskA1 = threadFoo1.children[0];
@@ -343,7 +343,7 @@ describe('AsyncBacktraceProvider', function () {
       const expectedPath = vscode.Uri.file('/path/to/a1.ts').fsPath;
       assert.strictEqual((cmd.arguments[0] as vscode.Uri).fsPath, expectedPath);
       assert.deepStrictEqual(cmd.arguments[1], {
-        selection: new vscode.Range(9, 0, 9, 0)
+        selection: new vscode.Range(9, 0, 9, 0),
       });
     });
 
@@ -357,7 +357,7 @@ describe('AsyncBacktraceProvider', function () {
       const expectedPath = vscode.Uri.file('/some/workspace/relative/path/to/long.ts').fsPath;
       assert.strictEqual((cmd.arguments[0] as vscode.Uri).fsPath, expectedPath);
       assert.deepStrictEqual(cmd.arguments[1], {
-        selection: new vscode.Range(11, 0, 11, 0)
+        selection: new vscode.Range(11, 0, 11, 0),
       });
     });
   });
@@ -407,7 +407,7 @@ describe('AsyncBacktraceProvider', function () {
       const updatedThread = new AsyncBacktrace({
         id: 1,
         name: 'foo1-updated',
-        tasks: []
+        tasks: [],
       }, 'session-1');
       updatedThread.children.push(taskB1);
       provider.updateAsyncBacktrace(updatedThread);
@@ -429,7 +429,7 @@ describe('AsyncBacktraceProvider', function () {
       const newThread = new AsyncBacktrace({
         id: 4,
         name: 'new-thread',
-        tasks: []
+        tasks: [],
       }, 'session-1');
       provider.updateAsyncBacktrace(newThread);
 
@@ -448,7 +448,7 @@ describe('AsyncBacktraceProvider', function () {
       const emptyThread = new AsyncBacktrace({
         id: 1,
         name: 'foo1',
-        tasks: []
+        tasks: [],
       }, 'session-1');
       provider.updateAsyncBacktrace(emptyThread);
 
@@ -466,7 +466,7 @@ describe('AsyncBacktraceProvider', function () {
       const updatedThreadFoo1 = new AsyncBacktrace({
         id: 1,
         name: 'foo1-updated',
-        tasks: []
+        tasks: [],
       }, 'session-1');
       provider.updateAsyncBacktrace(updatedThreadFoo1);
 
@@ -547,7 +547,7 @@ describe('AsyncBacktraceProvider', function () {
       provider.updateAsyncBacktrace(threadFoo1);
 
       const newThread = (provider.getChildren() as AsyncBacktrace[]).find(
-        t => t.sessionId === 'session-1' && t.koid === 1
+        t => t.sessionId === 'session-1' && t.koid === 1,
       )!;
       const newTaskA = newThread.children[0];
 
@@ -564,7 +564,7 @@ describe('AsyncBacktraceProvider', function () {
       provider.updateAsyncBacktrace(threadFoo1);
 
       const newThread = (provider.getChildren() as AsyncBacktrace[]).find(
-        t => t.sessionId === 'session-1' && t.koid === 1
+        t => t.sessionId === 'session-1' && t.koid === 1,
       )!;
       const newTaskA = newThread.children[0];
 
@@ -607,7 +607,9 @@ describe('AsyncBacktraceProvider', function () {
 
     it('should fire event', function () {
       let eventsFired = 0;
-      provider.onDidChangeTreeData(() => { eventsFired++; });
+      provider.onDidChangeTreeData(() => {
+        eventsFired++;
+      });
 
       provider.reset('session-1');
       assert.strictEqual(eventsFired, 1);
@@ -622,7 +624,7 @@ describe('AsyncBacktraceProvider', function () {
       // Simulate reattach + thread state update.
       provider.updateAsyncBacktrace(threadFoo1);
       const newThread = (provider.getChildren() as AsyncBacktrace[]).find(
-        t => t.sessionId === 'session-1' && t.koid === 1
+        t => t.sessionId === 'session-1' && t.koid === 1,
       )!;
       const newTaskA = newThread.children[0];
 

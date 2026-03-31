@@ -60,7 +60,6 @@ describe('Analytics properties', function () {
     });
   });
 
-
   describe('getBoolean() and setBoolean()', function () {
     it('work as intended', async function () {
       await MetricProperties.setBoolean('true', true);
@@ -123,7 +122,6 @@ describe('Analytics property storage migration', function () {
     }
     await fs.rm(tmpPath, { force: true, recursive: true });
   });
-
 
   it('do nothing when there are neither old or new directories', async function () {
     await MetricProperties.migrateMetricDirectory();

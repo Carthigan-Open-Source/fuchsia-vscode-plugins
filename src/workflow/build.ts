@@ -64,7 +64,7 @@ function handleData(
   category: string,
   collection: FuchsiaDiagnostics,
   progress: vscode.Progress<{ message?: string; increment?: number }>,
-  percentage: { value: number }
+  percentage: { value: number },
 ) {
   const msg = new TextDecoder().decode(buffer);
   const match = BUILD_MATCHER.exec(msg);
@@ -108,8 +108,8 @@ function registerFxBuild(setup: Setup, collection: FuchsiaDiagnostics) {
         const percentage = { value: 0 };
         const cmd = setup.fx.runAsync(
           ['build'],
-          (buffer) => handleData(buffer, 'fx build', collection, progress, percentage),
-          (buffer) => handleData(buffer, 'fx build', collection, progress, percentage)
+          buffer => handleData(buffer, 'fx build', collection, progress, percentage),
+          buffer => handleData(buffer, 'fx build', collection, progress, percentage),
         );
 
         token.onCancellationRequested(() => {
@@ -125,11 +125,11 @@ function registerFxBuild(setup: Setup, collection: FuchsiaDiagnostics) {
         if (exitCode === 1) {
           logger.error('fx build stopped: failed [code=1]', 'fx build');
           void window.showErrorMessage(
-            'Build stopped, [see output for details](command:fuchsia.showOutput)'
+            'Build stopped, [see output for details](command:fuchsia.showOutput)',
           );
           return Promise.reject(new Error(`fx build failed with exit code ${exitCode}`));
         }
-      }
+      },
     );
   });
 }
@@ -149,8 +149,8 @@ function registerFxoOta(setup: Setup, collection: FuchsiaDiagnostics) {
         const percentage = { value: 0 };
         const cmd = setup.fx.runAsync(
           ['ota', '--build'],
-          (buffer) => handleData(buffer, 'fx ota', collection, progress, percentage),
-          (buffer) => handleData(buffer, 'fx ota', collection, progress, percentage)
+          buffer => handleData(buffer, 'fx ota', collection, progress, percentage),
+          buffer => handleData(buffer, 'fx ota', collection, progress, percentage),
         );
 
         token.onCancellationRequested(() => {
@@ -161,10 +161,10 @@ function registerFxoOta(setup: Setup, collection: FuchsiaDiagnostics) {
         progress.report({ message: '[(details)](command:fuchsia.showOutput)' });
 
         const exitCode = await cmd?.exitCode;
-        return exitCode === 0
-          ? Promise.resolve()
-          : Promise.reject(new Error(`fx ota failed with exit code ${exitCode}`));
-      }
+        return exitCode === 0 ?
+            Promise.resolve() :
+            Promise.reject(new Error(`fx ota failed with exit code ${exitCode}`));
+      },
     );
   });
 }
@@ -184,8 +184,8 @@ function registerFxOtaNoBuild(setup: Setup, collection: FuchsiaDiagnostics) {
         const percentage = { value: 0 };
         const cmd = setup.fx.runAsync(
           ['ota', '--no-build'],
-          (buffer) => handleData(buffer, 'fx ota', collection, progress, percentage),
-          (buffer) => handleData(buffer, 'fx ota', collection, progress, percentage)
+          buffer => handleData(buffer, 'fx ota', collection, progress, percentage),
+          buffer => handleData(buffer, 'fx ota', collection, progress, percentage),
         );
 
         token.onCancellationRequested(() => {
@@ -196,10 +196,10 @@ function registerFxOtaNoBuild(setup: Setup, collection: FuchsiaDiagnostics) {
         progress.report({ message: '[(details)](command:fuchsia.showOutput)' });
 
         const exitCode = await cmd?.exitCode;
-        return exitCode === 0
-          ? Promise.resolve()
-          : Promise.reject(new Error(`fx ota failed with exit code ${exitCode}`));
-      }
+        return exitCode === 0 ?
+            Promise.resolve() :
+            Promise.reject(new Error(`fx ota failed with exit code ${exitCode}`));
+      },
     );
   });
 }
@@ -213,7 +213,7 @@ function registerFxOtaNoBuild(setup: Setup, collection: FuchsiaDiagnostics) {
 export function registerBuildCommands(
   _ctx: vscode.ExtensionContext,
   setup: Setup,
-  collection: FuchsiaDiagnostics
+  collection: FuchsiaDiagnostics,
 ) {
   registerFxBuild(setup, collection);
   registerFxoOta(setup, collection);

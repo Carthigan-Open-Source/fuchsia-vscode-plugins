@@ -5,9 +5,9 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
-import {createSandbox, type SinonStub} from 'sinon';
+import { createSandbox, type SinonStub } from 'sinon';
 
-import {Fx} from '../../../fx';
+import { Fx } from '../../../fx';
 import {
   cacheTestCases,
   discoverTestCasesLogic,
@@ -16,17 +16,17 @@ import {
   TestcaseDiscoveryQueue,
 } from '../../../test_controller/discovery';
 
-import {macrotask, type MockedCommandInvocation, setupMockedCommand, StubbedSpawn} from '../utils';
-import {Logger, initLogger} from '../../../logger';
-import {Ffx} from '../../../ffx';
+import { macrotask, type MockedCommandInvocation, setupMockedCommand, StubbedSpawn } from '../utils';
+import { Logger, initLogger } from '../../../logger';
+import { Ffx } from '../../../ffx';
 
-describe('Test Controller Discovery', function() {
+describe('Test Controller Discovery', function () {
   const sandbox = createSandbox();
   const TEST_CWD = '/path/to/workspace';
   let controller: vscode.TestController;
   let fx: Fx;
 
-  this.beforeEach(function() {
+  this.beforeEach(function () {
     controller = vscode.tests.createTestController('TestControllerDiscovery', 'TestControllerDiscovery');
     const log = vscode.window.createOutputChannel('test_controller.test', { log: true });
     initLogger(log);
@@ -34,15 +34,15 @@ describe('Test Controller Discovery', function() {
     fx = new Fx(TEST_CWD, ffx);
   });
 
-  this.afterEach(function() {
+  this.afterEach(function () {
     controller.dispose();
     sandbox.restore();
   });
 
-  describe('#fxListTestCases', function() {
+  describe('#fxListTestCases', function () {
     let stubbedSpawn: StubbedSpawn;
 
-    this.beforeEach(function() {
+    this.beforeEach(function () {
       stubbedSpawn = new StubbedSpawn(sandbox);
     });
 
@@ -52,9 +52,9 @@ describe('Test Controller Discovery', function() {
       commandInvocations,
     );
 
-    it('resolves if no tests are discovered', async function() {
+    it('resolves if no tests are discovered', async function () {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/foo_test_component.cm';
-      const {actualInvocations, expectedInvocations} = mockCommands(
+      const { actualInvocations, expectedInvocations } = mockCommands(
         {
           args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: {},
@@ -69,9 +69,9 @@ describe('Test Controller Discovery', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('populates a TestItem', async function() {
+    it('populates a TestItem', async function () {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/bar_test_component.cm';
-      const {actualInvocations, expectedInvocations} = mockCommands(
+      const { actualInvocations, expectedInvocations } = mockCommands(
         {
           args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: {
@@ -83,9 +83,9 @@ describe('Test Controller Discovery', function() {
                   'BarTest.testA',
                   'BarTest.testB',
                   'BarTest.testC',
-                ]
-              }
-            }
+                ],
+              },
+            },
           },
         },
       );
@@ -101,9 +101,9 @@ describe('Test Controller Discovery', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('specifies --no-build', async function() {
+    it('specifies --no-build', async function () {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/bar_test_component.cm';
-      const {actualInvocations, expectedInvocations} = mockCommands(
+      const { actualInvocations, expectedInvocations } = mockCommands(
         {
           args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL, '--no-build'],
           output: {
@@ -113,9 +113,9 @@ describe('Test Controller Discovery', function() {
                 // eslint-disable-next-line @typescript-eslint/naming-convention
                 test_case_names: [
                   'BarTest.testA',
-                ]
-              }
-            }
+                ],
+              },
+            },
           },
         },
       );
@@ -129,9 +129,9 @@ describe('Test Controller Discovery', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('attaches the FuchsiaTest tag', async function() {
+    it('attaches the FuchsiaTest tag', async function () {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/bar_test_component.cm';
-      const {actualInvocations, expectedInvocations} = mockCommands(
+      const { actualInvocations, expectedInvocations } = mockCommands(
         {
           args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: {
@@ -141,9 +141,9 @@ describe('Test Controller Discovery', function() {
                 // eslint-disable-next-line @typescript-eslint/naming-convention
                 test_case_names: [
                   'BarTest.testA',
-                ]
-              }
-            }
+                ],
+              },
+            },
           },
         },
       );
@@ -160,9 +160,9 @@ describe('Test Controller Discovery', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('does not attach the FuchsiaTest tag', async function() {
+    it('does not attach the FuchsiaTest tag', async function () {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/bar_test_component.cm';
-      const {actualInvocations, expectedInvocations} = mockCommands(
+      const { actualInvocations, expectedInvocations } = mockCommands(
         {
           args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: {
@@ -172,9 +172,9 @@ describe('Test Controller Discovery', function() {
                 // eslint-disable-next-line @typescript-eslint/naming-convention
                 test_case_names: [
                   'BarTest.testA',
-                ]
-              }
-            }
+                ],
+              },
+            },
           },
         },
       );
@@ -190,9 +190,9 @@ describe('Test Controller Discovery', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('throws if fx test errors', async function() {
+    it('throws if fx test errors', async function () {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/foo_test_component.cm';
-      const {actualInvocations, expectedInvocations} = mockCommands(
+      const { actualInvocations, expectedInvocations } = mockCommands(
         {
           args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: new Error('{}'),
@@ -205,7 +205,7 @@ describe('Test Controller Discovery', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('ignores irrelevant JSON objects', async function() {
+    it('ignores irrelevant JSON objects', async function () {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/foo_test_component.cm';
       const MOCK_FX_JSON_OUTPUTS = [
         undefined,
@@ -248,7 +248,7 @@ describe('Test Controller Discovery', function() {
           },
         },
       ];
-      const {actualInvocations, expectedInvocations} = mockCommands(
+      const { actualInvocations, expectedInvocations } = mockCommands(
         {
           args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: MOCK_FX_JSON_OUTPUTS.map(obj => JSON.stringify(obj)).join('\n'),
@@ -264,9 +264,9 @@ describe('Test Controller Discovery', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('deduplicates test cases', async function() {
+    it('deduplicates test cases', async function () {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/foo_test_component.cm';
-      const {actualInvocations, expectedInvocations} = mockCommands(
+      const { actualInvocations, expectedInvocations } = mockCommands(
         {
           args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: JSON.stringify({
@@ -300,9 +300,9 @@ describe('Test Controller Discovery', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('throws if test_case_names is the wrong type', async function() {
+    it('throws if test_case_names is the wrong type', async function () {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/foo_test_component.cm';
-      const {actualInvocations, expectedInvocations} = mockCommands(
+      const { actualInvocations, expectedInvocations } = mockCommands(
         {
           args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: {
@@ -311,10 +311,10 @@ describe('Test Controller Discovery', function() {
               enumerate_test_cases: {
                 // eslint-disable-next-line @typescript-eslint/naming-convention
                 test_case_names: {
-                  fooTest: TEST_URL
-                }
-              }
-            }
+                  fooTest: TEST_URL,
+                },
+              },
+            },
           },
         },
       );
@@ -325,9 +325,9 @@ describe('Test Controller Discovery', function() {
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
 
-    it('throws if test_case_names entries are the wrong type', async function() {
+    it('throws if test_case_names entries are the wrong type', async function () {
       const TEST_URL = 'fuchsia-pkg://a_repo/test_pkg#meta/foo_test_component.cm';
-      const {actualInvocations, expectedInvocations} = mockCommands(
+      const { actualInvocations, expectedInvocations } = mockCommands(
         {
           args: ['fx', `--invoker=Extension: ${vscode.env.appName}`, 'test', '--logpath=-', '--list', TEST_URL],
           output: {
@@ -337,9 +337,9 @@ describe('Test Controller Discovery', function() {
                 // eslint-disable-next-line @typescript-eslint/naming-convention
                 test_case_names: [
                   123,
-                ]
-              }
-            }
+                ],
+              },
+            },
           },
         },
       );
@@ -351,17 +351,16 @@ describe('Test Controller Discovery', function() {
     });
   });
 
-  describe('TestcaseDiscoveryQueue', function() {
-    describe('#discover', function() {
-      it('populates independent TestItem discovery requests', async function() {
+  describe('TestcaseDiscoveryQueue', function () {
+    describe('#discover', function () {
+      it('populates independent TestItem discovery requests', async function () {
         const fooTestItem = controller.createTestItem('foo', 'foo');
         const barTestItem = controller.createTestItem('bar', 'bar');
-
 
         const discoverFn = sandbox.stub().callsFake(
           (_controller, _fx, testItem: vscode.TestItem) => {
             testItem.children.add(
-              controller.createTestItem(`${testItem.id}.testCase`, `${testItem.id}.testCase`)
+              controller.createTestItem(`${testItem.id}.testCase`, `${testItem.id}.testCase`),
             );
             return Promise.resolve();
           });
@@ -380,7 +379,7 @@ describe('Test Controller Discovery', function() {
         assert.ok(discoverFn.secondCall.calledWith(controller, fx, barTestItem));
       });
 
-      it('performs TestItem discovery requests in parallel', async function() {
+      it('performs TestItem discovery requests in parallel', async function () {
         const fooTestItem = controller.createTestItem('foo', 'foo');
         const barTestItem = controller.createTestItem('bar', 'bar');
 
@@ -388,7 +387,7 @@ describe('Test Controller Discovery', function() {
           async (_controller, _fx, testItem: vscode.TestItem) => {
             await new Promise(resolve => setTimeout(resolve, 50));
             testItem.children.add(
-              controller.createTestItem(`${testItem.id}.testCase`, `${testItem.id}.testCase`)
+              controller.createTestItem(`${testItem.id}.testCase`, `${testItem.id}.testCase`),
             );
           });
 
@@ -415,10 +414,10 @@ describe('Test Controller Discovery', function() {
         assert.ok(discoverFn.secondCall.calledWith(controller, fx, barTestItem));
       });
 
-      it('populates varied concurrent TestItem discovery requests', async function() {
+      it('populates varied concurrent TestItem discovery requests', async function () {
         const MOCK_DISCOVERY_DURATION = 10;
         const discoverFn = sandbox.stub().callsFake(
-          (_controller, _fx, testItem: vscode.TestItem) => new Promise<void>(resolve => {
+          (_controller, _fx, testItem: vscode.TestItem) => new Promise<void>((resolve) => {
             setTimeout(() => {
               const child = controller.createTestItem(
                 `${testItem.id}.testCase`,
@@ -427,7 +426,7 @@ describe('Test Controller Discovery', function() {
               testItem.children.add(child);
               resolve();
             }, MOCK_DISCOVERY_DURATION);
-          })
+          }),
         );
 
         const queue = TestcaseDiscoveryQueue.createForTesting(controller, fx, discoverFn);
@@ -455,7 +454,7 @@ describe('Test Controller Discovery', function() {
         await initialPromise;
         assert.deepStrictEqual(
           discovered,
-          {initial: true, synchronous: false, microtask: false, macrotask: false, timed: false},
+          { initial: true, synchronous: false, microtask: false, macrotask: false, timed: false },
         );
         assert.strictEqual(initialTestItem.children.size, 1);
         assert.ok(initialTestItem.children.get('initial.testCase'));
@@ -469,7 +468,7 @@ describe('Test Controller Discovery', function() {
         await synchronousPromise;
         assert.deepStrictEqual(
           discovered,
-          {initial: true, synchronous: true, microtask: false, macrotask: false, timed: false},
+          { initial: true, synchronous: true, microtask: false, macrotask: false, timed: false },
         );
         assert.strictEqual(synchronousTestItem.children.size, 1);
         assert.ok(synchronousTestItem.children.get('synchronous.testCase'));
@@ -483,7 +482,7 @@ describe('Test Controller Discovery', function() {
         await microtaskPromise;
         assert.deepStrictEqual(
           discovered,
-          {initial: true, synchronous: true, microtask: true, macrotask: false, timed: false},
+          { initial: true, synchronous: true, microtask: true, macrotask: false, timed: false },
         );
         assert.strictEqual(microtaskTestItem.children.size, 1);
         assert.ok(microtaskTestItem.children.get('microtask.testCase'));
@@ -496,7 +495,7 @@ describe('Test Controller Discovery', function() {
         await macrotaskPromise;
         assert.deepStrictEqual(
           discovered,
-          {initial: true, synchronous: true, microtask: true, macrotask: true, timed: false},
+          { initial: true, synchronous: true, microtask: true, macrotask: true, timed: false },
         );
         assert.strictEqual(macrotaskTestItem.children.size, 1);
         assert.ok(macrotaskTestItem.children.get('macrotask.testCase'));
@@ -505,7 +504,7 @@ describe('Test Controller Discovery', function() {
         await timedPromise;
         assert.deepStrictEqual(
           discovered,
-          {initial: true, synchronous: true, microtask: true, macrotask: true, timed: true},
+          { initial: true, synchronous: true, microtask: true, macrotask: true, timed: true },
         );
         assert.strictEqual(timedTestItem.children.size, 1);
         assert.ok(timedTestItem.children.get('timed.testCase'));
@@ -515,7 +514,7 @@ describe('Test Controller Discovery', function() {
         assert.strictEqual(discoverFn.callCount, 5);
       });
 
-      it('issues a notification without resolving if discovery fails', async function() {
+      it('issues a notification without resolving if discovery fails', async function () {
         const discoverFn = sandbox.stub().rejects(new Error('Discovery failed'));
         const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage') as unknown as sinon.SinonStub;
         stubShowErrorMessage.resolves('Dismiss');
@@ -537,7 +536,7 @@ describe('Test Controller Discovery', function() {
         assert.strictEqual(testItem.children.size, 0);
       });
 
-      it('shows error logs if the user clicks show logs', async function() {
+      it('shows error logs if the user clicks show logs', async function () {
         const CHOICES = ['Show Logs'];
         const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage') as unknown as sinon.SinonStub;
         stubShowErrorMessage.callsFake(() => {
@@ -559,7 +558,7 @@ describe('Test Controller Discovery', function() {
         assert.strictEqual(testItem.children.size, 0);
       });
 
-      it('reattempts a discovery and fails again', async function() {
+      it('reattempts a discovery and fails again', async function () {
         const CHOICES = ['Retry'];
         const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage') as unknown as sinon.SinonStub;
         stubShowErrorMessage.callsFake(() => {
@@ -584,7 +583,7 @@ describe('Test Controller Discovery', function() {
         assert.strictEqual(discoverFn.callCount, 2);
       });
 
-      it('issues one notification when multiple TestItems fail in a batch', async function() {
+      it('issues one notification when multiple TestItems fail in a batch', async function () {
         const spyShowErrorMessage = sandbox.spy(vscode.window, 'showErrorMessage');
 
         const discoverFn = sandbox.stub().rejects(new Error('Discovery failed'));
@@ -611,7 +610,7 @@ describe('Test Controller Discovery', function() {
         assert.strictEqual(discoverFn.callCount, 2);
       });
 
-      it('batches previous failures onto future discoveries', async function() {
+      it('batches previous failures onto future discoveries', async function () {
         const CHOICES = [
           undefined, // User clicks the (x) button on the notification.
           'Retry',
@@ -655,7 +654,7 @@ describe('Test Controller Discovery', function() {
         assert.strictEqual(barTestItem.children.size, 0);
       });
 
-      it('reattempts a discovery and succeeds', async function() {
+      it('reattempts a discovery and succeeds', async function () {
         const CHOICES = ['Retry'];
         const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage') as unknown as sinon.SinonStub;
         stubShowErrorMessage.callsFake(() => {
@@ -681,7 +680,7 @@ describe('Test Controller Discovery', function() {
         assert.ok(testItem.children.get('TestCase.testA'));
       });
 
-      it('only retries failing discoveries when mixed with successful discoveries', async function() {
+      it('only retries failing discoveries when mixed with successful discoveries', async function () {
         const CHOICES = ['Retry'];
         const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage') as unknown as sinon.SinonStub;
         stubShowErrorMessage.callsFake(() => {
@@ -721,7 +720,7 @@ describe('Test Controller Discovery', function() {
         assert.ok(barTestItem.children.get('bar'));
       });
 
-      it('batches failing discoveries onto future discoveries when mixed with successful discoveries', async function() {
+      it('batches failing discoveries onto future discoveries when mixed with successful discoveries', async function () {
         const spyShowErrorMessage = sandbox.spy(vscode.window, 'showErrorMessage');
 
         const fooTestItem = controller.createTestItem('foo', 'foo');
@@ -768,11 +767,11 @@ describe('Test Controller Discovery', function() {
         assert.ok(discoverFn.getCall(3).calledWith(controller, fx, bazTestItem));
       });
 
-      it('deduplicates 2 retry buttons rapidly clicked', async function() {
+      it('deduplicates 2 retry buttons rapidly clicked', async function () {
         const pendingErrorMessageToasts: ((choice: string | undefined) => void)[] = [];
         const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage') as unknown as sinon.SinonStub;
         stubShowErrorMessage.callsFake(() => {
-          return new Promise<string | undefined>(resolve => {
+          return new Promise<string | undefined>((resolve) => {
             pendingErrorMessageToasts.push(resolve);
           });
         });
@@ -808,17 +807,17 @@ describe('Test Controller Discovery', function() {
         assert.strictEqual(stubShowErrorMessage.callCount, 3);
 
         // Final state check
-        assert.deepStrictEqual(resolved, {foo: false, bar: false});
+        assert.deepStrictEqual(resolved, { foo: false, bar: false });
         assert.strictEqual(fooTestItem.children.size, 0);
         assert.strictEqual(barTestItem.children.size, 0);
       });
     });
   });
 
-  describe('Test Case Caching', function() {
+  describe('Test Case Caching', function () {
     let memento: vscode.Memento;
 
-    this.beforeEach(function() {
+    this.beforeEach(function () {
       const storage = new Map<string, unknown>();
       memento = {
         keys: () => [...storage.keys()],
@@ -832,7 +831,7 @@ describe('Test Controller Discovery', function() {
       };
     });
 
-    it('saves and restores TestItems from the cache', async function() {
+    it('saves and restores TestItems from the cache', async function () {
       const TEST_ID = 'fuchsia-pkg://a_repo/test_pkg#meta/foo_test_component.cm';
       const TEST_URI = vscode.Uri.parse('file:///path/to/workspace/foo_test.cc');
       const testCases: vscode.TestItem[] = [
@@ -860,12 +859,12 @@ describe('Test Controller Discovery', function() {
       assert.strictEqual(restoredTestB.tags.length, 0);
     });
 
-    it('returns undefined for a cache miss', function() {
+    it('returns undefined for a cache miss', function () {
       const restoredTestCases = queryTestCaseCache(memento, controller, 'non-existent-id');
       assert.deepStrictEqual(restoredTestCases, undefined);
     });
 
-    it('handles test items without URIs or tags', async function() {
+    it('handles test items without URIs or tags', async function () {
       const TEST_ID = 'test-id-no-uri';
       const testCases: vscode.TestItem[] = [
         controller.createTestItem('NoUri.test', 'NoUri.test'),
@@ -883,14 +882,14 @@ describe('Test Controller Discovery', function() {
     });
   });
 
-  describe('#discoverTestCasesLogic', function() {
+  describe('#discoverTestCasesLogic', function () {
     let queryCacheStub: SinonStub;
     let listTestCasesNoBuildStub: SinonStub;
     let listTestCasesWithBuildStub: SinonStub;
     let updateChildrenStub: SinonStub;
     let cacheResultStub: SinonStub;
 
-    this.beforeEach(function() {
+    this.beforeEach(function () {
       queryCacheStub = sandbox.stub();
       listTestCasesNoBuildStub = sandbox.stub();
       listTestCasesWithBuildStub = sandbox.stub();
@@ -898,7 +897,7 @@ describe('Test Controller Discovery', function() {
       cacheResultStub = sandbox.stub();
     });
 
-    it('should populate children from cache first, then no-build, then with-build', async function() {
+    it('should populate children from cache first, then no-build, then with-build', async function () {
       const cachedChildren = [controller.createTestItem('cached', 'Testcase (cached)')];
       const noBuildChildren = [controller.createTestItem('no-build', 'Testcase (no-build)')];
       const withBuildChildren = [controller.createTestItem('with-build', 'Testcase (with-build)')];
@@ -913,7 +912,7 @@ describe('Test Controller Discovery', function() {
         listTestCasesNoBuildStub,
         listTestCasesWithBuildStub,
         updateChildrenStub,
-        cacheResultStub
+        cacheResultStub,
       );
 
       // Verify that the cache query, cached children update, no-build discovery, and with-build
@@ -938,7 +937,7 @@ describe('Test Controller Discovery', function() {
       assert.ok(cacheResultStub.getCall(1).calledWith(withBuildChildren));
     });
 
-    it('should not block on no-build results', async function() {
+    it('should not block on no-build results', async function () {
       const cachedChildren = [controller.createTestItem('cached', 'Testcase (cached)')];
       const withBuildChildren = [controller.createTestItem('with-build', 'Testcase (with-build)')];
 
@@ -952,7 +951,7 @@ describe('Test Controller Discovery', function() {
         listTestCasesNoBuildStub,
         listTestCasesWithBuildStub,
         updateChildrenStub,
-        cacheResultStub
+        cacheResultStub,
       );
 
       // Verify that the cache query, cached children update, no-build discovery, and with-build
@@ -975,7 +974,7 @@ describe('Test Controller Discovery', function() {
       assert.ok(cacheResultStub.calledWith(withBuildChildren));
     });
 
-    it('should reject and update with no-build results if with-build fails', async function() {
+    it('should reject and update with no-build results if with-build fails', async function () {
       const cachedChildren = [controller.createTestItem('cached', 'Testcase (cached)')];
       const noBuildChildren = [controller.createTestItem('no-build', 'Testcase (no-build)')];
 
@@ -991,9 +990,8 @@ describe('Test Controller Discovery', function() {
         listTestCasesNoBuildStub,
         listTestCasesWithBuildStub,
         updateChildrenStub,
-        cacheResultStub
+        cacheResultStub,
       ));
-
 
       // Verify that the cache query, cached children update, no-build discovery, and with-build
       // discovery are all stated synchronously.
@@ -1015,14 +1013,14 @@ describe('Test Controller Discovery', function() {
       assert.ok(cacheResultStub.calledWith(noBuildChildren));
     });
 
-    it('should not update with no-build results if with-build has already updated', async function() {
+    it('should not update with no-build results if with-build has already updated', async function () {
       const cachedChildren = [controller.createTestItem('cached', 'Testcase (cached)')];
       const noBuildChildren = [controller.createTestItem('no-build', 'Testcase (no-build)')];
       const withBuildChildren = [controller.createTestItem('with-build', 'Testcase (with-build)')];
 
       queryCacheStub.returns(cachedChildren);
       listTestCasesNoBuildStub.returns(new Promise(
-        resolve => setTimeout(() => resolve(noBuildChildren), 50)
+        resolve => setTimeout(() => resolve(noBuildChildren), 50),
       )); // Finishes slower.
       listTestCasesWithBuildStub.resolves(withBuildChildren); // Finishes quicker.
       cacheResultStub.resolves();
@@ -1032,7 +1030,7 @@ describe('Test Controller Discovery', function() {
         listTestCasesNoBuildStub,
         listTestCasesWithBuildStub,
         updateChildrenStub,
-        cacheResultStub
+        cacheResultStub,
       );
 
       // Verify that the cache query, cached children update, no-build discovery, and with-build
@@ -1056,7 +1054,7 @@ describe('Test Controller Discovery', function() {
       assert.ok(cacheResultStub.calledWith(withBuildChildren));
     });
 
-    it('should populate from no-build, then with-build when cache is unavailable', async function() {
+    it('should populate from no-build, then with-build when cache is unavailable', async function () {
       const noBuildChildren = [controller.createTestItem('no-build', 'Testcase (no-build)')];
       const withBuildChildren = [controller.createTestItem('with-build', 'Testcase (with-build)')];
 
@@ -1070,9 +1068,8 @@ describe('Test Controller Discovery', function() {
         listTestCasesNoBuildStub,
         listTestCasesWithBuildStub,
         updateChildrenStub,
-        cacheResultStub
+        cacheResultStub,
       );
-
 
       // Verify that the cache query, and both discoveries are all stated synchronously.
       assert.ok(queryCacheStub.calledOnce);
@@ -1093,7 +1090,7 @@ describe('Test Controller Discovery', function() {
       assert.ok(cacheResultStub.getCall(1).calledWith(withBuildChildren));
     });
 
-    it('should handle when no test cases are available from any source', async function() {
+    it('should handle when no test cases are available from any source', async function () {
       queryCacheStub.returns(undefined);
       listTestCasesNoBuildStub.rejects(new Error('failed to connect to target device'));
       listTestCasesWithBuildStub.rejects(new Error('failed to connect to target device'));
@@ -1104,7 +1101,7 @@ describe('Test Controller Discovery', function() {
         listTestCasesNoBuildStub,
         listTestCasesWithBuildStub,
         updateChildrenStub,
-        cacheResultStub
+        cacheResultStub,
       ));
 
       // Verify that the cache query, no-build discovery, and with-build discovery are all called.
@@ -1122,7 +1119,7 @@ describe('Test Controller Discovery', function() {
       assert.strictEqual(cacheResultStub.callCount, 0);
     });
 
-    it('resolves when only built testcase results are available', async function() {
+    it('resolves when only built testcase results are available', async function () {
       const withBuildChildren = [controller.createTestItem('with-build', 'Testcase (with-build)')];
       queryCacheStub.returns(undefined);
       listTestCasesNoBuildStub.rejects(new Error('test not built yet'));
@@ -1134,7 +1131,7 @@ describe('Test Controller Discovery', function() {
         listTestCasesNoBuildStub,
         listTestCasesWithBuildStub,
         updateChildrenStub,
-        cacheResultStub
+        cacheResultStub,
       );
 
       // Verify that the cache query, no-build discovery, and with-build discovery are all called.

@@ -59,8 +59,7 @@ function setUpZxdbPrompts(ctx: vscode.ExtensionContext) {
       const cfg = config as vscode.DebugConfiguration | undefined;
       let promptText: string;
       if (cfg?.request === 'launch') {
-        promptText =
-          'Launch(zxdb): Enter name of the process that will be launched.' +
+        promptText = 'Launch(zxdb): Enter name of the process that will be launched.' +
           ' Hint: For components, it\'s usually the component name.';
       } else {
         promptText = 'Attach(zxdb): Enter name of the process to debug.' +
@@ -71,7 +70,7 @@ function setUpZxdbPrompts(ctx: vscode.ExtensionContext) {
       return vscode.window.showInputBox({
         placeHolder: '(e.g. hello-world-test)',
         value: '',
-        prompt: promptText
+        prompt: promptText,
       });
     }));
 
@@ -81,7 +80,7 @@ function setUpZxdbPrompts(ctx: vscode.ExtensionContext) {
         placeHolder: '(e.g. fx test hello-world-test)',
         value: '',
         prompt:
-          'Launch(zxdb): Enter launch command. This will be run in the vscode terminal.'
+          'Launch(zxdb): Enter launch command. This will be run in the vscode terminal.',
       });
     }));
 
@@ -90,7 +89,7 @@ function setUpZxdbPrompts(ctx: vscode.ExtensionContext) {
       return vscode.window.showInputBox({
         placeHolder: '(e.g. scenic)',
         value: '',
-        prompt: 'Attach(zxdb): Enter a process or component identifier (name, koid, or URL).'
+        prompt: 'Attach(zxdb): Enter a process or component identifier (name, koid, or URL).',
       });
     }));
 }
@@ -125,7 +124,7 @@ function setUpZxdbCommands(ctx: vscode.ExtensionContext, setup: Setup) {
         type: 'zxdb',
         request: 'attach',
         process: process,
-        recursive: true
+        recursive: true,
       });
     }));
 
@@ -154,7 +153,7 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
   // Final updates to debug configuration can be done here.
   resolveDebugConfigurationWithSubstitutedVariables(
     _folder: WorkspaceFolder | undefined,
-    config: DebugConfiguration
+    config: DebugConfiguration,
   ): ProviderResult<DebugConfiguration> {
     // Return null if launch.json is empty or missing.
     if (!config.type && !config.request && !config.name) {
@@ -233,6 +232,7 @@ class ErrorFakeDap implements vscode.DebugAdapter {
       }
     }
   }
+
   dispose() { this.send.dispose(); }
 }
 
@@ -266,12 +266,11 @@ class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
       this.ignoreError = true;
       const disconnectRequest = request as { arguments?: { restart?: boolean } };
       this.restart = !!disconnectRequest?.arguments?.restart;
-    } if (request.command === 'terminate') {
+    } else if (request.command === 'terminate') {
       // Ignore errors reported after this. The connection is closed by the
       // backend and hence debug adapter reports connection loss errors.
       this.ignoreError = true;
-    }
-    else if (request.command === 'runInTerminal') {
+    } else if (request.command === 'runInTerminal') {
       const response = message as DebugProtocol.RunInTerminalResponse;
       if (response.body.shellProcessId) {
         this.launchPID = getChildPID(response.body.shellProcessId);
@@ -344,7 +343,7 @@ function getChildPID(pid: number): number | undefined {
 function destroyZxdbLaunch(pid: number | undefined) {
   if (pid) {
     logger.info(`zxdb launch (PID:${pid}) is destroyed.`);
-    process.kill(-pid, 2);  // SIGINT
+    process.kill(-pid, 2); // SIGINT
   }
 }
 
@@ -354,7 +353,7 @@ function destroyZxdbLaunch(pid: number | undefined) {
 function _runCommand(cmd: string, ...args: string[]): Promise<void> {
   return new Promise((resolve, reject) => {
     const process = spawn(cmd, args);
-    process.on('close', code => {
+    process.on('close', (code) => {
       if (code) {
         reject(new Error(`Command "${JSON.stringify([cmd, ...args])}" exited with code ${code}.`));
       } else {
@@ -362,7 +361,7 @@ function _runCommand(cmd: string, ...args: string[]): Promise<void> {
       }
     });
 
-    process.on('error', err => {
+    process.on('error', (err) => {
       reject(new Error(`Failed to start command ${JSON.stringify([cmd, ...args])}: ${err}`));
     });
   });

@@ -6,9 +6,9 @@ import path from 'path';
 import * as vscode from 'vscode';
 
 const buildSeverity: Record<string, vscode.DiagnosticSeverity> = {
-  'error': vscode.DiagnosticSeverity.Error,
-  'warn': vscode.DiagnosticSeverity.Warning,
-  'note': vscode.DiagnosticSeverity.Information
+  error: vscode.DiagnosticSeverity.Error,
+  warn: vscode.DiagnosticSeverity.Warning,
+  note: vscode.DiagnosticSeverity.Information,
 };
 
 interface ProblemMatcher {
@@ -53,7 +53,7 @@ export class FuchsiaDiagnostics {
    */
   match(msg: string) {
     const matcher = this.fuchsiaProblemMatcher.find(
-      (item: { name: string; }) => item.name === 'cpp-rust-build');
+      (item: { name: string }) => item.name === 'cpp-rust-build');
     const pattern = new RegExp(matcher!.pattern.regexp, 'g');
     const matches = msg.matchAll(pattern);
 
@@ -78,7 +78,7 @@ export class FuchsiaDiagnostics {
             parseInt(match[matcher!.pattern.column]) - 1),
           new vscode.Position(parseInt(match[matcher!.pattern.line]) - 1,
             parseInt(match[matcher!.pattern.column]) - 1)),
-        severity: buildSeverity[match[matcher!.pattern.severity]]
+        severity: buildSeverity[match[matcher!.pattern.severity]],
       }]]);
     }
     this.collection.set(this.entries);

@@ -175,7 +175,7 @@ function kvArrayDictionary(args: {
   return keyValue(
     args.name,
     [
-      arrayBlock([dictionaryBlock(args.inner)])
+      arrayBlock([dictionaryBlock(args.inner)]),
     ],
   );
 }
@@ -268,7 +268,7 @@ function keyValue(name: string,
   pattern ??= [patterns.anyString()];
   const keyPattern = key ?? patterns.oneFrom(
     patterns.named(name, 'keyword.control'),
-    patterns.oneString(name, 'keyword.control')
+    patterns.oneString(name, 'keyword.control'),
   );
   return block({
     name: `meta.meta-${name}-block`,
@@ -318,9 +318,9 @@ function joinPattern(
   pats: Pattern[],
   prefix: string,
   separator: string,
-  suffix: string
+  suffix: string,
 ): NamedPattern {
-  const re = pats.map((p) => p.toString()).join(separator);
+  const re = pats.map(p => p.toString()).join(separator);
   return new NamedPattern(prefix + re + suffix, getPatternNames(pats));
 }
 
@@ -379,7 +379,7 @@ const patterns = {
   boolValue: function (type?: string) {
     return patterns.oneFrom(
       patterns.named('\\btrue\\b', type ?? 'constant.language.true'),
-      patterns.named('\\bfalse\\b', type ?? 'constant.language.false')
+      patterns.named('\\bfalse\\b', type ?? 'constant.language.false'),
     );
   },
 
@@ -465,7 +465,7 @@ const patterns = {
  * @returns An array of patterns.
  */
 function valueOrArray(
-  pattern: (Pattern | TmPattern)[] = [patterns.anyString()]
+  pattern: (Pattern | TmPattern)[] = [patterns.anyString()],
 ): (Pattern | TmPattern)[] {
   return [...pattern, arrayBlock(pattern)];
 }
@@ -643,8 +643,8 @@ const tmLanguage: TmLanguage = {
             keyValue('subdir'),
             keyValue('as'),
             keyValue('scope', [arrayBlock(), patterns.anyString()]),
-            //TODO(fxbug.dev/109399): Narrow down the types of valid objects once documentation is
-            //provided in fxbug.dev/96705.
+            // TODO(fxbug.dev/109399): Narrow down the types of valid objects once documentation is
+            // provided in fxbug.dev/96705.
             keyValue('filter', [
               include('meta-valid-array-block'),
               include('meta-valid-dictionary-block'),
@@ -710,8 +710,8 @@ const tmLanguage: TmLanguage = {
             keyValue('dependency', [patterns.oneStringFrom('strong', 'weak_for_migration', 'weak')]),
             keyValue('rights', [arrayBlock(), patterns.anyString()]),
             keyValue('subdir'),
-            //TODO(fxbug.dev/109399): Narrow down the types of valid objects once documentation is
-            //provided in fxbug.dev/96705.
+            // TODO(fxbug.dev/109399): Narrow down the types of valid objects once documentation is
+            // provided in fxbug.dev/96705.
             keyValue('filter', [
               include('meta-valid-array-block'),
               include('meta-valid-dictionary-block'),
@@ -736,7 +736,7 @@ const tmLanguage: TmLanguage = {
           patterns.boolValue(),
           include('meta-valid-array-block'),
           include('meta-valid-dictionary-block'),
-        ], false)
+        ], false),
       ],
     },
 
@@ -748,7 +748,7 @@ const tmLanguage: TmLanguage = {
           patterns.boolValue(),
           include('meta-valid-array-block'),
           include('meta-valid-dictionary-block'),
-        ], true)
+        ], true),
       ],
     },
 
@@ -766,8 +766,8 @@ const tmLanguage: TmLanguage = {
           patterns.oneFrom(
             patterns.identifier('invalid.illegal'),
             patterns.anyString('invalid.illegal'),
-          )
-        )
+          ),
+        ),
       ],
     },
 
@@ -785,8 +785,8 @@ const tmLanguage: TmLanguage = {
           patterns.oneFrom(
             patterns.identifier('keyword.control'),
             patterns.anyString('keyword.control'),
-          )
-        )
+          ),
+        ),
       ],
     },
 
@@ -794,7 +794,7 @@ const tmLanguage: TmLanguage = {
       patterns: [
         dictionaryBlock([
           include('meta-valid-key-value-block'),
-        ], false)
+        ], false),
       ],
     },
 
@@ -802,14 +802,14 @@ const tmLanguage: TmLanguage = {
       patterns: [
         dictionaryBlock([
           include('meta-valid-key-value-block'),
-        ], true)
+        ], true),
       ],
     },
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
     // Comments
     ///////////////////////////////////////////////////////////////////////////////////////////////
-    comments: {
+    'comments': {
       patterns: [
         match('invalid.illegal.stray-comment-end', '\\*/.*\\n'),
         match('comment.line.documentation', '///.*\\n'),

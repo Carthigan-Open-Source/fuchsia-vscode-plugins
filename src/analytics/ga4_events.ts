@@ -8,7 +8,6 @@
 
 import { createEvent, type Event } from './ga4';
 
-
 /**
  * Create a `command_execution` event.
  * @param command - the command being executed

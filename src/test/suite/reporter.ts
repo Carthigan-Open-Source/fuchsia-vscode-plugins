@@ -6,12 +6,11 @@ import mocha from 'mocha';
 import * as fs from 'fs';
 import * as stream from 'stream';
 
-
 type SuiteChild = Suite | Test;
 
 interface Suite {
   name: string;
-  children: SuiteChild[],
+  children: SuiteChild[];
   tests: number;
   failures: number;
   skipped: number;
@@ -59,7 +58,9 @@ export default class TestReporter extends mocha.reporters.Base {
     };
 
     runner.on('suite', (suite) => {
-      if (suite.root) { return; }
+      if (suite.root) {
+        return;
+      }
       suiteStack.push(currentSuite);
       currentSuite = {
         name: suite.title,
@@ -160,4 +161,3 @@ export default class TestReporter extends mocha.reporters.Base {
     this.out.write('</testcase>\n');
   }
 }
-

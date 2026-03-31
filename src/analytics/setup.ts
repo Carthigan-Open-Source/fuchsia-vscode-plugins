@@ -23,14 +23,13 @@ export async function initAnalytics(context: vscode.ExtensionContext) {
   await init(context);
 }
 
-
 /**
  * Hook up event triggers for sending analytics.
  */
 export function setUpAnalyticsEvents(context: vscode.ExtensionContext) {
-  context.subscriptions.push(vscodeEvents.onWillExecuteCommand(event => {
+  context.subscriptions.push(vscodeEvents.onWillExecuteCommand((event) => {
     void /* in bg */ addEvent(
-      ga4Events.createCommandExecutionEvent(event.command)
+      ga4Events.createCommandExecutionEvent(event.command),
     );
   }));
 }

@@ -2,7 +2,6 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as logger from './logger';
@@ -34,10 +33,10 @@ export class ToolFinder {
 
     this.ffxInternal = new Ffx(cwd, undefined);
     this.fxInternal = new Fx(cwd, this.ffxInternal);
-    this.updateFfxPath(true).catch((err) => logger.error('unable to configure initial ffx location', undefined, err));
-    vscode.workspace.onDidChangeConfiguration(event => {
+    this.updateFfxPath(true).catch(err => logger.error('unable to configure initial ffx location', undefined, err));
+    vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration(`${CONFIG_ROOT_NAME}.ffxPath`)) {
-        this.updateFfxPath(false).catch((err) => logger.error('unable to reconfigure ffx location', undefined, err));
+        this.updateFfxPath(false).catch(err => logger.error('unable to reconfigure ffx location', undefined, err));
       }
     });
   }

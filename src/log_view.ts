@@ -14,7 +14,9 @@ export class LogView {
   public output?: vscode.OutputChannel;
 
   constructor(readonly ffx: Ffx) {
-    ffx.onSetTarget(target => { this.watch(target); });
+    ffx.onSetTarget((target) => {
+      this.watch(target);
+    });
   }
 
   watch(device: FuchsiaDevice | null) {

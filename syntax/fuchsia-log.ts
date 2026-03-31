@@ -141,9 +141,9 @@ function joinPattern(
   pats: Pattern[],
   prefix: string,
   separator: string,
-  suffix: string
+  suffix: string,
 ): NamedPattern {
-  const re = pats.map((p) => p.toString()).join(separator);
+  const re = pats.map(p => p.toString()).join(separator);
   return new NamedPattern(prefix + re + suffix, getPatternNames(pats));
 }
 
@@ -187,7 +187,7 @@ const USER_TAGS = patterns.named(patterns.zeroOrMore('\\[([^\\]]*)\\]'), 'entity
 
 const TAGS = new NamedPattern(
   `^${TIMESTAMP_TAG.toString()}${USER_TAGS.toString()}`,
-  getPatternNames([TIMESTAMP_TAG, USER_TAGS])
+  getPatternNames([TIMESTAMP_TAG, USER_TAGS]),
 );
 
 const logLevels = [

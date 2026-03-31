@@ -51,15 +51,19 @@ export class Fx {
     return new Promise<string>((resolve, reject) => {
       let output = '';
       const cmd = this.runStreaming(args);
-      cmd?.stdout.on('data', (data) => { output += data; });
+      cmd?.stdout.on('data', (data) => {
+        output += data;
+      });
 
       let errorOutput = '';
-      cmd?.stderr.on('data', (data) => { errorOutput += data; });
+      cmd?.stderr.on('data', (data) => {
+        errorOutput += data;
+      });
 
       // Keep track of the error state so that the 'close' event handler below won't handle the
       // error again.
       let hasError = false;
-      cmd?.on('error', err => {
+      cmd?.on('error', (err) => {
         logger.warn(`exit: ${err}`, 'ffx');
         hasError = true;
         return reject(err);
@@ -92,7 +96,7 @@ export class Fx {
    */
   public runJsonStreaming(
     args: string[],
-    onData: (data: object) => void
+    onData: (data: object) => void,
   ): JsonStreamProcess {
     return new JsonStreamProcess(
       this.runStreaming(args),
@@ -101,5 +105,4 @@ export class Fx {
         logger.warn(`Error [fx ${args.join(' ')}]: ${data.toString()}`);
       });
   }
-
 }

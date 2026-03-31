@@ -10,7 +10,7 @@ const OSSCS_BASE = 'https://cs.opensource.google/fuchsia/fuchsia/+/main:';
 
 // The object received when the extension is called from context-menu / right click
 interface ContextMenuCommandArg {
-  path: string,
+  path: string;
 }
 
 /**
@@ -44,8 +44,7 @@ function getRoot(): vscode.Uri | undefined {
 function getPathSegment(arg?: ContextMenuCommandArg) {
   const root = getRoot()?.fsPath;
 
-  const fullPath =
-    arg?.path ?? // Try to use the passed in path, if available
+  const fullPath = arg?.path ?? // Try to use the passed in path, if available
     vscode.window.activeTextEditor?.document.fileName ?? // Fallback to the active editor's path
     root ?? // Fallback to the root of the workspace
     '';

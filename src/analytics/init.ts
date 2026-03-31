@@ -66,7 +66,7 @@ async function showMessage(messageId: string): Promise<void> {
       category: 'fuchsia-authors.vscode-fuchsia#fuchsia.welcome',
       step: `fuchsia-authors.vscode-fuchsia#fuchsia.analytics.${messageId}`,
     },
-    false // force: false
+    false, // force: false
   );
 }
 
@@ -121,8 +121,8 @@ export const internal = {
    * Analytics initialization process specific to internal users.
    */
   async init(): Promise<void> {
-    if (await PersistentStatus.internal.isNewUser()
-      || await PersistentStatus.internal.isExistingUnmigratedOptedInUser()) {
+    if (await PersistentStatus.internal.isNewUser() ||
+      await PersistentStatus.internal.isExistingUnmigratedOptedInUser()) {
       if (vscode.env.isTelemetryEnabled) {
         await showMessage('internal_on');
       } else {

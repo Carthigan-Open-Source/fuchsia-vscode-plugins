@@ -35,8 +35,11 @@ class EventTrigger {
       this.waitResolve = resolve;
     });
   };
+
   public trigger() {
-    if (!this.waitResolve) { return; }
+    if (!this.waitResolve) {
+      return;
+    }
     this.waitResolve();
     this.waitResolve = undefined;
   }
@@ -128,7 +131,7 @@ describe('Console', function () {
       return {
         address: '',
         family: '',
-        port: portNumber++
+        port: portNumber++,
       };
     });
     server.listen.callsFake((listeningListener: () => void) => {
@@ -136,7 +139,9 @@ describe('Console', function () {
       return server;
     });
     server.close.callsFake((callback?: ((err?: Error) => void)) => {
-      if (callback) { callback(); }
+      if (callback) {
+        callback();
+      }
       return server;
     });
     sandbox.stub(mutableNet, 'createServer').returns(server);
@@ -144,9 +149,9 @@ describe('Console', function () {
     const session = {} as vscode.DebugSession;
     zxdbPortNumber = undefined;
     zxdbException = '';
-    return console.lauchZxdb(session, /*timeout ms*/ 50).then((portNumber) => {
+    return console.lauchZxdb(session, /* timeout ms */ 50).then((portNumber) => {
       zxdbPortNumber = portNumber;
-    }).catch(err => {
+    }).catch((err) => {
       assert.strictEqual(err instanceof Error, true);
       zxdbException = (err as Error).message.toLowerCase();
     });
@@ -315,6 +320,5 @@ describe('Console', function () {
       assert.deepStrictEqual(socketDestroyCallCount, socketConnectCallCount);
       assert.deepStrictEqual(zxdbProcessesRunning, [false, false]);
     });
-
   });
 });

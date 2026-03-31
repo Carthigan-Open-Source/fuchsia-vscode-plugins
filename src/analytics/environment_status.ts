@@ -21,9 +21,8 @@ const BOT_ENVIRONMENTS = [
   'BUILD_ID',
   'TEAMCITY_VERSION',
   'TRAVIS',
-  'TEST_ONLY_ENV_END'
+  'TEST_ONLY_ENV_END',
 ];
-
 
 /**
  * See below:
@@ -45,6 +44,5 @@ export function isRunByBot(): boolean {
   }
   return false;
 }
-
 
 export const TEST_ONLY = { botEnvrionments: BOT_ENVIRONMENTS };

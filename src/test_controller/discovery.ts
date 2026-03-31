@@ -24,13 +24,13 @@ export function setUpTestControllerDiscovery(
   const testcaseDiscoveryQueue = TestcaseDiscoveryQueue.create(controller, setup.fx, savedState);
   controller.refreshHandler = async () => {
     // TODO(https://fxbug.dev/441360934): Re-enable watching when file watchers are properly managed.
-    await discoverTests(controller, /*watch=*/ false);
+    await discoverTests(controller, /* watch= */ false);
   };
 
   controller.resolveHandler = async (testItem?: TestItem) => {
     if (!testItem) {
       // TODO(https://fxbug.dev/441360934): Re-enable watching when file watchers are properly managed.
-      await discoverTests(controller, /*watch=*/ false);
+      await discoverTests(controller, /* watch= */ false);
     } else {
       await testcaseDiscoveryQueue.discover(testItem);
     }
@@ -113,7 +113,7 @@ export class TestcaseDiscoveryQueue {
    *   `TestItem` are discovered successfully.
    */
   discover(testItem: TestItem): Promise<void> {
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       this.queue.push([testItem, resolve]);
       this.discoverFromQueue();
     });
@@ -219,7 +219,8 @@ async function discoverTests(controller: TestController, watch = true) {
           }
           const relativePath = testData.relativePath;
           const uri = relativePath ?
-            vscode.Uri.joinPath(workspaceFolder.uri, relativePath) : undefined;
+              vscode.Uri.joinPath(workspaceFolder.uri, relativePath) :
+            undefined;
           const testItem = controller.createTestItem(testData.name, testData.prettyName, uri);
           if (testData.os === 'fuchsia') {
             testItem.tags = [new vscode.TestTag('FuchsiaTest')];
@@ -270,7 +271,7 @@ async function discoverTests(controller: TestController, watch = true) {
         // The .fx-build-dir file doesn't exist yet.
         logger.debug(`Unable to scan .fx-build-dir: ${String(ex)}`);
       }
-    })
+    }),
   );
 }
 
@@ -298,7 +299,7 @@ async function discoverTestCases(
     () => fxListTestCases(controller, fx, testItem, true),
     () => fxListTestCases(controller, fx, testItem, false),
     (children: TestItem[]) => testItem.children.replace(children),
-    (children: TestItem[]) => cacheTestCases(savedState, testItem.id, children)
+    (children: TestItem[]) => cacheTestCases(savedState, testItem.id, children),
   );
 }
 
@@ -313,7 +314,7 @@ export async function discoverTestCasesLogic(
   listTestCasesNoBuild: () => Promise<TestItem[]>,
   listTestCasesWithBuild: () => Promise<TestItem[]>,
   updateChildren: (children: TestItem[]) => void,
-  cacheResult: (children: TestItem[]) => Promise<void>
+  cacheResult: (children: TestItem[]) => Promise<void>,
 ) {
   // 1. Restore test cases from cache, if available.
   let children = queryCache();
@@ -362,8 +363,8 @@ export function queryTestCaseCache(
   controller: TestController,
   testId: string,
 ): TestItem[] | undefined {
-  return savedState.get<{id: string, label: string, uri?: string, tags: string[]}[]>(testId)
-    ?.map(({id, label, uri, tags}) => {
+  return savedState.get<{ id: string; label: string; uri?: string; tags: string[] }[]>(testId)
+    ?.map(({ id, label, uri, tags }) => {
       const child = controller.createTestItem(
         id,
         label,
@@ -444,8 +445,8 @@ export async function fxListTestCases(
 
   if (error) {
     throw new Error(
-      'Test case discovery failed due to a non-zero exit code or JSON parsing error.'
-      + `\nCommand output:\n${process.rawOutput}`
+      'Test case discovery failed due to a non-zero exit code or JSON parsing error.' +
+      `\nCommand output:\n${process.rawOutput}`,
     );
   }
   return testCases;

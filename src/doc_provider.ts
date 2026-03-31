@@ -21,9 +21,8 @@ const PY_MATCHER = /(.*.py):(\d+)/g;
  */
 export class FuchsiaDocumentLinkProvider implements vscode.DocumentLinkProvider {
   provideDocumentLinks(
-    document: vscode.TextDocument
+    document: vscode.TextDocument,
   ): vscode.ProviderResult<vscode.DocumentLink[]> {
-
     const links: vscode.DocumentLink[] = [];
     const workspaceFolder = vscode.workspace.workspaceFolders;
 
@@ -41,7 +40,7 @@ export class FuchsiaDocumentLinkProvider implements vscode.DocumentLinkProvider 
 
     for (const fileMatch of matches) {
       // Remove null items in matcher groups
-      const match = fileMatch.filter((item) => !!item);
+      const match = fileMatch.filter(item => !!item);
 
       const linkText = match[0];
       const filePath = match[1];
@@ -59,7 +58,7 @@ export class FuchsiaDocumentLinkProvider implements vscode.DocumentLinkProvider 
       // Link format is file:///path/to/file.ts#Lline,column
       const link = new vscode.DocumentLink(
         linkRange,
-        fileUri.with({ fragment: `L${line},${column}` })
+        fileUri.with({ fragment: `L${line},${column}` }),
       );
       link.tooltip =
         `Go to line ${line}${isNaN(column) ? '' : `:${column}`} in ${path.basename(filePath)}`;

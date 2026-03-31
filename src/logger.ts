@@ -2,8 +2,6 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-
-
 /**
  *  The logger module encapsulates capturing information for logging activity done in the
  * extension and proving uniform methods for presenting information and notifications to
@@ -19,9 +17,7 @@
  * containing more information that is reasonable to show to the user.
  */
 
-
 import * as vscode from 'vscode';
-
 
 /**
  * Internal method for formatting logging category
@@ -46,7 +42,6 @@ export class Logger {
   constructor(output: vscode.LogOutputChannel) {
     this.output = output;
   }
-
 
   /**
    * Log a message at the vscode.LogLevel.Trace level.
@@ -75,7 +70,6 @@ export class Logger {
     this.output.info(formatCategory(category), message, ...args);
   }
 
-
   /**
    * Log warning message.
    * @param message data.
@@ -84,7 +78,6 @@ export class Logger {
   warn(message: string, category?: string, ...args: unknown[]) {
     this.output.warn(formatCategory(category), message, ...args);
   }
-
 
   /**
    * Log error message.
@@ -118,7 +111,6 @@ export let logger: Logger;
 export function initLogger(channel: vscode.LogOutputChannel) {
   logger = new Logger(channel);
 }
-
 
 /**
  * Log a message at the vscode.LogLevel.Trace level.

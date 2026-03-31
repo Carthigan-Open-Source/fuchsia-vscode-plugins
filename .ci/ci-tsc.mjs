@@ -25,7 +25,7 @@ let code = 0;
 let stdout;
 let stderr;
 try {
-  ( { stdout, stderr } = await execFile('npx', ['tsc', '--pretty', 'false']) ); // pretty=false should be the default but better safe than sorry
+  ({ stdout, stderr } = await execFile('npx', ['tsc', '--pretty', 'false'])); // pretty=false should be the default but better safe than sorry
 } catch (ex) {
   if (ex.errno !== undefined) {
     // this was something like a failure to run the command at all, just bail
@@ -34,7 +34,7 @@ try {
     process.exit(1);
   }
   console.error(`tsc returned code ${ex.code} with error\n${ex}`);
-  ( { code, stdout, stderr } = ex );
+  ({ code, stdout, stderr } = ex);
 }
 
 // results are on stdout, so stderr is purely info, so just print it so it gets
@@ -52,8 +52,8 @@ if (lines.length > 0 && lines[lines.length - 1] === '') {
 }
 
 // process the results
-let infos = lines.
-  map((raw) => {
+let infos = lines
+  .map((raw) => {
     // some/file.ts(line,col): kind code: message
     let match = raw.match(/^([^(]+)\((\d+),(\d+)\): (\w+) (\w+): (.+)$/);
     if (!match) {
@@ -62,16 +62,16 @@ let infos = lines.
     }
     let [, path, line, column, kind, code, message] = match;
     return { path, line, column, kind, code, message };
-  }).
-  filter((info) => !!info); // filter out the invalid outputs
+  })
+  .filter(info => !!info); // filter out the invalid outputs
 
 // write the results
-const numErrs = infos.filter((info) => info.kind === 'error').length;
+const numErrs = infos.filter(info => info.kind === 'error').length;
 const numOther = infos.length - numErrs;
 await fs.writeFile(outXML, `<testsuites>
 <testsuite name="tsc" tests="1" errors="${numErrs}" failures="${numOther}">
 <testcase name="tsc" tests="1" errors="${numErrs}" failures="${numOther}">
-${infos.map((info) => formatMessage(info)).join('\n')}
+${infos.map(info => formatMessage(info)).join('\n')}
 </testcase>
 </testsuite>
 </testsuites>`);

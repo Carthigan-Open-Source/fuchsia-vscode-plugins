@@ -31,7 +31,7 @@ export function run(): Promise<void> {
   return new Promise((c, e) => {
     try {
       // Run the mocha test
-      mocha.run(failures => {
+      mocha.run((failures) => {
         if (failures > 0) {
           e(Error(`${failures} tests failed.`));
         } else {

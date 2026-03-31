@@ -39,17 +39,17 @@ export class FuchsiaDevice {
 
   public static fromNodename(nodename: string, connected = false): FuchsiaDevice {
     // eslint-disable-next-line @typescript-eslint/naming-convention
-    return new FuchsiaDevice({nodename, 'rcs_state': connected ? 'Y' : 'N'});
+    return new FuchsiaDevice({ nodename, rcs_state: connected ? 'Y' : 'N' });
   }
 
   disconnected(): FuchsiaDevice {
     // eslint-disable-next-line @typescript-eslint/naming-convention
-    return new FuchsiaDevice({...this._data, 'rcs_state': 'N'});
+    return new FuchsiaDevice({ ...this._data, rcs_state: 'N' });
   }
 }
 
 interface SpawnOptions {
-  cwd?: string
+  cwd?: string;
 }
 
 export enum FfxEventType {
@@ -58,7 +58,7 @@ export enum FfxEventType {
 };
 
 export interface FfxInvocationEvent {
-  args: string[]
+  args: string[];
 }
 
 // TODO: Should we make this value configuable? We already have the configuration key
@@ -112,7 +112,7 @@ export class Ffx {
       // initialization time, which may take longer to run ffx commands. This
       // setter side-effect isn't blocking anyways, so there's no real harm in
       // letting it run longer.
-      this.refreshTargets(5000).catch(err => {
+      this.refreshTargets(5000).catch((err) => {
         logger.warn(`Unable to refresh target list: ${err}`);
       });
     }
@@ -280,7 +280,7 @@ export class Ffx {
     }
     throw new Error(
       `Target "${(device ?? this.targetDevice)?.nodeName}" ` +
-      `failed to come online within ${timeout} seconds.`
+      `failed to come online within ${timeout} seconds.`,
     );
   }
 
@@ -354,7 +354,7 @@ export class Ffx {
     // Determine the default target in the following precedence:
     // 1. Preserve the last selected device if ffx is still tracking it.
     const sameDefaultDevice = () => discoveredDevices.find(
-      device => device.nodeName === this.defaultTarget?.nodeName
+      device => device.nodeName === this.defaultTarget?.nodeName,
     );
 
     // 2. Preserve the last selected device and mark as disconnected.
@@ -369,23 +369,23 @@ export class Ffx {
 
     // 3. Use the ffx default device.
     const ffxDefaultDevice = () => discoveredDevices.find(
-      device => device.isFfxDefault
+      device => device.isFfxDefault,
     );
 
     // 4. Fallback to the first connected device.
     const firstConnectedDevice = () => discoveredDevices.find(
-      device => device.connected
+      device => device.connected,
     );
 
     // 5. Fallback to a remaining disconnected device.
     const anyDiscoveredDevice = () => discoveredDevices[0];
 
-    return sameDefaultDevice()
-        ?? lostDefaultDevice()
-        ?? ffxDefaultDevice()
-        ?? firstConnectedDevice()
-        ?? anyDiscoveredDevice()
-        ?? null;
+    return sameDefaultDevice() ??
+      lostDefaultDevice() ??
+      ffxDefaultDevice() ??
+      firstConnectedDevice() ??
+      anyDiscoveredDevice() ??
+      null;
   }
 
   /**
@@ -410,8 +410,8 @@ export class Ffx {
    */
   private buildCommandLine(
     args: string[],
-    device?: string | null
-  ): { cmd: string, args: string[] } | undefined {
+    device?: string | null,
+  ): { cmd: string; args: string[] } | undefined {
     if (!this.path) {
       return;
     }
@@ -440,7 +440,7 @@ export class Ffx {
    */
   public runFfxStreaming(
     args: string[],
-    device?: string | null
+    device?: string | null,
   ): ChildProcessWithoutNullStreams | undefined {
     const fullargs = this.buildCommandLine(args, device);
     if (!fullargs) {
@@ -534,15 +534,19 @@ export class Ffx {
       }
 
       let output = '';
-      cmd?.stdout.on('data', (data) => { output += data; });
+      cmd?.stdout.on('data', (data) => {
+        output += data;
+      });
 
       let errorOutput = '';
-      cmd?.stderr.on('data', (data) => { errorOutput += data; });
+      cmd?.stderr.on('data', (data) => {
+        errorOutput += data;
+      });
 
       // Keep track of the error state so that the 'close' event handler below won't handle the
       // error again.
       let hasError = false;
-      cmd?.on('error', err => {
+      cmd?.on('error', (err) => {
         logger.warn(`exit: ${err}`, 'ffx');
         hasError = true;
         return reject(err);

@@ -12,7 +12,6 @@ import * as logger from '../logger';
 import { type ChildProcessWithoutNullStreams } from 'child_process';
 import { Fx } from '../fx';
 
-
 const ZXDB_COMMAND_OPT = ['debug', '--new-agent', '--', '--enable-debug-adapter'];
 // Although `ffx debug connect` typically services requests within a second of launch,
 // `fx debug` might start a temporary package server, so use a 30 second timeout.
@@ -57,13 +56,15 @@ export class ZxdbConsole {
   public async lauchZxdb(session: vscode.DebugSession, timeoutOverride?: number) {
     let inputPort = await this.findFreePort();
     // TODO(fxbug.dev/112695): Capture analytics for how frequently we relaunch.
-    return this.connectToZxdb(session, inputPort, /*errorOnBindFailure*/false, timeoutOverride)
+    return this.connectToZxdb(session, inputPort, /* errorOnBindFailure */false, timeoutOverride)
       .then(async (portNumber) => {
-        if (portNumber !== INVALID_SERVER_PORT) { return portNumber; }
+        if (portNumber !== INVALID_SERVER_PORT) {
+          return portNumber;
+        }
 
         // Find a free port, and try connecting again.
         inputPort = await this.findFreePort();
-        return await this.connectToZxdb(session, inputPort, /*errorOnBindFailure*/true,
+        return await this.connectToZxdb(session, inputPort, /* errorOnBindFailure */true,
           timeoutOverride);
       });
   }
@@ -94,11 +95,15 @@ export class ZxdbConsole {
 
       const exitAndCleanUp = () => {
         done = true;
-        if (socket) { socket.destroy(); }
+        if (socket) {
+          socket.destroy();
+        }
       };
 
       const onCloseCallback = (errorMsg: string) => {
-        if (done) { return; }
+        if (done) {
+          return;
+        }
         exitAndCleanUp();
 
         if (!exceptionOnFailure) {
@@ -118,14 +123,18 @@ export class ZxdbConsole {
         logger.debug(`attempting to connect to localhost:${portNumber}`);
 
         socket.on('connect', () => {
-          if (done) { return; }
+          if (done) {
+            return;
+          }
           exitAndCleanUp();
           logger.info('zxdb console has started.');
           resolve(portNumber);
         });
 
         const retryConnect = async () => {
-          if (done) { return; }
+          if (done) {
+            return;
+          }
           socket.destroy();
           await this.sleep(this.retryWaitTimeMs ?? 1000);
           connect();
@@ -142,7 +151,9 @@ export class ZxdbConsole {
       connect();
 
       const timeoutTimer = setTimeout(() => {
-        if (done) { return; }
+        if (done) {
+          return;
+        }
         exitAndCleanUp();
         // End the process that was started from this request
         zxdbProcess?.kill();

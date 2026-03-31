@@ -2,12 +2,10 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-
 /**
  * Constants to consistently refer to configuration parameters configured in
  * package.json.
  */
-
 
 /**
  * This is the root key for all configuration items for this extension.

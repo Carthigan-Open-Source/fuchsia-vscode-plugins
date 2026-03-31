@@ -7,7 +7,7 @@ import * as fs from 'fs/promises';
 
 import {
   syntaxPlugin, testsPlugin,
-  allSyntax, formatMachineOutput, resultsToXML
+  allSyntax, formatMachineOutput, resultsToXML,
 } from './build-helpers.mjs';
 
 /// determines if we generate sourcemaps & such
@@ -36,7 +36,7 @@ const hostCfg = esbuild.build({
   sourcemap: IS_DEV ? 'linked' : '',
   minify: !IS_DEV,
   logLevel,
-}).catch((res) => res);
+}).catch(res => res);
 
 const resCfg = esbuild.build({
   entryPoints: syntaxFiles,
@@ -45,7 +45,7 @@ const resCfg = esbuild.build({
   outbase: '.',
   outdir: 'dist',
   logLevel,
-}).catch((res) => res);
+}).catch(res => res);
 
 const testCfg = esbuild.build({
   bundle: true,
@@ -61,7 +61,7 @@ const testCfg = esbuild.build({
   sourcemap: true,
   plugins: [testsPlugin('./src/**/*.test.ts')],
   logLevel,
-}).catch((res) => res);
+}).catch(res => res);
 
 // awaiting will print the results, but we want the results as objects (mapped
 // to their names) in case we need to write test xml for CI
@@ -82,10 +82,15 @@ if (process.env.BUILD_XML_OUTPUT) {
 if (IS_MACHINE) {
   for (const [name, res] of results) {
     const out = formatMachineOutput(res, name);
-    if (!out) {continue;}
+    if (!out) {
+      continue;
+    }
 
-    if (res instanceof Error) { console.error(out); }
-    else { console.log(out); }
+    if (res instanceof Error) {
+      console.error(out);
+    } else {
+      console.log(out);
+    }
   }
 }
 

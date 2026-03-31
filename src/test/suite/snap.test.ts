@@ -17,13 +17,15 @@ async function initRegistry(grammarDir: string): Promise<tm.Registry> {
   const onigWasmPath = require.resolve('vscode-oniguruma').replace(/main\.js$/, 'onig.wasm');
   const onigWasmRaw = await fs.readFile(onigWasmPath);
   const onigLib = onig.loadWASM(
-    onigWasmRaw.byteOffset === 0 ? onigWasmRaw.buffer : onigWasmRaw.buffer.slice(
-      onigWasmRaw.byteOffset,
-      onigWasmRaw.byteOffset + onigWasmRaw.byteLength
-    )
+    onigWasmRaw.byteOffset === 0 ?
+      onigWasmRaw.buffer :
+        onigWasmRaw.buffer.slice(
+          onigWasmRaw.byteOffset,
+          onigWasmRaw.byteOffset + onigWasmRaw.byteLength,
+        ),
   ).then(() => ({
     createOnigScanner(patterns: string[]) { return new onig.OnigScanner(patterns); },
-    createOnigString(s: string) { return new onig.OnigString(s); }
+    createOnigString(s: string) { return new onig.OnigString(s); },
   }));
 
   return new tm.Registry({
@@ -50,7 +52,7 @@ async function initRegistry(grammarDir: string): Promise<tm.Registry> {
 
       // need the filename to indicate that this is JSON, no a plist
       return tm.parseRawGrammar(contents, `${ext}.json`);
-    }
+    },
   });
 }
 
@@ -86,7 +88,9 @@ function parseSnapshot(snapshot: string): TokenizedLine[] {
   }
   const parsedLines = [];
   const splitLine = (line: string): ['#' | '>', string] => {
-    if (line.length < 1) { throw new Error('empty line in snapshot'); }
+    if (line.length < 1) {
+      throw new Error('empty line in snapshot');
+    }
     const [indicator, contents] = [line[0], line.slice(1)];
     if (indicator !== '#' && indicator !== '>') {
       throw new Error(`unknown snapshot line start character '${indicator}'`);
@@ -188,9 +192,9 @@ const setupTests = (async () => {
   for (const kind of kinds) {
     const snapDir = path.join(rootSnapDir, kind);
     // filter out the `.snap` files, so we're only left with the base input files
-    const files: [string, string][] = (await fs.readdir(snapDir)).
-      filter((file) => path.extname(file) === `.${kind}`).
-      map((file) => [file, path.join(snapDir, file)]);
+    const files: [string, string][] = (await fs.readdir(snapDir))
+      .filter(file => path.extname(file) === `.${kind}`)
+      .map(file => [file, path.join(snapDir, file)]);
     snapFiles.set(kind, files);
   }
 

@@ -43,16 +43,16 @@ interface Build {
 export function toList(
   output: string[],
   currentPick?: string,
-  placeholders?: Map<string, string>
+  placeholders?: Map<string, string>,
 ): vscode.QuickPickItem[] {
   const list = output
-    .filter((item) => item)
-    .map<vscode.QuickPickItem>((item) => ({
+    .filter(item => item)
+    .map<vscode.QuickPickItem>(item => ({
       label: item,
       detail: placeholders?.get(item),
     }));
 
-  const currentPickIndex = list.findIndex((item) => item.label === currentPick);
+  const currentPickIndex = list.findIndex(item => item.label === currentPick);
   if (currentPickIndex > -1) {
     const [currentItem] = list.splice(currentPickIndex, 1);
     currentItem.description = '(Current)';
@@ -84,14 +84,14 @@ export class PkgHistory {
    */
   remove(items: { title: string; value: string }[]): void {
     const removePackageFromGroup = (title: string, value: string) => {
-      const group = this.pkgHistory.find((p) => p.title === title);
+      const group = this.pkgHistory.find(p => p.title === title);
       if (group) {
-        group.value = group.value.filter((v) => v !== value);
+        group.value = group.value.filter(v => v !== value);
       }
     };
-    items.forEach((item) => removePackageFromGroup(item.title, item.value));
+    items.forEach(item => removePackageFromGroup(item.title, item.value));
     // Remove empty groups
-    this.pkgHistory = this.pkgHistory.filter((p) => p.value.length > 0);
+    this.pkgHistory = this.pkgHistory.filter(p => p.value.length > 0);
 
     void this.memento.update('pkgHistory', this.pkgHistory);
   }
@@ -153,7 +153,7 @@ export class PkgHistory {
     }
 
     // Merge status packages into history
-    const historyMap = new Map(this.pkgHistory.map((pkg) => [pkg.title, pkg]));
+    const historyMap = new Map(this.pkgHistory.map(pkg => [pkg.title, pkg]));
     statusPkgs.forEach((statusPkg) => {
       const existingPkg = historyMap.get(statusPkg.title);
       // If the package group is new, add it to the history.
@@ -189,8 +189,8 @@ async function getStatus(setup: Setup): Promise<Build> {
       const statusData = data as {
         buildInfo: {
           items: Record<string,
-            | { value: string; title?: string; notes?: string }
-            | Packages
+          | { value: string; title?: string; notes?: string } |
+          Packages
           >;
         };
       };
@@ -210,7 +210,7 @@ async function getStatus(setup: Setup): Promise<Build> {
             status.packages.push(buildInfo[item] as Packages);
         }
       }
-    }
+    },
   );
   await process.exitCode;
   return status;
@@ -221,7 +221,7 @@ async function getStatus(setup: Setup): Promise<Build> {
  */
 async function promptForProduct(
   products: string[],
-  currentProduct: string
+  currentProduct: string,
 ): Promise<string | undefined> {
   const list = toList(products, currentProduct, PRODUCT_PLACEHOLDERS);
   const selected = await window.showQuickPick(list, { title: 'Select Product' });
@@ -233,7 +233,7 @@ async function promptForProduct(
  */
 async function promptForBoard(
   boards: string[],
-  currentBoard: string
+  currentBoard: string,
 ): Promise<string | undefined> {
   const list = toList(boards, currentBoard);
   const selected = await window.showQuickPick(list, { title: 'Select Board' });
@@ -244,7 +244,7 @@ async function promptForBoard(
  * Prompts the user to select a compilation mode.
  */
 async function promptForCompilation(
-  currentCompilation: string
+  currentCompilation: string,
 ): Promise<string | undefined> {
   const list = toList(Object.keys(CompilationModes), currentCompilation);
   const selected = await window.showQuickPick(list, {
@@ -258,7 +258,7 @@ async function promptForCompilation(
  */
 async function promptForPackages(
   pkgHistory: PkgHistory,
-  currentPackages: Packages[]
+  currentPackages: Packages[],
 ): Promise<vscode.QuickPickItem[] | undefined> {
   if (currentPackages.length === 0 && pkgHistory.get().length === 0) {
     return [];
@@ -311,7 +311,7 @@ function didArgsChange(
     board?: string;
     compilation?: string;
     packages?: vscode.QuickPickItem[];
-  }
+  },
 ): boolean {
   const lastMode =
     CompilationModes[last.compilation as keyof typeof CompilationModes];
@@ -343,7 +343,7 @@ function buildFxSetArgs(
   product: string,
   board: string,
   compilation: string,
-  packages: vscode.QuickPickItem[]
+  packages: vscode.QuickPickItem[],
 ): string[] {
   const args = [
     'set',
@@ -374,8 +374,8 @@ function runFuchsiaSet(setup: Setup, args: string[]) {
     async (_progress, token) => {
       const cmd = setup.fx.runAsync(
         args,
-        (buffer) => logger.info(new TextDecoder().decode(buffer), 'fx set'),
-        (buffer) => logger.error(new TextDecoder().decode(buffer), 'fx set')
+        buffer => logger.info(new TextDecoder().decode(buffer), 'fx set'),
+        buffer => logger.error(new TextDecoder().decode(buffer), 'fx set'),
       );
 
       token.onCancellationRequested(() => {
@@ -388,12 +388,12 @@ function runFuchsiaSet(setup: Setup, args: string[]) {
         void window.showInformationMessage('fx set completed');
         logger.info(
           'fx set process executed successfully [exit code = 0]',
-          'fx set'
+          'fx set',
         );
       } else {
         logger.warn(`fx set stopped with exit code: ${exitCode}`, 'fx set');
       }
-    }
+    },
   );
 }
 
@@ -401,7 +401,7 @@ function runFuchsiaSet(setup: Setup, args: string[]) {
 export function registerSetCommand(
   _ctx: vscode.ExtensionContext,
   setup: Setup,
-  pkgHistory: PkgHistory
+  pkgHistory: PkgHistory,
 ) {
   registerCommandWithAnalyticsEvent(
     'fuchsia.fx.set',
@@ -409,7 +409,7 @@ export function registerSetCommand(
       product?: string,
       board?: string,
       compilation?: string,
-      packages?: vscode.QuickPickItem[]
+      packages?: vscode.QuickPickItem[],
     ) => {
       const status = await getStatus(setup);
 
@@ -456,32 +456,32 @@ export function registerSetCommand(
         selectedProduct,
         selectedBoard,
         selectedCompilation,
-        selectedPackages
+        selectedPackages,
       );
 
       runFuchsiaSet(setup, args);
-    }
+    },
   );
 }
 
 /** Registers the `fuchsia.clearPackageHistory` command. */
 export function registerClearPackageHistoryCommand(
   _ctx: vscode.ExtensionContext,
-  pkgHistory: PkgHistory
+  pkgHistory: PkgHistory,
 ) {
   registerCommandWithAnalyticsEvent(
     'fuchsia.clearPackageHistory',
     () => {
       pkgHistory.clear();
       void window.showInformationMessage('Fuchsia package history cleared.');
-    }
+    },
   );
 }
 
 /** Registers the `fuchsia.removePackageFromHistory` command. */
 export function registerRemovePackageCommand(
   _ctx: vscode.ExtensionContext,
-  pkgHistory: PkgHistory
+  pkgHistory: PkgHistory,
 ) {
   registerCommandWithAnalyticsEvent(
     'fuchsia.removePackageFromHistory',
@@ -524,14 +524,14 @@ export function registerRemovePackageCommand(
 
       if (selected && selected.length > 0) {
         const itemsToRemove = selected
-          .map((item) => itemMap.get(item))
+          .map(item => itemMap.get(item))
           .filter((i): i is { title: string; value: string } => !!i);
 
         pkgHistory.remove(itemsToRemove);
         void window.showInformationMessage(
-          `Removed ${itemsToRemove.length} item(s) from package history.`
+          `Removed ${itemsToRemove.length} item(s) from package history.`,
         );
       }
-    }
+    },
   );
 }

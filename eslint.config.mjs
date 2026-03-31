@@ -29,10 +29,15 @@ export default defineConfig(
     },
 
     // Shared JS and TS rules
+    stylistic.configs.customize({
+      indent: 2,
+      quotes: 'single',
+      semi: true,
+      braceStyle: '1tbs',
+    }),
     {
       plugins: {
         '@jsdoc': jsdoc,
-        '@stylistic': stylistic,
       },
       rules: {
         // Best Practices
@@ -45,14 +50,12 @@ export default defineConfig(
         '@jsdoc/require-description': 'error',
 
         // Stylistic
-        '@stylistic/indent': ['error', 2],
         '@stylistic/max-len': ['error', {
           code: 100,
           ignoreComments: true,
           ignoreStrings: true,
         }],
-        '@stylistic/quotes': ['error', 'single'],
-        '@stylistic/semi': ['error', 'always'],
+        '@stylistic/operator-linebreak': ['error', 'after'],
       },
     },
 

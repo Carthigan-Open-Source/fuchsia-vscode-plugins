@@ -16,14 +16,14 @@ export class DataStreamProcess {
     this.process.stdout.on('data', (chunk: unknown) => {
       const buffer = Buffer.isBuffer(chunk) ?
         chunk :
-        Buffer.from(typeof chunk === 'string' ? chunk : String(chunk));
+          Buffer.from(typeof chunk === 'string' ? chunk : String(chunk));
       this.outputChunks.push(buffer);
       onData(buffer);
     });
     this.process.stderr.on('data', (chunk: unknown) => {
       const buffer = Buffer.isBuffer(chunk) ?
         chunk :
-        Buffer.from(typeof chunk === 'string' ? chunk : String(chunk));
+          Buffer.from(typeof chunk === 'string' ? chunk : String(chunk));
       this.outputChunks.push(buffer);
       onError(buffer);
     });
@@ -40,7 +40,7 @@ export class DataStreamProcess {
    * A future that resolves when the process exits.
    */
   public get exitCode(): Promise<number | null> {
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       this.process.on('exit', resolve);
     });
   }
@@ -79,7 +79,6 @@ export class JsonStreamProcess {
       this.process = new DataStreamProcess(process, (chunk) => {
         this.parser.write(chunk);
       }, onError);
-
     }
     this.parser.onValue = (value: unknown) => {
       if (this.parser.stack.length === 0) {

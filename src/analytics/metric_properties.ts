@@ -7,7 +7,6 @@ import * as os from 'os';
 import * as path from 'path';
 import * as process from 'process';
 
-
 // Functions to read/write metric properties (e.g. UUID, opt-in/out status), which are stored in
 // ~/.fuchsia/metrics/<property-name>
 
@@ -46,7 +45,7 @@ export async function getBoolean(name: string): Promise<boolean | undefined> {
 export async function set(name: string, value: string): Promise<void> {
   try {
     await fs.mkdir(getMetricDirectory(), { recursive: true, mode: 0o700 });
-    await fs.writeFile(getMetricPropertyPath(name), value + '\n', { 'mode': 0o600 });
+    await fs.writeFile(getMetricPropertyPath(name), value + '\n', { mode: 0o600 });
   } catch (err) {
     if (err instanceof Error) {
       console.log(`Warning: unable to set analytics property ${name}`);

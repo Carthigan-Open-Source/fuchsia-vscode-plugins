@@ -33,7 +33,7 @@ export const onWillExecuteCommand = onWillExecuteCommandEmitter.event;
 export function registerCommandWithAnalyticsEvent<T extends unknown[], S>(
   command: string,
   callback: (...args: T) => S,
-  thisArg?: unknown
+  thisArg?: unknown,
 ): vscode.Disposable {
   return vscode.commands.registerCommand(
     command,
@@ -41,6 +41,6 @@ export function registerCommandWithAnalyticsEvent<T extends unknown[], S>(
       onWillExecuteCommandEmitter.fire({ command });
       return callback(...args);
     },
-    thisArg
+    thisArg,
   );
 }

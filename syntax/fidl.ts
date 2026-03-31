@@ -189,9 +189,9 @@ function joinPattern(
   pats: Pattern[],
   prefix: string,
   separator: string,
-  suffix: string
+  suffix: string,
 ): NamedPattern {
-  const re = pats.map((p) => p.toString()).join(separator);
+  const re = pats.map(p => p.toString()).join(separator);
   return new NamedPattern(prefix + re + suffix, getPatternNames(pats));
 }
 
@@ -293,11 +293,11 @@ const patterns = {
 
 const NUMERIC_LITERAL = patterns.named(
   '-?\\b(?:(?:0(?:x|X)[0-9a-fA-F]*)|(?:0(?:b|B)[01]*)|(?:(?:[0-9]+\\.?[0-9]*)|(?:\\.[0-9]+))(?:(?:e|E)(?:\\+|-)?[0-9]+)?)\\b',
-  'constant.numeric'
+  'constant.numeric',
 );
 const BOOLEAN_LITERAL = patterns.named(
   patterns.oneWordFrom('true', 'false'),
-  'constant.language'
+  'constant.language',
 );
 
 const STRING_LITERAL = patterns.named('"(?:[^\\"]|\\.)*"', 'string.quoted.double');
@@ -305,7 +305,7 @@ const LITERAL = patterns.oneFrom(NUMERIC_LITERAL, BOOLEAN_LITERAL, STRING_LITERA
 
 const IDENTIFIER = '\\b[a-zA-Z_][0-9a-zA-Z_]*\\b';
 const COMPOUND_IDENTIFIER = new NamedPattern(
-  `${IDENTIFIER}(?:\\.${IDENTIFIER})*`
+  `${IDENTIFIER}(?:\\.${IDENTIFIER})*`,
 );
 
 const CONSTANT = patterns.oneFrom(LITERAL, COMPOUND_IDENTIFIER);
@@ -327,7 +327,7 @@ const primitiveTypes = [
 
 const PRIMITIVE_TYPE = patterns.named(
   patterns.oneWordFrom(...primitiveTypes),
-  'storage.type.basic'
+  'storage.type.basic',
 );
 const EOL = new NamedPattern('(;)', ['punctuation.terminator']);
 const LIBRARY_NAME = patterns.named(COMPOUND_IDENTIFIER, 'entity.name.type');
@@ -337,7 +337,7 @@ const VARIABLE = patterns.named(IDENTIFIER, 'variable');
 
 const ATTRIBUTE_TAG = patterns.named(patterns.seq(
   '@',
-  IDENTIFIER
+  IDENTIFIER,
 ), 'entity.other.attribute-name');
 
 const MODIFIERS = patterns.named(patterns.zeroOrMore(
@@ -345,7 +345,7 @@ const MODIFIERS = patterns.named(patterns.zeroOrMore(
     patterns.word('strict'),
     patterns.word('flexible'),
     patterns.word('resource'),
-  )
+  ),
 ), 'storage.type.modifier');
 
 const ORDINAL = patterns.seq(NUMERIC_LITERAL, patterns.separator(':'));
@@ -355,7 +355,7 @@ const LAYOUT_KIND = patterns.oneFrom(
   patterns.keyword('struct'),
   patterns.keyword('table'),
   patterns.keyword('enum'),
-  patterns.keyword('bits')
+  patterns.keyword('bits'),
 );
 
 const SUBTYPE = patterns.seq(patterns.separator(':'), LAYOUT_REFERENCE);
@@ -366,7 +366,7 @@ const TYPE_PARAMETERS = patterns.angleBrackets(patterns.seq(LAYOUT_REFERENCE, pa
   patterns.seq(
     patterns.separator(','),
     NUMERIC_CONSTANT,
-  )
+  ),
 )));
 
 // Checks
@@ -375,7 +375,7 @@ const INLINE_LAYOUT_PREFIX = patterns.seq(
   MODIFIERS,
   LAYOUT_KIND,
   patterns.optional(SUBTYPE),
-  '{'
+  '{',
 );
 
 COMPOUND_IDENTIFIER.assert('foo');
@@ -424,7 +424,7 @@ const tmLanguage: TmLanguage = {
     match('meta.library', patterns.seq(patterns.keyword('using'), LIBRARY_NAME, EOL)),
     match(
       'meta.library',
-      patterns.seq(patterns.keyword('using'), LIBRARY_NAME, patterns.keyword('as'), LOCAL_TYPE, EOL)
+      patterns.seq(patterns.keyword('using'), LIBRARY_NAME, patterns.keyword('as'), LOCAL_TYPE, EOL),
     ),
 
     // Aliases: an aliased type can only be a layout reference, and cannot be re-parameterized
@@ -481,7 +481,7 @@ const tmLanguage: TmLanguage = {
   ],
   /* eslint-disable @typescript-eslint/naming-convention */
   repository: {
-    comments: {
+    'comments': {
       patterns: [
         match('invalid.illegal.stray-comment-end', '\\*/.*\\n'),
         match('comment.line.documentation', '///.*\\n'),
@@ -509,13 +509,13 @@ const tmLanguage: TmLanguage = {
         match('meta.attribute.no-args', ATTRIBUTE_TAG),
       ],
     },
-    attributes: {
+    'attributes': {
       patterns: [
         include('attribute-with-args'),
         include('attribute-no-args'),
       ],
     },
-    method: {
+    'method': {
       patterns: [
         block({
           name: 'meta.method',
@@ -593,7 +593,7 @@ const tmLanguage: TmLanguage = {
           begin: patterns.seq(
             LAYOUT_REFERENCE,
             '<',
-            INLINE_LAYOUT_PREFIX
+            INLINE_LAYOUT_PREFIX,
           ),
           end: patterns.seq(
             // the rest of the layout parameters (i.e. array size)
@@ -612,7 +612,7 @@ const tmLanguage: TmLanguage = {
           patterns.seq(
             LAYOUT_REFERENCE,
             patterns.optional(TYPE_PARAMETERS),
-          )
+          ),
         ),
       ],
     },
@@ -639,7 +639,7 @@ const tmLanguage: TmLanguage = {
           patterns.seq(
             ':',
             patterns.named(CONSTANT, 'storage.type.constraint'),
-          )
+          ),
         ),
       ],
     },
@@ -658,7 +658,7 @@ const tmLanguage: TmLanguage = {
       patterns: [
         match(
           'meta.layout.reserved-member',
-          patterns.seq(ORDINAL, patterns.keyword('reserved'), EOL)
+          patterns.seq(ORDINAL, patterns.keyword('reserved'), EOL),
         ),
       ],
     },

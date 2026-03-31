@@ -86,22 +86,22 @@ export const internal = {
    * Returns true if the user is new
    */
   async isNewUser(): Promise<boolean> {
-    return (! await MetricProperties.exists(ENABLED_PROPERTY)) &&
-      (! await MetricProperties.exists(INTERNAL_PROPERTY));
+    return (!await MetricProperties.exists(ENABLED_PROPERTY)) &&
+      (!await MetricProperties.exists(INTERNAL_PROPERTY));
   },
 
   /**
    * Returns true if the user has enabled external analytics but haven't opt-in/out for internal analytics
    */
   async isExistingUnmigratedOptedInUser(): Promise<boolean> {
-    return (! await MetricProperties.exists(INTERNAL_PROPERTY)) && await external.isEnabled();
+    return (!await MetricProperties.exists(INTERNAL_PROPERTY)) && await external.isEnabled();
   },
 
   /**
    * Returns true if the user has disabled external analytics but haven't opt-in/out for internal analytics
    */
   async isExistingUnmigratedOptedOutUser(): Promise<boolean> {
-    return (! await MetricProperties.exists(INTERNAL_PROPERTY)) && (! await external.isEnabled());
+    return (!await MetricProperties.exists(INTERNAL_PROPERTY)) && (!await external.isEnabled());
   },
 
   /**

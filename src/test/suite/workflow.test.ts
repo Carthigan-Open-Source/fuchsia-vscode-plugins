@@ -11,7 +11,6 @@ import { toList, PkgHistory, type Packages } from '../../workflow/set';
 import { BUILD_MATCHER, logOutput } from '../../workflow/build';
 
 describe('WorkflowTest', function () {
-
   const sandbox = createSandbox();
   let logger: Logger;
   let info: SinonSpy<[message: string, category?: string | undefined, ...args: unknown[]], void>;
@@ -31,7 +30,7 @@ describe('WorkflowTest', function () {
   describe('for fx set', function () {
     const mockMemento = {
       get: sandbox.stub(),
-      update: sandbox.stub()
+      update: sandbox.stub(),
     } as unknown as vscode.Memento;
     const pkgHistory = new PkgHistory(mockMemento);
     const prevBuild = {
@@ -41,45 +40,45 @@ describe('WorkflowTest', function () {
           boards: {
             notes: '//boards/Product1.gni',
             title: 'Board',
-            value: 'BoardB'
+            value: 'BoardB',
           },
           // eslint-disable-next-line @typescript-eslint/naming-convention
           compilation_mode: {
             notes: null,
             title: 'Compilation mode',
-            value: 'debug'
+            value: 'debug',
           },
           products: {
             notes: '//products/BoardB.gni',
             title: 'Product',
-            value: 'Product1'
+            value: 'Product1',
           },
           // eslint-disable-next-line @typescript-eslint/naming-convention
           base_package_labels: {
             notes: '--with-base argument of `fx set`',
             title: 'Base packages',
-            value: ['//other:tests']
+            value: ['//other:tests'],
           },
           // eslint-disable-next-line @typescript-eslint/naming-convention
           cache_package_labels: {
             notes: '--with-cache argument of `fx set`',
             title: 'Cache packages',
-            value: ['//src/other:tests']
+            value: ['//src/other:tests'],
           },
           // eslint-disable-next-line @typescript-eslint/naming-convention
           developer_test_labels: {
             notes: '--with-test argument of `fx set`',
             title: 'Developer tests',
-            value: ['//other:tests']
+            value: ['//other:tests'],
           },
           // eslint-disable-next-line @typescript-eslint/naming-convention
           universe_package_labels: {
             notes: '--with argument of `fx set`',
             title: 'Universe packages',
-            value: ['//examples', '//examples:tests']
-          }
-        }
-      }
+            value: ['//examples', '//examples:tests'],
+          },
+        },
+      },
     };
     const products = ['Product1', 'Product2'];
     const boards = ['BoardA', 'BoardB', 'BoardC'];
@@ -122,11 +121,11 @@ describe('WorkflowTest', function () {
 
     it('Has one package selected in list', () => {
       const selection = pkgHistory.update([{
-        'title': 'Universe packages',
-        'value': [
-          '//examples'
+        title: 'Universe packages',
+        value: [
+          '//examples',
         ],
-        'notes': '--with argument of `fx set`'
+        notes: '--with argument of `fx set`',
       }] as Packages[]);
       const packageList = pkgHistory.toList(selection);
       assert.equal(selection.get('Universe packages')?.size, 1);
@@ -159,7 +158,7 @@ describe('WorkflowTest', function () {
     const expectedOutput = [
       '[1/45][  4%/00:01](959)',
       '[4/45][  8%/00:04](0)',
-      '[45/45][  100%/00:10](0)'
+      '[45/45][  100%/00:10](0)',
     ];
 
     it('Test build matcher for notification msg', () => {
@@ -181,12 +180,11 @@ describe('WorkflowTest', function () {
           message: msg,
           category: 'fx build',
           inMatcher: !!msg.match(BUILD_MATCHER),
-          logChannel: logger
+          logChannel: logger,
         });
       });
       sandbox.assert.callCount(info, 5);
       sandbox.assert.callCount(error, 2);
     });
   });
-
 });

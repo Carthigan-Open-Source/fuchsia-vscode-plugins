@@ -11,7 +11,6 @@ import { send, type UserProperties, type Measurement, type Event, createMeasurem
 import { AnalyticsInfo } from './info';
 import { AnalyticsState } from './state';
 
-
 interface FuchsiaUserProperties {
   [key: string]: string | number | boolean | undefined;
   os?: string;
@@ -38,7 +37,7 @@ class FuchsiaUserPropertiesEncoded implements UserProperties {
  * @param event the Event to send
  */
 export async function addEvent(event: Event): Promise<void> {
-  if (AnalyticsState.optInLevel === 0) {
+  if (AnalyticsState.optInLevel === 0 || !AnalyticsInfo.uuid) {
     return;
   }
 
@@ -48,12 +47,10 @@ export async function addEvent(event: Event): Promise<void> {
       arch: AnalyticsInfo.arch,
       version: AnalyticsInfo.extensionVersion,
       internal: AnalyticsInfo.isInternalUser,
-      metrics_level: AnalyticsState.optInLevel
+      metrics_level: AnalyticsState.optInLevel,
     });
 
-  const measurement: Measurement =
-    createMeasurement(AnalyticsInfo.uuid!, [event], userProperties);
-
+  const measurement: Measurement = createMeasurement(AnalyticsInfo.uuid, [event], userProperties);
 
   await send(measurement, AnalyticsState.debugLevel);
 }

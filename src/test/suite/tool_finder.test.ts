@@ -17,7 +17,6 @@ class WorkspaceDirs {
   other: string;
   home: string;
 
-
   constructor() {
     this.baseDir = path.join(vscode.workspace.workspaceFolders![0].uri.path, '..');
     this.path = path.join(this.baseDir, 'workspace');
@@ -34,7 +33,7 @@ class WorkspaceDirs {
   async setFfxPath(test: Mocha.Context, newPath: string, tools: ToolFinder) {
     // first, register to be notified when the config changes
     // (needa do this before changing it so we don't race)...
-    const didChange = anEventOf(tools.onDidUpdateFfx, (evt) => !evt.isInitial);
+    const didChange = anEventOf(tools.onDidUpdateFfx, evt => !evt.isInitial);
 
     // ...then, change the config...
     await noTimeout(test, vscode.workspace.getConfiguration('fuchsia').update('ffxPath', newPath));
@@ -102,7 +101,7 @@ describe('ToolFinder', function () {
       // configuration.
 
       // gotta wait till we see that we went through the trouble of updating it first
-      await anEventOf(tools.onDidUpdateFfx, (evt) => evt.isInitial);
+      await anEventOf(tools.onDidUpdateFfx, evt => evt.isInitial);
       assert.strictEqual(tools.ffxPath, workspace.defaultFfx);
     });
 

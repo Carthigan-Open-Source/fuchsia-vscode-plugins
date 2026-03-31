@@ -9,7 +9,7 @@ import { createSandbox, createStubInstance, type SinonStubbedInstance } from 'si
 
 import {
   TargetStatusBarItem, TargetPickAction, STATUS_PREFIX_CONNECTED,
-  STATUS_PREFIX_NOT_CONNECTED, STATUS_PREFIX_EMPTY
+  STATUS_PREFIX_NOT_CONNECTED, STATUS_PREFIX_EMPTY,
 }
   from '../../target_status_bar_item';
 import { Ffx, FfxEventType, FuchsiaDevice } from '../../ffx';
@@ -24,7 +24,7 @@ let device0: FuchsiaDevice;
 let device1: FuchsiaDevice;
 let device2: FuchsiaDevice;
 
-describe('TargetStatusBarItemTest', function() {
+describe('TargetStatusBarItemTest', function () {
   const sandbox = createSandbox();
   let onDidChangeConfiguration: vscode.EventEmitter<FfxEventType>;
   let onDefaultTargetChange: vscode.EventEmitter<FuchsiaDevice | null>;
@@ -35,7 +35,7 @@ describe('TargetStatusBarItemTest', function() {
   let targetList: Record<string, FuchsiaDevice>;
   let commands: Record<string, (...args: unknown[]) => unknown>;
 
-  this.beforeEach(function() {
+  this.beforeEach(function () {
     // Reset device settings for each test.
     // eslint-disable-next-line @typescript-eslint/naming-convention
     device0 = new FuchsiaDevice({ nodename: DEVICE_NAME_0, rcs_state: 'Y' });
@@ -47,7 +47,7 @@ describe('TargetStatusBarItemTest', function() {
     targetList = {
       [DEVICE_NAME_0]: device0,
       [DEVICE_NAME_1]: device1,
-      [DEVICE_NAME_2]: device2
+      [DEVICE_NAME_2]: device2,
     };
     this.log = sandbox.spy(vscode.window.createOutputChannel)('test_ffx', { log: true });
     ffxTools = createStubInstance(Ffx);
@@ -74,7 +74,7 @@ describe('TargetStatusBarItemTest', function() {
     sandbox.stub(toolFinder, 'ffx').get(() => ffxTools);
   });
 
-  this.afterEach(function() {
+  this.afterEach(function () {
     onDidChangeConfiguration.dispose();
     for (const subscription of subscriptions) {
       subscription.dispose();
@@ -84,13 +84,13 @@ describe('TargetStatusBarItemTest', function() {
     sandbox.restore();
   });
 
-  describe('#constructor', function() {
-    it('creates an instance of TargetStatusBarItem', function() {
+  describe('#constructor', function () {
+    it('creates an instance of TargetStatusBarItem', function () {
       new TargetStatusBarItem(subscriptions, toolFinder);
     });
   });
 
-  describe('#behavior', function() {
+  describe('#behavior', function () {
     it('Test Status bar', async () => {
       const statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 0);
       sandbox.stub(vscode.window, 'createStatusBarItem').callsFake(() => {
@@ -164,7 +164,7 @@ describe('TargetStatusBarItemTest', function() {
           // Check that the item selected exists.
           if (!itemSelection) {
             quickPickErrors.push(new Error(
-              `Selection = "${selection ?? 'undefined'}" is not in items = [${items.map(e => e.label).join(', ')}]`
+              `Selection = "${selection ?? 'undefined'}" is not in items = [${items.map(e => e.label).join(', ')}]`,
             ));
           }
 
