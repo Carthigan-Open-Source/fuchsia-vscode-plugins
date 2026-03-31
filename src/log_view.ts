@@ -18,8 +18,8 @@ export class LogView {
   }
 
   watch(device: FuchsiaDevice | null) {
-    let targetDeviceName = device?.nodeName;
-    let targetDeviceConnected = device?.connected ?? false;
+    const targetDeviceName = device?.nodeName;
+    const targetDeviceConnected = device?.connected ?? false;
     if (targetDeviceName === this.deviceName && targetDeviceConnected === this.deviceConnected) {
       // Already watching this device.
       return;
@@ -48,19 +48,12 @@ export class LogView {
       this.createOutputChannel();
     }
 
-    let self = this;
-
-    /**
-     * handle stdout and stderr output from the log process
-     * The data is appended to the output channel.
-     * @param buffer the data received from the log process
-     */
-    function handleData(buffer: Buffer) {
+    const handleData = (buffer: Buffer) => {
       const messages = new TextDecoder().decode(buffer);
-      self.output?.append(messages);
-    }
+      this.output?.append(messages);
+    };
 
-    let args = ['log', '--no-color'];
+    const args = ['log', '--no-color'];
     this.logProcess = this.ffx.runFfxAsync(args, handleData, handleData, this.deviceName);
   }
 

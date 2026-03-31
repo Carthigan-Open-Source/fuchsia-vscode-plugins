@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 import { type ChildProcessWithoutNullStreams } from 'child_process';
-// @ts-ignore: no @types/jsonparse available.
 import JsonParser from 'jsonparse';
 
 /**
@@ -69,7 +68,7 @@ export class JsonStreamProcess {
 
   constructor(
     process: ChildProcessWithoutNullStreams | undefined,
-    private onData: (data: Object) => void,
+    private onData: (data: object) => void,
     onError: (data: Buffer) => void,
   ) {
     this.parser = new JsonParser();
@@ -79,10 +78,9 @@ export class JsonStreamProcess {
       }, onError);
 
     }
-    let self = this;
-    this.parser.onValue = function (value: Object) {
-      if (this.stack.length === 0) {
-        self.onData(value);
+    this.parser.onValue = (value: unknown) => {
+      if (this.parser.stack.length === 0) {
+        this.onData(value as object);
       }
     };
   }

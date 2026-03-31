@@ -154,7 +154,7 @@ export class AsyncBacktraceProvider implements
       const filePath = path.isAbsolute(element.file)
         ? element.file
         : path.resolve(this.workspaceRoot, element.file);
-      const args: any[] = [vscode.Uri.file(filePath)];
+      const args: unknown[] = [vscode.Uri.file(filePath)];
       if (element.line) {
         args.push({
           selection: new vscode.Range(element.line - 1, 0, element.line - 1, 0)

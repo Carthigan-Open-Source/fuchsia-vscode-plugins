@@ -7,7 +7,7 @@ import * as vscode from 'vscode';
 /**
  * initialize task provider for the extension
  */
-export function setUpFuchsiaTaskProvider(_context: vscode.ExtensionContext) {
+export function setUpFuchsiaTaskProvider() {
   vscode.tasks.registerTaskProvider('fuchsia', {
     provideTasks(): vscode.Task[] {
       const buildTask = new vscode.Task(

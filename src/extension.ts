@@ -109,7 +109,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
   setUpComponentInteraction(ctx, setup);
   setUpTestController(ctx, setup);
   setUpWorkflowInteraction(ctx, setup);
-  setUpFuchsiaTaskProvider(ctx);
+  setUpFuchsiaTaskProvider();
   setUpGitHelper(ctx);
 
   setUpAnalyticsEvents(ctx);
@@ -128,7 +128,7 @@ function setUpLogView(ctx: vscode.ExtensionContext, setup: Setup) {
   const logView = new LogView(setup.ffx);
 
   ctx.subscriptions.push(
-    registerCommandWithAnalyticsEvent('fuchsia.viewLogs', (_device?: FuchsiaDevice) => {
+    registerCommandWithAnalyticsEvent('fuchsia.viewLogs', () => {
       logView.output?.show();
     })
   );
@@ -139,21 +139,21 @@ function setUpLogView(ctx: vscode.ExtensionContext, setup: Setup) {
  * and status bar item.
  */
 function setUpEmulatorInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
-  let registerSimpleEmulatorCommand = (commandName: string,
+  const registerSimpleEmulatorCommand = (commandName: string,
     command: () => Promise<string>) => {
     ctx.subscriptions.push(
       registerCommandWithAnalyticsEvent(commandName,
         () => {
-          let action = commandName.includes('start') ? 'starting' : 'stopping';
+          const action = commandName.includes('start') ? 'starting' : 'stopping';
           void vscode.window.withProgress({
             location: vscode.ProgressLocation.Window,
             title: `${action} emulator...`,
           }, async () => {
             try {
-              let output = await command();
+              const output = await command();
               logger.info(output, 'fuchsia');
-            } catch (err: any) {
-              logger.error(err);
+            } catch (err: unknown) {
+              logger.error(`${err}`);
               void vscode.window.showErrorMessage(
                 `error with ${commandName}, see output for details`);
             }
@@ -175,7 +175,7 @@ function setUpEmulatorInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
  * and status bar item.
  */
 function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
-  let registerSimpleTargetCommand = (
+  const registerSimpleTargetCommand = (
     commandName: string,
     message: (device?: FuchsiaDevice) => string,
     command: (device?: FuchsiaDevice) => Promise<string>,
@@ -187,9 +187,9 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
           title: message(device),
         }, async () => {
           try {
-            let output = await command(device);
+            const output = await command(device);
             logger.info(output, commandName);
-          } catch (err: any) {
+          } catch (err: unknown) {
             logger.error(`${err}`, commandName);
             void vscode.window.showErrorMessage(
               `error with ${commandName}, see output for details`);
@@ -223,8 +223,8 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
   ctx.subscriptions.push(
     registerCommandWithAnalyticsEvent('fuchsia.target.snapshot',
       async (device?: FuchsiaDevice) => {
-        let path = await setup.ffx.exportSnapshotToCWD(device);
-        let msg = `snapshot exported to ${path}`;
+        const path = await setup.ffx.exportSnapshotToCWD(device);
+        const msg = `snapshot exported to ${path}`;
         logger.info(msg, 'fuchsia');
 
         if (await vscode.window.showInformationMessage(msg, 'Open folder')) {
@@ -253,6 +253,7 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
  * Sets up the `fuchsia.isFuchsiaProject` context key.
  */
 function setUpContext(ctx: vscode.ExtensionContext, setup: Setup) {
+  // eslint-disable-next-line prefer-const
   let disposable: vscode.Disposable;
   const updateFuchsiaContext = () => {
     if (setup.toolFinder.fx.fuchsiaDir) {

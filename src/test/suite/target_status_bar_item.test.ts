@@ -1,6 +1,7 @@
 // Copyright 2022 The Fuchsia Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+
 import assert from 'assert'; // not esm
 import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
@@ -30,9 +31,9 @@ describe('TargetStatusBarItemTest', function() {
   let toolFinder: SinonStubbedInstance<ToolFinder>;
   let ffxTools: SinonStubbedInstance<Ffx>;
   let defaultTarget: FuchsiaDevice | null = null;
-  let subscriptions: { dispose(): any }[];
+  let subscriptions: vscode.Disposable[];
   let targetList: { [key: string]: FuchsiaDevice; };
-  let commands: { [key: string]: (...args: any[]) => any; };
+  let commands: Record<string, (...args: unknown[]) => unknown>;
 
   this.beforeEach(function() {
     // Reset device settings for each test.
@@ -50,8 +51,8 @@ describe('TargetStatusBarItemTest', function() {
     };
     this.log = sandbox.spy(vscode.window.createOutputChannel)('test_ffx', { log: true });
     ffxTools = createStubInstance(Ffx);
-    // eslint-disable-next-line @typescript-eslint/require-await
-    ffxTools.refreshTargets.callsFake(async () => targetList);
+
+    ffxTools.refreshTargets.callsFake(() => Promise.resolve(targetList));
     onDidChangeConfiguration = new vscode.EventEmitter<FfxEventType>();
     onDefaultTargetChange = new vscode.EventEmitter<FuchsiaDevice | null>();
     (ffxTools as Ffx).onDidChangeConfiguration = onDidChangeConfiguration.event;
@@ -75,7 +76,7 @@ describe('TargetStatusBarItemTest', function() {
 
   this.afterEach(function() {
     onDidChangeConfiguration.dispose();
-    for (let subscription of subscriptions) {
+    for (const subscription of subscriptions) {
       subscription.dispose();
     }
     subscriptions = [];
@@ -91,8 +92,8 @@ describe('TargetStatusBarItemTest', function() {
 
   describe('#behavior', function() {
     it('Test Status bar', async () => {
-      let statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 0);
-      sandbox.stub(vscode.window, 'createStatusBarItem').callsFake((_alignment, _priority) => {
+      const statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 0);
+      sandbox.stub(vscode.window, 'createStatusBarItem').callsFake(() => {
         return statusBarItem;
       });
 
@@ -114,15 +115,16 @@ describe('TargetStatusBarItemTest', function() {
     });
 
     it('Test showQuickPick UI components', async () => {
-      let statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 0);
-      sandbox.stub(vscode.window, 'createStatusBarItem').callsFake((_alignment, _priority) => {
+      const statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 0);
+      sandbox.stub(vscode.window, 'createStatusBarItem').callsFake(() => {
         return statusBarItem;
       });
-      // eslint-disable-next-line @typescript-eslint/require-await
-      let execStub = sandbox.stub(vscode.commands, 'executeCommand').callsFake(async (command: string, ...rest: any[]): Promise<void> => {
+
+      const execStub = sandbox.stub(vscode.commands, 'executeCommand').callsFake((command: string, ...rest: unknown[]): Promise<void> => {
         assert.strictEqual(command, 'fuchsia.internal.target.switch');
         assert.strictEqual(rest.length, 1);
-        ffxTools.targetDevice = rest[0];
+        ffxTools.targetDevice = rest[0] as FuchsiaDevice;
+        return Promise.resolve();
       });
       new TargetStatusBarItem(subscriptions, toolFinder);
 
@@ -134,17 +136,17 @@ describe('TargetStatusBarItemTest', function() {
 
       // Variables used for showQuickPick() stub. quickPickErrors tracks failed
       // assertions that occur inside the lambda.
-      let selections = [
+      const selections = [
         `Use target device: ${DEVICE_NAME_0}`,
         `Use target device: ${DEVICE_NAME_1}`,
         `${DEVICE_NAME_2} not available`,
       ];
-      let quickPickErrors: Error[] = [];
+      const quickPickErrors: Error[] = [];
       let availableNonDefaultDevices = 0;
 
       // Mock showQuickPick & user behavior.
       sandbox.stub(vscode.window, 'showQuickPick').callsFake(
-        async (items, _options, _token): Promise<vscode.QuickPickItem | undefined> => {
+        async (items): Promise<vscode.QuickPickItem | undefined> => {
           if (!selections.length) {
             quickPickErrors.push(new Error('Too many showQuickPick invocations.'));
             return undefined;
@@ -192,8 +194,8 @@ describe('TargetStatusBarItemTest', function() {
     });
 
     it('Update ffx path if not set, when clicking on the status bar icon', () => {
-      let statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 0);
-      sandbox.stub(vscode.window, 'createStatusBarItem').callsFake((_alignment, _priority) => {
+      const statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 0);
+      sandbox.stub(vscode.window, 'createStatusBarItem').callsFake(() => {
         return statusBarItem;
       });
 

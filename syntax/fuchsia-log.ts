@@ -64,6 +64,7 @@ class NamedPattern {
     return this.re;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   assert(_s: string) {
     // TODO(fxbug.dev/119360): reenable this
     // const re = new OnigRegExp(this.re);
@@ -115,7 +116,7 @@ function match(name: string, pattern: Pattern): TmMatchPattern {
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
-type Pattern = NamedPattern | String;
+type Pattern = NamedPattern | string;
 
 /** Return the names of the groups in the pattern. */
 function getPatternNames(pat: Pattern | Pattern[]): string[] {
@@ -149,7 +150,7 @@ function joinPattern(
 }
 
 // NamedPattern Factory.
-var patterns = {
+const patterns = {
   /**
    * Create a non-capturing NamedPattern group that matches one item from the pattern input vector.
    * @param pats pattern input vector

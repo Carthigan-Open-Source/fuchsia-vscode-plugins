@@ -3,8 +3,8 @@
 // found in the LICENSE file.
 
 import * as vscode from 'vscode';
+import { execSync } from 'child_process';
 import {
-  type CancellationToken,
   type DebugAdapterTracker,
   type DebugAdapterTrackerFactory,
   type DebugConfiguration,
@@ -31,7 +31,7 @@ export interface DebugTarget {
  * register the zxdb DAP implementation and related commands
  */
 export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
-  setUpZxdbPrompts(ctx, setup);
+  setUpZxdbPrompts(ctx);
   setUpZxdbCommands(ctx, setup);
   setUpAsyncBacktrace(ctx, setup);
 
@@ -53,10 +53,10 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
 /**
  * register internal zxdb commands for prompting the user
  */
-function setUpZxdbPrompts(ctx: vscode.ExtensionContext, _setup: Setup) {
+function setUpZxdbPrompts(ctx: vscode.ExtensionContext) {
   ctx.subscriptions.push(vscode.commands.registerCommand(
     'fuchsia.internal.zxdb.pickProcess', config => {
-      let promptText: string = '';
+      let promptText: string;
       if (config.request === 'launch') {
         promptText =
           'Launch(zxdb): Enter name of the process that will be launched.' +
@@ -75,7 +75,7 @@ function setUpZxdbPrompts(ctx: vscode.ExtensionContext, _setup: Setup) {
     }));
 
   ctx.subscriptions.push(vscode.commands.registerCommand(
-    'fuchsia.internal.zxdb.enterLaunchCommand', _config => {
+    'fuchsia.internal.zxdb.enterLaunchCommand', () => {
       return vscode.window.showInputBox({
         placeHolder: '(e.g. fx test hello-world-test)',
         value: '',
@@ -85,7 +85,7 @@ function setUpZxdbPrompts(ctx: vscode.ExtensionContext, _setup: Setup) {
     }));
 
   ctx.subscriptions.push(vscode.commands.registerCommand(
-    'fuchsia.internal.zxdb.enterAttachFilter', _config => {
+    'fuchsia.internal.zxdb.enterAttachFilter', () => {
       return vscode.window.showInputBox({
         placeHolder: '(e.g. scenic)',
         value: '',
@@ -114,9 +114,11 @@ function setUpZxdbCommands(ctx: vscode.ExtensionContext, setup: Setup) {
       // attach errors.
       try {
         await stopAllExistingDebugSessions(setup.ffx);
-      } finally {}
+      } catch {
+        // Ignore errors from stopping the debugger.
+      }
 
-      let process = typeof target === 'string' ? target : target.attachDescriptor;
+      const process = typeof target === 'string' ? target : target.attachDescriptor;
       return await vscode.debug.startDebugging(undefined, {
         name: 'Attach(zxdb)',
         type: 'zxdb',
@@ -130,7 +132,7 @@ function setUpZxdbCommands(ctx: vscode.ExtensionContext, setup: Setup) {
     'fuchsia.zxdb.killAll', async () => {
       try {
         await stopAllExistingDebugSessions(setup.ffx);
-      } catch (err) {
+      } catch {
         const choice = await vscode.window.showErrorMessage(
           'Could not stop existing debuggers.',
           'Show Logs',
@@ -151,8 +153,7 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
   // Final updates to debug configuration can be done here.
   resolveDebugConfigurationWithSubstitutedVariables(
     _folder: WorkspaceFolder | undefined,
-    config: DebugConfiguration,
-    _token?: CancellationToken
+    config: DebugConfiguration
   ): ProviderResult<DebugConfiguration> {
     // Return null if launch.json is empty or missing.
     if (!config.type && !config.request && !config.name) {
@@ -198,7 +199,7 @@ export class ZxdbDebugAdapterFactory implements vscode.DebugAdapterDescriptorFac
       return new vscode.DebugAdapterServer(portNumber);
     } catch (err) {
       logger.error(`${err}.\nSee ${TROUBLESHOOTING_URL}`);
-      let dap = new ErrorFakeDap(`${err}`);
+      const dap = new ErrorFakeDap(`${err}`);
       return new vscode.DebugAdapterInlineImplementation(dap);
     }
   }
@@ -255,8 +256,8 @@ class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
     logger.debug('Starting debug session:', 'dap-tracker', this.session.configuration);
   }
 
-  public onWillReceiveMessage(message: any) {
-    let request: DebugProtocol.Request = message;
+  public onWillReceiveMessage(message: unknown) {
+    const request = message as DebugProtocol.Request;
     if (request.command === 'disconnect') {
       // Ignore errors reported after this. The connection is closed by the
       // backend and hence debug adapter reports connection loss errors which
@@ -271,7 +272,7 @@ class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
       this.ignoreError = true;
     }
     else if (request.command === 'runInTerminal') {
-      let response: DebugProtocol.RunInTerminalResponse = message;
+      const response = message as DebugProtocol.RunInTerminalResponse;
       if (response.body.shellProcessId) {
         this.launchPID = getChildPID(response.body.shellProcessId);
       } else if (response.body.processId) {
@@ -326,9 +327,12 @@ export class ZxdbDebugAdapterTrackerFactory implements DebugAdapterTrackerFactor
 function getChildPID(pid: number): number | undefined {
   let childPID = undefined;
   if (process.platform !== 'win32') {
-    childPID =
-      Number(require('child_process').execSync(`pgrep -P ${pid}`) + '');
-    logger.debug(`Child process ID: ${childPID}`);
+    try {
+      childPID = Number(execSync(`pgrep -P ${pid}`, { encoding: 'utf-8' }));
+      logger.debug(`Child process ID: ${childPID}`);
+    } catch {
+      logger.warn(`No child process found for PID: ${pid}`);
+    }
   }
   return childPID;
 }
@@ -374,7 +378,9 @@ async function stopAllExistingDebugSessions(ffx: Ffx) {
       vscode.debug.stopDebugging(),
       _runCommand('killall', 'zxdb'),
     ]);
-  } catch {}
+  } catch {
+    // Ignore errors from stopping the debugger.
+  }
 
   try {
     await ffx.runFfx(['component', 'stop', 'core/debugger']);

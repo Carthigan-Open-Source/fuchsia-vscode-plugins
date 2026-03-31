@@ -2,17 +2,14 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-// Analytics initializers.
-
 import * as vscode from 'vscode';
 import * as PersistentStatus from './persistent_status';
 import * as logger from '../logger';
 
-
+// Analytics initializers.
 import { AnalyticsInfo } from './info';
 import { isDisabledByEnvironment, isRunByBot } from './environment_status';
 import { AnalyticsState } from './state';
-
 
 /**
  * Init analytics
@@ -37,20 +34,20 @@ export async function init(context: vscode.ExtensionContext): Promise<void> {
 
   console.log(`Analytics optInLevel: ${AnalyticsState.optInLevel}`);
 
-  context.subscriptions.push(vscode.env.onDidChangeTelemetryEnabled(async (_) => {
+  context.subscriptions.push(vscode.env.onDidChangeTelemetryEnabled(async () => {
     await AnalyticsState.updateOptInLevel();
   }));
 
-  var watcher;
+  let watcher;
   if (AnalyticsInfo.isInternalUser) {
     watcher = new PersistentStatus.InternalPropertyWatcher();
   } else {
     watcher = new PersistentStatus.EnabledPropertyWatcher();
   }
 
-  watcher.onDidChange(async (_) => {
+  watcher.onDidChange(() => {
     logger.debug('Analytics persistent state changed. Updating runtime state...', 'analytics');
-    await AnalyticsState.updateOptInLevel();
+    void AnalyticsState.updateOptInLevel();
   });
   context.subscriptions.push(watcher);
 }
@@ -73,11 +70,11 @@ async function showMessage(messageId: string): Promise<void> {
   );
 }
 
-namespace external {
+export const external = {
   /**
    * External analytics users: init as the first run of the first Fuchsia tools
    */
-  export async function initFirstRunOfFirstTool(): Promise<void> {
+  async initFirstRunOfFirstTool(): Promise<void> {
     if (vscode.env.isTelemetryEnabled) {
       await showMessage('first_run_first_tool_telemetry_on');
     } else {
@@ -88,13 +85,13 @@ namespace external {
     await PersistentStatus.external.markAsDirectlyLaunched();
     // Analytics is not collected on the very first run
     AnalyticsState.disableForSession();
-  }
+  },
 
   /**
    * External analytics users: init as the first run of the other Fuchsia tools,
    * i.e. when other Fuchsia tools have been launched before VS Code.
    */
-  export async function initFirstRunOfOtherTool(): Promise<void> {
+  async initFirstRunOfOtherTool(): Promise<void> {
     if (await PersistentStatus.external.isEnabled()) {
       if (vscode.env.isTelemetryEnabled) {
         await showMessage('first_run_other_tool_enabled_telemetry_on');
@@ -105,26 +102,25 @@ namespace external {
       await showMessage('first_run_other_tool_disabled');
     }
     await PersistentStatus.external.markAsDirectlyLaunched();
-  }
+  },
 
   /**
    * Analytics initialization process specific to external users.
    */
-  export async function init(): Promise<void> {
-
+  async init(): Promise<void> {
     if (await PersistentStatus.external.isFirstLaunchOfFirstTool()) {
       await external.initFirstRunOfFirstTool();
     } else if (await PersistentStatus.external.isFirstDirectLaunch()) {
       await external.initFirstRunOfOtherTool();
     }
-  }
-}
+  },
+};
 
-namespace internal {
+export const internal = {
   /**
    * Analytics initialization process specific to internal users.
    */
-  export async function init(): Promise<void> {
+  async init(): Promise<void> {
     if (await PersistentStatus.internal.isNewUser()
       || await PersistentStatus.internal.isExistingUnmigratedOptedInUser()) {
       if (vscode.env.isTelemetryEnabled) {
@@ -136,7 +132,5 @@ namespace internal {
       console.log('Analytics: OPTOUT!!!!!!!');
       await PersistentStatus.internal.optOut();
     }
-  }
-}
-
-
+  },
+};

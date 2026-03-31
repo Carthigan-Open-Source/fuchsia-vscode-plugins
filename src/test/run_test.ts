@@ -76,7 +76,7 @@ async function main() {
     delete process.env.ELECTRON_RUN_AS_NODE;
 
     // Download VS Code, unzip it and run the integration test
-    let settings = {
+    const settings = {
       extensionDevelopmentPath,
       extensionTestsPath,
 
@@ -101,7 +101,7 @@ async function main() {
       ],
     };
     await runTests(settings);
-  } catch (err) {
+  } catch {
     console.error('Failed to run tests');
     process.exit(1);
   }

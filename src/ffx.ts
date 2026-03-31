@@ -5,9 +5,8 @@
 import * as vscode from 'vscode';
 import { type ChildProcessWithoutNullStreams, spawn } from 'child_process';
 import * as logger from './logger';
-// @ts-ignore: no @types/jsonparse available.
-import JsonParser from 'jsonparse';
 import { DataStreamProcess } from './process';
+import type { ComponentListJson, TaskListJson } from './components';
 
 /**
  * FuchsiaDevice represents the object returned from `ffx target list`.
@@ -15,7 +14,7 @@ import { DataStreamProcess } from './process';
  * Instances of this object are immutable.
  */
 export class FuchsiaDevice {
-  private readonly _data: { [key: string]: any };
+  private readonly _data: Record<string, unknown>;
   public readonly nodeName: string;
   public readonly connected: boolean;
   public readonly serial: string;
@@ -24,16 +23,16 @@ export class FuchsiaDevice {
   public readonly addresses: Array<string>;
   public readonly isFfxDefault: boolean = false;
 
-  constructor(data: { [key: string]: any }) {
+  constructor(data: Record<string, unknown>) {
     this._data = JSON.parse(JSON.stringify(data));
-    this.nodeName = data['nodename'] ?? '<not set>!';
+    this.nodeName = (data['nodename'] as string) ?? '<not set>!';
     this.connected = data['rcs_state'] === 'Y';
-    this.serial = data['serial'] ?? '';
-    this.targetType = data['target_type'] ?? '';
-    this.targetState = data['target_state'] ?? '';
+    this.serial = (data['serial'] as string) ?? '';
+    this.targetType = (data['target_type'] as string) ?? '';
+    this.targetState = (data['target_state'] as string) ?? '';
     this.isFfxDefault = !!data['is_default'];
     this.addresses = new Array<string>();
-    data['addresses']?.forEach((addr: string) => {
+    (data['addresses'] as string[])?.forEach((addr: string) => {
       this.addresses.push(addr);
     });
   }
@@ -214,12 +213,12 @@ export class Ffx {
     }
   }
 
-  public listComponents(device?: FuchsiaDevice): Promise<Object> {
-    return this.runFfxJson(['component', 'list'], null, device?.nodeName);
+  public listComponents(device?: FuchsiaDevice): Promise<ComponentListJson> {
+    return this.runFfxJson<ComponentListJson>(['component', 'list'], null, device?.nodeName);
   }
 
-  public listProcesses(device?: FuchsiaDevice): Promise<Object> {
-    return this.runFfxJson(['process', 'tree'], null, device?.nodeName);
+  public listProcesses(device?: FuchsiaDevice): Promise<TaskListJson> {
+    return this.runFfxJson<TaskListJson>(['process', 'tree'], null, device?.nodeName);
   }
 
   /**
@@ -303,7 +302,7 @@ export class Ffx {
    * @returns the path to the snapshot.
    */
   public async exportSnapshotToCWD(device?: FuchsiaDevice): Promise<string> {
-    let cwd = this.spawnOptions.cwd ?? './';
+    const cwd = this.spawnOptions.cwd ?? './';
     await this.runFfx(['target', 'snapshot', '-d', cwd], defaultTimeoutMillis, device && device.nodeName);
     return cwd;
   }
@@ -321,7 +320,7 @@ export class Ffx {
 
     if (this.path) {
       timeoutMillis = timeoutMillis ?? vscode.workspace.getConfiguration().get('fuchsia.connectionTimeout');
-      const devices = await this.runFfxJson(['target', 'list'], timeoutMillis, null);
+      const devices = (await this.runFfxJson(['target', 'list'], timeoutMillis, null)) as Record<string, unknown>[];
 
       for (const obj of devices) {
         const device = new FuchsiaDevice(obj);
@@ -488,13 +487,13 @@ export class Ffx {
    *   a device can't be found.
    * @returns the data returned by the command parsed as JSON
    */
-  async runFfxJson(
+  public async runFfxJson<T = unknown>(
     args: string[],
     timeoutMillis?: number | null,
     device?: string | null,
-  ): Promise<any> {
+  ): Promise<T> {
     const stdout = await this.runFfx(['--machine', 'json', ...args], timeoutMillis, device);
-    return JSON.parse(stdout);
+    return JSON.parse(stdout) as T;
   }
 
   /**

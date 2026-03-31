@@ -357,11 +357,12 @@ describe('Test Controller Discovery', function() {
         const fooTestItem = controller.createTestItem('foo', 'foo');
         const barTestItem = controller.createTestItem('bar', 'bar');
 
-        // eslint-disable-next-line @typescript-eslint/require-await
-        const discoverFn = sandbox.stub().callsFake(async (_controller, _fx, testItem) => {
+
+        const discoverFn = sandbox.stub().callsFake((_controller, _fx, testItem) => {
           testItem.children.add(
             controller.createTestItem(`${testItem.id}.testCase`, `${testItem.id}.testCase`)
           );
+          return Promise.resolve();
         });
 
         const queue = TestcaseDiscoveryQueue.createForTesting(controller, fx, discoverFn);
@@ -514,8 +515,8 @@ describe('Test Controller Discovery', function() {
 
       it('issues a notification without resolving if discovery fails', async function() {
         const discoverFn = sandbox.stub().rejects(new Error('Discovery failed'));
-        const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage')
-          .resolves('Dismiss' as any);
+        const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage') as unknown as sinon.SinonStub;
+        stubShowErrorMessage.resolves('Dismiss');
 
         const queue = TestcaseDiscoveryQueue.createForTesting(controller, fx, discoverFn);
         const testItem = controller.createTestItem('id', 'label');
@@ -536,8 +537,10 @@ describe('Test Controller Discovery', function() {
 
       it('shows error logs if the user clicks show logs', async function() {
         const CHOICES = ['Show Logs'];
-        const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage')
-          .callsFake(() => new Promise(resolve => resolve(CHOICES.shift() as any)));
+        const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage') as unknown as sinon.SinonStub;
+        stubShowErrorMessage.callsFake(() => {
+          return new Promise<string | undefined>(resolve => resolve(CHOICES.shift()));
+        });
         const spyLoggerShow = sandbox.spy(Logger.prototype, 'show');
 
         const discoverFn = sandbox.stub().rejects(new Error('Discovery failed'));
@@ -556,8 +559,10 @@ describe('Test Controller Discovery', function() {
 
       it('reattempts a discovery and fails again', async function() {
         const CHOICES = ['Retry'];
-        const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage')
-          .callsFake(() => new Promise(resolve => resolve(CHOICES.shift() as any)));
+        const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage') as unknown as sinon.SinonStub;
+        stubShowErrorMessage.callsFake(() => {
+          return new Promise<string | undefined>(resolve => resolve(CHOICES.shift()));
+        });
 
         const discoverFn = sandbox.stub().rejects(new Error('Discovery failed'));
         const queue = TestcaseDiscoveryQueue.createForTesting(controller, fx, discoverFn);
@@ -610,8 +615,10 @@ describe('Test Controller Discovery', function() {
           'Retry',
           'Dismiss',
         ];
-        const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage')
-          .callsFake(() => new Promise(resolve => resolve(CHOICES.shift() as any)));
+        const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage') as unknown as sinon.SinonStub;
+        stubShowErrorMessage.callsFake(() => {
+          return new Promise<string | undefined>(resolve => resolve(CHOICES.shift()));
+        });
 
         const discoverFn = sandbox.stub().rejects(new Error('Discovery failed'));
         const queue = TestcaseDiscoveryQueue.createForTesting(controller, fx, discoverFn);
@@ -648,15 +655,18 @@ describe('Test Controller Discovery', function() {
 
       it('reattempts a discovery and succeeds', async function() {
         const CHOICES = ['Retry'];
-        const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage')
-          .callsFake(() => new Promise(resolve => resolve(CHOICES.shift() as any)));
+        const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage') as unknown as sinon.SinonStub;
+        stubShowErrorMessage.callsFake(() => {
+          return new Promise<string | undefined>(resolve => resolve(CHOICES.shift()));
+        });
 
         const discoverFn = sandbox.stub()
           .onFirstCall().rejects(new Error('Discovery failed'))
-          // eslint-disable-next-line @typescript-eslint/require-await
-          .onSecondCall().callsFake(async (_controller, _fx, testItem: vscode.TestItem) => {
+
+          .onSecondCall().callsFake((_controller, _fx, testItem: vscode.TestItem) => {
             const child = controller.createTestItem('TestCase.testA', 'TestCase.testA');
             testItem.children.add(child);
+            return Promise.resolve();
           });
         const queue = TestcaseDiscoveryQueue.createForTesting(controller, fx, discoverFn);
         const testItem = controller.createTestItem('id', 'label');
@@ -671,18 +681,21 @@ describe('Test Controller Discovery', function() {
 
       it('only retries failing discoveries when mixed with successful discoveries', async function() {
         const CHOICES = ['Retry'];
-        const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage')
-          .callsFake(() => new Promise(resolve => resolve(CHOICES.shift() as any)));
+        const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage') as unknown as sinon.SinonStub;
+        stubShowErrorMessage.callsFake(() => {
+          return new Promise<string | undefined>(resolve => resolve(CHOICES.shift()));
+        });
 
         const fooTestItem = controller.createTestItem('foo', 'foo');
         const barTestItem = controller.createTestItem('bar', 'bar');
 
         const discoverFn = sandbox.stub()
           .onFirstCall().rejects(new Error('Discovery failed'))
-          // eslint-disable-next-line @typescript-eslint/require-await
-          .callsFake(async (_controller, _fx, testItem: vscode.TestItem) => {
+
+          .callsFake((_controller, _fx, testItem: vscode.TestItem) => {
             const child = controller.createTestItem(testItem.id, testItem.id);
             testItem.children.add(child);
+            return Promise.resolve();
           });
 
         const queue = TestcaseDiscoveryQueue.createForTesting(controller, fx, discoverFn);
@@ -715,10 +728,11 @@ describe('Test Controller Discovery', function() {
 
         const discoverFn = sandbox.stub()
           .onFirstCall().rejects(new Error('Discovery failed'))
-          // eslint-disable-next-line @typescript-eslint/require-await
-          .callsFake(async (_controller, _fx, testItem: vscode.TestItem) => {
+
+          .callsFake((_controller, _fx, testItem: vscode.TestItem) => {
             const child = controller.createTestItem(testItem.id, testItem.id);
             testItem.children.add(child);
+            return Promise.resolve();
           });
 
         const queue = TestcaseDiscoveryQueue.createForTesting(controller, fx, discoverFn);
@@ -754,8 +768,12 @@ describe('Test Controller Discovery', function() {
 
       it('deduplicates 2 retry buttons rapidly clicked', async function() {
         const pendingErrorMessageToasts: ((choice: string | undefined) => void)[] = [];
-        const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage')
-          .callsFake(() => new Promise(resolve => pendingErrorMessageToasts.push(resolve as any)));
+        const stubShowErrorMessage = sandbox.stub(vscode.window, 'showErrorMessage') as unknown as sinon.SinonStub;
+        stubShowErrorMessage.callsFake(() => {
+          return new Promise<string | undefined>(resolve => {
+            pendingErrorMessageToasts.push(resolve);
+          });
+        });
 
         const discoverFn = sandbox.stub().rejects(new Error('Discovery failed'));
         const queue = TestcaseDiscoveryQueue.createForTesting(controller, fx, discoverFn);
@@ -799,13 +817,16 @@ describe('Test Controller Discovery', function() {
     let memento: vscode.Memento;
 
     this.beforeEach(function() {
-      const storage = new Map<string, any>();
+      const storage = new Map<string, unknown>();
       memento = {
         keys: () => [...storage.keys()],
         get: <T>(key: string, defaultValue?: T): T | undefined =>
-          storage.has(key) ? storage.get(key) : defaultValue,
-        // eslint-disable-next-line @typescript-eslint/require-await
-        update: async (key: string, value: any): Promise<void> => void storage.set(key, value),
+          storage.has(key) ? storage.get(key) as T : defaultValue,
+
+        update: (key: string, value: unknown): Promise<void> => {
+          storage.set(key, value);
+          return Promise.resolve();
+        },
       };
     });
 

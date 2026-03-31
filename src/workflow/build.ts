@@ -37,9 +37,11 @@ export function logOutput(options: OutputParams) {
     return;
   }
   if (msg.includes('error') || msg.includes('failed')) {
-    options.inMatcher ?
-      outputChannel.info(options.message, options.category) :
+    if (options.inMatcher) {
+      outputChannel.info(options.message, options.category);
+    } else {
       outputChannel.error(options.message, options.category);
+    }
     return;
   }
   if (msg.includes('warn')) {

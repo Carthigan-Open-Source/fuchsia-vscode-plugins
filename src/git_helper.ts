@@ -28,7 +28,7 @@ export function setUpGitHelper(ctx: vscode.ExtensionContext) {
 function getRoot(): vscode.Uri | undefined {
   if (vscode.workspace.workspaceFolders !== undefined) {
     // Try to find a top-level directory named "fuchsia"
-    for (let dir of vscode.workspace.workspaceFolders) {
+    for (const dir of vscode.workspace.workspaceFolders) {
       if (dir.name === 'fuchsia') {
         return dir.uri;
       }
@@ -42,9 +42,9 @@ function getRoot(): vscode.Uri | undefined {
  * Returns the path segment within the Fuchsia tree for the given context menu argument.
  */
 function getPathSegment(arg: ContextMenuCommandArg) {
-  let root = getRoot()?.fsPath;
+  const root = getRoot()?.fsPath;
 
-  let fullPath =
+  const fullPath =
     arg?.path || // Try to use the passed in path, if available
     vscode.window.activeTextEditor?.document.fileName || // Fallback to the active editor's path
     root || // Fallback to the root of the workspace
@@ -59,7 +59,7 @@ function getPathSegment(arg: ContextMenuCommandArg) {
 function getLineSegment(): string | null {
   const activeEditor = vscode.window.activeTextEditor;
   if (activeEditor) {
-    let line = (activeEditor.selection.active.line + 1);
+    const line = (activeEditor.selection.active.line + 1);
     return line.toString();
   }
   return null;
@@ -81,7 +81,7 @@ function makeUrl(path: string, line: string | null): vscode.Uri {
  * Opens the current file, at the current line, on branch main in osscs.
  */
 async function openAtMain(arg: ContextMenuCommandArg) {
-  let cutPath = getPathSegment(arg);
-  let line = getLineSegment();
+  const cutPath = getPathSegment(arg);
+  const line = getLineSegment();
   await vscode.commands.executeCommand('vscode.open', makeUrl(cutPath, line));
 }

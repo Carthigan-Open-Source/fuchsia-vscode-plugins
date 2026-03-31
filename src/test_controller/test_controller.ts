@@ -23,16 +23,16 @@ export function setUpTestController(ctx: vscode.ExtensionContext, setup: Setup) 
   controller.createRunProfile(
     'Run',
     vscode.TestRunProfileKind.Run,
-    (request, token) => {
-      void runTest(controller, setup.fx, false, request, token);
+    (request) => {
+      void runTest(controller, setup.fx, false, request);
     }
   );
 
   controller.createRunProfile(
     'Debug',
     vscode.TestRunProfileKind.Debug,
-    (request, token) => {
-      void runTest(controller, setup.fx, true, request, token);
+    (request) => {
+      void runTest(controller, setup.fx, true, request);
     },
     false,
     new vscode.TestTag('FuchsiaTest')
@@ -52,7 +52,7 @@ function gatherTestItems(collection: vscode.TestItemCollection): Iterable<vscode
  * prepare the given buffer for display in the test results terminal
  */
 function formatForTerminal(buffer: Buffer) {
-  let string = new TextDecoder().decode(buffer);
+  const string = new TextDecoder().decode(buffer);
   return string.replace(/\n/g, '\r\n').replace(/\r\r\n/g, '\r\n');
 }
 
@@ -63,8 +63,7 @@ async function runTest(
   controller: TestController,
   fx: Fx,
   debug: boolean,
-  request: vscode.TestRunRequest,
-  _token: vscode.CancellationToken
+  request: vscode.TestRunRequest
 ) {
   const run = controller.createTestRun(request);
   try {

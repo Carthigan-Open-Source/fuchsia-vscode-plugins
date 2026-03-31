@@ -87,7 +87,7 @@ describe('Analytics property storage migration', function () {
     try {
       await fs.access(path);
       return true;
-    } catch (err) {
+    } catch {
       return false;
     }
   };

@@ -14,8 +14,8 @@ describe('WorkflowTest', function () {
 
   const sandbox = createSandbox();
   let logger: Logger;
-  let info: SinonSpy<[message: string, category?: string | undefined, ...args: any[]], void>;
-  let error: SinonSpy<[message: string, category?: string | undefined, ...args: any[]], void>;
+  let info: SinonSpy<[message: string, category?: string | undefined, ...args: unknown[]], void>;
+  let error: SinonSpy<[message: string, category?: string | undefined, ...args: unknown[]], void>;
 
   this.beforeEach(function () {
     const log = sandbox.spy(vscode.window.createOutputChannel)('test_fx', { log: true });
@@ -87,9 +87,9 @@ describe('WorkflowTest', function () {
 
     it('Test data conversion from fx output to list', () => {
       let board, product, compilation;
-      let packages: Packages[] = [];
-      let items = prevBuild.buildInfo.items;
-      for (let item in items) {
+      const packages: Packages[] = [];
+      const items = prevBuild.buildInfo.items;
+      for (const item in items) {
         switch (item) {
           case 'boards':
             board = items[item].value;
@@ -101,7 +101,7 @@ describe('WorkflowTest', function () {
             compilation = items[item].value;
             break;
           default:
-            packages.push((items as any)[item]);
+            packages.push((items as unknown as Record<string, Packages>)[item]);
         }
       }
 
@@ -165,10 +165,10 @@ describe('WorkflowTest', function () {
     it('Test build matcher for notification msg', () => {
       let count = 0;
       testOutput.forEach((msg) => {
-        let match = msg.match(BUILD_MATCHER);
+        const match = msg.match(BUILD_MATCHER);
         if (match) {
           count++;
-          let expected = expectedOutput.shift();
+          const expected = expectedOutput.shift();
           assert.strictEqual(expected, match[0]);
         }
       });

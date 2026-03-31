@@ -15,8 +15,8 @@ import { PkgHistory, registerClearPackageHistoryCommand, registerRemovePackageCo
  * initialize fuchsia workflow interaction commands
  */
 export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
-  let collection = new FuchsiaDiagnostics(ctx.extension.packageJSON);
-  let pkgHistory = new PkgHistory(ctx.workspaceState);
+  const collection = new FuchsiaDiagnostics(ctx.extension.packageJSON);
+  const pkgHistory = new PkgHistory(ctx.workspaceState);
 
   registerBuildCommands(ctx, setup, collection);
   registerSetCommand(ctx, setup, pkgHistory);
@@ -30,14 +30,14 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
       title: 'fx serve',
       cancellable: true
     }, async (progress, token) => {
-      let cmd = setup.fx.runAsync(['serve', '--background'], handleData, handleData);
+      const cmd = setup.fx.runAsync(['serve', '--background'], handleData, handleData);
 
       token.onCancellationRequested(() => {
         console.log('User cancelled fx serve operation');
         cmd?.stop();
       });
 
-      let exitCode = await cmd?.exitCode;
+      const exitCode = await cmd?.exitCode;
       return exitCode === 0 ? Promise.resolve() : Promise.reject(exitCode);
 
       /** callback to handle buffer from process */
@@ -45,7 +45,11 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         const msg = new TextDecoder().decode(buffer);
         logger.info(msg, 'fx serve');
         if (msg.includes('resolve')) {
-          let match = msg.match(/(.*) ([\[\w+\]])\s+(.*)/);
+          // Parses messages like: "2026-03-30 18:23:38 [serve] Starting repository server"
+          // Group 1: Prefix (e.g., "2026-03-30 18:23:38")
+          // Group 2: Status indicator (e.g., "[serve]")
+          // Group 3: Suffix/Message (e.g., "Starting repository server")
+          const match = msg.match(/(.*) (\[\w+\])\s+(.*)/);
           if (match) {
             progress.report({ message: `${match[match.length - 1]}` });
           }
@@ -75,16 +79,16 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
           const selected = await window.showQuickPick(list, {
             title: 'Select build directory'
           });
-          let dir = selected?.label;
+          const dir = selected?.label;
 
           if (!dir?.includes('(current)')) {
             /** callback to handle buffer from process */
             function handleData(buffer: Buffer) {
               logger.info(new TextDecoder().decode(buffer), 'fx use');
             }
-            let cmd = setup.fx.runAsync(['use', `${dir}`], handleData, handleData);
+            const cmd = setup.fx.runAsync(['use', `${dir}`], handleData, handleData);
 
-            let exitCode = await cmd?.exitCode;
+            const exitCode = await cmd?.exitCode;
             if (exitCode !== 0) {
               logger.error(`fx use ${dir} exited with code ${exitCode}`, 'fx use');
               throw new Error('fx use returned a nonzero exit code');

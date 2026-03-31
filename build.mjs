@@ -75,7 +75,7 @@ let resultsWithoutName = await Promise.all(mainPromises.map(([, prom]) => prom))
 // write the results as test XML if on CI
 let results = mainPromises.map(([name], i) => [name, resultsWithoutName[i]]);
 
-if (!!process.env.BUILD_XML_OUTPUT) {
+if (process.env.BUILD_XML_OUTPUT) {
   console.debug('writing build results to test XML');
   await fs.writeFile(process.env.BUILD_XML_OUTPUT, resultsToXML(results));
 }

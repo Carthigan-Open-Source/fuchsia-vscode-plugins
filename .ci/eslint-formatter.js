@@ -4,6 +4,7 @@
 
 /* global require, __dirname, module */
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const path = require('path');
 
 const rootDir = path.resolve(__dirname, '..');

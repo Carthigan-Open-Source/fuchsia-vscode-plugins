@@ -16,12 +16,21 @@ interface Suite {
   skipped: number;
 }
 
+interface MochaError {
+  message?: string;
+  generatedMessage?: boolean;
+  operator?: string;
+  stack?: string;
+  expected?: string;
+  actual?: string;
+}
+
 interface Test {
   name: string;
   speed?: string;
   duration?: number;
   status: 'pass' | 'fail' | 'pending';
-  err?: any; // mocha's .d.ts doesn't define the weird structure of mocha's errors
+  err?: MochaError;
 }
 
 export default class TestReporter extends mocha.reporters.Base {
@@ -57,7 +66,7 @@ export default class TestReporter extends mocha.reporters.Base {
       };
     });
 
-    runner.on('suite end', (_suite: mocha.Suite) => {
+    runner.on('suite end', () => {
       if (suiteStack.length > 0) {
         const parentSuite = suiteStack.pop() as Suite;
         parentSuite.children.push(currentSuite);

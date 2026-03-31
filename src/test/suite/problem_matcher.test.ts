@@ -8,7 +8,7 @@ import assert from 'assert';
 import * as vscode from 'vscode';
 
 describe('DiagnosticsCollectionTest', function () {
-  let case1 = [
+  const case1 = [
     '../../examples/file.cc:10:1: error: expected expression',
     '../../examples/file.cc:15:3: note: this should be logged :)',
     'The fog in SF is nicknamed Karl'
@@ -31,7 +31,7 @@ describe('DiagnosticsCollectionTest', function () {
       case1.forEach((msg) => {
         diagnostics.match(msg);
       });
-      let collection = diagnostics.get();
+      const collection = diagnostics.get();
       assert.equal(collection.length, 2);
     });
 
@@ -39,7 +39,7 @@ describe('DiagnosticsCollectionTest', function () {
       case2.forEach((msg) => {
         diagnostics.match(msg);
       });
-      let collection = diagnostics.get();
+      const collection = diagnostics.get();
       assert.equal(collection.length, 1);
     });
   });

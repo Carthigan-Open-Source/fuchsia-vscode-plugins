@@ -21,8 +21,7 @@ const PY_MATCHER = /(.*.py):(\d+)/g;
  */
 export class FuchsiaDocumentLinkProvider implements vscode.DocumentLinkProvider {
   provideDocumentLinks(
-    document: vscode.TextDocument,
-    _token: vscode.CancellationToken
+    document: vscode.TextDocument
   ): vscode.ProviderResult<vscode.DocumentLink[]> {
 
     const links: vscode.DocumentLink[] = [];
@@ -38,7 +37,7 @@ export class FuchsiaDocumentLinkProvider implements vscode.DocumentLinkProvider 
     const matcher = new RegExp(
       `${CPP_RUST_MATCHER.source}|${GN_MATCHER.source}|${PY_MATCHER.source}`,
       'g');
-    let matches = text.matchAll(matcher);
+    const matches = text.matchAll(matcher);
 
     for (const fileMatch of matches) {
       // Remove null items in matcher groups

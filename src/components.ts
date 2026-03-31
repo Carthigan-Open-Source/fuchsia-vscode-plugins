@@ -14,6 +14,33 @@ type CommandOptions = {
   refresh?: boolean
 };
 
+interface ComponentJson {
+  moniker: string;
+  url: string;
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  resolved_info?: {
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    execution_info?: unknown;
+  };
+}
+
+export interface ComponentListJson {
+  instances: ComponentJson[];
+}
+
+interface TaskJson {
+  koid: number;
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  parent_koid: number;
+  type: string;
+  name: string;
+}
+
+export interface TaskListJson {
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  Tasks: TaskJson[];
+}
+
 // Setup commands to handle component lifecycle
 const componentCommands: { [key: string]: CommandOptions } = {
   /* eslint-disable @typescript-eslint/naming-convention */
@@ -100,7 +127,11 @@ export function setUpComponentInteraction(_ctx: vscode.ExtensionContext, setup: 
           return;
         }
 
-        commandOptions.requiresURL ? args.push(moniker!, url!) : args.push(moniker!);
+        if (commandOptions.requiresURL) {
+          args.push(moniker!, url!);
+        } else {
+          args.push(moniker!);
+        }
         await setup.ffx.runFfx(args);
 
         if (commandOptions.refresh) {
@@ -151,7 +182,7 @@ class ComponentInfo implements DebugTarget {
 
   setParent(info: ComponentInfo) {
     if (this.parent) {
-      let index = this.parent.children.indexOf(this);
+      const index = this.parent.children.indexOf(this);
       if (index !== -1) {
         this.parent.children.splice(index, 1);
       }
@@ -162,11 +193,11 @@ class ComponentInfo implements DebugTarget {
 
   get attachDescriptor() { return this.moniker.value; }
 
-  static fromJSON(object: any): ComponentInfo {
-    let moniker = new Moniker(object['moniker'] as string);
-    let url = object['url'] as string;
-    let isResolved = !!object['resolved_info'];
-    let isRunning = isResolved && !!object['resolved_info']['execution_info'];
+  static fromJSON(object: ComponentJson): ComponentInfo {
+    const moniker = new Moniker(object.moniker);
+    const url = object.url;
+    const isResolved = !!object.resolved_info;
+    const isRunning = isResolved && !!object.resolved_info?.execution_info;
     return new ComponentInfo(moniker, url, isResolved, isRunning);
   }
 }
@@ -175,15 +206,15 @@ class ComponentTree {
   readonly map: Map<string, ComponentInfo> = new Map();
   readonly roots: Array<ComponentInfo> = [];
 
-  constructor(object: any) {
-    for (const entry of object['instances']) {
-      let info = ComponentInfo.fromJSON(entry);
+  constructor(object: ComponentListJson) {
+    for (const entry of object.instances) {
+      const info = ComponentInfo.fromJSON(entry);
       this.map.set(info.moniker.value, info);
     }
     for (const info of this.map.values()) {
-      let parentMoniker = info.moniker.parent;
+      const parentMoniker = info.moniker.parent;
       if (parentMoniker) {
-        let parent = this.map.get(parentMoniker);
+        const parent = this.map.get(parentMoniker);
         if (parent) {
           info.setParent(parent);
         } else {
@@ -222,7 +253,7 @@ export class ComponentExplorerDataProvider implements vscode.TreeDataProvider<Co
   }
 
   getTreeItem(element: ComponentInfo): vscode.TreeItem {
-    let collapsibleState = element.children.length > 0 ?
+    const collapsibleState = element.children.length > 0 ?
       vscode.TreeItemCollapsibleState.Expanded :
       vscode.TreeItemCollapsibleState.None;
     return new ComponentTreeItem(element, collapsibleState);
@@ -233,7 +264,8 @@ export class ComponentExplorerDataProvider implements vscode.TreeDataProvider<Co
       return element.children;
     } else if (this.currentDevice) {
       if (!this.tree) {
-        this.tree = new ComponentTree(await this.ffx.listComponents(this.currentDevice));
+        const json = await this.ffx.listComponents(this.currentDevice);
+        this.tree = new ComponentTree(json);
       }
       return this.tree.roots;
     } else {
@@ -292,7 +324,7 @@ class TaskInfo implements DebugTarget {
 
   setParent(info: TaskInfo) {
     if (this.parent) {
-      let index = this.parent.children.indexOf(this);
+      const index = this.parent.children.indexOf(this);
       if (index !== -1) {
         this.parent.children.splice(index, 1);
       }
@@ -303,11 +335,11 @@ class TaskInfo implements DebugTarget {
 
   get attachDescriptor() { return this.koid.toString(); }
 
-  static fromJSON(object: any): TaskInfo {
-    let koid = object['koid'] as number;
-    let parentKoid = object['parent_koid'] as number;
-    let type = object['type'] as string;
-    let name = object['name'] as string;
+  static fromJSON(object: TaskJson): TaskInfo {
+    const koid = object.koid;
+    const parentKoid = object.parent_koid;
+    const type = object.type;
+    const name = object.name;
     return new TaskInfo(koid, parentKoid, type, name);
   }
 }
@@ -316,14 +348,14 @@ class TaskTree {
   readonly map: Map<number, TaskInfo> = new Map();
   readonly roots: Array<TaskInfo> = [];
 
-  constructor(object: any) {
-    for (const entry of object['Tasks']) {
-      let info = TaskInfo.fromJSON(entry);
+  constructor(object: TaskListJson) {
+    for (const entry of object.Tasks) {
+      const info = TaskInfo.fromJSON(entry);
       this.map.set(info.koid, info);
     }
     for (const info of this.map.values()) {
-      let parentKoid = info.parentKoid;
-      let parent = this.map.get(parentKoid);
+      const parentKoid = info.parentKoid;
+      const parent = this.map.get(parentKoid);
       if (parent) {
         info.setParent(parent);
       } else {
@@ -373,7 +405,8 @@ export class TaskExplorerDataProvider implements vscode.TreeDataProvider<TaskInf
       return element.children;
     } else if (this.currentDevice) {
       if (!this.tree) {
-        this.tree = new TaskTree(await this.ffx.listProcesses(this.currentDevice));
+        const json = await this.ffx.listProcesses(this.currentDevice);
+        this.tree = new TaskTree(json);
       }
       return this.tree.roots;
     } else {

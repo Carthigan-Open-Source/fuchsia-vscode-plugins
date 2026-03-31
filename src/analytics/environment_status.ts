@@ -30,7 +30,7 @@ const BOT_ENVIRONMENTS = [
  * @returns whether analytics is set to be disabled by envrionment variables
  */
 export function isDisabledByEnvironment(): boolean {
-  return process.env.hasOwnProperty('FUCHSIA_ANALYTICS_DISABLED');
+  return Object.hasOwn(process.env, 'FUCHSIA_ANALYTICS_DISABLED');
 }
 
 /**
@@ -39,7 +39,7 @@ export function isDisabledByEnvironment(): boolean {
  */
 export function isRunByBot(): boolean {
   for (const botEnv of BOT_ENVIRONMENTS) {
-    if (process.env.hasOwnProperty(botEnv)) {
+    if (Object.hasOwn(process.env, botEnv)) {
       return true;
     }
   }

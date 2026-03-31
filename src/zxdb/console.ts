@@ -86,18 +86,18 @@ export class ZxdbConsole {
       // We check when the zxdb process is ready by connecting to the debug adapter server port.
       // Once the connection succeeds, it means that the server is ready. We then disconnect and
       // continue debugging.
-      let timeout: number = timeoutOverride ??
+      const timeout: number = timeoutOverride ??
         vscode.workspace.getConfiguration().get(CONFIG_CONNECT_TIMEOUT, DEFAULT_ZXDB_TIMEOUT);
 
       let socket: Net.Socket;
       let done = false;
 
-      let exitAndCleanUp = () => {
+      const exitAndCleanUp = () => {
         done = true;
         if (socket) { socket.destroy(); }
       };
 
-      let onCloseCallback = (errorMsg: string) => {
+      const onCloseCallback = (errorMsg: string) => {
         if (done) { return; }
         exitAndCleanUp();
 
@@ -112,7 +112,7 @@ export class ZxdbConsole {
         }
       };
 
-      let connect = () => {
+      const connect = () => {
         socket = new Net.Socket();
         socket.connect(portNumber, 'localhost');
         logger.debug(`attempting to connect to localhost:${portNumber}`);
@@ -124,7 +124,7 @@ export class ZxdbConsole {
           resolve(portNumber);
         });
 
-        let retryConnect = async () => {
+        const retryConnect = async () => {
           if (done) { return; }
           socket.destroy();
           await this.sleep(this.retryWaitTimeMs ?? 1000);
@@ -137,11 +137,11 @@ export class ZxdbConsole {
         });
       };
 
-      let zxdbProcess = new ZxdbProcess(this.fx, session, portNumber, onCloseCallback);
+      const zxdbProcess = new ZxdbProcess(this.fx, session, portNumber, onCloseCallback);
       this.zxdbProcess = zxdbProcess;
       connect();
 
-      let timeoutTimer = setTimeout(() => {
+      const timeoutTimer = setTimeout(() => {
         if (done) { return; }
         exitAndCleanUp();
         // End the process that was started from this request

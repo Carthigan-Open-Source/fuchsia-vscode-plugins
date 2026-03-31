@@ -185,21 +185,29 @@ async function getStatus(setup: Setup): Promise<Build> {
 
   const process = setup.fx.runJsonStreaming(
     ['status', '--format=json'],
-    (data: any) => {
-      const buildInfo = data.buildInfo.items;
+    (data: unknown) => {
+      const statusData = data as {
+        buildInfo: {
+          items: Record<string,
+            | { value: string; title?: string; notes?: string }
+            | Packages
+          >;
+        };
+      };
+      const buildInfo = statusData.buildInfo.items;
       for (const item in buildInfo) {
         switch (item) {
           case 'boards':
-            status.board = buildInfo[item].value;
+            status.board = buildInfo[item].value as string;
             break;
           case 'products':
-            status.product = buildInfo[item].value;
+            status.product = buildInfo[item].value as string;
             break;
           case 'compilation_mode':
-            status.compilation = buildInfo[item].value;
+            status.compilation = buildInfo[item].value as string;
             break;
           default:
-            status.packages.push(buildInfo[item]);
+            status.packages.push(buildInfo[item] as Packages);
         }
       }
     }
@@ -285,7 +293,7 @@ function getPackageArgs(packages: Packages[] | vscode.QuickPickItem[]): string[]
   // Otherwise, it's Packages[]
   (packages as Packages[]).forEach((pkg) => {
     const pkgArg = pkg.notes.substring(0, pkg.notes.indexOf(' '));
-    pkg.value.forEach((val: any) => {
+    pkg.value.forEach((val: string) => {
       args.push(`${pkgArg} ${val}`);
     });
   });

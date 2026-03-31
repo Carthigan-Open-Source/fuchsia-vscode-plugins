@@ -55,7 +55,7 @@ if (lines.length > 0 && lines[lines.length - 1] === '') {
 let infos = lines.
   map((raw) => {
     // some/file.ts(line,col): kind code: message
-    let match = raw.match(/^([^\(]+)\((\d+),(\d+)\): (\w+) (\w+): (.+)$/);
+    let match = raw.match(/^([^(]+)\((\d+),(\d+)\): (\w+) (\w+): (.+)$/);
     if (!match) {
       console.error(`non-error: ${raw}`);
       return undefined;

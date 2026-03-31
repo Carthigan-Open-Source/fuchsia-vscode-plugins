@@ -9,6 +9,9 @@ import { type SinonSandbox, type SinonStub } from 'sinon';
 import { Readable } from 'stream';
 import * as vscode from 'vscode';
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const childProcess = require('child_process');
+
 /**
  * Waits for a single macrotask to complete on the macrotask event loop.
  *
@@ -83,7 +86,7 @@ export function noTimeout<T>(test: Mocha.Context, task: Thenable<T>): Promise<T>
  * @returns the child process object.
  */
 export function createFakeChildProcess(): ChildProcess {
-  let spawnEvent: ChildProcess = new EventEmitter() as ChildProcess;
+  const spawnEvent: ChildProcess = new EventEmitter() as ChildProcess;
   spawnEvent.stdout = new EventEmitter() as Readable;
   spawnEvent.stderr = new EventEmitter() as Readable;
   spawnEvent.kill = (signal?: number | undefined) => {
@@ -107,9 +110,8 @@ export class StubbedSpawn {
     // imports.  this is a teeensy bit janky, but we're on thin
     // ice with runtime stubs anyway.  we should prob use something
     // like jest or esbuild's module-replacing functionality
-    const mutableChildProcess = require('child_process');
     this.spawnStubInfo = sandbox.
-      stub(mutableChildProcess, 'spawn').
+      stub(childProcess, 'spawn').
       returns(this.spawnEvent) as
       SinonStub<[
         command: string,
@@ -127,7 +129,7 @@ export const MOCKED_COMMAND_DURATION = 10;
 
 export type MockedCommandInvocation = {
   args: string[];
-  output: (string | Error | Object);
+  output: (string | Error | object);
 };
 
 /**

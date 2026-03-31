@@ -30,10 +30,10 @@ export const onWillExecuteCommand = onWillExecuteCommandEmitter.event;
  * @param thisArg same as in vscode.commands.registerCommand
  * @returns the disposable returned by vscode.commands.registerCommand
  */
-export function registerCommandWithAnalyticsEvent<T extends any[], S>(
+export function registerCommandWithAnalyticsEvent<T extends unknown[], S>(
   command: string,
   callback: (...args: T) => S,
-  thisArg?: any
+  thisArg?: unknown
 ): vscode.Disposable {
   return vscode.commands.registerCommand(
     command,

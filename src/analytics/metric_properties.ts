@@ -20,7 +20,7 @@ import * as process from 'process';
 export async function get(name: string): Promise<string | undefined> {
   try {
     return (await fs.readFile(getMetricPropertyPath(name))).toString().trim();
-  } catch (err) {
+  } catch {
     return undefined;
   }
 }
@@ -86,7 +86,7 @@ export async function exists(name: string): Promise<boolean> {
   try {
     await fs.access(getMetricPropertyPath(name));
     return true;
-  } catch (err) {
+  } catch {
     return false;
   }
 }
@@ -141,14 +141,14 @@ export async function migrateMetricDirectory(): Promise<void> {
     await fs.access(metricDirectory);
     // no need to migrate as the new folder already exists
     return;
-  } catch (err) {
+  } catch {
     // continue to the next try
   }
 
   const oldMetricDirectory = getOldMetricDirectory();
   try {
     await fs.access(oldMetricDirectory);
-  } catch (err) {
+  } catch {
     // no need to migrate as the old folder does not exist
     return;
   }
@@ -158,7 +158,7 @@ export async function migrateMetricDirectory(): Promise<void> {
     await fs.rename(oldMetricDirectory, metricDirectory);
     // TODO(fxb/113028): remove symlinking and related tests when ready
     await fs.symlink(metricDirectory, oldMetricDirectory, 'dir');
-  } catch (err) {
+  } catch {
     // We have tried our best and have to give up the migration. However, normal usage of
     // analytics would not be affected. The only consequence is that migrated and non-migrated
     // tools might have inconsistent analytics status.

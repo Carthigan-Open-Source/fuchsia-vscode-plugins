@@ -89,22 +89,22 @@ export class TargetStatusBarItem {
 
       if (device.nodeName === this.ffxTools.targetDevice?.nodeName) {
         // Add items to front of list.
-        let deviceItem = new TargetPickAction(`VSCode target device: ${nodename}`, device,
+        const deviceItem = new TargetPickAction(`VSCode target device: ${nodename}`, device,
           'fuchsia.target.refresh');
         deviceItem.picked = true;
-        let rebootItem = new TargetPickAction(`Reboot ${nodename}`, device,
+        const rebootItem = new TargetPickAction(`Reboot ${nodename}`, device,
           'fuchsia.target.reboot');
-        let poweroffItem = new TargetPickAction(`Power off ${nodename}`, device,
+        const poweroffItem = new TargetPickAction(`Power off ${nodename}`, device,
           'fuchsia.target.powerOff');
-        let otaItem = new TargetPickAction(`OTA (build) for ${nodename}`, device,
+        const otaItem = new TargetPickAction(`OTA (build) for ${nodename}`, device,
           'fuchsia.fx.ota');
-        let otaItemNoBuild = new TargetPickAction(`OTA (no build) for ${nodename}`, device,
+        const otaItemNoBuild = new TargetPickAction(`OTA (no build) for ${nodename}`, device,
           'fuchsia.fx.ota.nobuild');
-        let logItem = new TargetPickAction(`Show log for ${nodename}`, device,
+        const logItem = new TargetPickAction(`Show log for ${nodename}`, device,
           'fuchsia.viewLogs');
-        let snapshotItem = new TargetPickAction(`Capture snapshot for ${nodename}`, device,
+        const snapshotItem = new TargetPickAction(`Capture snapshot for ${nodename}`, device,
           'fuchsia.target.snapshot');
-        let separator = new TargetPickAction('', device, '', vscode.QuickPickItemKind.Separator);
+        const separator = new TargetPickAction('', device, '', vscode.QuickPickItemKind.Separator);
         items = [deviceItem, separator,
           snapshotItem, logItem, separator,
           otaItem, otaItemNoBuild, separator,
@@ -117,7 +117,7 @@ export class TargetStatusBarItem {
     return items;
   }
 
-  constructor(readonly contextSubscriptions: { dispose(): any }[], toolFinder: ToolFinder) {
+  constructor(readonly contextSubscriptions: vscode.Disposable[], toolFinder: ToolFinder) {
     this.toolFinder = toolFinder;
     this.ffxTools = toolFinder.ffx;
 
@@ -130,15 +130,15 @@ export class TargetStatusBarItem {
         }
 
         this.ffxTools.refreshTargets().then(async targetList => {
-          let items = this.buildTargetQuickPickItems(targetList);
+          const items = this.buildTargetQuickPickItems(targetList);
           if (items.length > 0) {
-            let action = await vscode.window.showQuickPick(items);
+            const action = await vscode.window.showQuickPick(items);
             if (action === undefined) {
               return;
             }
             await vscode.commands.executeCommand(action.command, action.device);
           } else {
-            let msg = Object.keys(targetList).length > 0 ?
+            const msg = Object.keys(targetList).length > 0 ?
               'No available devices found.' : 'No devices found.';
             logger.warn(msg);
             void vscode.window.showWarningMessage(msg);

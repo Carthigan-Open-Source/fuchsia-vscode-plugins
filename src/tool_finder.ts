@@ -79,7 +79,7 @@ export class ToolFinder {
     // Note, specifically, that we only handle `~` and not `~sollyross` or
     // `~[omg:zsh]` or other shell- and os-specific variants
     // (which is why `.startsWith('~')` is insufficient)
-    let toolPath = inputPath;
+    const toolPath = inputPath;
     if (toolPath.match(/^~($|\/|\\)/) /* are we `~`, `~/` or `~\` */) {
       if (!process.env.HOME) {
         throw new Error(`Unable to locate $HOME to expand ~ in tool path. path = "${toolPath}".`);
@@ -144,7 +144,7 @@ export class ToolFinder {
       const fullFxPath = path.join(workspacePath, fxPath);
       await this.validateToolPath(fullFxPath);
       return true;
-    } catch (err) {
+    } catch {
       return false;
     }
   }

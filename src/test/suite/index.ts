@@ -19,7 +19,7 @@ export function run(): Promise<void> {
     // support source maps in the test file
     require: ['source-map-support/register'],
   });
-  if (!!process.env.TEST_XML_OUTPUT) {
+  if (process.env.TEST_XML_OUTPUT) {
     // on CI, output XUnit so that we can read things in nicely
     mocha.reporter(CIReporter, { output: process.env.TEST_XML_OUTPUT });
   }

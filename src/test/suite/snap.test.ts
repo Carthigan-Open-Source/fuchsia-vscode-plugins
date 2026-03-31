@@ -38,14 +38,14 @@ async function initRegistry(grammarDir: string): Promise<tm.Registry> {
         console.error('unknown grammar requested, scope not in source.ext form', scopeName);
         return null;
       }
-      const [_source, ext] = parts;
+      const [, ext] = parts;
       const grammarFile = path.join(grammarDir, `${ext}.json`);
       let contents;
       try {
         contents = await fs.readFile(grammarFile, 'utf8');
       } catch (ex) {
         // not a known grammar, couldn't read
-        throw new Error(`unkown grammar ${ext} (${grammarFile}) requested: ${ex}`);
+        throw new Error(`unknown grammar ${ext} (${grammarFile}) requested`, { cause: ex });
       }
 
       // need the filename to indicate that this is JSON, no a plist
@@ -69,7 +69,7 @@ function tokenize(code: string, grammar: tm.IGrammar): TokenizedLine[] {
   const lines = code.split(/\r?\n/);
   let ruleStack = tm.INITIAL;
   return lines.map((contents) => {
-    let toks = grammar.tokenizeLine(contents, ruleStack);
+    const toks = grammar.tokenizeLine(contents, ruleStack);
     ruleStack = toks.ruleStack;
     return { contents, tokens: toks.tokens };
   });
@@ -94,7 +94,7 @@ function parseSnapshot(snapshot: string): TokenizedLine[] {
     return [indicator, contents];
   };
 
-  let [firstInd, firstContents] = splitLine(lines.shift()!);
+  const [firstInd, firstContents] = splitLine(lines.shift()!);
   if (firstInd !== '>') {
     throw new Error('first line of snapshot was not a source line');
   }
@@ -111,7 +111,7 @@ function parseSnapshot(snapshot: string): TokenizedLine[] {
     const [indicator, contents] = splitLine(line);
 
     switch (indicator) {
-      case '#':
+      case '#': {
         // more tokens for the last line
         // token lines go /^\w*(?<span>\^+) (?<kind>.+)$/
         // where `span` indicates the portion of text that they cover,
@@ -125,17 +125,18 @@ function parseSnapshot(snapshot: string): TokenizedLine[] {
         if (!splitOut) {
           throw new Error(`malformed token line '${contents}' in snapshot`);
         }
-        const [_full, ws, spanRaw, scopesRaw] = splitOut;
+        const [, ws, spanRaw, scopesRaw] = splitOut;
 
         // convert them to textmate tokens
         // start index is simply the amount of space before the first carent,
         // and end index is that plus the length of the carets
-        let [startIndex, endIndex] = [ws.length, ws.length + spanRaw.length];
+        const [startIndex, endIndex] = [ws.length, ws.length + spanRaw.length];
         lastLine.tokens.push({
           startIndex, endIndex,
           scopes: scopesRaw.split(' '),
         });
         break;
+      }
       case '>':
         // we've got a new source line, push the last one
         // (we pre-push the first source line, so this is guaranteed to be *something*)
@@ -158,11 +159,11 @@ function parseSnapshot(snapshot: string): TokenizedLine[] {
   * the given grammar
   */
 async function snapTest(sourceFile: string, grammar: tm.IGrammar): Promise<void> {
-  let source = await fs.readFile(sourceFile, 'utf8');
-  let snap = await fs.readFile(`${sourceFile}.snap`, 'utf8');
+  const source = await fs.readFile(sourceFile, 'utf8');
+  const snap = await fs.readFile(`${sourceFile}.snap`, 'utf8');
 
-  let expected = parseSnapshot(snap);
-  let actual = tokenize(source, grammar).map((line) => {
+  const expected = parseSnapshot(snap);
+  const actual = tokenize(source, grammar).map((line) => {
     // for reasons unbeknownst to anyone vscode-tmgrammar-snap skips generating
     // tokenization in snapshots for "empty" (empty or whitespace-only) lines,
     // meaning we need to remove tokens for those here (since they'll normally
@@ -203,7 +204,7 @@ const setupTests = (async () => {
       describe(`for ${kind}`, function () {
         let grammar: tm.IGrammar;
         before(async function () {
-          let maybeGrammar = await registry.loadGrammar(`source.${kind}`);
+          const maybeGrammar = await registry.loadGrammar(`source.${kind}`);
           if (!maybeGrammar) {
             throw new Error(`couldn't load grammar for ${kind}`);
           }

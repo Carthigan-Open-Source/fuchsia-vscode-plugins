@@ -64,6 +64,7 @@ class NamedPattern {
     return this.re;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   assert(_s: string) {
     // TODO(fxbug.dev/119360): reenable this
     // const re = new OnigRegExp(this.re);
@@ -127,7 +128,7 @@ function match(name: string, pattern: Pattern): TmMatchPattern {
  * @returns pattern struct for the output json.
  */
 function anonMatch(pattern: Pattern | TmPattern): TmPattern {
-  if (pattern instanceof String) {
+  if (typeof pattern === 'string') {
     return {
       match: pattern.toString(),
     };
@@ -271,7 +272,7 @@ function keyValue(name: string,
   if (pattern === undefined) {
     pattern = [patterns.anyString()];
   }
-  let keyPattern = key ?? patterns.oneFrom(
+  const keyPattern = key ?? patterns.oneFrom(
     patterns.named(name, 'keyword.control'),
     patterns.oneString(name, 'keyword.control')
   );
@@ -296,7 +297,7 @@ function keyValue(name: string,
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
-type Pattern = NamedPattern | String;
+type Pattern = NamedPattern | string;
 
 /** Return the names of the groups in the pattern. */
 function getPatternNames(pat: Pattern | Pattern[]): string[] {
@@ -330,7 +331,7 @@ function joinPattern(
 }
 
 // NamedPattern Factory.
-var patterns = {
+const patterns = {
   /**
    * Create a new pattern consisting of adjacent input patterns optionally separated by whitespaces.
    * @param pats Patterns

@@ -21,7 +21,7 @@ export class Fx {
     if (!this.fuchsiaDir) {
       return;
     }
-    let env = { ...process.env };
+    const env = { ...process.env };
     env['PATH'] = `${this.fuchsiaDir}/.jiri_root/bin:${env.PATH}`;
     if (this.ffx.targetDevice) {
       env['FUCHSIA_NODENAME'] = this.ffx.targetDevice.nodeName;
@@ -92,7 +92,7 @@ export class Fx {
    */
   public runJsonStreaming(
     args: string[],
-    onData: (data: Object) => void
+    onData: (data: object) => void
   ): JsonStreamProcess {
     return new JsonStreamProcess(
       this.runStreaming(args),

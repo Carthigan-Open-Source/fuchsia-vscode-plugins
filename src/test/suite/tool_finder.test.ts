@@ -33,7 +33,7 @@ class WorkspaceDirs {
   async setFfxPath(test: Mocha.Context, newPath: string, tools: ToolFinder) {
     // first, register to be notified when the config changes
     // (needa do this before changing it so we don't race)...
-    let didChange = anEventOf(tools.onDidUpdateFfx, (evt) => !evt.isInitial);
+    const didChange = anEventOf(tools.onDidUpdateFfx, (evt) => !evt.isInitial);
 
     // ...then, change the config...
     await noTimeout(test, vscode.workspace.getConfiguration('fuchsia').update('ffxPath', newPath));
@@ -70,7 +70,7 @@ describe('ToolFinder', function () {
     // (change config, and wait to be notified that it changed)
     if (vscode.workspace.getConfiguration('fuchsia').get('ffxPath')) {
       // (only reset if it's set to speed things up)
-      let didChange = anEventOf(vscode.workspace.onDidChangeConfiguration, (_evt) => {
+      const didChange = anEventOf(vscode.workspace.onDidChangeConfiguration, () => {
         return vscode.workspace.getConfiguration('fuchsia').get('ffxPath') === '';
       });
 

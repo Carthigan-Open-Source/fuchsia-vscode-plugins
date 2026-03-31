@@ -77,10 +77,10 @@ describe('Console', function () {
    */
   function lauchZxdb(onZxdbProcess: () => Promise<void>) {
     socketConnectCallCount = 0;
-    let socket = createStubInstance(Net.Socket);
+    const socket = createStubInstance(Net.Socket);
     (socket.connect as unknown as
       SinonStub<[p: number, h: string], sinon.SinonStubbedInstance<Net.Socket>>)
-      .callsFake((_port: any, _host: string, _connectionListener?: () => void) => {
+      .callsFake(() => {
         socketConnectCallCount++;
         socketCreate.trigger();
         return socket;
@@ -88,7 +88,7 @@ describe('Console', function () {
 
     socketEvents = new EventEmitter();
     socketDestroyCallCount = 0;
-    socket.destroy.callsFake((_err?: Error) => {
+    socket.destroy.callsFake(() => {
       socketDestroyCallCount++;
       socketEvents.removeAllListeners();
       return socket;
@@ -100,18 +100,19 @@ describe('Console', function () {
     });
 
     // bypass "TypeError: Descriptor for property Socket is non-configurable and non-writable"
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const mutableNet = require('net');
     sandbox.stub(mutableNet, 'Socket').returns(socket);
 
     ffxCallArgs = [];
     zxdbProcessesRunning = [];
-    let fxTool = createStubInstance(Fx);
+    const fxTool = createStubInstance(Fx);
     fxTool.runStreaming.callsFake((args: string[]) => {
       ffxCallArgs.push([...args]);
       void onZxdbProcess();
       zxdbProcess = createFakeChildProcess() as ChildProcessWithoutNullStreams;
-      let idx = zxdbProcessesRunning.push(true) - 1;
-      zxdbProcess.on('close', (_code) => {
+      const idx = zxdbProcessesRunning.push(true) - 1;
+      zxdbProcess.on('close', () => {
         zxdbProcessesRunning[idx] = false;
       });
       return zxdbProcess;
@@ -122,7 +123,7 @@ describe('Console', function () {
 
     let portNumber = START_PORT;
 
-    let server: sinon.SinonStubbedInstance<Net.Server> = createStubInstance(Net.Server);
+    const server: sinon.SinonStubbedInstance<Net.Server> = createStubInstance(Net.Server);
     server.address.callsFake(() => {
       return {
         address: '',
@@ -156,7 +157,7 @@ describe('Console', function () {
     // Outcome: attempt to connect twice, and return exception.
     it('should invoke zxdb twice and throw an exception when zxdb crashes from unknow reasons', async () => {
       // Called after creating zxdb process
-      let onZxdbProcess = async () => {
+      const onZxdbProcess = async () => {
         await socketCreate.event();
         zxdbProcess.kill();
       };
@@ -176,7 +177,7 @@ describe('Console', function () {
     // Outcome: attempt to connect twice, and return exception.
     it('should invoke zxdb twice and throw a connection exception when zxdb fails to connect', async () => {
       // Called after creating zxdb process
-      let onZxdbProcess = async () => {
+      const onZxdbProcess = async () => {
         await socketCreate.event();
         zxdbProcess.stderr?.emit('data', 'Failed to initialize debug adapter: Could not bind socket to port: 15678');
         zxdbProcess.kill();
@@ -196,7 +197,7 @@ describe('Console', function () {
     // Simulate connecting on the first try, no socket errors.
     // Outcome: return START_PORT as the port number.
     it('Should return the port number for a successful connection to zxdb', async () => {
-      let onZxdbProcess = async () => {
+      const onZxdbProcess = async () => {
         await socketCreate.event();
         socketEvents.emit('connect');
       };
@@ -216,7 +217,7 @@ describe('Console', function () {
     // Simulate connecting on the first try, two socket errors.
     // Outcome: return START_PORT as the port number.
     it('Should return the port number for a successful connection to zxdb despite of previous socket errors', async () => {
-      let onZxdbProcess = async () => {
+      const onZxdbProcess = async () => {
         await socketCreate.event();
         socketEvents.emit('error', new Error('error 1'));
         await socketCreate.event();
@@ -241,7 +242,7 @@ describe('Console', function () {
     // Outcome: attempt to connect twice, and return second socket port number.
     it('Should return the port number for a successful connection to zxdb after a crash', async () => {
       let runIdx = 0;
-      let onZxdbProcess = async () => {
+      const onZxdbProcess = async () => {
         await socketCreate.event();
         if (runIdx++ === 0) {
           zxdbProcess.kill();
@@ -270,7 +271,7 @@ describe('Console', function () {
     // Simulate two socket errors and then timeout.
     // Outcome: timeout exception.
     it('Should throw timeout exception for unresponsive zxdb', async () => {
-      let onZxdbProcess = async () => {
+      const onZxdbProcess = async () => {
         await socketCreate.event();
         socketEvents.emit('error', new Error('error 1'));
         await socketCreate.event();
@@ -291,7 +292,7 @@ describe('Console', function () {
     // Outcome: attempt to connect twice, and then timeout exception.
     it('Should throw timeout exception for unresponsive zxdb after a crash', async () => {
       let runIdx = 0;
-      let onZxdbProcess = async () => {
+      const onZxdbProcess = async () => {
         await socketCreate.event();
         if (runIdx++ === 0) {
           socketEvents.emit('error', new Error('error 1'));

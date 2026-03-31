@@ -53,7 +53,7 @@ export class Logger {
    * @param message data.
    * @param category optional category for the message.
    */
-  trace(message: string, category?: string, ...args: any[]) {
+  trace(message: string, category?: string, ...args: unknown[]) {
     this.output.trace(formatCategory(category), message, ...args);
   }
 
@@ -62,7 +62,7 @@ export class Logger {
    * @param message data.
    * @param category optional category for the message.
    */
-  debug(message: string, category?: string, ...args: any[]) {
+  debug(message: string, category?: string, ...args: unknown[]) {
     this.output.debug(formatCategory(category), message, ...args);
   }
 
@@ -71,7 +71,7 @@ export class Logger {
    * @param message data.
    * @param category optional category for the message.
    */
-  info(message: string, category?: string, ...args: any[]) {
+  info(message: string, category?: string, ...args: unknown[]) {
     this.output.info(formatCategory(category), message, ...args);
   }
 
@@ -81,7 +81,7 @@ export class Logger {
    * @param message data.
    * @param category optional category for the message.
    */
-  warn(message: string, category?: string, ...args: any[]) {
+  warn(message: string, category?: string, ...args: unknown[]) {
     this.output.warn(formatCategory(category), message, ...args);
   }
 
@@ -91,7 +91,7 @@ export class Logger {
    * @param message data.
    * @param category optional category for the message.
    */
-  error(message: string, category?: string, ...args: any[]) {
+  error(message: string, category?: string, ...args: unknown[]) {
     this.output.error(formatCategory(category), message, ...args);
   }
 
@@ -125,7 +125,7 @@ export function initLogger(channel: vscode.LogOutputChannel) {
  * @param message data.
  * @param category optional category for the message.
  */
-export function trace(message: string, category?: string, ...args: any[]) {
+export function trace(message: string, category?: string, ...args: unknown[]) {
   logger.trace(message, category, ...args);
 }
 
@@ -134,7 +134,7 @@ export function trace(message: string, category?: string, ...args: any[]) {
  * @param message data.
  * @param category optional category for the message.
  */
-export function debug(message: string, category?: string, ...args: any[]) {
+export function debug(message: string, category?: string, ...args: unknown[]) {
   logger.debug(message, category, ...args);
 }
 
@@ -143,7 +143,7 @@ export function debug(message: string, category?: string, ...args: any[]) {
  * @param message data.
  * @param category optional category for the message.
  */
-export function info(message: string, category?: string, ...args: any[]) {
+export function info(message: string, category?: string, ...args: unknown[]) {
   logger.info(message, category, ...args);
 }
 
@@ -152,7 +152,7 @@ export function info(message: string, category?: string, ...args: any[]) {
  * @param message data.
  * @param category optional category for the message.
  */
-export function warn(message: string, category?: string, ...args: any[]) {
+export function warn(message: string, category?: string, ...args: unknown[]) {
   logger.warn(message, category, ...args);
 }
 
@@ -161,7 +161,7 @@ export function warn(message: string, category?: string, ...args: any[]) {
  * @param message data.
  * @param category optional category for the message.
  */
-export function error(message: string, category?: string, ...args: any[]) {
+export function error(message: string, category?: string, ...args: unknown[]) {
   logger.error(message, category, ...args);
 }
 

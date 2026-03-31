@@ -27,15 +27,15 @@ describe('FuchsiaDevice', function() {
           'addresses': ['fe80::3bee:1d4:e205:777e%brqemu', '172.1.1.1']
         };
 
-        let device = new FuchsiaDevice(data);
+        const device = new FuchsiaDevice(data);
         assert.strictEqual(device.nodeName, data['nodename']);
         assert.strictEqual(device.connected, data['rcs_state'] === 'Y');
         assert.strictEqual(device.serial, data['serial']);
         assert.strictEqual(device.targetType, data['target_type']);
         assert.strictEqual(device.targetState, data['target_state']);
-        let testAddresses = data['addresses'];
-        let actualAddresses = device.addresses;
-        for (let i in testAddresses) {
+        const testAddresses = data['addresses'];
+        const actualAddresses = device.addresses;
+        for (const i in testAddresses) {
           assert.strictEqual(testAddresses[i], actualAddresses[i]);
         }
       });
@@ -731,8 +731,8 @@ describe('Ffx', function() {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
       ffx.targetDevice = SAMPLE_DEVICE;
 
-      let device = new FuchsiaDevice({ 'nodename': 'test-device' });
-      let output = await ffx.exportSnapshotToCWD(device);
+      const device = new FuchsiaDevice({ 'nodename': 'test-device' });
+      const output = await ffx.exportSnapshotToCWD(device);
       assert.strictEqual(output, TEST_CWD);
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });

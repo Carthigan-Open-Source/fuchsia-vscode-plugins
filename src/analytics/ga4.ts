@@ -83,7 +83,7 @@ export async function send(measurement: Measurement, debugLevel = 0): Promise<vo
               } else {
                 logger.debug(`Unexpected GA4 debug response: ${c?.toString()}`);
               }
-            } catch (e) {
+            } catch {
               logger.error(`Error in GA4 debug response: ${c?.toString()}`);
             }
           });
@@ -112,7 +112,7 @@ export async function send(measurement: Measurement, debugLevel = 0): Promise<vo
  * Handles error during sending the analytics
  * @param e the captured error
  */
-function handleError(e: any) {
+function handleError(e: unknown) {
   console.log(`Failed to send analytics, disabling for session: ${e}`);
 }
 
@@ -132,7 +132,7 @@ function getTimestampMicros(): number {
 export function createEvent(
   name: string,
   params?: { [key: string]: string | number | boolean | undefined }): Event {
-  var event: Event = {
+  const event: Event = {
     name: name,
     timestamp_micros: getTimestampMicros()
   };
@@ -152,7 +152,7 @@ export function createMeasurement(
   client_id: string,
   events: Event[],
   user_properties?: UserProperties): Measurement {
-  var measurement: Measurement = {
+  const measurement: Measurement = {
     client_id: client_id,
     events: events,
     timestamp_micros: getTimestampMicros(),

@@ -11,10 +11,10 @@ export class FuchsiaTestData {
 
   get prettyName(): string {
     let prettyName = this.name;
-    let result = prettyName.match(/^([^_:]+)_[^/:]+\/(.+)/);
+    const result = prettyName.match(/^([^_:]+)_[^/:]+\/(.+)/);
     if (result) {
-      let targetName = result[1];
-      let testName = result[2];
+      const targetName = result[1];
+      const testName = result[2];
       return `<${targetName}> · ${testName}`;
     }
     const FUCHSIA_PKG_PREFIX = 'fuchsia-pkg://fuchsia.com/';
@@ -30,24 +30,28 @@ export class FuchsiaTestData {
   }
 
   get relativePath(): string | null {
-    let relativePath = this.label;
-    let result = relativePath.match(/^\/\/([^(:]+)(?::[^(]+)?(?:\([^)]+\))?$/);
+    const relativePath = this.label;
+    const result = relativePath.match(/^\/\/([^(:]+)(?::[^(]+)?(?:\([^)]+\))?$/);
     if (result) {
       return `${result[1]}/BUILD.gn`;
     }
     return null;
   }
 
-  static fromJSON(object: any): FuchsiaTestData | null {
-    const label = object['label'];
+  static fromJSON(object: unknown): FuchsiaTestData | null {
+    if (typeof object !== 'object' || object === null || Array.isArray(object)) {
+      return null;
+    }
+    const obj = object as Record<string, unknown>;
+    const label = obj['label'];
     if (typeof label !== 'string') {
       return null;
     }
-    const name = object['name'];
+    const name = obj['name'];
     if (typeof name !== 'string') {
       return null;
     }
-    const os = object['os'];
+    const os = obj['os'];
     if (typeof os !== 'string') {
       return null;
     }

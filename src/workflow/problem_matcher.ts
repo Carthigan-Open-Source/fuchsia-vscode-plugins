@@ -11,6 +11,24 @@ const buildSeverity: Record<string, vscode.DiagnosticSeverity> = {
   'note': vscode.DiagnosticSeverity.Information
 };
 
+interface ProblemMatcher {
+  name: string;
+  pattern: {
+    regexp: string;
+    file: number;
+    message: number;
+    line: number;
+    column: number;
+    severity: number;
+  };
+}
+
+interface PackageJsonStub {
+  contributes: {
+    problemMatchers: ProblemMatcher[];
+  };
+}
+
 /**
  * Diagnostic Collection Class
  * Checks for C++ and Rust build syntax errors from Fuchsia builds and routes
@@ -23,9 +41,9 @@ export class FuchsiaDiagnostics {
   private collection = vscode.languages.createDiagnosticCollection('fuchsia');
   private entries: Array<[vscode.Uri, vscode.Diagnostic[]]> = [];
   private fileSet: Set<string> = new Set();
-  private fuchsiaProblemMatcher: any;
+  private fuchsiaProblemMatcher: ProblemMatcher[];
 
-  constructor(packageJSON: any) {
+  constructor(packageJSON: PackageJsonStub) {
     this.fuchsiaProblemMatcher = packageJSON.contributes.problemMatchers;
   }
 
@@ -80,11 +98,11 @@ export class FuchsiaDiagnostics {
    * @returns
    */
   get(): Array<[vscode.Uri, vscode.Diagnostic[]]> {
-    let collection: Array<[vscode.Uri, vscode.Diagnostic[]]> = [];
+    const collection: Array<[vscode.Uri, vscode.Diagnostic[]]> = [];
     this.entries.forEach((entry) => {
       console.log(entry[0]);
-      let uri = entry[0];
-      let getDiagnostics = this.collection.get(uri);
+      const uri = entry[0];
+      const getDiagnostics = this.collection.get(uri);
       if (getDiagnostics) {
         collection.push([uri, [...getDiagnostics]]);
       }

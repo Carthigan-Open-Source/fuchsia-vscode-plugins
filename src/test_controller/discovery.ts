@@ -44,6 +44,16 @@ type DiscoverTestCasesFn = (
   savedState: Memento,
 ) => Promise<void>;
 
+interface FxJsonOutput {
+  payload?: {
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    enumerate_test_cases?: {
+      // eslint-disable-next-line @typescript-eslint/naming-convention
+      test_case_names?: unknown;
+    };
+  };
+}
+
 /**
  * Manages a queue of pending `TestItem` discovery requests, allowing retries and concurrent
  * background processing.
@@ -376,7 +386,8 @@ export async function fxListTestCases(
   const testCases: TestItem[] = [];
   const seenTestCases = new Set<string>();
   logger.info(`Running command: ${JSON.stringify(['fx', ...args])}`, 'discoverTestCases');
-  const process = fx.runJsonStreaming(args, (object: any) => {
+  const process = fx.runJsonStreaming(args, (data: unknown) => {
+    const object = data as FxJsonOutput;
     const testCaseNames = object?.payload?.enumerate_test_cases?.test_case_names;
     // Skip irrelevant JSON results.
     if (!testCaseNames) {

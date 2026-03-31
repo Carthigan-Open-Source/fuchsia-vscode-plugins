@@ -369,22 +369,22 @@ describe('AsyncBacktraceProvider', function () {
     });
 
     it('should return children of a thread with tasks', function () {
-      const children = provider.getChildren(threadFoo1) as any[];
+      const children = provider.getChildren(threadFoo1) as unknown[];
       assert.deepStrictEqual(children, [taskA1]);
     });
 
     it('should return children of a task with subtasks', function () {
-      const children = provider.getChildren(taskA1) as any[];
+      const children = provider.getChildren(taskA1) as unknown[];
       assert.deepStrictEqual(children, [taskB1]);
     });
 
     it('should return empty array for thread without tasks', function () {
-      const children = provider.getChildren(threadBaz) as any[];
+      const children = provider.getChildren(threadBaz) as unknown[];
       assert.deepStrictEqual(children, []);
     });
 
     it('should return empty array for task without subtasks', function () {
-      const children = provider.getChildren(taskB1) as any[];
+      const children = provider.getChildren(taskB1) as unknown[];
       assert.deepStrictEqual(children, []);
     });
   });
@@ -458,7 +458,7 @@ describe('AsyncBacktraceProvider', function () {
       assert.ok(updated);
       assert.deepStrictEqual(updated!.children, []);
 
-      const tasks = provider.getChildren(emptyThread) as any[];
+      const tasks = provider.getChildren(emptyThread) as unknown[];
       assert.deepStrictEqual(tasks, []);
     });
 
