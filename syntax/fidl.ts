@@ -213,7 +213,7 @@ const patterns = {
    * @returns NamedPattern.
    */
   word: function (word: Pattern): NamedPattern {
-    return new NamedPattern(`\\b${word}\\b`, getPatternNames(word));
+    return new NamedPattern(`\\b${word.toString()}\\b`, getPatternNames(word));
   },
 
   /**
@@ -241,7 +241,7 @@ const patterns = {
    * @returns NamedPattern
    */
   zeroOrMore: function (pattern: Pattern): NamedPattern {
-    return new NamedPattern(`(?:${pattern}\\s*)*`, getPatternNames(pattern));
+    return new NamedPattern(`(?:${pattern.toString()}\\s*)*`, getPatternNames(pattern));
   },
 
   /**
@@ -250,7 +250,7 @@ const patterns = {
    * @returns NamedPattern
    */
   optional: function (pattern: Pattern): NamedPattern {
-    return new NamedPattern(`(?:${pattern})?`, getPatternNames(pattern));
+    return new NamedPattern(`(?:${pattern.toString()})?`, getPatternNames(pattern));
   },
 
   /**
@@ -260,7 +260,7 @@ const patterns = {
    * @returns NamedPattern
    */
   named: function (pattern: Pattern, name: string) {
-    return new NamedPattern(`(${pattern})`, [name, ...getPatternNames(pattern)]);
+    return new NamedPattern(`(${pattern.toString()})`, [name, ...getPatternNames(pattern)]);
   },
 
   /**

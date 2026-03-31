@@ -24,7 +24,7 @@ export class FuchsiaDevice {
   public readonly isFfxDefault: boolean = false;
 
   constructor(data: Record<string, unknown>) {
-    this._data = JSON.parse(JSON.stringify(data));
+    this._data = JSON.parse(JSON.stringify(data)) as Record<string, unknown>;
     this.nodeName = (data['nodename'] as string) ?? '<not set>!';
     this.connected = data['rcs_state'] === 'Y';
     this.serial = (data['serial'] as string) ?? '';
@@ -320,7 +320,7 @@ export class Ffx {
 
     if (this.path) {
       timeoutMillis = timeoutMillis ?? vscode.workspace.getConfiguration().get('fuchsia.connectionTimeout');
-      const devices = (await this.runFfxJson(['target', 'list'], timeoutMillis, null)) as Record<string, unknown>[];
+      const devices = await this.runFfxJson<Record<string, unknown>[]>(['target', 'list'], timeoutMillis, null);
 
       for (const obj of devices) {
         const device = new FuchsiaDevice(obj);
@@ -419,7 +419,7 @@ export class Ffx {
     // Default `device` to the default device's nodeName, if available.
     if (device === undefined) {
       if (!this.targetDevice) {
-        throw new Error(`Unable to resolve the default target for ffx command: ${args}`);
+        throw new Error(`Unable to resolve the default target for ffx command: ${args.join(' ')}`);
       }
       device = this.targetDevice.nodeName;
     }
@@ -521,7 +521,7 @@ export class Ffx {
       try {
         cmd = this.runFfxStreaming(args, device);
       } catch (e) {
-        return reject(e);
+        return reject(e instanceof Error ? e : new Error(String(e)));
       }
       let hasTimedOut = false;
       let timeout: NodeJS.Timeout | undefined = undefined;
@@ -556,7 +556,7 @@ export class Ffx {
       cmd?.on('close', (code, signal) => {
         if (!hasError) {
           if (hasTimedOut) {
-            logger.debug(`Timeout: args = ${args}`, 'ffx');
+            logger.debug(`Timeout: args = ${args.join(' ')}`, 'ffx');
             return reject(new Error('ffx command timeout'));
           } else if (timeout) {
             clearTimeout(timeout);

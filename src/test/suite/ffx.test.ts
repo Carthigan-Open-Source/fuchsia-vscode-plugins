@@ -35,8 +35,8 @@ describe('FuchsiaDevice', function() {
         assert.strictEqual(device.targetState, data['target_state']);
         const testAddresses = data['addresses'];
         const actualAddresses = device.addresses;
-        for (const i in testAddresses) {
-          assert.strictEqual(testAddresses[i], actualAddresses[i]);
+        for (const [i, address] of testAddresses.entries()) {
+          assert.strictEqual(address, actualAddresses[i]);
         }
       });
   });
@@ -123,7 +123,7 @@ describe('Ffx', function() {
 
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
-      const errorMessage = 'Unable to resolve the default target for ffx command: target,reboot';
+      const errorMessage = 'Unable to resolve the default target for ffx command: target reboot';
       await assert.rejects(() => ffx.rebootTarget(), new Error(errorMessage));
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
@@ -469,7 +469,7 @@ describe('Ffx', function() {
     it('does not call ffx target off without a target', async function() {
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
-      const errorMessage = 'Unable to resolve the default target for ffx command: target,off';
+      const errorMessage = 'Unable to resolve the default target for ffx command: target off';
       const {actualInvocations, expectedInvocations} = mockFfx();
       await assert.rejects(() => ffx.poweroffTarget(), new Error(errorMessage));
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
@@ -654,7 +654,7 @@ describe('Ffx', function() {
       const {actualInvocations, expectedInvocations} = mockFfx();
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
-      const errorMessage = 'Unable to resolve the default target for ffx command: target,show';
+      const errorMessage = 'Unable to resolve the default target for ffx command: target show';
       await assert.rejects(() => ffx.showTarget(), new Error(errorMessage));
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });
@@ -716,7 +716,7 @@ describe('Ffx', function() {
       const {actualInvocations, expectedInvocations} = mockFfx();
       const ffx = new Ffx(TEST_CWD, TEST_FFX);
 
-      const errorMessage = 'Unable to resolve the default target for ffx command: target,snapshot,-d,/path/to/workspace';
+      const errorMessage = 'Unable to resolve the default target for ffx command: target snapshot -d /path/to/workspace';
       await assert.rejects(() => ffx.exportSnapshotToCWD(), new Error(errorMessage));
       assert.deepStrictEqual(actualInvocations, expectedInvocations);
     });

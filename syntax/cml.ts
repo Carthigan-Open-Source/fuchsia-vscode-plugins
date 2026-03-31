@@ -346,7 +346,7 @@ const patterns = {
    * @returns NamedPattern.
    */
   word: function (word: Pattern): NamedPattern {
-    return new NamedPattern(`\\b${word}\\b`, getPatternNames(word));
+    return new NamedPattern(`\\b${word.toString()}\\b`, getPatternNames(word));
   },
 
   /**
@@ -356,7 +356,7 @@ const patterns = {
    * @returns NamedPattern.
    */
   oneString: function (word: Pattern, type?: string): NamedPattern {
-    return patterns.named(`"${word}"`, type ?? 'string.quoted.double');
+    return patterns.named(`"${word.toString()}"`, type ?? 'string.quoted.double');
   },
 
   /**
@@ -442,7 +442,7 @@ const patterns = {
    * @returns NamedPattern
    */
   named: function (pattern: Pattern, name: string) {
-    return new NamedPattern(`(${pattern})`, [name, ...getPatternNames(pattern)]);
+    return new NamedPattern(`(${pattern.toString()})`, [name, ...getPatternNames(pattern)]);
   },
 
   /**

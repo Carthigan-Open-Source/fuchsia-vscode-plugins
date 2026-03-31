@@ -20,7 +20,7 @@ export async function init(context: vscode.ExtensionContext): Promise<void> {
     return;
   }
 
-  await AnalyticsInfo.init(context);
+  AnalyticsInfo.init(context);
   AnalyticsState.initDebugLevel();
 
   if (AnalyticsInfo.isInternalUser) {

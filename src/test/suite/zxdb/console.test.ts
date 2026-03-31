@@ -101,7 +101,7 @@ describe('Console', function () {
 
     // bypass "TypeError: Descriptor for property Socket is non-configurable and non-writable"
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const mutableNet = require('net');
+    const mutableNet = require('net') as typeof Net;
     sandbox.stub(mutableNet, 'Socket').returns(socket);
 
     ffxCallArgs = [];
@@ -135,7 +135,7 @@ describe('Console', function () {
       listeningListener();
       return server;
     });
-    server.close.callsFake((callback?: ((err?: Error | undefined) => void) | undefined) => {
+    server.close.callsFake((callback?: ((err?: Error) => void)) => {
       if (callback) { callback(); }
       return server;
     });

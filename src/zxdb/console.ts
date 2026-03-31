@@ -179,16 +179,20 @@ export class ZxdbProcess {
     try {
       logger.debug(`Starting new zxdb process connected to port ${portNumber}`, 'zxdb-console');
       this.zxdbProcess = fx.runStreaming(ZXDB_COMMAND_OPT.concat(['--debug-adapter-port', `${portNumber}`]));
+      this.zxdbProcess?.stdout.setEncoding('utf8');
+      this.zxdbProcess?.stderr.setEncoding('utf8');
       if (!this.zxdbProcess) {
         logger.warn('Cannot start zxdb, no path to ffx');
         return;
       }
 
       let errorMsg = '';
-      this.zxdbProcess.stdout.on('data', (data) => { this.processOutput(session, 'stdout', data); });
-      this.zxdbProcess.stderr.on('data', (data) => {
-        this.processOutput(session, 'stderr', data);
-        errorMsg = `${errorMsg}${data}\n`;
+      this.zxdbProcess.stdout.on('data', (data: unknown) => {
+        this.processOutput(session, 'stdout', String(data));
+      });
+      this.zxdbProcess.stderr.on('data', (data: unknown) => {
+        this.processOutput(session, 'stderr', String(data));
+        errorMsg = `${errorMsg}${String(data)}\n`;
       });
       this.zxdbProcess.on('close', (code) => {
         onCloseCallback(errorMsg);
@@ -197,7 +201,7 @@ export class ZxdbProcess {
     } catch (e) {
       logger.error('Cannot start zxdb console: ', 'zxdb-console', e);
       void vscode.window.showErrorMessage(
-        `Cannot start console: ${(e instanceof Error) ? e.message : e}`);
+        `Cannot start console: ${(e instanceof Error) ? e.message : String(e)}`);
     }
   }
 

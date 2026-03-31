@@ -10,7 +10,7 @@ import { Readable } from 'stream';
 import * as vscode from 'vscode';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const childProcess = require('child_process');
+const childProcess = require('child_process') as typeof import('child_process');
 
 /**
  * Waits for a single macrotask to complete on the macrotask event loop.
@@ -87,9 +87,10 @@ export function noTimeout<T>(test: Mocha.Context, task: Thenable<T>): Promise<T>
  */
 export function createFakeChildProcess(): ChildProcess {
   const spawnEvent: ChildProcess = new EventEmitter() as ChildProcess;
-  spawnEvent.stdout = new EventEmitter() as Readable;
-  spawnEvent.stderr = new EventEmitter() as Readable;
-  spawnEvent.kill = (signal?: number | undefined) => {
+  spawnEvent.stdout = new Readable({ read() {} });
+  spawnEvent.stderr = new Readable({ read() {} });
+
+  spawnEvent.kill = (signal?: number) => {
     spawnEvent.emit('exit', signal);
     spawnEvent.emit('close', signal);
     return true;
@@ -255,7 +256,8 @@ export function setupMockedCommand(
     setTimeout(() => {
       if (command !== expectedInvocations[idx]?.at(0)) {
         console.warn(
-          `[setupMockedCommand] Ignoring non-matching command ${command}, ${args}, ${options}`
+          `[setupMockedCommand] Ignoring non-matching command ${command}, ` +
+          `${JSON.stringify(args)}, ${JSON.stringify(options)}`
         );
         fakeSpawnedProcess.emit('exit', 0);
         fakeSpawnedProcess.emit('close', 0);
@@ -271,7 +273,7 @@ export function setupMockedCommand(
       if (JSON.stringify(expectedArgs) !== JSON.stringify(args) || options.cwd !== cwd) {
         const errmsg = `[setupMockedCommand] Unexpected call.
 Expected invocations:\n${expectedInvocations.join('\n')}, CWD=${cwd}
-Actual invocations:\n${actualInvocations.join('\n')}, CWD=${options.cwd}`;
+Actual invocations:\n${actualInvocations.join('\n')}, CWD=${String(options.cwd)}`;
         console.error(errmsg);
         fakeSpawnedProcess.stderr?.emit('data', JSON.stringify(errmsg));
         fakeSpawnedProcess.emit('exit', 1);

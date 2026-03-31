@@ -55,9 +55,10 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
  */
 function setUpZxdbPrompts(ctx: vscode.ExtensionContext) {
   ctx.subscriptions.push(vscode.commands.registerCommand(
-    'fuchsia.internal.zxdb.pickProcess', config => {
+    'fuchsia.internal.zxdb.pickProcess', (config: unknown) => {
+      const cfg = config as vscode.DebugConfiguration | undefined;
       let promptText: string;
-      if (config.request === 'launch') {
+      if (cfg?.request === 'launch') {
         promptText =
           'Launch(zxdb): Enter name of the process that will be launched.' +
           ' Hint: For components, it\'s usually the component name.';
@@ -198,8 +199,8 @@ export class ZxdbDebugAdapterFactory implements vscode.DebugAdapterDescriptorFac
       logger.info('Creating the debug adapter client.');
       return new vscode.DebugAdapterServer(portNumber);
     } catch (err) {
-      logger.error(`${err}.\nSee ${TROUBLESHOOTING_URL}`);
-      const dap = new ErrorFakeDap(`${err}`);
+      logger.error(`${String(err)}.\nSee ${TROUBLESHOOTING_URL}`);
+      const dap = new ErrorFakeDap(`${String(err)}`);
       return new vscode.DebugAdapterInlineImplementation(dap);
     }
   }
@@ -263,9 +264,8 @@ class ZxdbDebugAdapterTracker implements DebugAdapterTracker {
       // backend and hence debug adapter reports connection loss errors which
       // needs to be ignored. It might confuse users if these errors are shown.
       this.ignoreError = true;
-      if (request.arguments && request.arguments.restart) {
-        this.restart = request.arguments.restart;
-      }
+      const disconnectRequest = request as { arguments?: { restart?: boolean } };
+      this.restart = !!disconnectRequest?.arguments?.restart;
     } if (request.command === 'terminate') {
       // Ignore errors reported after this. The connection is closed by the
       // backend and hence debug adapter reports connection loss errors.
@@ -385,7 +385,7 @@ async function stopAllExistingDebugSessions(ffx: Ffx) {
   try {
     await ffx.runFfx(['component', 'stop', 'core/debugger']);
   } catch (err) {
-    logger.error(`Unable to stop existing zxdb sessions: ${err}`, 'zxdb');
+    logger.error(`Unable to stop existing zxdb sessions: ${String(err)}`, 'zxdb');
     throw err;
   }
 }

@@ -143,7 +143,7 @@ export class TestcaseDiscoveryQueue {
           // or starting testcase discovery for a different test.
           this.queue.push([testItem, discoveredCallback]);
           logger.error(`Testcase discovery failed: ${testItem.id}`, 'discoverFromQueue');
-          logger.trace(`Error details: ${e}`, 'discoverFromQueue');
+          logger.trace(`Error details: ${String(e)}`, 'discoverFromQueue');
         }
 
         // After all pending discoveries settle, check if any were nonsuccessful and present an
@@ -197,9 +197,16 @@ async function discoverTests(controller: TestController, watch: boolean = true) 
 
         const bytes = await vscode.workspace.fs.readFile(uri);
         const content = new TextDecoder().decode(bytes);
-        const tests = JSON.parse(content);
+        const tests = JSON.parse(content) as unknown;
+        if (!Array.isArray(tests)) {
+          logger.error('tests.json does not contain a valid array');
+          return;
+        }
         for (const testDescriptor of tests) {
-          const test = testDescriptor.test;
+          if (typeof testDescriptor !== 'object' || testDescriptor === null || !('test' in testDescriptor)) {
+            continue;
+          }
+          const test = (testDescriptor as { test: unknown }).test;
           if (!test) {
             continue;
           }
@@ -243,7 +250,7 @@ async function discoverTests(controller: TestController, watch: boolean = true) 
           await scanTestsJson(testsJsonFile);
         } catch (ex) {
           // The tests.json file doesn't exist yet.
-          logger.debug(`Unable to scan tests.json: ${ex}`);
+          logger.debug(`Unable to scan tests.json: ${String(ex)}`);
         }
       }
 
@@ -261,7 +268,7 @@ async function discoverTests(controller: TestController, watch: boolean = true) 
         await scanBuildDir(fxBuildDirFile);
       } catch (ex) {
         // The .fx-build-dir file doesn't exist yet.
-        logger.debug(`Unable to scan .fx-build-dir: ${ex}`);
+        logger.debug(`Unable to scan .fx-build-dir: ${String(ex)}`);
       }
     })
   );

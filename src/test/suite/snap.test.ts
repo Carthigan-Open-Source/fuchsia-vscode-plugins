@@ -49,7 +49,7 @@ async function initRegistry(grammarDir: string): Promise<tm.Registry> {
       }
 
       // need the filename to indicate that this is JSON, no a plist
-      return await tm.parseRawGrammar(contents, `${ext}.json`);
+      return tm.parseRawGrammar(contents, `${ext}.json`);
     }
   });
 }

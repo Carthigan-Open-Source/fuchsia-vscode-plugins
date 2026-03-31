@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import { FuchsiaDiagnostics } from '../../workflow/problem_matcher';
+import { FuchsiaDiagnostics, type PackageJsonStub } from '../../workflow/problem_matcher';
 import { describe, it } from 'mocha';
 import assert from 'assert';
 import * as vscode from 'vscode';
@@ -20,7 +20,7 @@ describe('DiagnosticsCollectionTest', function () {
   ];
 
   const ext = vscode.extensions.getExtension('fuchsia-authors.vscode-fuchsia');
-  const diagnostics = new FuchsiaDiagnostics(ext?.packageJSON);
+  const diagnostics = new FuchsiaDiagnostics(ext?.packageJSON as PackageJsonStub);
 
   this.beforeEach(function () {
     diagnostics.clear();

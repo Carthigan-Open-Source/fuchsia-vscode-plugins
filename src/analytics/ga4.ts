@@ -70,21 +70,29 @@ export async function send(measurement: Measurement, debugLevel = 0): Promise<vo
     try {
       const req = https.request(options, (resp) => {
         if (debugLevel > 0) {
+          let responseText = '';
+          resp.setEncoding('utf-8');
           resp.on('data', (c: Buffer | string) => {
+            responseText += c.toString();
+          });
+          resp.on('end', () => {
             try {
-              const gaDebugResp = JSON.parse(c.toString());
-              if (gaDebugResp && gaDebugResp.validationMessages &&
-                gaDebugResp.validationMessages.length === 0) {
-                logger.debug('GA4 Sent OK!');
-              } else if (
-                gaDebugResp && gaDebugResp.validationMessages &&
-                gaDebugResp.validationMessages.length > 0) {
-                logger.debug(`Invalid GA4 hit: ${c?.toString()}`);
-              } else {
-                logger.debug(`Unexpected GA4 debug response: ${c?.toString()}`);
+              const gaDebugResp = JSON.parse(responseText) as unknown;
+              if (typeof gaDebugResp !== 'object' ||
+                gaDebugResp === null ||
+                !('validationMessages' in gaDebugResp) ||
+                !Array.isArray(gaDebugResp.validationMessages)) {
+                logger.debug(`Unexpected GA4 debug response: ${responseText}`);
+                return;
               }
+              if (gaDebugResp.validationMessages.length > 0) {
+                logger.debug(`Invalid GA4 hit: ${responseText}`);
+                return;
+              }
+
+              logger.debug('GA4 Sent OK!');
             } catch {
-              logger.error(`Error in GA4 debug response: ${c?.toString()}`);
+              logger.error(`Error in GA4 debug response: ${responseText}`);
             }
           });
         }
@@ -113,7 +121,7 @@ export async function send(measurement: Measurement, debugLevel = 0): Promise<vo
  * @param e the captured error
  */
 function handleError(e: unknown) {
-  console.log(`Failed to send analytics, disabling for session: ${e}`);
+  console.log(`Failed to send analytics, disabling for session: ${String(e)}`);
 }
 
 /**

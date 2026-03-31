@@ -358,12 +358,13 @@ describe('Test Controller Discovery', function() {
         const barTestItem = controller.createTestItem('bar', 'bar');
 
 
-        const discoverFn = sandbox.stub().callsFake((_controller, _fx, testItem) => {
-          testItem.children.add(
-            controller.createTestItem(`${testItem.id}.testCase`, `${testItem.id}.testCase`)
-          );
-          return Promise.resolve();
-        });
+        const discoverFn = sandbox.stub().callsFake(
+          (_controller, _fx, testItem: vscode.TestItem) => {
+            testItem.children.add(
+              controller.createTestItem(`${testItem.id}.testCase`, `${testItem.id}.testCase`)
+            );
+            return Promise.resolve();
+          });
 
         const queue = TestcaseDiscoveryQueue.createForTesting(controller, fx, discoverFn);
 
@@ -383,12 +384,13 @@ describe('Test Controller Discovery', function() {
         const fooTestItem = controller.createTestItem('foo', 'foo');
         const barTestItem = controller.createTestItem('bar', 'bar');
 
-        const discoverFn = sandbox.stub().callsFake(async (_controller, _fx, testItem) => {
-          await new Promise(resolve => setTimeout(resolve, 50));
-          testItem.children.add(
-            controller.createTestItem(`${testItem.id}.testCase`, `${testItem.id}.testCase`)
-          );
-        });
+        const discoverFn = sandbox.stub().callsFake(
+          async (_controller, _fx, testItem: vscode.TestItem) => {
+            await new Promise(resolve => setTimeout(resolve, 50));
+            testItem.children.add(
+              controller.createTestItem(`${testItem.id}.testCase`, `${testItem.id}.testCase`)
+            );
+          });
 
         const queue = TestcaseDiscoveryQueue.createForTesting(controller, fx, discoverFn);
 

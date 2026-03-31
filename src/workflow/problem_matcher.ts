@@ -23,7 +23,7 @@ interface ProblemMatcher {
   };
 }
 
-interface PackageJsonStub {
+export interface PackageJsonStub {
   contributes: {
     problemMatchers: ProblemMatcher[];
   };

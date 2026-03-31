@@ -17,8 +17,8 @@ type ContextMenuCommandArg = {
  * Initialize the openInCodeSearch command.
  */
 export function setUpGitHelper(ctx: vscode.ExtensionContext) {
-  ctx.subscriptions.push(vscode.commands.registerCommand('fuchsia.openInCodeSearch', async (arg) => {
-    await openAtMain(arg);
+  ctx.subscriptions.push(vscode.commands.registerCommand('fuchsia.openInCodeSearch', async (arg: unknown) => {
+    await openAtMain(arg as ContextMenuCommandArg | undefined);
   }));
 }
 
@@ -41,7 +41,7 @@ function getRoot(): vscode.Uri | undefined {
 /**
  * Returns the path segment within the Fuchsia tree for the given context menu argument.
  */
-function getPathSegment(arg: ContextMenuCommandArg) {
+function getPathSegment(arg?: ContextMenuCommandArg) {
   const root = getRoot()?.fsPath;
 
   const fullPath =
@@ -80,7 +80,7 @@ function makeUrl(path: string, line: string | null): vscode.Uri {
 /**
  * Opens the current file, at the current line, on branch main in osscs.
  */
-async function openAtMain(arg: ContextMenuCommandArg) {
+async function openAtMain(arg?: ContextMenuCommandArg) {
   const cutPath = getPathSegment(arg);
   const line = getLineSegment();
   await vscode.commands.executeCommand('vscode.open', makeUrl(cutPath, line));

@@ -5,9 +5,6 @@
 import { type ChildProcessWithoutNullStreams } from 'child_process';
 import JsonParser from 'jsonparse';
 
-/**
- * A stream of Data coming from a process.
- */
 export class DataStreamProcess {
   private outputChunks: Buffer[] = [];
 
@@ -16,13 +13,19 @@ export class DataStreamProcess {
     onData: (data: Buffer) => void,
     onError: (data: Buffer) => void,
   ) {
-    this.process.stdout.on('data', chunk => {
-      this.outputChunks.push(chunk);
-      onData(chunk);
+    this.process.stdout.on('data', (chunk: unknown) => {
+      const buffer = Buffer.isBuffer(chunk) ?
+        chunk :
+        Buffer.from(typeof chunk === 'string' ? chunk : String(chunk));
+      this.outputChunks.push(buffer);
+      onData(buffer);
     });
-    this.process.stderr.on('data', chunk => {
-      this.outputChunks.push(chunk);
-      onError(chunk);
+    this.process.stderr.on('data', (chunk: unknown) => {
+      const buffer = Buffer.isBuffer(chunk) ?
+        chunk :
+        Buffer.from(typeof chunk === 'string' ? chunk : String(chunk));
+      this.outputChunks.push(buffer);
+      onError(buffer);
     });
   }
 

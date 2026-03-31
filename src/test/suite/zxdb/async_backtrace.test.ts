@@ -336,13 +336,13 @@ describe('AsyncBacktraceProvider', function () {
     it('should jump to definition with an absolute path', function () {
       const item = provider.getTreeItem(taskA1);
       assert.ok(item.command);
-      const cmd = item.command!;
+      const cmd = item.command;
       assert.strictEqual(cmd.command, 'vscode.open');
       assert.ok(cmd.arguments);
-      assert.strictEqual(cmd.arguments!.length, 2);
+      assert.strictEqual(cmd.arguments.length, 2);
       const expectedPath = vscode.Uri.file('/path/to/a1.ts').fsPath;
-      assert.strictEqual((cmd.arguments![0] as vscode.Uri).fsPath, expectedPath);
-      assert.deepStrictEqual(cmd.arguments![1], {
+      assert.strictEqual((cmd.arguments[0] as vscode.Uri).fsPath, expectedPath);
+      assert.deepStrictEqual(cmd.arguments[1], {
         selection: new vscode.Range(9, 0, 9, 0)
       });
     });
@@ -350,13 +350,13 @@ describe('AsyncBacktraceProvider', function () {
     it('should jump to definition with a relative path', function () {
       const item = provider.getTreeItem(taskLong);
       assert.ok(item.command);
-      const cmd = item.command!;
+      const cmd = item.command;
       assert.strictEqual(cmd.command, 'vscode.open');
       assert.ok(cmd.arguments);
-      assert.strictEqual(cmd.arguments!.length, 2);
+      assert.strictEqual(cmd.arguments.length, 2);
       const expectedPath = vscode.Uri.file('/some/workspace/relative/path/to/long.ts').fsPath;
-      assert.strictEqual((cmd.arguments![0] as vscode.Uri).fsPath, expectedPath);
-      assert.deepStrictEqual(cmd.arguments![1], {
+      assert.strictEqual((cmd.arguments[0] as vscode.Uri).fsPath, expectedPath);
+      assert.deepStrictEqual(cmd.arguments[1], {
         selection: new vscode.Range(11, 0, 11, 0)
       });
     });
@@ -416,8 +416,8 @@ describe('AsyncBacktraceProvider', function () {
       const children = provider.getChildren() as AsyncBacktrace[];
       const updated = children.find(t => t.sessionId === 'session-1' && t.koid === 1);
       assert.ok(updated);
-      assert.strictEqual(updated!.name, 'foo1-updated');
-      assert.deepStrictEqual(updated!.children, [taskB1]);
+      assert.strictEqual(updated.name, 'foo1-updated');
+      assert.deepStrictEqual(updated.children, [taskB1]);
     });
 
     it('should add new thread and fire event', function () {
@@ -456,7 +456,7 @@ describe('AsyncBacktraceProvider', function () {
       const threads = provider.getChildren() as AsyncBacktrace[];
       const updated = threads.find(t => t.sessionId === 'session-1' && t.koid === 1);
       assert.ok(updated);
-      assert.deepStrictEqual(updated!.children, []);
+      assert.deepStrictEqual(updated.children, []);
 
       const tasks = provider.getChildren(emptyThread) as unknown[];
       assert.deepStrictEqual(tasks, []);
@@ -476,8 +476,8 @@ describe('AsyncBacktraceProvider', function () {
 
       assert.ok(foo1);
       assert.ok(foo2);
-      assert.strictEqual(foo1!.name, 'foo1-updated');
-      assert.strictEqual(foo2!.name, 'foo2'); // Verify foo2 was not overwritten
+      assert.strictEqual(foo1.name, 'foo1-updated');
+      assert.strictEqual(foo2.name, 'foo2'); // Verify foo2 was not overwritten
     });
   });
 

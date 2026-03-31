@@ -282,7 +282,7 @@ export function setUpAsyncBacktrace(ctx: vscode.ExtensionContext, setup: Setup) 
 
     // Assumes that the data from the DAP server conforms to the interface.
     try {
-      const threadBacktrace = new AsyncBacktrace(e.body, e.session.id);
+      const threadBacktrace = new AsyncBacktrace(e.body as AsyncBacktraceUpdateData, e.session.id);
       if (threadBacktrace.threadExists) {
         provider.updateAsyncBacktrace(threadBacktrace);
       } else {
@@ -290,7 +290,7 @@ export function setUpAsyncBacktrace(ctx: vscode.ExtensionContext, setup: Setup) 
       }
     } catch (err) {
       logger.error(
-        `Failed to update async backtrace pane from DAP server event: ${err}`,
+        `Failed to update async backtrace pane from DAP server event: ${String(err)}`,
         'async_backtrace',
       );
       logger.error(`Corresponding DAP server event: ${JSON.stringify(e.body)}`, 'async_backtrace');

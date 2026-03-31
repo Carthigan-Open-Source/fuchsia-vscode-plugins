@@ -98,7 +98,7 @@ export class Fx {
       this.runStreaming(args),
       onData,
       (data) => {
-        logger.warn(`Error [fx ${args}]: ${data}`);
+        logger.warn(`Error [fx ${args.join(' ')}]: ${data.toString()}`);
       });
   }
 

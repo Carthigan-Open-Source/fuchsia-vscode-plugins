@@ -57,12 +57,12 @@ export class AnalyticsInfo {
     return AnalyticsInfo.instance.isInternalUserInternal;
   }
 
-  static async init(context: vscode.ExtensionContext): Promise<void> {
-    await AnalyticsInfo.instance.initInternal(context);
+  static init(context: vscode.ExtensionContext): void {
+    AnalyticsInfo.instance.initInternal(context);
   }
 
   private initInternal(context: vscode.ExtensionContext): void {
-    const packageJson = context.extension.packageJSON;
+    const packageJson = context.extension.packageJSON as { version: string };
     this.extensionVersionInternal = packageJson.version;
     this.osInternal = os.type();
     this.archInternal = os.machine();

@@ -153,7 +153,7 @@ function setUpEmulatorInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
               const output = await command();
               logger.info(output, 'fuchsia');
             } catch (err: unknown) {
-              logger.error(`${err}`);
+              logger.error(`${String(err)}`);
               void vscode.window.showErrorMessage(
                 `error with ${commandName}, see output for details`);
             }
@@ -190,7 +190,7 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
             const output = await command(device);
             logger.info(output, commandName);
           } catch (err: unknown) {
-            logger.error(`${err}`, commandName);
+            logger.error(`${String(err)}`, commandName);
             void vscode.window.showErrorMessage(
               `error with ${commandName}, see output for details`);
           }

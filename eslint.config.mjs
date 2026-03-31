@@ -11,6 +11,12 @@ import stylistic from '@stylistic/eslint-plugin';
 export default defineConfig(
   eslint.configs.recommended,
   tseslint.configs.recommended,
+  ...tseslint.configs.recommendedTypeChecked.map(config => ({
+    ...config,
+
+    // Only apply type-checked rules to TypeScript files.
+    files: ['**/*.ts'],
+  })),
   [
     {
       ignores: ['.vscode-test/**', 'dist/**', 'test-dist/**'],
@@ -47,27 +53,19 @@ export default defineConfig(
     // TypeScript specific rules
     {
       files: ['**/*.ts'],
-      plugins: {
-        '@typescript-eslint': tseslint.plugin,
-      },
-
       languageOptions: {
-        parser: tseslint.parser,
-        ecmaVersion: 'latest',
-        sourceType: 'module',
-
         parserOptions: {
           project: 'tsconfig.json',
         },
       },
 
+      plugins: {
+        '@typescript-eslint': tseslint.plugin,
+      },
+
       rules: {
-        // Overrides/additions to recommended
+        // Additions to recommended
         '@typescript-eslint/naming-convention': 'error',
-        '@typescript-eslint/no-floating-promises': 'error',
-        '@typescript-eslint/no-misused-promises': 'error',
-        '@typescript-eslint/only-throw-error': 'error',
-        '@typescript-eslint/require-await': 'error',
       },
     },
 

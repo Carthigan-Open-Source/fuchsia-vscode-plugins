@@ -52,8 +52,8 @@ export class FuchsiaDocumentLinkProvider implements vscode.DocumentLinkProvider 
       const fileUri = vscode.Uri.file(fullPath);
 
       // The range in the document to underline link
-      const start = document.positionAt(fileMatch.index!);
-      const end = document.positionAt(fileMatch.index! + linkText.length);
+      const start = document.positionAt(fileMatch.index);
+      const end = document.positionAt(fileMatch.index + linkText.length);
       const linkRange = new vscode.Range(start, end);
 
       // Link format is file:///path/to/file.ts#Lline,column

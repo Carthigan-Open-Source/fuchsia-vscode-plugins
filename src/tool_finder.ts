@@ -84,7 +84,7 @@ export class ToolFinder {
       if (!process.env.HOME) {
         throw new Error(`Unable to locate $HOME to expand ~ in tool path. path = "${toolPath}".`);
       }
-      return path.join(process.env.HOME, toolPath.substring(1)) as string;
+      return path.join(process.env.HOME, toolPath.substring(1));
     } else if (path.isAbsolute(toolPath)) {
       return toolPath;
     } else {
@@ -92,7 +92,7 @@ export class ToolFinder {
         throw new Error('Could not evaluate the workspace' +
           `relative path for ffx. path = "${toolPath}".`);
       }
-      return path.join(workspacePath, toolPath) as string;
+      return path.join(workspacePath, toolPath);
     }
   }
 

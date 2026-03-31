@@ -127,7 +127,7 @@ function registerFxBuild(setup: Setup, collection: FuchsiaDiagnostics) {
           void window.showErrorMessage(
             'Build stopped, [see output for details](command:fuchsia.showOutput)'
           );
-          return Promise.reject(exitCode);
+          return Promise.reject(new Error(`fx build failed with exit code ${exitCode}`));
         }
       }
     );
@@ -161,7 +161,9 @@ function registerFxoOta(setup: Setup, collection: FuchsiaDiagnostics) {
         progress.report({ message: '[(details)](command:fuchsia.showOutput)' });
 
         const exitCode = await cmd?.exitCode;
-        return exitCode === 0 ? Promise.resolve() : Promise.reject(exitCode);
+        return exitCode === 0
+          ? Promise.resolve()
+          : Promise.reject(new Error(`fx ota failed with exit code ${exitCode}`));
       }
     );
   });
@@ -194,7 +196,9 @@ function registerFxOtaNoBuild(setup: Setup, collection: FuchsiaDiagnostics) {
         progress.report({ message: '[(details)](command:fuchsia.showOutput)' });
 
         const exitCode = await cmd?.exitCode;
-        return exitCode === 0 ? Promise.resolve() : Promise.reject(exitCode);
+        return exitCode === 0
+          ? Promise.resolve()
+          : Promise.reject(new Error(`fx ota failed with exit code ${exitCode}`));
       }
     );
   });

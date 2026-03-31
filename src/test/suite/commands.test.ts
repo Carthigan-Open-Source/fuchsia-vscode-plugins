@@ -14,7 +14,11 @@ describe('commands', function() {
   let registeredCommands: string[];
   before(async function() {
     const packageDir = path.join(__dirname, '..');
-    const packageJSON = JSON.parse(await fs.readFile(path.join(packageDir, 'package.json'), 'utf8'));
+    const packageJSON = JSON.parse(await fs.readFile(path.join(packageDir, 'package.json'), 'utf8')) as {
+      contributes: {
+        commands: { command: string }[];
+      };
+    };
 
     // sort to make comparison easier
     userCommands = packageJSON.contributes.commands.

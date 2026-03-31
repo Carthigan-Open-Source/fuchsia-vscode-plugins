@@ -164,7 +164,7 @@ describe('TargetStatusBarItemTest', function() {
           // Check that the item selected exists.
           if (!itemSelection) {
             quickPickErrors.push(new Error(
-              `Selection = "${selection}" is not in items = [${items.map(e => e.label)}]`
+              `Selection = "${selection ?? 'undefined'}" is not in items = [${items.map(e => e.label).join(', ')}]`
             ));
           }
 

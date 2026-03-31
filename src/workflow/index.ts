@@ -8,14 +8,14 @@ import { Setup } from '../extension';
 import * as logger from '../logger';
 import { registerCommandWithAnalyticsEvent } from '../analytics/vscode_events';
 import { registerBuildCommands } from './build';
-import { FuchsiaDiagnostics } from './problem_matcher';
+import { FuchsiaDiagnostics, type PackageJsonStub } from './problem_matcher';
 import { PkgHistory, registerClearPackageHistoryCommand, registerRemovePackageCommand, registerSetCommand, toList } from './set';
 
 /**
  * initialize fuchsia workflow interaction commands
  */
 export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
-  const collection = new FuchsiaDiagnostics(ctx.extension.packageJSON);
+  const collection = new FuchsiaDiagnostics(ctx.extension.packageJSON as PackageJsonStub);
   const pkgHistory = new PkgHistory(ctx.workspaceState);
 
   registerBuildCommands(ctx, setup, collection);
@@ -38,7 +38,9 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
       });
 
       const exitCode = await cmd?.exitCode;
-      return exitCode === 0 ? Promise.resolve() : Promise.reject(exitCode);
+      return exitCode === 0
+        ? Promise.resolve()
+        : Promise.reject(new Error(`fx serve failed with exit code ${exitCode}`));
 
       /** callback to handle buffer from process */
       function handleData(buffer: Buffer) {
@@ -65,7 +67,7 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
         logger.info('Stopped the repository server', 'fx serve');
       })
       .catch((err) => {
-        logger.error(err);
+        logger.error(String(err));
       });
   });
 

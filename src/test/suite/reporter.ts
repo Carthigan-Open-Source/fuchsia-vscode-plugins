@@ -4,6 +4,7 @@
 
 import mocha from 'mocha';
 import * as fs from 'fs';
+import * as stream from 'stream';
 
 
 type SuiteChild = Suite | Test;
@@ -34,18 +35,21 @@ interface Test {
 }
 
 export default class TestReporter extends mocha.reporters.Base {
-  out: fs.WriteStream;
+  out: stream.Writable;
 
   constructor(runner: mocha.Runner, options: mocha.MochaOptions) {
     super(runner, options);
 
-    const outputName = options?.reporterOptions?.output;
-    this.out = fs.createWriteStream(outputName);
+    const reporterOptions = options?.reporterOptions as Record<string, unknown> | undefined;
+    if (typeof reporterOptions?.output === 'string') {
+      this.out = fs.createWriteStream(reporterOptions.output);
+    } else {
+      this.out = process.stdout;
+    }
 
-    const suiteName = options?.reporterOptions?.suiteName ?? 'Mocha Tests';
+    const suiteName = (reporterOptions?.suiteName as string) ?? 'Mocha Tests';
 
-    const suiteStack: Suite[] = [
-    ];
+    const suiteStack: Suite[] = [];
     let currentSuite: Suite = { // root
       name: suiteName,
       children: [],
@@ -120,9 +124,9 @@ export default class TestReporter extends mocha.reporters.Base {
     this.out.write(`<testsuite name="${suite.name.replaceAll('"', '&quot;')}" failures="${suite.failures}" tests="${suite.tests}">\n`);
     for (const child of suite.children) {
       if ('status' in child) {
-        this.writeTest(child as Test);
+        this.writeTest(child);
       } else {
-        this.writeSuite(child as Suite);
+        this.writeSuite(child);
       }
     }
     this.out.write('</testsuite>\n');

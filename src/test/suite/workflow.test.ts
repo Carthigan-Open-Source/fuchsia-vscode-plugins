@@ -137,7 +137,7 @@ describe('WorkflowTest', function () {
       const selection = pkgHistory.update([] as Array<Packages>);
       const packageList = pkgHistory.toList(selection);
       packageList.forEach((pkg) => {
-        if (pkg.kind !== -1) {
+        if (pkg.kind !== vscode.QuickPickItemKind.Separator) {
           assert.equal(pkg.picked, false);
         }
       });

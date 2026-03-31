@@ -166,7 +166,7 @@ const patterns = {
    * @returns NamedPattern
    */
   zeroOrMore: function (pattern: Pattern): NamedPattern {
-    return new NamedPattern(`(?:${pattern})*`, getPatternNames(pattern));
+    return new NamedPattern(`(?:${pattern.toString()})*`, getPatternNames(pattern));
   },
 
   /**
@@ -176,7 +176,7 @@ const patterns = {
    * @returns NamedPattern
    */
   named: function (pattern: Pattern, name: string) {
-    return new NamedPattern(`(${pattern})`, [name, ...getPatternNames(pattern)]);
+    return new NamedPattern(`(${pattern.toString()})`, [name, ...getPatternNames(pattern)]);
   },
 };
 
@@ -188,7 +188,7 @@ const TIMESTAMP_TAG = patterns.named('\\[[0-9]+[.][0-9]+\\]', 'constant.numeric'
 const USER_TAGS = patterns.named(patterns.zeroOrMore('\\[([^\\]]*)\\]'), 'entity.name.type');
 
 const TAGS = new NamedPattern(
-  `^${TIMESTAMP_TAG}${USER_TAGS}`,
+  `^${TIMESTAMP_TAG.toString()}${USER_TAGS.toString()}`,
   getPatternNames([TIMESTAMP_TAG, USER_TAGS])
 );
 

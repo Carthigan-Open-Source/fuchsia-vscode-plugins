@@ -103,8 +103,8 @@ export function setUpComponentInteraction(_ctx: vscode.ExtensionContext, setup: 
     registerCommandWithAnalyticsEvent(
       command, async (info?: ComponentInfo) => {
         const args = [...commandOptions.args];
-        let moniker: string | undefined = info?.moniker.value ?? '';
-        let url: string | undefined = info?.url ?? '';
+        let moniker: string | undefined = info?.moniker.value;
+        let url: string | undefined = info?.url;
 
         if (!moniker) {
           moniker = await vscode.window.showInputBox({
@@ -116,22 +116,22 @@ export function setUpComponentInteraction(_ctx: vscode.ExtensionContext, setup: 
         if (!moniker) {
           return;
         }
-        if (!url && commandOptions.requiresURL) {
-          url = await vscode.window.showInputBox({
-            placeHolder: '(e.g. fuchsia-pkg://fuchsia.com/hello-world-cpp#meta/hello-world-cpp.cm)',
-            value: '',
-            prompt: 'Enter a component URL'
-          });
-        }
-        if (!url && commandOptions.requiresURL) {
-          return;
-        }
+        args.push(moniker);
 
         if (commandOptions.requiresURL) {
-          args.push(moniker!, url!);
-        } else {
-          args.push(moniker!);
+          if (!url) {
+            url = await vscode.window.showInputBox({
+              placeHolder: '(e.g. fuchsia-pkg://fuchsia.com/hello-world-cpp#meta/hello-world-cpp.cm)',
+              value: '',
+              prompt: 'Enter a component URL'
+            });
+          }
+          if (!url) {
+            return;
+          }
+          args.push(url);
         }
+
         await setup.ffx.runFfx(args);
 
         if (commandOptions.refresh) {
@@ -259,7 +259,7 @@ export class ComponentExplorerDataProvider implements vscode.TreeDataProvider<Co
     return new ComponentTreeItem(element, collapsibleState);
   }
 
-  async getChildren(element?: ComponentInfo | undefined): Promise<ComponentInfo[]> {
+  async getChildren(element?: ComponentInfo): Promise<ComponentInfo[]> {
     if (element) {
       return element.children;
     } else if (this.currentDevice) {
@@ -400,7 +400,7 @@ export class TaskExplorerDataProvider implements vscode.TreeDataProvider<TaskInf
     return new TaskTreeItem(element, collapsibleState);
   }
 
-  async getChildren(element?: TaskInfo | undefined): Promise<TaskInfo[]> {
+  async getChildren(element?: TaskInfo): Promise<TaskInfo[]> {
     if (element) {
       return element.children;
     } else if (this.currentDevice) {
