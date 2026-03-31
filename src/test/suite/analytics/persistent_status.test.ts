@@ -9,8 +9,8 @@ import * as os from 'os';
 import * as path from 'path';
 import * as process from 'process';
 
-import * as metric_properties from '../../../analytics/metric_properties';
-import * as persistent_status from '../../../analytics/persistent_status';
+import * as MetricProperties from '../../../analytics/metric_properties';
+import * as PersistentStatus from '../../../analytics/persistent_status';
 
 const uuidv4Validator = /^[0-9A-F]{8}-[0-9A-F]{4}-[4][0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i;
 
@@ -36,21 +36,21 @@ describe('Analytics persistent status', function () {
 
   it('works as intended', async function () {
 
-    assert.strictEqual(await persistent_status.external.isFirstLaunchOfFirstTool(), true);
+    assert.strictEqual(await PersistentStatus.external.isFirstLaunchOfFirstTool(), true);
 
-    await persistent_status.external.enable();
-    assert.strictEqual(await persistent_status.external.isEnabled(), true);
-    assert.strictEqual(await persistent_status.external.isFirstLaunchOfFirstTool(), false);
-    assert.strictEqual(await metric_properties.exists('uuid'), true);
-    assert.strictEqual(uuidv4Validator.test(await persistent_status.getUuid() ?? ''), true);
+    await PersistentStatus.external.enable();
+    assert.strictEqual(await PersistentStatus.external.isEnabled(), true);
+    assert.strictEqual(await PersistentStatus.external.isFirstLaunchOfFirstTool(), false);
+    assert.strictEqual(await MetricProperties.exists('uuid'), true);
+    assert.strictEqual(uuidv4Validator.test(await PersistentStatus.getUuid() ?? ''), true);
 
-    await persistent_status.external.disable();
-    assert.strictEqual(await persistent_status.external.isEnabled(), false);
-    assert.strictEqual(await persistent_status.external.isFirstLaunchOfFirstTool(), false);
-    assert.strictEqual(await metric_properties.exists('uuid'), false);
+    await PersistentStatus.external.disable();
+    assert.strictEqual(await PersistentStatus.external.isEnabled(), false);
+    assert.strictEqual(await PersistentStatus.external.isFirstLaunchOfFirstTool(), false);
+    assert.strictEqual(await MetricProperties.exists('uuid'), false);
 
-    assert.strictEqual(await persistent_status.external.isFirstDirectLaunch(), true);
-    await persistent_status.external.markAsDirectlyLaunched();
-    assert.strictEqual(await persistent_status.external.isFirstDirectLaunch(), false);
+    assert.strictEqual(await PersistentStatus.external.isFirstDirectLaunch(), true);
+    await PersistentStatus.external.markAsDirectlyLaunched();
+    assert.strictEqual(await PersistentStatus.external.isFirstDirectLaunch(), false);
   });
 });

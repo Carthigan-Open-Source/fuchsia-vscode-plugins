@@ -2,25 +2,53 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import typescriptEslint from '@typescript-eslint/eslint-plugin';
+import { defineConfig } from 'eslint/config';
 import jsdoc from 'eslint-plugin-jsdoc';
-import tsParser from '@typescript-eslint/parser';
+import tseslint from 'typescript-eslint';
 import stylistic from '@stylistic/eslint-plugin';
 
-export default [
+export default defineConfig([
   {
-    ignores: ['**/out', '**/dist', '**/*.d.ts'],
+    ignores: ['.vscode-test/**', 'dist/**', 'test-dist/**'],
   },
+
+  // Shared JS and TS rules
   {
-    files: ['src/**/*.ts'],
     plugins: {
-      '@typescript-eslint': typescriptEslint,
       '@jsdoc': jsdoc,
       '@stylistic': stylistic,
     },
+    rules: {
+      // Best Practices
+      'prefer-promise-reject-errors': 'error',
+      'curly': 'error',
+      'eqeqeq': 'error',
+
+      // JSDoc
+      '@jsdoc/require-jsdoc': 'error',
+      '@jsdoc/require-description': 'error',
+
+      // Stylistic
+      '@stylistic/indent': ['error', 2],
+      '@stylistic/max-len': ['error', {
+        code: 100,
+        ignoreComments: true,
+        ignoreStrings: true,
+      }],
+      '@stylistic/quotes': ['error', 'single'],
+      '@stylistic/semi': ['error', 'always'],
+    },
+  },
+
+  // TypeScript specific rules
+  {
+    files: ['**/*.ts'],
+    plugins: {
+      '@typescript-eslint': tseslint.plugin,
+    },
 
     languageOptions: {
-      parser: tsParser,
+      parser: tseslint.parser,
       ecmaVersion: 'latest',
       sourceType: 'module',
 
@@ -31,38 +59,28 @@ export default [
 
     rules: {
       // Type-aware rules
-      // TODO(https://fxbug.dev/497015838): Fix these linter issues and reenable.
-      '@typescript-eslint/naming-convention': 'off',
+      '@typescript-eslint/naming-convention': 'error',
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/no-misused-promises': 'error',
       '@typescript-eslint/only-throw-error': 'error',
-      // TODO(https://fxbug.dev/497015838): Fix these linter issues and reenable.
-      '@typescript-eslint/require-await': 'off',
-      'prefer-promise-reject-errors': 'error',
-
-      // JSDoc
-      '@jsdoc/require-jsdoc': 'warn',
-      '@jsdoc/require-description': 'warn',
-
-      // Best Practices
-      curly: 'warn',
-      eqeqeq: 'warn',
-
-      // Layout & Formatting
-      // TODO(https://fxbug.dev/497015838): Fix these linter issues and reenable.
-      '@stylistic/indent': ['off', 2],
-      '@stylistic/max-len': ['warn', {
-        code: 100,
-        ignoreComments: true,
-        ignoreStrings: true,
-      }],
-      '@stylistic/quotes': ['warn', 'single'],
-      '@stylistic/semi': ['warn', 'always'],
+      '@typescript-eslint/require-await': 'error',
     },
+  },
 
-    // TODO(https://fxbug.dev/497015838): Fix these linter issues and reenable.
-    linterOptions: {
-      reportUnusedDisableDirectives: "off",
+  // JavaScript specific rules
+  {
+    files: ['**/*.mjs', '**/*.js'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: {
+        process: 'readonly',
+        console: 'readonly',
+      },
     },
-  }
-];
+    rules: {
+      'no-undef': 'error',
+      'no-unused-vars': 'error',
+    },
+  },
+]);

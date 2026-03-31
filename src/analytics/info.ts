@@ -6,7 +6,7 @@
 
 import * as vscode from 'vscode';
 import * as os from 'os';
-import * as persistent_status from './persistent_status';
+import * as PersistentStatus from './persistent_status';
 
 import { isInternalUser } from './internal';
 
@@ -72,6 +72,6 @@ export class AnalyticsInfo {
   }
 
   static async readUuid(): Promise<void> {
-    AnalyticsInfo.instance.uuidInternal = await persistent_status.getUuid();
+    AnalyticsInfo.instance.uuidInternal = await PersistentStatus.getUuid();
   }
 }

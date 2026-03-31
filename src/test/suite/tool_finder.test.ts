@@ -70,7 +70,7 @@ describe('ToolFinder', function () {
     // (change config, and wait to be notified that it changed)
     if (vscode.workspace.getConfiguration('fuchsia').get('ffxPath')) {
       // (only reset if it's set to speed things up)
-      let didChange = anEventOf(vscode.workspace.onDidChangeConfiguration, (evt) => {
+      let didChange = anEventOf(vscode.workspace.onDidChangeConfiguration, (_evt) => {
         return vscode.workspace.getConfiguration('fuchsia').get('ffxPath') === '';
       });
 

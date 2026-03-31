@@ -4,7 +4,7 @@
 import assert from 'assert'; // not esm
 import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
-import { createSandbox, createStubInstance, SinonStubbedInstance } from 'sinon';
+import { createSandbox, createStubInstance, type SinonStubbedInstance } from 'sinon';
 
 import {
   TargetStatusBarItem, TargetPickAction, STATUS_PREFIX_CONNECTED,
@@ -50,7 +50,7 @@ describe('TargetStatusBarItemTest', function() {
     };
     this.log = sandbox.spy(vscode.window.createOutputChannel)('test_ffx', { log: true });
     ffxTools = createStubInstance(Ffx);
-    // eslint-disable-next-line require-await
+    // eslint-disable-next-line @typescript-eslint/require-await
     ffxTools.refreshTargets.callsFake(async () => targetList);
     onDidChangeConfiguration = new vscode.EventEmitter<FfxEventType>();
     onDefaultTargetChange = new vscode.EventEmitter<FuchsiaDevice | null>();
@@ -118,7 +118,7 @@ describe('TargetStatusBarItemTest', function() {
       sandbox.stub(vscode.window, 'createStatusBarItem').callsFake((_alignment, _priority) => {
         return statusBarItem;
       });
-      // eslint-disable-next-line require-await
+      // eslint-disable-next-line @typescript-eslint/require-await
       let execStub = sandbox.stub(vscode.commands, 'executeCommand').callsFake(async (command: string, ...rest: any[]): Promise<void> => {
         assert.strictEqual(command, 'fuchsia.internal.target.switch');
         assert.strictEqual(rest.length, 1);

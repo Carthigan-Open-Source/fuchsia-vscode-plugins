@@ -9,7 +9,7 @@ import * as Net from 'net';
 import * as vscode from 'vscode';
 import { CONFIG_CONNECT_TIMEOUT } from '../common-config';
 import * as logger from '../logger';
-import { ChildProcessWithoutNullStreams } from 'child_process';
+import { type ChildProcessWithoutNullStreams } from 'child_process';
 import { Fx } from '../fx';
 
 
@@ -43,6 +43,7 @@ export class ZxdbConsole {
         // so that something else can bind to it.
         s.close(() => resolve(addr.port));
       });
+      s.on('error', reject);
     });
   }
 

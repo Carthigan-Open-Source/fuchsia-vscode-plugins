@@ -5,8 +5,7 @@
 // This generates a language definition file because writing it by hand is too hard.
 
 // Format of language definition JSON
-const tmSchema =
-  'https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json';
+const tmSchema = 'https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json';
 type TmCaptures = { [k: string]: { name: string } };
 type TmIncludePattern = { include: string };
 type TmMatchPattern = {
@@ -100,15 +99,6 @@ function getCaptures(pattern: Pattern): TmCaptures {
 }
 
 /**
- * Create TmIncludePattern from name identifier
- * @param name identifier
- * @returns TmIncludePattern
- */
-function include(name: string): TmIncludePattern {
-  return { include: `#${name}` };
-}
-
-/**
  * Create a match pattern for the output json syntax.
  * @param name
  * @param pattern
@@ -119,48 +109,6 @@ function match(name: string, pattern: Pattern): TmMatchPattern {
     name: `${name}.fuchsia-log`,
     match: pattern.toString(),
     captures: getCaptures(pattern),
-  };
-}
-
-/**
- * Create a match pattern with no name for the output json syntax.
- * @param pattern
- * @returns pattern struct for the output json.
- */
-function anonMatch(pattern: Pattern | TmPattern): TmPattern {
-  if (pattern instanceof String) {
-    return {
-      match: pattern.toString(),
-    };
-  }
-  if (pattern instanceof NamedPattern) {
-    return {
-      match: pattern.toString(),
-      captures: getCaptures(pattern),
-    };
-  }
-  return pattern;
-}
-
-/**
- * Create block pattern for the output json syntax.
- * @param args
- * @returns pattern struct for the output json.
- */
-function block(args: {
-  name: string;
-  begin: Pattern;
-  end: Pattern;
-  patterns: Array<Pattern | TmPattern>;
-}): TmBlockPattern {
-  const tmPatterns: TmPattern[] = args.patterns.map(anonMatch);
-  return {
-    name: `${args.name}.log`,
-    begin: args.begin.toString(),
-    beginCaptures: getCaptures(args.begin),
-    end: args.end.toString(),
-    endCaptures: getCaptures(args.end),
-    patterns: tmPatterns,
   };
 }
 
@@ -238,7 +186,10 @@ var patterns = {
 const TIMESTAMP_TAG = patterns.named('\\[[0-9]+[.][0-9]+\\]', 'constant.numeric');
 const USER_TAGS = patterns.named(patterns.zeroOrMore('\\[([^\\]]*)\\]'), 'entity.name.type');
 
-const TAGS = new NamedPattern(`^${TIMESTAMP_TAG}${USER_TAGS}`, getPatternNames([TIMESTAMP_TAG, USER_TAGS]));
+const TAGS = new NamedPattern(
+  `^${TIMESTAMP_TAG}${USER_TAGS}`,
+  getPatternNames([TIMESTAMP_TAG, USER_TAGS])
+);
 
 const logLevels = [
   ' TRACE: ',
@@ -251,7 +202,7 @@ const logLevels = [
 
 const SEVERITY = patterns.oneFrom(...logLevels);
 
-TIMESTAMP_TAG.assert('[00047.419145]')
+TIMESTAMP_TAG.assert('[00047.419145]');
 
 USER_TAGS.assert('[pkg-resolver]');
 USER_TAGS.assert('[agents:agent-b05def7e]');
@@ -271,6 +222,6 @@ const tmLanguage: TmLanguage = {
     match('meta.severity', SEVERITY),
   ],
   repository: {},
-}
+};
 
 export default tmLanguage;

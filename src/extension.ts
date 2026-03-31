@@ -128,7 +128,7 @@ function setUpLogView(ctx: vscode.ExtensionContext, setup: Setup) {
   const logView = new LogView(setup.ffx);
 
   ctx.subscriptions.push(
-    registerCommandWithAnalyticsEvent('fuchsia.viewLogs', (device?: FuchsiaDevice) => {
+    registerCommandWithAnalyticsEvent('fuchsia.viewLogs', (_device?: FuchsiaDevice) => {
       logView.output?.show();
     })
   );

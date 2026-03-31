@@ -5,9 +5,9 @@
 import assert from 'assert'; // not esm
 import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
-import { createSandbox, SinonSpy } from 'sinon';
+import { createSandbox, type SinonSpy } from 'sinon';
 import { Logger } from '../../logger';
-import { toList, PkgHistory, Packages } from '../../workflow/set';
+import { toList, PkgHistory, type Packages } from '../../workflow/set';
 import { BUILD_MATCHER, logOutput } from '../../workflow/build';
 
 describe('WorkflowTest', function () {

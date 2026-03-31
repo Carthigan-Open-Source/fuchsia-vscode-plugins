@@ -8,8 +8,8 @@ import * as vscode from 'vscode';
 
 import { init } from './init';
 import { addEvent } from './lib';
-import * as ga4_events from './ga4_events';
-import * as vscode_events from './vscode_events';
+import * as ga4Events from './ga4_events';
+import * as vscodeEvents from './vscode_events';
 import { migrateMetricDirectory } from './metric_properties';
 
 /**
@@ -28,10 +28,9 @@ export async function initAnalytics(context: vscode.ExtensionContext) {
  * Hook up event triggers for sending analytics.
  */
 export function setUpAnalyticsEvents(context: vscode.ExtensionContext) {
-
-  context.subscriptions.push(vscode_events.onWillExecuteCommand((event) => {
+  context.subscriptions.push(vscodeEvents.onWillExecuteCommand(event => {
     void /* in bg */ addEvent(
-      ga4_events.createCommandExecutionEvent(event.command)
+      ga4Events.createCommandExecutionEvent(event.command)
     );
   }));
 }

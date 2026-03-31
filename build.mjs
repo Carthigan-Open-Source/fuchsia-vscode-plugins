@@ -7,13 +7,13 @@ import * as fs from 'fs/promises';
 
 import {
   syntaxPlugin, testsPlugin,
-  allSyntax, formatMachineOutput, makeWatch, resultsToXML
+  allSyntax, formatMachineOutput, resultsToXML
 } from './build-helpers.mjs';
 
 /// determines if we generate sourcemaps & such
 const IS_DEV = process.env.NODE_ENV !== 'production';
-if (process.argv.length > 3 || (process.argv.length == 3 && process.argv[2] !== 'watch')) {
-  console.error("usage: node build.mjs [watch]");
+if (process.argv.length > 3 || (process.argv.length === 3 && process.argv[2] !== 'watch')) {
+  console.error('usage: node build.mjs [watch]');
   console.error(`(saw "${process.argv}")`);
 }
 const IS_MACHINE = process.env.MACHINE === 'true';
@@ -70,10 +70,10 @@ let mainPromises = [
   ['resources', resCfg],
   ['test', testCfg],
 ];
-let resultsWithoutName = await Promise.all(mainPromises.map(([_name, prom]) => prom));
+let resultsWithoutName = await Promise.all(mainPromises.map(([, prom]) => prom));
 
 // write the results as test XML if on CI
-let results = mainPromises.map(([name, _p], i) => [name, resultsWithoutName[i]]);
+let results = mainPromises.map(([name], i) => [name, resultsWithoutName[i]]);
 
 if (!!process.env.BUILD_XML_OUTPUT) {
   console.debug('writing build results to test XML');
@@ -82,7 +82,7 @@ if (!!process.env.BUILD_XML_OUTPUT) {
 if (IS_MACHINE) {
   for (const [name, res] of results) {
     const out = formatMachineOutput(res, name);
-    if (!out) continue;
+    if (!out) {continue;}
 
     if (res instanceof Error) { console.error(out); }
     else { console.log(out); }
@@ -91,6 +91,6 @@ if (IS_MACHINE) {
 
 // finally, check if we need to exit as unsuccesful
 // (since swallow exceptions above)
-if (results.some(([_n, res]) => res instanceof Error)) {
+if (results.some(([, res]) => res instanceof Error)) {
   process.exit(1);
 }

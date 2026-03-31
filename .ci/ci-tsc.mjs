@@ -47,7 +47,7 @@ console.log(stdout); // just in case
 // but keep other empty lines in the middle in case they're
 // meaningful
 const lines = stdout.split('\n');
-if (lines.length > 0 && lines[lines.length-1] == '') { 
+if (lines.length > 0 && lines[lines.length - 1] === '') {
   lines.pop();
 }
 
@@ -60,7 +60,7 @@ let infos = lines.
       console.error(`non-error: ${raw}`);
       return undefined;
     }
-    let [_full, path, line, column, kind, code, message] = match;
+    let [, path, line, column, kind, code, message] = match;
     return { path, line, column, kind, code, message };
   }).
   filter((info) => !!info); // filter out the invalid outputs
@@ -71,7 +71,7 @@ const numOther = infos.length - numErrs;
 await fs.writeFile(outXML, `<testsuites>
 <testsuite name="tsc" tests="1" errors="${numErrs}" failures="${numOther}">
 <testcase name="tsc" tests="1" errors="${numErrs}" failures="${numOther}">
-${infos.map((info) => formatMessage(info)).join("\n")}
+${infos.map((info) => formatMessage(info)).join('\n')}
 </testcase>
 </testsuite>
 </testsuites>`);
@@ -79,6 +79,18 @@ ${infos.map((info) => formatMessage(info)).join("\n")}
 // finally, exit with the appropriate code to mark this as a success or failure
 process.exit(code);
 
+/**
+ * Formats a TypeScript compiler message into an XML tag.
+ *
+ * @param {Object} options - The message details.
+ * @param {string} options.path - The file path.
+ * @param {string} options.line - The line number.
+ * @param {string} options.column - The column number.
+ * @param {string} options.kind - The message kind (e.g., 'error').
+ * @param {string} options.code - The message code (e.g., 'TS1234').
+ * @param {string} options.message - The message text.
+ * @returns {string} The XML representation of the message.
+ */
 function formatMessage({ path, line, column, kind, code, message }) {
   // error --> error, everything else (warning, etc) --> failure
   const tag = kind === 'error' ? 'error' : 'failure';

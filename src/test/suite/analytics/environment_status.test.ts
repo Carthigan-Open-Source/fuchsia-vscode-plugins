@@ -6,24 +6,24 @@ import * as assert from 'assert';
 import { describe, it, beforeEach } from 'mocha';
 import * as process from 'process';
 
-import * as environment_status from '../../../analytics/environment_status';
+import * as EnvironmentStatus from '../../../analytics/environment_status';
 
-const BOT_ENVIRONMENTS = environment_status.TEST_ONLY.botEnvrionments;
+const BOT_ENVIRONMENTS = EnvironmentStatus.TEST_ONLY.botEnvrionments;
 
 describe('Analytics environment status', function () {
   describe('isDisabledByEnvironment()', function () {
     it('returns false when FUCHSIA_ANALYTICS_DISABLED is not set', function () {
       delete process.env['FUCHSIA_ANALYTICS_DISABLED'];
-      assert.strictEqual(environment_status.isDisabledByEnvironment(), false);
+      assert.strictEqual(EnvironmentStatus.isDisabledByEnvironment(), false);
     });
 
     it('returns true when FUCHSIA_ANALYTICS_DISABLED is set', function () {
       process.env['FUCHSIA_ANALYTICS_DISABLED'] = '1';
-      assert.strictEqual(environment_status.isDisabledByEnvironment(), true);
+      assert.strictEqual(EnvironmentStatus.isDisabledByEnvironment(), true);
       process.env['FUCHSIA_ANALYTICS_DISABLED'] = '0';
-      assert.strictEqual(environment_status.isDisabledByEnvironment(), true);
+      assert.strictEqual(EnvironmentStatus.isDisabledByEnvironment(), true);
       process.env['FUCHSIA_ANALYTICS_DISABLED'] = '';
-      assert.strictEqual(environment_status.isDisabledByEnvironment(), true);
+      assert.strictEqual(EnvironmentStatus.isDisabledByEnvironment(), true);
     });
   });
 
@@ -35,16 +35,16 @@ describe('Analytics environment status', function () {
     });
 
     it('returns false none in BOT_ENVIRONMENTS is set', function () {
-      assert.strictEqual(environment_status.isRunByBot(), false);
+      assert.strictEqual(EnvironmentStatus.isRunByBot(), false);
     });
 
     it('returns true when any in BOT_ENVIRONMENTS is set', function () {
       process.env['TEST_ONLY_ENV'] = '1';
-      assert.strictEqual(environment_status.isRunByBot(), true);
+      assert.strictEqual(EnvironmentStatus.isRunByBot(), true);
       delete process.env['TEST_ONLY_ENV'];
-      assert.strictEqual(environment_status.isRunByBot(), false);
+      assert.strictEqual(EnvironmentStatus.isRunByBot(), false);
       process.env['TEST_ONLY_ENV_END'] = '1';
-      assert.strictEqual(environment_status.isRunByBot(), true);
+      assert.strictEqual(EnvironmentStatus.isRunByBot(), true);
     });
   });
 });

@@ -298,12 +298,12 @@ function getPackageArgs(packages: Packages[] | vscode.QuickPickItem[]): string[]
 function didArgsChange(
   last: Build,
   current:
-    {
-      product?: string;
-      board?: string;
-      compilation?: string;
-      packages?: vscode.QuickPickItem[];
-    }
+  {
+    product?: string;
+    board?: string;
+    compilation?: string;
+    packages?: vscode.QuickPickItem[];
+  }
 ): boolean {
   const lastMode =
     CompilationModes[last.compilation as keyof typeof CompilationModes];
@@ -391,7 +391,7 @@ function runFuchsiaSet(setup: Setup, args: string[]) {
 
 /** Registers the `fuchsia.fx.set` command. */
 export function registerSetCommand(
-  ctx: vscode.ExtensionContext,
+  _ctx: vscode.ExtensionContext,
   setup: Setup,
   pkgHistory: PkgHistory
 ) {
@@ -458,7 +458,7 @@ export function registerSetCommand(
 
 /** Registers the `fuchsia.clearPackageHistory` command. */
 export function registerClearPackageHistoryCommand(
-  ctx: vscode.ExtensionContext,
+  _ctx: vscode.ExtensionContext,
   pkgHistory: PkgHistory
 ) {
   registerCommandWithAnalyticsEvent(
@@ -472,7 +472,7 @@ export function registerClearPackageHistoryCommand(
 
 /** Registers the `fuchsia.removePackageFromHistory` command. */
 export function registerRemovePackageCommand(
-  ctx: vscode.ExtensionContext,
+  _ctx: vscode.ExtensionContext,
   pkgHistory: PkgHistory
 ) {
   registerCommandWithAnalyticsEvent(

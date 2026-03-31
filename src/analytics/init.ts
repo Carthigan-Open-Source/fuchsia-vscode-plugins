@@ -5,7 +5,7 @@
 // Analytics initializers.
 
 import * as vscode from 'vscode';
-import * as persistent_status from './persistent_status';
+import * as PersistentStatus from './persistent_status';
 import * as logger from '../logger';
 
 
@@ -43,9 +43,9 @@ export async function init(context: vscode.ExtensionContext): Promise<void> {
 
   var watcher;
   if (AnalyticsInfo.isInternalUser) {
-    watcher = new persistent_status.InternalPropertyWatcher();
+    watcher = new PersistentStatus.InternalPropertyWatcher();
   } else {
-    watcher = new persistent_status.EnabledPropertyWatcher();
+    watcher = new PersistentStatus.EnabledPropertyWatcher();
   }
 
   watcher.onDidChange(async (_) => {
@@ -84,8 +84,8 @@ namespace external {
       await showMessage('first_run_first_tool_telemetry_off');
     }
 
-    await persistent_status.external.enable();
-    await persistent_status.external.markAsDirectlyLaunched();
+    await PersistentStatus.external.enable();
+    await PersistentStatus.external.markAsDirectlyLaunched();
     // Analytics is not collected on the very first run
     AnalyticsState.disableForSession();
   }
@@ -95,7 +95,7 @@ namespace external {
    * i.e. when other Fuchsia tools have been launched before VS Code.
    */
   export async function initFirstRunOfOtherTool(): Promise<void> {
-    if (await persistent_status.external.isEnabled()) {
+    if (await PersistentStatus.external.isEnabled()) {
       if (vscode.env.isTelemetryEnabled) {
         await showMessage('first_run_other_tool_enabled_telemetry_on');
       } else {
@@ -104,7 +104,7 @@ namespace external {
     } else {
       await showMessage('first_run_other_tool_disabled');
     }
-    await persistent_status.external.markAsDirectlyLaunched();
+    await PersistentStatus.external.markAsDirectlyLaunched();
   }
 
   /**
@@ -112,9 +112,9 @@ namespace external {
    */
   export async function init(): Promise<void> {
 
-    if (await persistent_status.external.isFirstLaunchOfFirstTool()) {
+    if (await PersistentStatus.external.isFirstLaunchOfFirstTool()) {
       await external.initFirstRunOfFirstTool();
-    } else if (await persistent_status.external.isFirstDirectLaunch()) {
+    } else if (await PersistentStatus.external.isFirstDirectLaunch()) {
       await external.initFirstRunOfOtherTool();
     }
   }
@@ -125,16 +125,16 @@ namespace internal {
    * Analytics initialization process specific to internal users.
    */
   export async function init(): Promise<void> {
-    if (await persistent_status.internal.isNewUser()
-      || await persistent_status.internal.isExistingUnmigratedOptedInUser()) {
+    if (await PersistentStatus.internal.isNewUser()
+      || await PersistentStatus.internal.isExistingUnmigratedOptedInUser()) {
       if (vscode.env.isTelemetryEnabled) {
         await showMessage('internal_on');
       } else {
         await showMessage('internal_off');
       }
-    } else if (await persistent_status.internal.isExistingUnmigratedOptedOutUser()) {
+    } else if (await PersistentStatus.internal.isExistingUnmigratedOptedOutUser()) {
       console.log('Analytics: OPTOUT!!!!!!!');
-      await persistent_status.internal.optOut();
+      await PersistentStatus.internal.optOut();
     }
   }
 }

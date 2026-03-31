@@ -5,7 +5,7 @@
 import * as vscode from 'vscode';
 import { Setup } from './extension';
 import { Ffx, FuchsiaDevice } from './ffx';
-import { DebugTarget } from './zxdb';
+import { type DebugTarget } from './zxdb';
 import { registerCommandWithAnalyticsEvent } from './analytics/vscode_events';
 
 type CommandOptions = {
@@ -16,6 +16,7 @@ type CommandOptions = {
 
 // Setup commands to handle component lifecycle
 const componentCommands: { [key: string]: CommandOptions } = {
+  /* eslint-disable @typescript-eslint/naming-convention */
   'fuchsia.component.create': {
     args: ['component', 'create'],
     requiresURL: true,
@@ -43,12 +44,13 @@ const componentCommands: { [key: string]: CommandOptions } = {
   'fuchsia.component.stop': {
     args: ['component', 'stop'],
   },
+  /* eslint-enable @typescript-eslint/naming-convention */
 };
 
 /**
  * initialize the component interaction commands (explorer, etc)
  */
-export function setUpComponentInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
+export function setUpComponentInteraction(_ctx: vscode.ExtensionContext, setup: Setup) {
   const componentExplorer = new ComponentExplorerDataProvider(setup.ffx);
   vscode.window.registerTreeDataProvider('vscode-fuchsia.componentExplorer', componentExplorer);
   vscode.commands.registerCommand('fuchsia.refreshComponentExplorer', () =>

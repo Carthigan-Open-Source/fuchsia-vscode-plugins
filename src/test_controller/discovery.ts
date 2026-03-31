@@ -5,9 +5,9 @@
 import * as vscode from 'vscode';
 import * as logger from '../logger';
 import {
-  Memento,
-  TestController,
-  TestItem,
+  type Memento,
+  type TestController,
+  type TestItem,
 } from 'vscode';
 import { Setup } from '../extension';
 import { FuchsiaTestData } from './test_data';

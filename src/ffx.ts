@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 import * as vscode from 'vscode';
-import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
+import { type ChildProcessWithoutNullStreams, spawn } from 'child_process';
 import * as logger from './logger';
 // @ts-ignore: no @types/jsonparse available.
 import JsonParser from 'jsonparse';

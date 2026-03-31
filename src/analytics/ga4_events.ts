@@ -6,10 +6,7 @@
 // https://developers.google.com/analytics/devguides/collection/protocol/ga4/reference?client_type=gtag#payload_post_body
 // GA4 events are different from VS Code events, which are defined in vscode_events.ts.
 
-// Exception: valid use of snake_case for property name to match the json field name
-/* eslint-disable @typescript-eslint/naming-convention */
-
-import { createEvent, Event } from './ga4';
+import { createEvent, type Event } from './ga4';
 
 
 /**

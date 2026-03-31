@@ -2,11 +2,10 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import type * as child_process from 'child_process'; // needed b/c we require below
-import {SpawnOptions} from 'child_process';
+import { type ChildProcess, type SpawnOptions } from 'child_process';
 
 import { EventEmitter } from 'events';
-import { SinonSandbox, SinonStub } from 'sinon';
+import { type SinonSandbox, type SinonStub } from 'sinon';
 import { Readable } from 'stream';
 import * as vscode from 'vscode';
 
@@ -83,8 +82,8 @@ export function noTimeout<T>(test: Mocha.Context, task: Thenable<T>): Promise<T>
  * Creates a fake child process.
  * @returns the child process object.
  */
-export function createFakeChildProcess(): child_process.ChildProcess {
-  let spawnEvent: child_process.ChildProcess = new EventEmitter() as child_process.ChildProcess;
+export function createFakeChildProcess(): ChildProcess {
+  let spawnEvent: ChildProcess = new EventEmitter() as ChildProcess;
   spawnEvent.stdout = new EventEmitter() as Readable;
   spawnEvent.stderr = new EventEmitter() as Readable;
   spawnEvent.kill = (signal?: number | undefined) => {
@@ -97,9 +96,9 @@ export function createFakeChildProcess(): child_process.ChildProcess {
 
 /// Class which creates a stubbed out child_process.spawn.
 export class StubbedSpawn {
-  public spawnEvent: child_process.ChildProcess;
+  public spawnEvent: ChildProcess;
   public spawnStubInfo: SinonStub<[command: string, args: readonly string[],
-    options: child_process.SpawnOptions], child_process.ChildProcess>;
+    options: SpawnOptions], ChildProcess>;
 
   constructor(sandbox: SinonSandbox) {
     this.spawnEvent = createFakeChildProcess();
@@ -115,8 +114,8 @@ export class StubbedSpawn {
       SinonStub<[
         command: string,
         args: readonly string[],
-        options: child_process.SpawnOptions],
-        child_process.ChildProcess>;
+        options: SpawnOptions],
+      ChildProcess>;
   }
 
   get stdout(): EventEmitter {

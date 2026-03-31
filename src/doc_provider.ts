@@ -22,7 +22,7 @@ const PY_MATCHER = /(.*.py):(\d+)/g;
 export class FuchsiaDocumentLinkProvider implements vscode.DocumentLinkProvider {
   provideDocumentLinks(
     document: vscode.TextDocument,
-    token: vscode.CancellationToken
+    _token: vscode.CancellationToken
   ): vscode.ProviderResult<vscode.DocumentLink[]> {
 
     const links: vscode.DocumentLink[] = [];

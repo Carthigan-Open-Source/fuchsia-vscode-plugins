@@ -57,7 +57,7 @@ export default class TestReporter extends mocha.reporters.Base {
       };
     });
 
-    runner.on('suite end', (suite: mocha.Suite) => {
+    runner.on('suite end', (_suite: mocha.Suite) => {
       if (suiteStack.length > 0) {
         const parentSuite = suiteStack.pop() as Suite;
         parentSuite.children.push(currentSuite);

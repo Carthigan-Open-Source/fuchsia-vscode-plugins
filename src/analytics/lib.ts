@@ -7,7 +7,7 @@
 // Exception: valid use of snake_case for property name to match the json field name
 /* eslint-disable @typescript-eslint/naming-convention */
 
-import { send, UserProperties, Measurement, Event, createMeasurement } from './ga4';
+import { send, type UserProperties, type Measurement, type Event, createMeasurement } from './ga4';
 import { AnalyticsInfo } from './info';
 import { AnalyticsState } from './state';
 

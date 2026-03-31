@@ -9,9 +9,9 @@ import * as vscode from 'vscode';
 import {
   AsyncBacktrace,
   AsyncBacktraceProvider,
-  AsyncBacktraceUpdateData,
+  type AsyncBacktraceUpdateData,
   AsyncTask,
-  AsyncTaskNodeData,
+  type AsyncTaskNodeData,
   kMaxLabelLength,
 } from '../../../zxdb/async_backtrace';
 

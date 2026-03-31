@@ -9,7 +9,7 @@ import * as os from 'os';
 import * as path from 'path';
 import * as process from 'process';
 
-import * as metric_properties from '../../../analytics/metric_properties';
+import * as MetricProperties from '../../../analytics/metric_properties';
 
 describe('Analytics properties', function () {
   let tmpPath: string;
@@ -33,44 +33,44 @@ describe('Analytics properties', function () {
 
   describe('Non-existent property', function () {
     it('does not exist', async function () {
-      assert.strictEqual(await metric_properties.exists('not-created'), false);
+      assert.strictEqual(await MetricProperties.exists('not-created'), false);
     });
     it('has no value', async function () {
-      assert.strictEqual(await metric_properties.get('not-created'), undefined);
+      assert.strictEqual(await MetricProperties.get('not-created'), undefined);
     });
     it('has no boolean value', async function () {
-      assert.strictEqual(await metric_properties.getBoolean('not-created'), undefined);
+      assert.strictEqual(await MetricProperties.getBoolean('not-created'), undefined);
     });
     it('can be deleted as no-op', async function () {
-      await metric_properties.deleteProperty('not-created');
+      await MetricProperties.deleteProperty('not-created');
     });
   });
 
   describe('set(), exists(),  get() and deleteProperty()', function () {
     it('work as intended', async function () {
-      await metric_properties.set('property', 'value');
-      assert.strictEqual(await metric_properties.exists('property'), true);
-      assert.strictEqual(await metric_properties.get('property'), 'value');
+      await MetricProperties.set('property', 'value');
+      assert.strictEqual(await MetricProperties.exists('property'), true);
+      assert.strictEqual(await MetricProperties.get('property'), 'value');
 
-      await metric_properties.set('property', 'new');
-      assert.strictEqual(await metric_properties.get('property'), 'new');
+      await MetricProperties.set('property', 'new');
+      assert.strictEqual(await MetricProperties.get('property'), 'new');
 
-      await metric_properties.deleteProperty('property');
-      assert.strictEqual(await metric_properties.exists('property'), false);
+      await MetricProperties.deleteProperty('property');
+      assert.strictEqual(await MetricProperties.exists('property'), false);
     });
   });
 
 
   describe('getBoolean() and setBoolean()', function () {
     it('work as intended', async function () {
-      await metric_properties.setBoolean('true', true);
-      assert.strictEqual(await metric_properties.getBoolean('true'), true);
+      await MetricProperties.setBoolean('true', true);
+      assert.strictEqual(await MetricProperties.getBoolean('true'), true);
 
-      await metric_properties.setBoolean('false', false);
-      assert.strictEqual(await metric_properties.getBoolean('false'), false);
+      await MetricProperties.setBoolean('false', false);
+      assert.strictEqual(await MetricProperties.getBoolean('false'), false);
 
-      await metric_properties.deleteProperty('true');
-      await metric_properties.deleteProperty('false');
+      await MetricProperties.deleteProperty('true');
+      await MetricProperties.deleteProperty('false');
     });
   });
 });
@@ -126,25 +126,25 @@ describe('Analytics property storage migration', function () {
 
 
   it('do nothing when there are neither old or new directories', async function () {
-    await metric_properties.migrateMetricDirectory();
+    await MetricProperties.migrateMetricDirectory();
     assert.strictEqual(await fsExists(oldMetricDirectory), false);
     assert.strictEqual(await fsExists(newMetricDirectory), false);
 
-    await metric_properties.set('property', 'value');
+    await MetricProperties.set('property', 'value');
     assert.strictEqual(await fsExists(oldMetricDirectory), false);
     assert.strictEqual(await fsExists(newMetricDirectory), true);
   });
 
   it('do nothing when there is already new directory', async function () {
     await fs.mkdir(newMetricDirectory, { recursive: true, mode: 0o700 });
-    await metric_properties.migrateMetricDirectory();
+    await MetricProperties.migrateMetricDirectory();
     assert.strictEqual(await fsExists(oldMetricDirectory), false);
     assert.strictEqual(await fsExists(newMetricDirectory), true);
   });
 
   it('do the migration when there is only the old directory', async function () {
     await fs.mkdir(oldMetricDirectory, { recursive: true, mode: 0o700 });
-    await metric_properties.migrateMetricDirectory();
+    await MetricProperties.migrateMetricDirectory();
     assert.strictEqual(await fsExists(newMetricDirectory), true);
     assert.strictEqual(await fsIsSymlink(oldMetricDirectory), true);
   });
@@ -152,7 +152,7 @@ describe('Analytics property storage migration', function () {
   it('do nothing when there are both old and new directory', async function () {
     await fs.mkdir(oldMetricDirectory, { recursive: true, mode: 0o700 });
     await fs.mkdir(newMetricDirectory, { recursive: true, mode: 0o700 });
-    await metric_properties.migrateMetricDirectory();
+    await MetricProperties.migrateMetricDirectory();
     assert.strictEqual(await fsExists(newMetricDirectory), true);
     assert.strictEqual(await fsExists(oldMetricDirectory), true);
     assert.strictEqual(await fsIsSymlink(oldMetricDirectory), false);

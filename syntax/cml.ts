@@ -5,8 +5,7 @@
 // This generates a language definition file because writing it by hand is too hard.
 
 // Format of language definition JSON
-const tmSchema =
-  'https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json';
+const tmSchema = 'https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json';
 type TmCaptures = { [k: string]: { name: string } };
 type TmIncludePattern = { include: string };
 type TmMatchPattern = {
@@ -177,7 +176,7 @@ function kvArrayDictionary(args: {
   return keyValue(
     args.name,
     [
-      ArrayBlock([DictionaryBlock(args.inner)])
+      arrayBlock([dictionaryBlock(args.inner)])
     ],
   );
 }
@@ -194,7 +193,7 @@ function kvDictionary(args: {
 }): TmBlockPattern {
   return keyValue(
     args.name,
-    [DictionaryBlock(args.inner)],
+    [dictionaryBlock(args.inner)],
   );
 }
 
@@ -204,7 +203,7 @@ function kvDictionary(args: {
  * @param valid is an array block a valid type?
  * @returns pattern struct for the output json.
  */
-function ArrayBlock(pattern?: Array<Pattern | TmPattern>, valid?: boolean): TmBlockPattern {
+function arrayBlock(pattern?: Array<Pattern | TmPattern>, valid?: boolean): TmBlockPattern {
   if (pattern === undefined) {
     pattern = [patterns.anyString()];
   }
@@ -236,7 +235,7 @@ function ArrayBlock(pattern?: Array<Pattern | TmPattern>, valid?: boolean): TmBl
  * @param valid is the dictionary a valid value type?
  * @returns
  */
-function DictionaryBlock(pattern: Array<Pattern | TmPattern>, valid?: boolean): TmBlockPattern {
+function dictionaryBlock(pattern: Array<Pattern | TmPattern>, valid?: boolean): TmBlockPattern {
   valid = valid ?? true;
   return block({
     name: 'meta.meta-dictionary-block',
@@ -470,8 +469,10 @@ var patterns = {
  * @param pattern for a single value or each element of an array, default pattern = anyString()
  * @returns An array of patterns.
  */
-function ValueOrArray(pattern: Array<Pattern | TmPattern> = [patterns.anyString()]): Array<Pattern | TmPattern> {
-  return [...pattern, ArrayBlock(pattern)];
+function valueOrArray(
+  pattern: Array<Pattern | TmPattern> = [patterns.anyString()]
+): Array<Pattern | TmPattern> {
+  return [...pattern, arrayBlock(pattern)];
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -486,8 +487,8 @@ const tmLanguage: TmLanguage = {
   patterns: [
     include('comments'),
 
-    DictionaryBlock([
-      keyValue('include', [ArrayBlock()]),
+    dictionaryBlock([
+      keyValue('include', [arrayBlock()]),
       include('meta-program-block'),
       include('meta-children-block'),
       include('meta-collections-block'),
@@ -507,6 +508,7 @@ const tmLanguage: TmLanguage = {
     ]),
   ],
 
+  /* eslint-disable @typescript-eslint/naming-convention */
   repository: {
     'meta-program-block': {
       patterns: [
@@ -516,7 +518,7 @@ const tmLanguage: TmLanguage = {
           inner: [
             keyValue('runner'),
             keyValue('binary'),
-            keyValue('args', [ArrayBlock()]),
+            keyValue('args', [arrayBlock()]),
             // In case of using a runner other than elf.
             include('meta-valid-key-value-block'),
           ],
@@ -587,7 +589,7 @@ const tmLanguage: TmLanguage = {
               name: 'debug',
               begin: patterns.keyword('debug'),
               inner: [
-                keyValue('protocol', [ArrayBlock(), patterns.anyString()]),
+                keyValue('protocol', [arrayBlock(), patterns.anyString()]),
                 keyValue('from'),
                 keyValue('as'),
               ],
@@ -604,16 +606,16 @@ const tmLanguage: TmLanguage = {
           name: 'capabilities',
           begin: patterns.keyword('capabilities'),
           inner: [
-            keyValue('service', [ArrayBlock(), patterns.anyString()]),
-            keyValue('protocol', [ArrayBlock(), patterns.anyString()]),
+            keyValue('service', [arrayBlock(), patterns.anyString()]),
+            keyValue('protocol', [arrayBlock(), patterns.anyString()]),
             keyValue('directory'),
             keyValue('storage'),
             keyValue('runner'),
             keyValue('resolver'),
             keyValue('event'),
-            keyValue('event_stream', [ArrayBlock(), patterns.anyString()]),
+            keyValue('event_stream', [arrayBlock(), patterns.anyString()]),
             keyValue('path'),
-            keyValue('rights', [ArrayBlock(), patterns.anyString()]),
+            keyValue('rights', [arrayBlock(), patterns.anyString()]),
             keyValue('from'),
             keyValue('backing_dir'),
             keyValue('subdir'),
@@ -629,23 +631,23 @@ const tmLanguage: TmLanguage = {
           name: 'use',
           begin: patterns.keyword('use'),
           inner: [
-            keyValue('service', [ArrayBlock(), patterns.anyString()]),
-            keyValue('protocol', [ArrayBlock(), patterns.anyString()]),
+            keyValue('service', [arrayBlock(), patterns.anyString()]),
+            keyValue('protocol', [arrayBlock(), patterns.anyString()]),
             keyValue('directory'),
             keyValue('storage'),
-            keyValue('event', [ArrayBlock(), patterns.anyString()]),
+            keyValue('event', [arrayBlock(), patterns.anyString()]),
             keyValue('event_stream_deprecated'),
-            keyValue('event_stream', [ArrayBlock(), patterns.anyString()]),
+            keyValue('event_stream', [arrayBlock(), patterns.anyString()]),
             keyValue('runner'),
             keyValue('from', [
               patterns.oneStringFrom('self', 'framework', 'parent', 'debug'),
               patterns.nameReference(),
             ]),
             keyValue('path'),
-            keyValue('rights', [ArrayBlock(), patterns.anyString()]),
+            keyValue('rights', [arrayBlock(), patterns.anyString()]),
             keyValue('subdir'),
             keyValue('as'),
-            keyValue('scope', [ArrayBlock(), patterns.anyString()]),
+            keyValue('scope', [arrayBlock(), patterns.anyString()]),
             //TODO(fxbug.dev/109399): Narrow down the types of valid objects once documentation is
             //provided in fxbug.dev/96705.
             keyValue('filter', [
@@ -666,11 +668,11 @@ const tmLanguage: TmLanguage = {
           name: 'expose',
           begin: patterns.keyword('expose'),
           inner: [
-            keyValue('service', [ArrayBlock(), patterns.anyString()]),
-            keyValue('protocol', [ArrayBlock(), patterns.anyString()]),
-            keyValue('directory', [ArrayBlock(), patterns.anyString()]),
-            keyValue('runner', [ArrayBlock(), patterns.anyString()]),
-            keyValue('resolver', [ArrayBlock(), patterns.anyString()]),
+            keyValue('service', [arrayBlock(), patterns.anyString()]),
+            keyValue('protocol', [arrayBlock(), patterns.anyString()]),
+            keyValue('directory', [arrayBlock(), patterns.anyString()]),
+            keyValue('runner', [arrayBlock(), patterns.anyString()]),
+            keyValue('resolver', [arrayBlock(), patterns.anyString()]),
             keyValue('from', [
               patterns.oneStringFrom('self', 'framework'),
               patterns.nameReference(),
@@ -679,10 +681,10 @@ const tmLanguage: TmLanguage = {
             keyValue('to', [
               patterns.oneStringFrom('parent', 'framework'),
             ]),
-            keyValue('rights', [ArrayBlock(), patterns.anyString()]),
+            keyValue('rights', [arrayBlock(), patterns.anyString()]),
             keyValue('subdir'),
-            keyValue('event_stream', [ArrayBlock(), patterns.anyString()]),
-            keyValue('scope', [ArrayBlock(), patterns.anyString()]),
+            keyValue('event_stream', [arrayBlock(), patterns.anyString()]),
+            keyValue('scope', [arrayBlock(), patterns.anyString()]),
           ],
         }),
       ],
@@ -694,24 +696,24 @@ const tmLanguage: TmLanguage = {
           name: 'offer',
           begin: patterns.keyword('offer'),
           inner: [
-            keyValue('service', [ArrayBlock(), patterns.anyString()]),
-            keyValue('protocol', [ArrayBlock(), patterns.anyString()]),
-            keyValue('directory', [ArrayBlock(), patterns.anyString()]),
-            keyValue('runner', [ArrayBlock(), patterns.anyString()]),
-            keyValue('resolver', [ArrayBlock(), patterns.anyString()]),
-            keyValue('storage', [ArrayBlock(), patterns.anyString()]),
-            keyValue('event', [ArrayBlock(), patterns.anyString()]),
-            keyValue('from', ValueOrArray([
+            keyValue('service', [arrayBlock(), patterns.anyString()]),
+            keyValue('protocol', [arrayBlock(), patterns.anyString()]),
+            keyValue('directory', [arrayBlock(), patterns.anyString()]),
+            keyValue('runner', [arrayBlock(), patterns.anyString()]),
+            keyValue('resolver', [arrayBlock(), patterns.anyString()]),
+            keyValue('storage', [arrayBlock(), patterns.anyString()]),
+            keyValue('event', [arrayBlock(), patterns.anyString()]),
+            keyValue('from', valueOrArray([
               patterns.oneStringFrom('parent', 'self', 'framework', 'void'),
               patterns.nameReference(),
             ])),
-            keyValue('to', ValueOrArray([
+            keyValue('to', valueOrArray([
               patterns.oneStringFrom('parent', 'framework'),
               patterns.nameReference(),
             ])),
             keyValue('as'),
             keyValue('dependency', [patterns.oneStringFrom('strong', 'weak_for_migration', 'weak')]),
-            keyValue('rights', [ArrayBlock(), patterns.anyString()]),
+            keyValue('rights', [arrayBlock(), patterns.anyString()]),
             keyValue('subdir'),
             //TODO(fxbug.dev/109399): Narrow down the types of valid objects once documentation is
             //provided in fxbug.dev/96705.
@@ -719,8 +721,8 @@ const tmLanguage: TmLanguage = {
               include('meta-valid-array-block'),
               include('meta-valid-dictionary-block'),
             ]),
-            keyValue('event_stream', [ArrayBlock(), patterns.anyString()]),
-            keyValue('scope', [ArrayBlock(), patterns.anyString()]),
+            keyValue('event_stream', [arrayBlock(), patterns.anyString()]),
+            keyValue('scope', [arrayBlock(), patterns.anyString()]),
             keyValue('availability', [patterns.oneStringFrom('required', 'optional', 'same_as_target')]),
             keyValue('source_availability'),
           ],
@@ -733,7 +735,7 @@ const tmLanguage: TmLanguage = {
     ///////////////////////////////////////////////////////////////////////////////////////////////
     'meta-invalid-array-block': {
       patterns: [
-        ArrayBlock([
+        arrayBlock([
           patterns.anyString(),
           patterns.integer(),
           patterns.boolValue(),
@@ -745,7 +747,7 @@ const tmLanguage: TmLanguage = {
 
     'meta-valid-array-block': {
       patterns: [
-        ArrayBlock([
+        arrayBlock([
           patterns.anyString(),
           patterns.integer(),
           patterns.boolValue(),
@@ -795,7 +797,7 @@ const tmLanguage: TmLanguage = {
 
     'meta-invalid-dictionary-block': {
       patterns: [
-        DictionaryBlock([
+        dictionaryBlock([
           include('meta-valid-key-value-block'),
         ], false)
       ],
@@ -803,7 +805,7 @@ const tmLanguage: TmLanguage = {
 
     'meta-valid-dictionary-block': {
       patterns: [
-        DictionaryBlock([
+        dictionaryBlock([
           include('meta-valid-key-value-block'),
         ], true)
       ],
@@ -821,6 +823,7 @@ const tmLanguage: TmLanguage = {
     },
 
   },
+  /* eslint-enable @typescript-eslint/naming-convention */
 };
 
 export default tmLanguage;

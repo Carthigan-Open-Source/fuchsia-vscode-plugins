@@ -5,7 +5,7 @@
 import assert from 'assert'; // not esm
 import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
-import { createSandbox, createStubInstance, SinonStub, /*stub*/ } from 'sinon';
+import { createSandbox, createStubInstance, type SinonStub } from 'sinon';
 
 import * as logger from '../../../logger';
 import { createFakeChildProcess } from '../utils';
@@ -13,7 +13,7 @@ import { createFakeChildProcess } from '../utils';
 import { Fx } from '../../../fx';
 import { ZxdbConsole } from '../../../zxdb/console';
 
-import type * as child_process from 'child_process';
+import { type ChildProcessWithoutNullStreams } from 'child_process';
 import * as Net from 'net';
 import { EventEmitter } from 'events';
 
@@ -48,7 +48,7 @@ describe('Console', function () {
   // current port number by 1.
   const START_PORT = 14567;
   let console: ZxdbConsole;
-  let zxdbProcess: child_process.ChildProcessWithoutNullStreams;
+  let zxdbProcess: ChildProcessWithoutNullStreams;
   let ffxCallArgs: Array<Array<string>>;
   let socketEvents: EventEmitter;
   let socketConnectCallCount: number;
@@ -80,7 +80,7 @@ describe('Console', function () {
     let socket = createStubInstance(Net.Socket);
     (socket.connect as unknown as
       SinonStub<[p: number, h: string], sinon.SinonStubbedInstance<Net.Socket>>)
-      .callsFake((port: any, host: string, connectionListener?: () => void) => {
+      .callsFake((_port: any, _host: string, _connectionListener?: () => void) => {
         socketConnectCallCount++;
         socketCreate.trigger();
         return socket;
@@ -109,9 +109,9 @@ describe('Console', function () {
     fxTool.runStreaming.callsFake((args: string[]) => {
       ffxCallArgs.push([...args]);
       void onZxdbProcess();
-      zxdbProcess = createFakeChildProcess() as child_process.ChildProcessWithoutNullStreams;
+      zxdbProcess = createFakeChildProcess() as ChildProcessWithoutNullStreams;
       let idx = zxdbProcessesRunning.push(true) - 1;
-      zxdbProcess.on('close', (code) => {
+      zxdbProcess.on('close', (_code) => {
         zxdbProcessesRunning[idx] = false;
       });
       return zxdbProcess;

@@ -4,15 +4,15 @@
 
 import * as vscode from 'vscode';
 import {
-  CancellationToken,
-  DebugAdapterTracker,
-  DebugAdapterTrackerFactory,
-  DebugConfiguration,
-  ProviderResult,
-  WorkspaceFolder,
+  type CancellationToken,
+  type DebugAdapterTracker,
+  type DebugAdapterTrackerFactory,
+  type DebugConfiguration,
+  type ProviderResult,
+  type WorkspaceFolder,
 } from 'vscode';
 
-import { DebugProtocol } from '@vscode/debugprotocol';
+import { type DebugProtocol } from '@vscode/debugprotocol';
 
 import { ZxdbConsole } from './console';
 import * as logger from '../logger';
@@ -53,9 +53,9 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
 /**
  * register internal zxdb commands for prompting the user
  */
-function setUpZxdbPrompts(ctx: vscode.ExtensionContext, setup: Setup) {
+function setUpZxdbPrompts(ctx: vscode.ExtensionContext, _setup: Setup) {
   ctx.subscriptions.push(vscode.commands.registerCommand(
-    'fuchsia.internal.zxdb.pickProcess', (config) => {
+    'fuchsia.internal.zxdb.pickProcess', config => {
       let promptText: string = '';
       if (config.request === 'launch') {
         promptText =
@@ -75,7 +75,7 @@ function setUpZxdbPrompts(ctx: vscode.ExtensionContext, setup: Setup) {
     }));
 
   ctx.subscriptions.push(vscode.commands.registerCommand(
-    'fuchsia.internal.zxdb.enterLaunchCommand', (config) => {
+    'fuchsia.internal.zxdb.enterLaunchCommand', _config => {
       return vscode.window.showInputBox({
         placeHolder: '(e.g. fx test hello-world-test)',
         value: '',
@@ -85,7 +85,7 @@ function setUpZxdbPrompts(ctx: vscode.ExtensionContext, setup: Setup) {
     }));
 
   ctx.subscriptions.push(vscode.commands.registerCommand(
-    'fuchsia.internal.zxdb.enterAttachFilter', (config) => {
+    'fuchsia.internal.zxdb.enterAttachFilter', _config => {
       return vscode.window.showInputBox({
         placeHolder: '(e.g. scenic)',
         value: '',
@@ -150,8 +150,10 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
   // This method is called just before launching debug session.
   // Final updates to debug configuration can be done here.
   resolveDebugConfigurationWithSubstitutedVariables(
-    folder: WorkspaceFolder | undefined, config: DebugConfiguration,
-    token?: CancellationToken): ProviderResult<DebugConfiguration> {
+    _folder: WorkspaceFolder | undefined,
+    config: DebugConfiguration,
+    _token?: CancellationToken
+  ): ProviderResult<DebugConfiguration> {
     // Return null if launch.json is empty or missing.
     if (!config.type && !config.request && !config.name) {
       logger.error('launch not configured correctly:', 'zxdb', config);
@@ -189,7 +191,7 @@ export class ZxdbDebugAdapterFactory implements vscode.DebugAdapterDescriptorFac
   constructor(private readonly zxdbConsole: ZxdbConsole) { }
 
   async createDebugAdapterDescriptor(session: vscode.DebugSession):
-    Promise<vscode.DebugAdapterDescriptor> {
+  Promise<vscode.DebugAdapterDescriptor> {
     try {
       const portNumber = await this.zxdbConsole.lauchZxdb(session);
       logger.info('Creating the debug adapter client.');
@@ -310,7 +312,7 @@ export class ZxdbDebugAdapterTrackerFactory implements DebugAdapterTrackerFactor
   constructor(private readonly zxdbConsole: ZxdbConsole) { }
 
   public createDebugAdapterTracker(session: vscode.DebugSession):
-    ProviderResult<DebugAdapterTracker> {
+  ProviderResult<DebugAdapterTracker> {
     return new ZxdbDebugAdapterTracker(this.zxdbConsole, session);
   }
 }

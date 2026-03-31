@@ -5,8 +5,7 @@
 // This generates a language definition file because writing it by hand is too hard.
 
 // Format of language definition JSON
-const tmSchema =
-  'https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json';
+const tmSchema = 'https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json';
 type TmCaptures = { [k: string]: { name: string } };
 type TmIncludePattern = { include: string };
 type TmMatchPattern = {
@@ -294,7 +293,6 @@ var patterns = {
 };
 
 const NUMERIC_LITERAL = patterns.named(
-  // eslint-disable-next-line max-len
   '-?\\b(?:(?:0(?:x|X)[0-9a-fA-F]*)|(?:0(?:b|B)[01]*)|(?:(?:[0-9]+\\.?[0-9]*)|(?:\\.[0-9]+))(?:(?:e|E)(?:\\+|-)?[0-9]+)?)\\b',
   'constant.numeric'
 );
@@ -303,8 +301,7 @@ const BOOLEAN_LITERAL = patterns.named(
   'constant.language'
 );
 
-// eslint-disable-next-line quotes
-const STRING_LITERAL = patterns.named('"(?:[^\\"]|\\.)*"', "string.quoted.double");
+const STRING_LITERAL = patterns.named('"(?:[^\\"]|\\.)*"', 'string.quoted.double');
 const LITERAL = patterns.oneFrom(NUMERIC_LITERAL, BOOLEAN_LITERAL, STRING_LITERAL);
 
 const IDENTIFIER = '\\b[a-zA-Z_][0-9a-zA-Z_]*\\b';
@@ -483,6 +480,7 @@ const tmLanguage: TmLanguage = {
       patterns: [include('type-constructor')],
     }),
   ],
+  /* eslint-disable @typescript-eslint/naming-convention */
   repository: {
     comments: {
       patterns: [
@@ -706,5 +704,6 @@ const tmLanguage: TmLanguage = {
       ],
     },
   },
+  /* eslint-enable @typescript-eslint/naming-convention */
 };
 export default tmLanguage;

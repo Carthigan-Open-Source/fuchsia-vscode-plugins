@@ -4,8 +4,8 @@
 
 import * as vscode from 'vscode';
 import {
-  TestController,
-  TestItem,
+  type TestController,
+  type TestItem,
 } from 'vscode';
 import { Setup } from '../extension';
 import { Fx } from '../fx';
@@ -64,7 +64,7 @@ async function runTest(
   fx: Fx,
   debug: boolean,
   request: vscode.TestRunRequest,
-  token: vscode.CancellationToken
+  _token: vscode.CancellationToken
 ) {
   const run = controller.createTestRun(request);
   try {

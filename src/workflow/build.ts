@@ -205,7 +205,7 @@ function registerFxOtaNoBuild(setup: Setup, collection: FuchsiaDiagnostics) {
  * @param collection The diagnostics collection.
  */
 export function registerBuildCommands(
-  ctx: vscode.ExtensionContext,
+  _ctx: vscode.ExtensionContext,
   setup: Setup,
   collection: FuchsiaDiagnostics
 ) {

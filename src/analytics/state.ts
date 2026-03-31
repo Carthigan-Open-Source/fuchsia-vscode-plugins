@@ -6,7 +6,7 @@
 
 import * as vscode from 'vscode';
 
-import * as persistent_status from './persistent_status';
+import * as PersistentStatus from './persistent_status';
 import { AnalyticsInfo } from './info';
 
 
@@ -65,10 +65,10 @@ export class AnalyticsState {
 
     // Otherwise, read from the persistent state
     if (AnalyticsInfo.isInternalUser) {
-      AnalyticsState.instance.optInLevelInternal = await persistent_status.internal.getOptInLevel();
+      AnalyticsState.instance.optInLevelInternal = await PersistentStatus.internal.getOptInLevel();
     } else {
       AnalyticsState.instance.optInLevelInternal =
-        await persistent_status.external.isEnabled() ? 1 : 0;
+        await PersistentStatus.external.isEnabled() ? 1 : 0;
     }
   }
 

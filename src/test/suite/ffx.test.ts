@@ -12,7 +12,7 @@ import { createSandbox } from 'sinon';
 import { Ffx, FfxEventType, FuchsiaDevice } from '../../ffx';
 import * as logger from '../../logger';
 
-import { MockedCommandInvocation, StubbedSpawn, noTimeout, setupMockFfx } from './utils';
+import { type MockedCommandInvocation, StubbedSpawn, noTimeout, setupMockFfx } from './utils';
 
 describe('FuchsiaDevice', function() {
   describe('#constructor()', function() {
@@ -20,12 +20,9 @@ describe('FuchsiaDevice', function() {
       function() {
         const data = {
           'nodename': 'test-device',
-          // eslint-disable-next-line @typescript-eslint/naming-convention
           'rcs_state': 'Y',
           'serial': '<unknown>',
-          // eslint-disable-next-line @typescript-eslint/naming-convention
           'target_type': 'workstation.qemu-x64',
-          // eslint-disable-next-line @typescript-eslint/naming-convention
           'target_state': 'Product',
           'addresses': ['fe80::3bee:1d4:e205:777e%brqemu', '172.1.1.1']
         };
@@ -63,15 +60,11 @@ describe('Ffx', function() {
 
   const SAMPLE_DEVICE = new FuchsiaDevice({
     'nodename': 'sample-device',
-    // eslint-disable-next-line @typescript-eslint/naming-convention
     'rcs_state': 'Y',
     'serial': 'serial-54321',
-    // eslint-disable-next-line @typescript-eslint/naming-convention
     'target_type': 'sample-product',
-    // eslint-disable-next-line @typescript-eslint/naming-convention
     'target_state': 'Product',
     'addresses': ['fe80::f76b:3c1e:a01c:0851%en12'],
-    // eslint-disable-next-line @typescript-eslint/naming-convention
     'is_default': false
   });
 
@@ -887,28 +880,20 @@ describe('Ffx', function() {
     const targetListData = [
       {
         'nodename': 'test-device',
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'rcs_state': 'Y',
         'serial': 'serial-11111',
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'target_type': 'test-product',
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'target_state': 'Product',
         'addresses': ['fe80::41e7:ace8:59b7:3cb7%en11'],
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'is_default': false
       },
       {
         'nodename': 'another-device',
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'rcs_state': 'Y',
         'serial': 'serial-222222',
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'target_type': 'test-product',
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'target_state': 'Product',
         'addresses': ['fe80::1010:1010:1010:1010%en11'],
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'is_default': true
       }
     ];
@@ -917,29 +902,20 @@ describe('Ffx', function() {
     const newTargetList = [
       {
         'nodename': 'dev1',
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'rcs_state': 'Y',
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'serial': 'na', 'target_type': 'na', 'target_state': 'na', 'addresses': ['127.0.0.1'],
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'is_default': true
       },
       {
         'nodename': 'dev2',
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'rcs_state': 'Y',
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'serial': 'na', 'target_type': 'na', 'target_state': 'na', 'addresses': ['127.0.0.1'],
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'is_default': false
       },
       {
         'nodename': 'dev3',
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'rcs_state': 'N',
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'serial': 'na', 'target_type': 'na', 'target_state': 'na', 'addresses': ['127.0.0.1'],
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'is_default': false
       }
     ];
@@ -948,20 +924,14 @@ describe('Ffx', function() {
     const newTargetListError = [
       {
         'nodename': '<unknown1>',
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'rcs_state': 'N',
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'serial': 'na', 'target_type': 'na', 'target_state': 'na', 'addresses': ['127.0.0.1'],
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'is_default': false
       },
       {
         'nodename': '<unknown2>',
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'rcs_state': 'N',
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'serial': 'na', 'target_type': 'na', 'target_state': 'na', 'addresses': ['127.0.0.1'],
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         'is_default': false
       }
     ];

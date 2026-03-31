@@ -5,7 +5,7 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
 import { describe, it } from 'mocha';
-import {createSandbox, SinonStub} from 'sinon';
+import {createSandbox, type SinonStub} from 'sinon';
 
 import {Fx} from '../../../fx';
 import {
@@ -16,7 +16,7 @@ import {
   TestcaseDiscoveryQueue,
 } from '../../../test_controller/discovery';
 
-import {macrotask, MockedCommandInvocation, setupMockedCommand, StubbedSpawn} from '../utils';
+import {macrotask, type MockedCommandInvocation, setupMockedCommand, StubbedSpawn} from '../utils';
 import {Logger, initLogger} from '../../../logger';
 import {Ffx} from '../../../ffx';
 
@@ -357,7 +357,7 @@ describe('Test Controller Discovery', function() {
         const fooTestItem = controller.createTestItem('foo', 'foo');
         const barTestItem = controller.createTestItem('bar', 'bar');
 
-        // eslint-disable-next-line require-await
+        // eslint-disable-next-line @typescript-eslint/require-await
         const discoverFn = sandbox.stub().callsFake(async (_controller, _fx, testItem) => {
           testItem.children.add(
             controller.createTestItem(`${testItem.id}.testCase`, `${testItem.id}.testCase`)
@@ -653,7 +653,7 @@ describe('Test Controller Discovery', function() {
 
         const discoverFn = sandbox.stub()
           .onFirstCall().rejects(new Error('Discovery failed'))
-          // eslint-disable-next-line require-await
+          // eslint-disable-next-line @typescript-eslint/require-await
           .onSecondCall().callsFake(async (_controller, _fx, testItem: vscode.TestItem) => {
             const child = controller.createTestItem('TestCase.testA', 'TestCase.testA');
             testItem.children.add(child);
@@ -679,7 +679,7 @@ describe('Test Controller Discovery', function() {
 
         const discoverFn = sandbox.stub()
           .onFirstCall().rejects(new Error('Discovery failed'))
-          // eslint-disable-next-line require-await
+          // eslint-disable-next-line @typescript-eslint/require-await
           .callsFake(async (_controller, _fx, testItem: vscode.TestItem) => {
             const child = controller.createTestItem(testItem.id, testItem.id);
             testItem.children.add(child);
@@ -715,7 +715,7 @@ describe('Test Controller Discovery', function() {
 
         const discoverFn = sandbox.stub()
           .onFirstCall().rejects(new Error('Discovery failed'))
-          // eslint-disable-next-line require-await
+          // eslint-disable-next-line @typescript-eslint/require-await
           .callsFake(async (_controller, _fx, testItem: vscode.TestItem) => {
             const child = controller.createTestItem(testItem.id, testItem.id);
             testItem.children.add(child);
@@ -804,7 +804,7 @@ describe('Test Controller Discovery', function() {
         keys: () => [...storage.keys()],
         get: <T>(key: string, defaultValue?: T): T | undefined =>
           storage.has(key) ? storage.get(key) : defaultValue,
-        // eslint-disable-next-line require-await
+        // eslint-disable-next-line @typescript-eslint/require-await
         update: async (key: string, value: any): Promise<void> => void storage.set(key, value),
       };
     });

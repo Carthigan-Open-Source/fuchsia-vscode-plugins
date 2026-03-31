@@ -22,7 +22,7 @@ export const syntaxPlugin = {
 
     build.onLoad({ filter: /./, namespace: 'syntax' }, async (args) => {
       // first, load & compile the script from ts to js
-      const srcFile = path.join("syntax", `${args.pluginData.lang}.ts`);
+      const srcFile = path.join('syntax', `${args.pluginData.lang}.ts`);
       let tsContents = await fs.readFile(srcFile, 'utf8');
       let jsContents = await build.esbuild.transform(
         tsContents,
@@ -64,16 +64,16 @@ export const testsPlugin = (testFilesGlob) => {
   return {
     name: 'tests',
     setup(build) {
-      build.onResolve({ filter: /^all-tests$/ }, (args) => {
+      build.onResolve({ filter: /^all-tests$/ }, () => {
         return { path: './all-tests.js', namespace: 'tests' };
       });
-      build.onLoad({ filter: /./, namespace: 'tests' }, async (args) => {
+      build.onLoad({ filter: /./, namespace: 'tests' }, async () => {
         const files = await glob(testFilesGlob);
         return {
           contents: files.map((file) => {
             const relPath = file.startsWith('.') ? file : `./${file}`;
             return `import ${JSON.stringify(relPath)};\n`;
-          }).join(""),
+          }).join(''),
           loader: 'js',
           resolveDir: '.',
           // we *may* need to make this watchDirs for adding tests, but stick
@@ -82,10 +82,15 @@ export const testsPlugin = (testFilesGlob) => {
         };
       });
     },
-  }
+  };
 };
 
-/// finds all syntax files as `syntax/${name}` imports
+/**
+ * Finds all syntax files in the 'syntax' directory and returns them as pseudo-imports.
+ *
+ * @returns {Promise<string[]>} A promise that resolves to an array of import paths
+ *   (e.g., 'syntax/cpp').
+ */
 export async function allSyntax() {
   return (await fs.readdir('syntax')).
     filter((file) => path.extname(file) === '.ts').
@@ -93,21 +98,44 @@ export async function allSyntax() {
     map((name) => `syntax/${name}`);
 }
 
-/// formats output for running in vscode
+/**
+ * Formats esbuild build results for machine consumption (e.g., VS Code problems).
+ *
+ * @param {Object} results - The build results.
+ * @param {import('esbuild').Message[]} [results.errors] - Array of esbuild error messages.
+ * @param {import('esbuild').Message[]} [results.warnings] - Array of esbuild warning messages.
+ * @param {string} name - The name of the build target.
+ * @returns {string} The formatted output string.
+ */
 export function formatMachineOutput({ errors, warnings }, name) {
   return [
     ...(errors ?? []).map((err) => formatMessageForMachine(err, 'error', name)),
     ...(warnings ?? []).map((warning) => formatMessageForMachine(warning, 'warning', name)),
-  ].join("\n");
+  ].join('\n');
 }
 
-/// formats a single esbuild message for machine output
+/**
+ * Formats a single esbuild message for machine consumption.
+ *
+ * @param {import('esbuild').Message} msg - The esbuild message.
+ * @param {string} kind - The kind of message ('error' or 'warning').
+ * @param {string} name - The name of the build target.
+ * @returns {string} The formatted message string.
+ */
 function formatMessageForMachine(msg, kind, name) {
   // column is 0-based, vscode wants it 1-based
-  return `${msg.location.file}(${msg.location.line},${msg.location.column + 1}):${kind}:[${name}] ${msg.text}`;
+  const loc = msg.location;
+  const pos = `${loc.file}(${loc.line},${loc.column + 1})`;
+  return `${pos}:${kind}:[${name}] ${msg.text}`;
 }
 
-/// makes a watch that prints out machine-readable error messages
+/**
+ * Configures watch mode for esbuild based on command line arguments and environment variables.
+ *
+ * @param {string} name - The name of the build target.
+ * @returns {boolean|Object} Returns an object with an `onRebuild` callback if in machine watch
+ *   mode, `true` if in standard watch mode, or `false` if not in watch mode.
+ */
 export function makeWatch(name) {
   if (process.argv.length === 3 && process.argv[2] === 'watch') {
     const isMachine = process.env.MACHINE === 'true';
@@ -121,11 +149,11 @@ export function makeWatch(name) {
           // on the incremental API.
           if (error) {
             const out = formatMachineOutput(error, name);
-            if (out) console.error(out);
+            if (out) { console.error(out); }
           }
           else {
             const out = formatMachineOutput(result, name);
-            if (out) console.log(out);
+            if (out) { console.log(out); }
           }
         },
       };
@@ -137,7 +165,13 @@ export function makeWatch(name) {
   }
 }
 
-/// formats esbuild results as test XML
+/**
+ * Converts esbuild results for multiple targets into a JUnit-style XML report.
+ *
+ * @param {Array<[string, { errors: esbuild.Message[], warnings: esbuild.Message[] }]>} results -
+ *   The build results array of [name, result] pairs.
+ * @returns {string} The XML representation of the results.
+ */
 export function resultsToXML(results) {
   const formatMessage = (kind, msg) => {
     const tag = kind === 'error' ? 'error' : 'failure';
@@ -154,11 +188,11 @@ export function resultsToXML(results) {
     </testcase>`;
     });
 
-  const numErrs = results.filter(([_n, { errors }]) => errors.length !== 0).length;
-  const numWarns = results.filter(([_n, { warnings }]) => warnings.length !== 0).length;
+  const numErrs = results.filter(([, { errors }]) => errors.length !== 0).length;
+  const numWarns = results.filter(([, { warnings }]) => warnings.length !== 0).length;
   return `<testsuites>
   <testsuite name="esbuild" tests="${results.length}" errors="${numErrs}" failures="${numWarns}">
-${cases.join("\n")}
+${cases.join('\n')}
   </testsuite>
 </testsuites>`;
 }
