@@ -16,8 +16,12 @@ import * as onig from 'vscode-oniguruma';
 async function initRegistry(grammarDir: string): Promise<tm.Registry> {
   const onigWasmPath = require.resolve('vscode-oniguruma').replace(/main\.js$/, 'onig.wasm');
   const onigWasmRaw = await fs.readFile(onigWasmPath);
-  // the constructor takes a *promise*? weird
-  const onigLib = onig.loadWASM(onigWasmRaw).then(() => ({
+  const onigLib = onig.loadWASM(
+    onigWasmRaw.byteOffset === 0 ? onigWasmRaw.buffer : onigWasmRaw.buffer.slice(
+      onigWasmRaw.byteOffset,
+      onigWasmRaw.byteOffset + onigWasmRaw.byteLength
+    )
+  ).then(() => ({
     createOnigScanner(patterns: string[]) { return new onig.OnigScanner(patterns); },
     createOnigString(s: string) { return new onig.OnigString(s); }
   }));

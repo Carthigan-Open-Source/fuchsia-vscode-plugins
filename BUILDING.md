@@ -3,14 +3,7 @@
 ## Prerequisites
 
 Developing VS Code extensions requires [Node.js][node-official].
-The development workflows have been tested with Node.js 1.63.
-
-* Install Node.js from any of the following:
-
-  * Download Node.js with [nvm][nvm].
-  * Download Node.js from [the Node.js website][node-official] and add it to your
-    `PATH`.
-  * Download Node.js from [CIPD][node-cipd] and add it to your `PATH`.
+A supported version can be installed with [nvm][nvm].
 
 * Read about extensions, concepts and guides:
 
@@ -73,4 +66,3 @@ To test the extension:
 
 [node-official]: https://nodejs.org/en/
 [nvm]: https://github.com/nvm-sh/nvm
-[node-cipd]: https://chrome-infra-packages.appspot.com/p/infra/3pp/tools/nodejs/linux-amd64/+/latest

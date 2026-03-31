@@ -14,7 +14,7 @@ echo "figuring out common paths and such..." >&2
 export ci_dir="$(realpath $(dirname -- "${BASH_SOURCE[0]}"))"
 export root_dir=${ci_dir:?could not figure out script dir}/../
 
-node_version="${NODE_VERSION:-19.4.0}"
+node_version="$(awk '!/^#/ && NF {print; exit}' "${root_dir}/.nvmrc" | tr -d '[:space:]')"
 
 export PATH="${root_dir}/prebuilt/nodejs/bin/:${PATH}"
 

@@ -7,7 +7,7 @@ import * as vm from 'vm';
 import * as fs from 'fs/promises';
 
 import * as esbuild from 'esbuild';
-import glob from 'glob';
+import { glob } from 'glob';
 
 /// processes syntax-generating scripts to equivalent json files
 export const syntaxPlugin = {
@@ -68,9 +68,12 @@ export const testsPlugin = (testFilesGlob) => {
         return { path: './all-tests.js', namespace: 'tests' };
       });
       build.onLoad({ filter: /./, namespace: 'tests' }, async (args) => {
-        const files = await allTests(testFilesGlob);
+        const files = await glob(testFilesGlob);
         return {
-          contents: files.map((file) => `import '${file}';\n`).join(""),
+          contents: files.map((file) => {
+            const relPath = file.startsWith('.') ? file : `./${file}`;
+            return `import ${JSON.stringify(relPath)};\n`;
+          }).join(""),
           loader: 'js',
           resolveDir: '.',
           // we *may* need to make this watchDirs for adding tests, but stick
@@ -88,20 +91,6 @@ export async function allSyntax() {
     filter((file) => path.extname(file) === '.ts').
     map((file) => path.basename(file).slice(0, -3)).
     map((name) => `syntax/${name}`);
-}
-
-/// finds all tests in this project
-function allTests(testFilesGlob) {
-  return new Promise((resolve, reject) => {
-    glob(testFilesGlob, (err, files) => {
-      if (err) {
-        reject(err);
-        return;
-      }
-
-      resolve(files);
-    });
-  });
 }
 
 /// formats output for running in vscode
