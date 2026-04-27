@@ -1,3 +1,10 @@
+# April 2026 stable (1.2026040.0)
+### Stable (1.2026040.0)
+* Overhaul dependencies
+  * All used dependencies have been updated to latest stable versions.
+  * All unused dependencies have been pruned.
+* Began soft transition to `zxdb.updateAsyncBacktrace`.
+
 # March 2026 stable (1.2026030.1)
 ### Patch (1.2026030.1)
 ### New Features

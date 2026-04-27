@@ -12,7 +12,7 @@
   "bugs": {
     "url": "https://bugs.fuchsia.dev/p/fuchsia/issues/entry?template=Fuchsia+Editor+Tooling"
   },
-  "version": "1.2026030.1",
+  "version": "1.2026040.0",
   "engines": {
     "vscode": "^1.112.0"
   },
