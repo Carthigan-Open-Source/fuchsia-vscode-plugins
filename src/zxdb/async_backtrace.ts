@@ -10,7 +10,9 @@ import * as logger from '../logger';
 import { Setup } from '../extension';
 
 const kSessionType = 'zxdb';
+// TODO(https://fxbug.dev/507026507): Remove the old name after soft transitioning.
 const kEventName = 'vscode-fuchsia.updateAsyncBacktrace';
+const kNewEventName = 'zxdb.updateAsyncBacktrace';
 export const kMaxLabelLength = 35;
 
 // This needs to match the `AsyncTaskNode` struct in the DAP server implementation:
@@ -277,7 +279,7 @@ export function setUpAsyncBacktrace(ctx: vscode.ExtensionContext, setup: Setup) 
     process.cwd(),
   );
   const asyncBacktraceUpdateListener = vscode.debug.onDidReceiveDebugSessionCustomEvent((e) => {
-    if (e.session.type !== kSessionType || e.event !== kEventName) {
+    if (e.session.type !== kSessionType || !(e.event === kEventName || e.event === kNewEventName)) {
       return;
     }
 
