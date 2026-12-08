@@ -13,6 +13,7 @@ import { createEvent, type Event } from './ga4';
  * @param command - the command being executed
  */
 export function createCommandExecutionEvent(
-  command: string): Event {
+  command: string,
+): Event {
   return createEvent('command_execution', { command: command });
 }

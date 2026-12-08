@@ -12,7 +12,8 @@ export function setUpFuchsiaTaskProvider() {
     provideTasks(): vscode.Task[] {
       const buildTask = new vscode.Task(
         {
-          type: 'fuchsia', presentation: {
+          type: 'fuchsia',
+          presentation: {
             showReuseMessage: false,
           },
         },

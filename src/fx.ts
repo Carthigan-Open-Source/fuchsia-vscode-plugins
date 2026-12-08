@@ -34,7 +34,8 @@ export class Fx {
   public runAsync(
     args: string[],
     onData: (data: Buffer) => void,
-    onError: (data: Buffer) => void): DataStreamProcess | undefined {
+    onError: (data: Buffer) => void,
+  ): DataStreamProcess | undefined {
     const process = this.runStreaming(args);
     if (!process) {
       return;
@@ -81,7 +82,8 @@ export class Fx {
             return resolve(output);
           } else {
             return reject(
-              new Error(`fx returned with non-zero exit code ${code}: ${errorOutput}`));
+              new Error(`fx returned with non-zero exit code ${code}: ${errorOutput}`),
+            );
           }
         }
       });
@@ -103,6 +105,7 @@ export class Fx {
       onData,
       (data) => {
         logger.warn(`Error [fx ${args.join(' ')}]: ${data.toString()}`);
-      });
+      },
+    );
   }
 }

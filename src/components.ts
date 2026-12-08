@@ -81,8 +81,7 @@ export function setUpComponentInteraction(_ctx: vscode.ExtensionContext, setup: 
   const componentExplorer = new ComponentExplorerDataProvider(setup.ffx);
   vscode.window.registerTreeDataProvider('vscode-fuchsia.componentExplorer', componentExplorer);
   vscode.commands.registerCommand('fuchsia.refreshComponentExplorer', () =>
-    componentExplorer.refresh(),
-  );
+    componentExplorer.refresh());
 
   registerCommandWithAnalyticsEvent('fuchsia.component.show', async (moniker?: string) => {
     if (moniker === undefined || moniker === '') {
@@ -101,7 +100,8 @@ export function setUpComponentInteraction(_ctx: vscode.ExtensionContext, setup: 
   for (const command in componentCommands) {
     const commandOptions = componentCommands[command];
     registerCommandWithAnalyticsEvent(
-      command, async (info?: ComponentInfo) => {
+      command,
+      async (info?: ComponentInfo) => {
         const args = [...commandOptions.args];
         let moniker: string | undefined = info?.moniker.value;
         let url: string | undefined = info?.url;
@@ -137,14 +137,14 @@ export function setUpComponentInteraction(_ctx: vscode.ExtensionContext, setup: 
         if (commandOptions.refresh) {
           componentExplorer.refresh();
         }
-      });
+      },
+    );
   }
 
   const taskExplorer = new TaskExplorerDataProvider(setup.ffx);
   vscode.window.registerTreeDataProvider('vscode-fuchsia.taskExplorer', taskExplorer);
   vscode.commands.registerCommand('fuchsia.refreshTaskExplorer', () =>
-    taskExplorer.refresh(),
-  );
+    taskExplorer.refresh());
 }
 
 class Moniker {

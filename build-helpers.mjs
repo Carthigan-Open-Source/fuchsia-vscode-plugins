@@ -31,7 +31,8 @@ export const syntaxPlugin = {
           platform: 'node',
           target: 'node18',
           format: 'cjs',
-        });
+        },
+      );
 
       // then, execute the script
       const scr = new vm.Script(jsContents.code);

@@ -73,34 +73,32 @@ export function setUpWorkflowInteraction(ctx: vscode.ExtensionContext, setup: Se
 
   /** Register `fuchsia.fx.use` */
   registerCommandWithAnalyticsEvent('fuchsia.fx.use', () => {
-    setup.fx.runAsync(['use'],
-      (data) => {
-        void (async () => {
-          const msg = new TextDecoder().decode(data);
-          const list = toList(msg.split('\n'));
-          const selected = await window.showQuickPick(list, {
-            title: 'Select build directory',
-          });
-          const dir = selected?.label;
+    setup.fx.runAsync(['use'], (data) => {
+      void (async () => {
+        const msg = new TextDecoder().decode(data);
+        const list = toList(msg.split('\n'));
+        const selected = await window.showQuickPick(list, {
+          title: 'Select build directory',
+        });
+        const dir = selected?.label;
 
-          if (!dir?.includes('(current)')) {
-            /** callback to handle buffer from process */
-            function handleData(buffer: Buffer) {
-              logger.info(new TextDecoder().decode(buffer), 'fx use');
-            }
-            const cmd = setup.fx.runAsync(['use', `${dir}`], handleData, handleData);
-
-            const exitCode = await cmd?.exitCode;
-            if (exitCode !== 0) {
-              logger.error(`fx use ${dir} exited with code ${exitCode}`, 'fx use');
-              throw new Error('fx use returned a nonzero exit code');
-            }
-            logger.info(`Build directory changed to: ${dir}`, 'fx use');
+        if (!dir?.includes('(current)')) {
+          /** callback to handle buffer from process */
+          function handleData(buffer: Buffer) {
+            logger.info(new TextDecoder().decode(buffer), 'fx use');
           }
-        })();
-      }, () => {
-        // Ignore since err returns 'INFO: listing build directories:'
-      },
-    );
+          const cmd = setup.fx.runAsync(['use', `${dir}`], handleData, handleData);
+
+          const exitCode = await cmd?.exitCode;
+          if (exitCode !== 0) {
+            logger.error(`fx use ${dir} exited with code ${exitCode}`, 'fx use');
+            throw new Error('fx use returned a nonzero exit code');
+          }
+          logger.info(`Build directory changed to: ${dir}`, 'fx use');
+        }
+      })();
+    }, () => {
+      // Ignore since err returns 'INFO: listing build directories:'
+    });
   });
 }

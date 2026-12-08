@@ -8,8 +8,10 @@ import { describe, it } from 'mocha';
 import { createSandbox, createStubInstance, type SinonStubbedInstance } from 'sinon';
 
 import {
-  TargetStatusBarItem, TargetPickAction, STATUS_PREFIX_CONNECTED,
-  STATUS_PREFIX_NOT_CONNECTED, STATUS_PREFIX_EMPTY,
+  TargetStatusBarItem,
+  STATUS_PREFIX_CONNECTED,
+  STATUS_PREFIX_NOT_CONNECTED,
+  STATUS_PREFIX_EMPTY,
 }
   from '../../target_status_bar_item';
 import { Ffx, FfxEventType, FuchsiaDevice } from '../../ffx';
@@ -104,14 +106,15 @@ describe('TargetStatusBarItemTest', function () {
       // Default target = ${DEVICE_NAME_0}
       ffxTools.targetDevice = targetList[DEVICE_NAME_0];
       await macrotask();
-      assert.strictEqual(statusBarItem.text,
-        `${STATUS_PREFIX_CONNECTED} ${DEVICE_NAME_0}`);
+      assert.strictEqual(statusBarItem.text, `${STATUS_PREFIX_CONNECTED} ${DEVICE_NAME_0}`);
 
       // Disconnect default target.
       ffxTools.targetDevice = targetList[DEVICE_NAME_2];
       await macrotask();
-      assert.strictEqual(statusBarItem.text,
-        `${STATUS_PREFIX_NOT_CONNECTED} ${DEVICE_NAME_2} (not connected)`);
+      assert.strictEqual(
+        statusBarItem.text,
+        `${STATUS_PREFIX_NOT_CONNECTED} ${DEVICE_NAME_2} (not connected)`,
+      );
     });
 
     it('Test showQuickPick UI components', async () => {
@@ -154,7 +157,7 @@ describe('TargetStatusBarItemTest', function () {
 
           const selection = selections.shift();
 
-          items = 'then' in items ? await items : items as TargetPickAction[];
+          items = 'then' in items ? await items : items;
 
           availableNonDefaultDevices = items.filter(item => item.label.startsWith('Use target device: ')).length;
 
@@ -169,7 +172,8 @@ describe('TargetStatusBarItemTest', function () {
           }
 
           return itemSelection ?? undefined;
-        });
+        },
+      );
 
       // Journey: [No Default] > Click status bar > Connect to target > NodeA
       assert.strictEqual('fuchsia.target.attach' in commands, true);

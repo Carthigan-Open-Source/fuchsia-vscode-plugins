@@ -53,7 +53,8 @@ export class FuchsiaDiagnostics {
    */
   match(msg: string) {
     const matcher = this.fuchsiaProblemMatcher.find(
-      (item: { name: string }) => item.name === 'cpp-rust-build');
+      (item: { name: string }) => item.name === 'cpp-rust-build',
+    );
     const pattern = new RegExp(matcher!.pattern.regexp, 'g');
     const matches = msg.matchAll(pattern);
 
@@ -74,10 +75,15 @@ export class FuchsiaDiagnostics {
       this.entries.push([vscode.Uri.file(fullPath), [{
         message: match[matcher!.pattern.message],
         range: new vscode.Range(
-          new vscode.Position(parseInt(match[matcher!.pattern.line]) - 1,
-            parseInt(match[matcher!.pattern.column]) - 1),
-          new vscode.Position(parseInt(match[matcher!.pattern.line]) - 1,
-            parseInt(match[matcher!.pattern.column]) - 1)),
+          new vscode.Position(
+            parseInt(match[matcher!.pattern.line]) - 1,
+            parseInt(match[matcher!.pattern.column]) - 1,
+          ),
+          new vscode.Position(
+            parseInt(match[matcher!.pattern.line]) - 1,
+            parseInt(match[matcher!.pattern.column]) - 1,
+          ),
+        ),
         severity: buildSeverity[match[matcher!.pattern.severity]],
       }]]);
     }

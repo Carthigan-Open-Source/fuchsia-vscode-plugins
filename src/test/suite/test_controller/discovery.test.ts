@@ -363,7 +363,8 @@ describe('Test Controller Discovery', function () {
               controller.createTestItem(`${testItem.id}.testCase`, `${testItem.id}.testCase`),
             );
             return Promise.resolve();
-          });
+          },
+        );
 
         const queue = TestcaseDiscoveryQueue.createForTesting(controller, fx, discoverFn);
 
@@ -389,7 +390,8 @@ describe('Test Controller Discovery', function () {
             testItem.children.add(
               controller.createTestItem(`${testItem.id}.testCase`, `${testItem.id}.testCase`),
             );
-          });
+          },
+        );
 
         const queue = TestcaseDiscoveryQueue.createForTesting(controller, fx, discoverFn);
 
@@ -665,10 +667,10 @@ describe('Test Controller Discovery', function () {
           .onFirstCall().rejects(new Error('Discovery failed'))
 
           .onSecondCall().callsFake((_controller, _fx, testItem: vscode.TestItem) => {
-            const child = controller.createTestItem('TestCase.testA', 'TestCase.testA');
-            testItem.children.add(child);
-            return Promise.resolve();
-          });
+          const child = controller.createTestItem('TestCase.testA', 'TestCase.testA');
+          testItem.children.add(child);
+          return Promise.resolve();
+        });
         const queue = TestcaseDiscoveryQueue.createForTesting(controller, fx, discoverFn);
         const testItem = controller.createTestItem('id', 'label');
 

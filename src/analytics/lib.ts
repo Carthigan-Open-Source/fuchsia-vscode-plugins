@@ -48,7 +48,8 @@ export async function addEvent(event: Event): Promise<void> {
       version: AnalyticsInfo.extensionVersion,
       internal: AnalyticsInfo.isInternalUser,
       metrics_level: AnalyticsState.optInLevel,
-    });
+    },
+  );
 
   const measurement: Measurement = createMeasurement(AnalyticsInfo.uuid, [event], userProperties);
 

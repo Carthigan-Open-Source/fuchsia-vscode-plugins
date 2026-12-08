@@ -39,15 +39,18 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
 
   const provider = new ZxdbConfigurationProvider(setup.ffx);
   ctx.subscriptions.push(
-    vscode.debug.registerDebugConfigurationProvider('zxdb', provider));
+    vscode.debug.registerDebugConfigurationProvider('zxdb', provider),
+  );
 
   const adapterFactory = new ZxdbDebugAdapterFactory(zxdbConsole);
   ctx.subscriptions.push(
-    vscode.debug.registerDebugAdapterDescriptorFactory('zxdb', adapterFactory));
+    vscode.debug.registerDebugAdapterDescriptorFactory('zxdb', adapterFactory),
+  );
 
   const trackerFactory = new ZxdbDebugAdapterTrackerFactory(zxdbConsole);
   ctx.subscriptions.push(
-    vscode.debug.registerDebugAdapterTrackerFactory('zxdb', trackerFactory));
+    vscode.debug.registerDebugAdapterTrackerFactory('zxdb', trackerFactory),
+  );
 }
 
 /**
@@ -55,7 +58,8 @@ export function setUpZxdb(ctx: vscode.ExtensionContext, setup: Setup) {
  */
 function setUpZxdbPrompts(ctx: vscode.ExtensionContext) {
   ctx.subscriptions.push(vscode.commands.registerCommand(
-    'fuchsia.internal.zxdb.pickProcess', (config: unknown) => {
+    'fuchsia.internal.zxdb.pickProcess',
+    (config: unknown) => {
       const cfg = config as vscode.DebugConfiguration | undefined;
       let promptText: string;
       if (cfg?.request === 'launch') {
@@ -72,26 +76,31 @@ function setUpZxdbPrompts(ctx: vscode.ExtensionContext) {
         value: '',
         prompt: promptText,
       });
-    }));
+    },
+  ));
 
   ctx.subscriptions.push(vscode.commands.registerCommand(
-    'fuchsia.internal.zxdb.enterLaunchCommand', () => {
+    'fuchsia.internal.zxdb.enterLaunchCommand',
+    () => {
       return vscode.window.showInputBox({
         placeHolder: '(e.g. fx test hello-world-test)',
         value: '',
         prompt:
           'Launch(zxdb): Enter launch command. This will be run in the vscode terminal.',
       });
-    }));
+    },
+  ));
 
   ctx.subscriptions.push(vscode.commands.registerCommand(
-    'fuchsia.internal.zxdb.enterAttachFilter', () => {
+    'fuchsia.internal.zxdb.enterAttachFilter',
+    () => {
       return vscode.window.showInputBox({
         placeHolder: '(e.g. scenic)',
         value: '',
         prompt: 'Attach(zxdb): Enter a process or component identifier (name, koid, or URL).',
       });
-    }));
+    },
+  ));
 }
 
 /**
@@ -99,7 +108,8 @@ function setUpZxdbPrompts(ctx: vscode.ExtensionContext) {
  */
 function setUpZxdbCommands(ctx: vscode.ExtensionContext, setup: Setup) {
   ctx.subscriptions.push(vscode.commands.registerCommand(
-    'fuchsia.zxdb.attach', async (target?: string | DebugTarget) => {
+    'fuchsia.zxdb.attach',
+    async (target?: string | DebugTarget) => {
       if (target === undefined || target === '') {
         target = await vscode.commands.executeCommand('fuchsia.internal.zxdb.enterAttachFilter');
       }
@@ -126,10 +136,12 @@ function setUpZxdbCommands(ctx: vscode.ExtensionContext, setup: Setup) {
         process: process,
         recursive: true,
       });
-    }));
+    },
+  ));
 
   ctx.subscriptions.push(vscode.commands.registerCommand(
-    'fuchsia.zxdb.killAll', async () => {
+    'fuchsia.zxdb.killAll',
+    async () => {
       try {
         await stopAllExistingDebugSessions(setup.ffx);
       } catch {
@@ -143,7 +155,8 @@ function setUpZxdbCommands(ctx: vscode.ExtensionContext, setup: Setup) {
           logger.show();
         }
       }
-    }));
+    },
+  ));
 }
 
 export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvider {
@@ -161,7 +174,8 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
       void vscode.window.showErrorMessage(
         'launch.json does not have any zxdb configuration. Initial configurations will be ' +
         'added automatically, if not add it manually (Hint: Add Configuration -> zxdb...).\n' +
-        'Next, pick a configuration in the launch configuration dropdown to start debugging.');
+        'Next, pick a configuration in the launch configuration dropdown to start debugging.',
+      );
       return null;
     }
 
@@ -169,7 +183,8 @@ export class ZxdbConfigurationProvider implements vscode.DebugConfigurationProvi
     if (!this.ffx.targetDevice) {
       logger.error('No device selected, launching failed');
       void vscode.window.showErrorMessage(
-        'No target device selected. Please select a target device');
+        'No target device selected. Please select a target device',
+      );
       return null;
     }
 

@@ -85,7 +85,7 @@ async function main() {
       // VSCode binary distributions to CIPD, and VSCode OSS is technically
       // different than binary VSCode, so we've got an exception to download
       // from an external source -- see https://fxbug.dev/98159
-      version: '1.112.0',
+      version: '1.146.0',
 
       // Use a silent reporter so that we don't spam CI logs
       reporter: process.env.ON_CI ? new SilentReporter() : undefined,

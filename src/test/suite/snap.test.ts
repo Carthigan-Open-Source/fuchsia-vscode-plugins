@@ -136,7 +136,8 @@ function parseSnapshot(snapshot: string): TokenizedLine[] {
         // and end index is that plus the length of the carets
         const [startIndex, endIndex] = [ws.length, ws.length + spanRaw.length];
         lastLine.tokens.push({
-          startIndex, endIndex,
+          startIndex,
+          endIndex,
           scopes: scopesRaw.split(' '),
         });
         break;

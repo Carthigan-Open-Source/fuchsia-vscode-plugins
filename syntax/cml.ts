@@ -262,9 +262,11 @@ function dictionaryBlock(pattern: (Pattern | TmPattern)[], valid?: boolean): TmB
  * @param key pattern for key
  * @returns pattern struct for the output json.
  */
-function keyValue(name: string,
+function keyValue(
+  name: string,
   pattern?: (Pattern | TmPattern)[],
-  key?: NamedPattern): TmBlockPattern {
+  key?: NamedPattern,
+): TmBlockPattern {
   pattern ??= [patterns.anyString()];
   const keyPattern = key ?? patterns.oneFrom(
     patterns.named(name, 'keyword.control'),

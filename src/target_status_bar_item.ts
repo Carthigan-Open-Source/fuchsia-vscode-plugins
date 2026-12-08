@@ -26,7 +26,11 @@ export class TargetPickAction implements vscode.QuickPickItem {
   kind?: vscode.QuickPickItemKind | undefined;
 
   constructor(
-    label: string, device: FuchsiaDevice, command: string, kind?: vscode.QuickPickItemKind) {
+    label: string,
+    device: FuchsiaDevice,
+    command: string,
+    kind?: vscode.QuickPickItemKind,
+  ) {
     this.label = label;
     this.device = device;
     this.command = command;
@@ -79,39 +83,38 @@ export class TargetStatusBarItem {
       // Ignore devices that are not connected.
       if (!device.connected) {
         if (device.nodeName === 'fuchsia-emulator') {
-          items.push(new TargetPickAction('Start Fuchsia emulator', device,
-            'fuchsia.emu.start'));
-          items.push(new TargetPickAction('Start Fuchsia emulator (headless)', device,
-            'fuchsia.emu.startHeadless'));
+          items.push(new TargetPickAction('Start Fuchsia emulator', device, 'fuchsia.emu.start'));
+          items.push(new TargetPickAction('Start Fuchsia emulator (headless)', device, 'fuchsia.emu.startHeadless'));
         }
         continue;
       }
 
       if (device.nodeName === this.ffxTools.targetDevice?.nodeName) {
         // Add items to front of list.
-        const deviceItem = new TargetPickAction(`VSCode target device: ${nodename}`, device,
-          'fuchsia.target.refresh');
+        const deviceItem = new TargetPickAction(`VSCode target device: ${nodename}`, device, 'fuchsia.target.refresh');
         deviceItem.picked = true;
-        const rebootItem = new TargetPickAction(`Reboot ${nodename}`, device,
-          'fuchsia.target.reboot');
-        const poweroffItem = new TargetPickAction(`Power off ${nodename}`, device,
-          'fuchsia.target.powerOff');
-        const otaItem = new TargetPickAction(`OTA (build) for ${nodename}`, device,
-          'fuchsia.fx.ota');
-        const otaItemNoBuild = new TargetPickAction(`OTA (no build) for ${nodename}`, device,
-          'fuchsia.fx.ota.nobuild');
-        const logItem = new TargetPickAction(`Show log for ${nodename}`, device,
-          'fuchsia.viewLogs');
-        const snapshotItem = new TargetPickAction(`Capture snapshot for ${nodename}`, device,
-          'fuchsia.target.snapshot');
+        const rebootItem = new TargetPickAction(`Reboot ${nodename}`, device, 'fuchsia.target.reboot');
+        const poweroffItem = new TargetPickAction(`Power off ${nodename}`, device, 'fuchsia.target.powerOff');
+        const otaItem = new TargetPickAction(`OTA (build) for ${nodename}`, device, 'fuchsia.fx.ota');
+        const otaItemNoBuild = new TargetPickAction(`OTA (no build) for ${nodename}`, device, 'fuchsia.fx.ota.nobuild');
+        const logItem = new TargetPickAction(`Show log for ${nodename}`, device, 'fuchsia.viewLogs');
+        const snapshotItem = new TargetPickAction(`Capture snapshot for ${nodename}`, device, 'fuchsia.target.snapshot');
         const separator = new TargetPickAction('', device, '', vscode.QuickPickItemKind.Separator);
-        items = [deviceItem, separator,
-          snapshotItem, logItem, separator,
-          otaItem, otaItemNoBuild, separator,
-          rebootItem, poweroffItem, ...items];
+        items = [
+          deviceItem,
+          separator,
+          snapshotItem,
+          logItem,
+          separator,
+          otaItem,
+          otaItemNoBuild,
+          separator,
+          rebootItem,
+          poweroffItem,
+          ...items,
+        ];
       } else {
-        items.push(new TargetPickAction(`Use target device: ${nodename}`, device,
-          'fuchsia.internal.target.switch'));
+        items.push(new TargetPickAction(`Use target device: ${nodename}`, device, 'fuchsia.internal.target.switch'));
       }
     }
     return items;

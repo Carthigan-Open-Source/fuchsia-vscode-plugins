@@ -64,8 +64,12 @@ export class ZxdbConsole {
 
         // Find a free port, and try connecting again.
         inputPort = await this.findFreePort();
-        return await this.connectToZxdb(session, inputPort, /* errorOnBindFailure */true,
-          timeoutOverride);
+        return await this.connectToZxdb(
+          session,
+          inputPort,
+          /* errorOnBindFailure */ true,
+          timeoutOverride,
+        );
       });
   }
 
@@ -81,8 +85,12 @@ export class ZxdbConsole {
    * @param timeoutOverride this overrides the default timeout.
    * @returns void promise.
    */
-  connectToZxdb(session: vscode.DebugSession, portNumber: number, exceptionOnFailure: boolean,
-    timeoutOverride?: number) {
+  connectToZxdb(
+    session: vscode.DebugSession,
+    portNumber: number,
+    exceptionOnFailure: boolean,
+    timeoutOverride?: number,
+  ) {
     return new Promise<number>((resolve, reject) => {
       // We check when the zxdb process is ready by connecting to the debug adapter server port.
       // Once the connection succeeds, it means that the server is ready. We then disconnect and
@@ -185,8 +193,12 @@ export class ZxdbProcess {
  * @param portNumber that the zxdb debugger should utilize.
  * @returns
  */
-  constructor(fx: Fx, session: vscode.DebugSession, portNumber: number,
-    onCloseCallback: (errorMsg: string) => void) {
+  constructor(
+    fx: Fx,
+    session: vscode.DebugSession,
+    portNumber: number,
+    onCloseCallback: (errorMsg: string) => void,
+  ) {
     try {
       logger.debug(`Starting new zxdb process connected to port ${portNumber}`, 'zxdb-console');
       this.zxdbProcess = fx.runStreaming(ZXDB_COMMAND_OPT.concat(['--debug-adapter-port', `${portNumber}`]));
@@ -212,7 +224,8 @@ export class ZxdbProcess {
     } catch (e) {
       logger.error('Cannot start zxdb console: ', 'zxdb-console', e);
       void vscode.window.showErrorMessage(
-        `Cannot start console: ${(e instanceof Error) ? e.message : String(e)}`);
+        `Cannot start console: ${(e instanceof Error) ? e.message : String(e)}`,
+      );
     }
   }
 

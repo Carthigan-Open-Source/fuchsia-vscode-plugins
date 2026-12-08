@@ -16,29 +16,28 @@ import { type MockedCommandInvocation, StubbedSpawn, noTimeout, setupMockFfx } f
 
 describe('FuchsiaDevice', function () {
   describe('#constructor()', function () {
-    it('creates an instance of FuchsiaDevice from the json returned from ffx target list',
-      function () {
-        const data = {
-          nodename: 'test-device',
-          rcs_state: 'Y',
-          serial: '<unknown>',
-          target_type: 'workstation.qemu-x64',
-          target_state: 'Product',
-          addresses: ['fe80::3bee:1d4:e205:777e%brqemu', '172.1.1.1'],
-        };
+    it('creates an instance of FuchsiaDevice from the json returned from ffx target list', function () {
+      const data = {
+        nodename: 'test-device',
+        rcs_state: 'Y',
+        serial: '<unknown>',
+        target_type: 'workstation.qemu-x64',
+        target_state: 'Product',
+        addresses: ['fe80::3bee:1d4:e205:777e%brqemu', '172.1.1.1'],
+      };
 
-        const device = new FuchsiaDevice(data);
-        assert.strictEqual(device.nodeName, data.nodename);
-        assert.strictEqual(device.connected, data.rcs_state === 'Y');
-        assert.strictEqual(device.serial, data.serial);
-        assert.strictEqual(device.targetType, data.target_type);
-        assert.strictEqual(device.targetState, data.target_state);
-        const testAddresses = data.addresses;
-        const actualAddresses = device.addresses;
-        for (const [i, address] of testAddresses.entries()) {
-          assert.strictEqual(address, actualAddresses[i]);
-        }
-      });
+      const device = new FuchsiaDevice(data);
+      assert.strictEqual(device.nodeName, data.nodename);
+      assert.strictEqual(device.connected, data.rcs_state === 'Y');
+      assert.strictEqual(device.serial, data.serial);
+      assert.strictEqual(device.targetType, data.target_type);
+      assert.strictEqual(device.targetState, data.target_state);
+      const testAddresses = data.addresses;
+      const actualAddresses = device.addresses;
+      for (const [i, address] of testAddresses.entries()) {
+        assert.strictEqual(address, actualAddresses[i]);
+      }
+    });
   });
 });
 
@@ -906,19 +905,28 @@ describe('Ffx', function () {
       {
         nodename: 'dev1',
         rcs_state: 'Y',
-        serial: 'na', target_type: 'na', target_state: 'na', addresses: ['127.0.0.1'],
+        serial: 'na',
+        target_type: 'na',
+        target_state: 'na',
+        addresses: ['127.0.0.1'],
         is_default: true,
       },
       {
         nodename: 'dev2',
         rcs_state: 'Y',
-        serial: 'na', target_type: 'na', target_state: 'na', addresses: ['127.0.0.1'],
+        serial: 'na',
+        target_type: 'na',
+        target_state: 'na',
+        addresses: ['127.0.0.1'],
         is_default: false,
       },
       {
         nodename: 'dev3',
         rcs_state: 'N',
-        serial: 'na', target_type: 'na', target_state: 'na', addresses: ['127.0.0.1'],
+        serial: 'na',
+        target_type: 'na',
+        target_state: 'na',
+        addresses: ['127.0.0.1'],
         is_default: false,
       },
     ];
@@ -928,13 +936,19 @@ describe('Ffx', function () {
       {
         nodename: '<unknown1>',
         rcs_state: 'N',
-        serial: 'na', target_type: 'na', target_state: 'na', addresses: ['127.0.0.1'],
+        serial: 'na',
+        target_type: 'na',
+        target_state: 'na',
+        addresses: ['127.0.0.1'],
         is_default: false,
       },
       {
         nodename: '<unknown2>',
         rcs_state: 'N',
-        serial: 'na', target_type: 'na', target_state: 'na', addresses: ['127.0.0.1'],
+        serial: 'na',
+        target_type: 'na',
+        target_state: 'na',
+        addresses: ['127.0.0.1'],
         is_default: false,
       },
     ];

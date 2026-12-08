@@ -92,7 +92,8 @@ export async function send(measurement: Measurement, debugLevel = 0): Promise<vo
 
         if (!resp?.statusCode || resp.statusCode < 200 || resp.statusCode > 300) {
           logger.error(
-            `Failed to send analytics ${resp?.statusCode}: ${resp?.statusMessage}`);
+            `Failed to send analytics ${resp?.statusCode}: ${resp?.statusMessage}`,
+          );
         }
         resolve();
       });
@@ -131,7 +132,8 @@ function getTimestampMicros(): number {
  */
 export function createEvent(
   name: string,
-  params?: Record<string, string | number | boolean | undefined>): Event {
+  params?: Record<string, string | number | boolean | undefined>,
+): Event {
   const event: Event = {
     name: name,
     timestamp_micros: getTimestampMicros(),
@@ -151,7 +153,8 @@ export function createEvent(
 export function createMeasurement(
   client_id: string,
   events: Event[],
-  user_properties?: UserProperties): Measurement {
+  user_properties?: UserProperties,
+): Measurement {
   const measurement: Measurement = {
     client_id: client_id,
     events: events,

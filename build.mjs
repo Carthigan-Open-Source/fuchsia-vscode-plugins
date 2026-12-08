@@ -6,8 +6,11 @@ import * as esbuild from 'esbuild';
 import * as fs from 'fs/promises';
 
 import {
-  syntaxPlugin, testsPlugin,
-  allSyntax, formatMachineOutput, resultsToXML,
+  syntaxPlugin,
+  testsPlugin,
+  allSyntax,
+  formatMachineOutput,
+  resultsToXML,
 } from './build-helpers.mjs';
 
 /// determines if we generate sourcemaps & such

@@ -89,15 +89,15 @@ export async function activate(ctx: vscode.ExtensionContext) {
     vscode.commands.registerCommand('fuchsia.sendFeedback', () => {
       // The code you place here will be executed every time your command is executed
       void /* in bg */ vscode.env.openExternal(vscode.Uri.parse(
-        'https://bugs.fuchsia.dev/p/fuchsia/issues/entry?template=Fuchsia+Editor+Tooling'));
+        'https://bugs.fuchsia.dev/p/fuchsia/issues/entry?template=Fuchsia+Editor+Tooling',
+      ));
     }),
 
     registerCommandWithAnalyticsEvent('fuchsia.showOutput', () => {
       logger.show();
     }),
 
-    vscode.languages.registerDocumentLinkProvider(fuchsiaOutput, new FuchsiaDocumentLinkProvider(),
-    ),
+    vscode.languages.registerDocumentLinkProvider(fuchsiaOutput, new FuchsiaDocumentLinkProvider()),
   );
 
   setUpContext(ctx, setup);
@@ -139,35 +139,31 @@ function setUpLogView(ctx: vscode.ExtensionContext, setup: Setup) {
  * and status bar item.
  */
 function setUpEmulatorInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
-  const registerSimpleEmulatorCommand = (commandName: string,
-    command: () => Promise<string>) => {
+  const registerSimpleEmulatorCommand = (commandName: string, command: () => Promise<string>) => {
     ctx.subscriptions.push(
-      registerCommandWithAnalyticsEvent(commandName,
-        () => {
-          const action = commandName.includes('start') ? 'starting' : 'stopping';
-          void vscode.window.withProgress({
-            location: vscode.ProgressLocation.Window,
-            title: `${action} emulator...`,
-          }, async () => {
-            try {
-              const output = await command();
-              logger.info(output, 'fuchsia');
-            } catch (err: unknown) {
-              logger.error(`${String(err)}`);
-              void vscode.window.showErrorMessage(
-                `error with ${commandName}, see output for details`);
-            }
-          });
-        }),
+      registerCommandWithAnalyticsEvent(commandName, () => {
+        const action = commandName.includes('start') ? 'starting' : 'stopping';
+        void vscode.window.withProgress({
+          location: vscode.ProgressLocation.Window,
+          title: `${action} emulator...`,
+        }, async () => {
+          try {
+            const output = await command();
+            logger.info(output, 'fuchsia');
+          } catch (err: unknown) {
+            logger.error(`${String(err)}`);
+            void vscode.window.showErrorMessage(
+              `error with ${commandName}, see output for details`,
+            );
+          }
+        });
+      }),
     );
   };
 
-  registerSimpleEmulatorCommand('fuchsia.emu.start',
-    () => setup.ffx.startEmulator(false));
-  registerSimpleEmulatorCommand('fuchsia.emu.startHeadless',
-    () => setup.ffx.startEmulator(true));
-  registerSimpleEmulatorCommand('fuchsia.emu.stop',
-    () => setup.ffx.stopEmulator());
+  registerSimpleEmulatorCommand('fuchsia.emu.start', () => setup.ffx.startEmulator(false));
+  registerSimpleEmulatorCommand('fuchsia.emu.startHeadless', () => setup.ffx.startEmulator(true));
+  registerSimpleEmulatorCommand('fuchsia.emu.stop', () => setup.ffx.stopEmulator());
 }
 
 /**
@@ -180,22 +176,22 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
     message: (device?: FuchsiaDevice) => string,
     command: (device?: FuchsiaDevice) => Promise<string>,
   ) => ctx.subscriptions.push(
-    registerCommandWithAnalyticsEvent(commandName,
-      (device?: FuchsiaDevice) => {
-        void vscode.window.withProgress({
-          location: vscode.ProgressLocation.Window,
-          title: message(device),
-        }, async () => {
-          try {
-            const output = await command(device);
-            logger.info(output, commandName);
-          } catch (err: unknown) {
-            logger.error(`${String(err)}`, commandName);
-            void vscode.window.showErrorMessage(
-              `error with ${commandName}, see output for details`);
-          }
-        });
-      }),
+    registerCommandWithAnalyticsEvent(commandName, (device?: FuchsiaDevice) => {
+      void vscode.window.withProgress({
+        location: vscode.ProgressLocation.Window,
+        title: message(device),
+      }, async () => {
+        try {
+          const output = await command(device);
+          logger.info(output, commandName);
+        } catch (err: unknown) {
+          logger.error(`${String(err)}`, commandName);
+          void vscode.window.showErrorMessage(
+            `error with ${commandName}, see output for details`,
+          );
+        }
+      });
+    }),
   );
 
   // set up commands...
@@ -221,28 +217,26 @@ function setUpTargetInteraction(ctx: vscode.ExtensionContext, setup: Setup) {
   );
 
   ctx.subscriptions.push(
-    registerCommandWithAnalyticsEvent('fuchsia.target.snapshot',
-      async (device?: FuchsiaDevice) => {
-        const path = await setup.ffx.exportSnapshotToCWD(device);
-        const msg = `snapshot exported to ${path}`;
-        logger.info(msg, 'fuchsia');
+    registerCommandWithAnalyticsEvent('fuchsia.target.snapshot', async (device?: FuchsiaDevice) => {
+      const path = await setup.ffx.exportSnapshotToCWD(device);
+      const msg = `snapshot exported to ${path}`;
+      logger.info(msg, 'fuchsia');
 
-        if (await vscode.window.showInformationMessage(msg, 'Open folder')) {
-          spawn('xdg-open', [path]);
-        }
-      }),
+      if (await vscode.window.showInformationMessage(msg, 'Open folder')) {
+        spawn('xdg-open', [path]);
+      }
+    }),
   );
 
   ctx.subscriptions.push(
-    vscode.commands.registerCommand('fuchsia.internal.target.switch',
-      (device?: FuchsiaDevice) => {
-        if (!device) {
-          void vscode.window.showErrorMessage('A device must be selected to set as the default target.');
-          return;
-        }
+    vscode.commands.registerCommand('fuchsia.internal.target.switch', (device?: FuchsiaDevice) => {
+      if (!device) {
+        void vscode.window.showErrorMessage('A device must be selected to set as the default target.');
+        return;
+      }
 
-        setup.ffx.targetDevice = device;
-      }),
+      setup.ffx.targetDevice = device;
+    }),
   );
 
   // ...and the status bar item

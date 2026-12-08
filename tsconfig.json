@@ -6,6 +6,9 @@
     ],
     "module": "esnext",
     "target": "es2023",
+    "types": [
+      "node"
+    ],
     // Type Checking
     "strict": true,
     "noFallthroughCasesInSwitch": true,

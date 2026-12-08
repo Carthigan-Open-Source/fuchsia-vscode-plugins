@@ -188,10 +188,8 @@ async function getStatus(setup: Setup): Promise<Build> {
     (data: unknown) => {
       const statusData = data as {
         buildInfo: {
-          items: Record<string,
-          | { value: string; title?: string; notes?: string } |
-          Packages
-          >;
+          items: Record<string, | { value: string; title?: string; notes?: string } |
+          Packages>;
         };
       };
       const buildInfo = statusData.buildInfo.items;
@@ -306,12 +304,12 @@ function getPackageArgs(packages: Packages[] | vscode.QuickPickItem[]): string[]
 function didArgsChange(
   last: Build,
   current:
-  {
-    product?: string;
-    board?: string;
-    compilation?: string;
-    packages?: vscode.QuickPickItem[];
-  },
+    {
+      product?: string;
+      board?: string;
+      compilation?: string;
+      packages?: vscode.QuickPickItem[];
+    },
 ): boolean {
   const lastMode =
     CompilationModes[last.compilation as keyof typeof CompilationModes];

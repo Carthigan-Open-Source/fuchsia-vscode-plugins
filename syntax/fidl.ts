@@ -462,7 +462,8 @@ const tmLanguage: TmLanguage = {
         ...WITH_COMMENTS_AND_ATTRIBUTES,
         patterns.seq(
           patterns.keyword('compose'),
-          patterns.named(COMPOUND_IDENTIFIER, 'entity.name.type')),
+          patterns.named(COMPOUND_IDENTIFIER, 'entity.name.type'),
+        ),
         include('method'),
       ],
     }),
@@ -498,7 +499,8 @@ const tmLanguage: TmLanguage = {
             patterns.seq(
               patterns.optional(patterns.separator(',')),
               IDENTIFIER,
-              patterns.separator('=')),
+              patterns.separator('='),
+            ),
             include('const-value'),
           ],
         }),
@@ -556,7 +558,9 @@ const tmLanguage: TmLanguage = {
           begin: '\\(',
           end: '\\)',
           patterns: [
-            ...WITH_COMMENTS_AND_ATTRIBUTES, include('type-constructor')],
+            ...WITH_COMMENTS_AND_ATTRIBUTES,
+            include('type-constructor'),
+          ],
         }),
       ],
     },

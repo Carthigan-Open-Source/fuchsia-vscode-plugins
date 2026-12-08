@@ -35,7 +35,8 @@ export class FuchsiaDocumentLinkProvider implements vscode.DocumentLinkProvider 
 
     const matcher = new RegExp(
       `${CPP_RUST_MATCHER.source}|${GN_MATCHER.source}|${PY_MATCHER.source}`,
-      'g');
+      'g',
+    );
     const matches = text.matchAll(matcher);
 
     for (const fileMatch of matches) {

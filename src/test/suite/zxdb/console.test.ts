@@ -23,8 +23,11 @@ import { EventEmitter } from 'events';
  * @param subString
  */
 function assertIncludes(actual: string, subString: string) {
-  assert.strictEqual(actual.includes(subString), true,
-    `"${actual}" does not contain "${subString}\n"`);
+  assert.strictEqual(
+    actual.includes(subString),
+    true,
+    `"${actual}" does not contain "${subString}\n"`,
+  );
 }
 
 // Create a promise by calling event() and resolve it by calling trigger().

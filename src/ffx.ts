@@ -570,7 +570,8 @@ export class Ffx {
             return resolve(output);
           } else {
             return reject(
-              new Error(`ffx returned with non-zero exit code ${code}: ${errorOutput}`));
+              new Error(`ffx returned with non-zero exit code ${code}: ${errorOutput}`),
+            );
           }
         }
       });

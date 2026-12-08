@@ -57,8 +57,7 @@ export async function separateTimeoutBudget<T>(
       [] :
       [
         new Promise<T>((_, reject) =>
-          setTimeout(() => reject(new Error(`Task timeout budget ${timeout} exceeded.`)), timeout),
-        ),
+          setTimeout(() => reject(new Error(`Task timeout budget ${timeout} exceeded.`)), timeout)),
       ];
   const result = await Promise.race([
     task,
@@ -103,8 +102,14 @@ export function createFakeChildProcess(): ChildProcess {
 /// Class which creates a stubbed out child_process.spawn.
 export class StubbedSpawn {
   public spawnEvent: ChildProcess;
-  public spawnStubInfo: SinonStub<[command: string, args: readonly string[],
-    options: SpawnOptions], ChildProcess>;
+  public spawnStubInfo: SinonStub<
+    [
+      command: string,
+      args: readonly string[],
+      options: SpawnOptions,
+    ],
+    ChildProcess
+  >;
 
   constructor(sandbox: SinonSandbox) {
     this.spawnEvent = createFakeChildProcess();
@@ -115,12 +120,7 @@ export class StubbedSpawn {
     // like jest or esbuild's module-replacing functionality
     this.spawnStubInfo = sandbox
       .stub(childProcess, 'spawn')
-      .returns(this.spawnEvent) as
-      SinonStub<[
-        command: string,
-        args: readonly string[],
-        options: SpawnOptions],
-      ChildProcess>;
+      .returns(this.spawnEvent);
   }
 
   get stdout(): EventEmitter {
