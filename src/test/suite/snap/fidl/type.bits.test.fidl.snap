@@ -1,0 +1,96 @@
+>
+>type CarCapacity = strict bits : uint8 {
+#^^^^ source.fidl meta.type.fidl keyword.control
+#    ^ source.fidl meta.type.fidl
+#     ^^^^^^^^^^^ source.fidl meta.type.fidl entity.name.type
+#                ^ source.fidl meta.type.fidl
+#                 ^ source.fidl meta.type.fidl punctuation.separator
+#                  ^ source.fidl meta.type.fidl
+#                   ^^^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl storage.type.modifier
+#                          ^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl keyword.control
+#                              ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#                               ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl punctuation.separator
+#                                ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#                                 ^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl entity.name.type
+#                                      ^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+>    ONE = 0x01;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl variable
+#       ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#        ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.separator
+#         ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#          ^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl storage.type.operand.fidl constant.numeric
+#              ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.terminator
+>    TWO = 0x02;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl variable
+#       ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#        ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.separator
+#         ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#          ^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl storage.type.operand.fidl constant.numeric
+#              ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.terminator
+>    THREE = 0x04;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl variable
+#         ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#          ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.separator
+#           ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#            ^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl storage.type.operand.fidl constant.numeric
+#                ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.terminator
+>};
+#^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+# ^ source.fidl meta.type.fidl punctuation.terminator
+>
+>type Toppings = flexible bits {
+#^^^^ source.fidl meta.type.fidl keyword.control
+#    ^ source.fidl meta.type.fidl
+#     ^^^^^^^^ source.fidl meta.type.fidl entity.name.type
+#             ^ source.fidl meta.type.fidl
+#              ^ source.fidl meta.type.fidl punctuation.separator
+#               ^ source.fidl meta.type.fidl
+#                ^^^^^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl storage.type.modifier
+#                         ^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl keyword.control
+#                             ^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+>    PEPERONI = 0b001;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl variable
+#            ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#             ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.separator
+#              ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#               ^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl storage.type.operand.fidl constant.numeric
+#                    ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.terminator
+>    ONIONS = 0b010;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl variable
+#          ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#           ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.separator
+#            ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#             ^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl storage.type.operand.fidl constant.numeric
+#                  ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.terminator
+>    MUSHROOMS = 0b100;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^^^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl variable
+#             ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#              ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.separator
+#               ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#                ^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl storage.type.operand.fidl constant.numeric
+#                     ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.terminator
+>};
+#^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+# ^ source.fidl meta.type.fidl punctuation.terminator
+>
+>const PIZZA_TOPPINGS Toppings = Toppings.PEPERONI | Toppings.ONIONS;
+#^^^^^ source.fidl meta.const.fidl keyword.control
+#     ^ source.fidl meta.const.fidl
+#      ^^^^^^^^^^^^^^ source.fidl meta.const.fidl variable.constant
+#                    ^ source.fidl meta.const.fidl
+#                     ^^^^^^^^ source.fidl meta.const.fidl storage.type
+#                             ^ source.fidl meta.const.fidl
+#                              ^ source.fidl meta.const.fidl punctuation.separator
+#                               ^ source.fidl meta.const.fidl
+#                                ^^^^^^^^^^^^^^^^^ source.fidl meta.const.fidl storage.type.operand.fidl
+#                                                 ^ source.fidl meta.const.fidl
+#                                                  ^ source.fidl meta.const.fidl meta.separator.fidl punctuation.separator
+#                                                   ^ source.fidl meta.const.fidl
+#                                                    ^^^^^^^^^^^^^^^ source.fidl meta.const.fidl storage.type.operand.fidl
+#                                                                   ^ source.fidl meta.const.fidl punctuation.terminator

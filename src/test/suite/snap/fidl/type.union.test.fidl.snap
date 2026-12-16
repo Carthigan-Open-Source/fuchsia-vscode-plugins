@@ -1,0 +1,31 @@
+>type Direction = strict union {
+#^^^^ source.fidl meta.type.fidl keyword.control
+#    ^ source.fidl meta.type.fidl
+#     ^^^^^^^^^ source.fidl meta.type.fidl entity.name.type
+#              ^ source.fidl meta.type.fidl
+#               ^ source.fidl meta.type.fidl punctuation.separator
+#                ^ source.fidl meta.type.fidl
+#                 ^^^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl storage.type.modifier
+#                        ^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl keyword.control
+#                             ^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+>    1: left Left;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.ordinaled-member.fidl constant.numeric
+#     ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.ordinaled-member.fidl punctuation.separator
+#      ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.ordinaled-member.fidl
+#       ^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.ordinaled-member.fidl variable
+#           ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.ordinaled-member.fidl
+#            ^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.ordinaled-member.fidl meta.type-constructor-reference.fidl entity.name.type
+#                ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.ordinaled-member.fidl punctuation.terminator
+>    2: right Right;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.ordinaled-member.fidl constant.numeric
+#     ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.ordinaled-member.fidl punctuation.separator
+#      ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.ordinaled-member.fidl
+#       ^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.ordinaled-member.fidl variable
+#            ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.ordinaled-member.fidl
+#             ^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.ordinaled-member.fidl meta.type-constructor-reference.fidl entity.name.type
+#                  ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.ordinaled-member.fidl punctuation.terminator
+>};
+#^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+# ^ source.fidl meta.type.fidl punctuation.terminator

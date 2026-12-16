@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+
+echo "totally definitely the ffx binary"
+exit 1

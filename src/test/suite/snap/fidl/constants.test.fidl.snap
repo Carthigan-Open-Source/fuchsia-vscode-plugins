@@ -1,0 +1,138 @@
+>
+>// Test constant types, values.
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.fidl comment.line.double-slash.fidl
+>const ANSWER string = "42"; // The answer to the question.
+#^^^^^ source.fidl meta.const.fidl keyword.control
+#     ^ source.fidl meta.const.fidl
+#      ^^^^^^ source.fidl meta.const.fidl variable.constant
+#            ^ source.fidl meta.const.fidl
+#             ^^^^^^ source.fidl meta.const.fidl storage.type
+#                   ^ source.fidl meta.const.fidl
+#                    ^ source.fidl meta.const.fidl punctuation.separator
+#                     ^ source.fidl meta.const.fidl
+#                      ^^^^ source.fidl meta.const.fidl storage.type.operand.fidl string.quoted.double
+#                          ^ source.fidl meta.const.fidl punctuation.terminator
+#                           ^ source.fidl
+#                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.fidl comment.line.double-slash.fidl
+>const IS_TRUE bool = true;
+#^^^^^ source.fidl meta.const.fidl keyword.control
+#     ^ source.fidl meta.const.fidl
+#      ^^^^^^^ source.fidl meta.const.fidl variable.constant
+#             ^ source.fidl meta.const.fidl
+#              ^^^^ source.fidl meta.const.fidl storage.type
+#                  ^ source.fidl meta.const.fidl
+#                   ^ source.fidl meta.const.fidl punctuation.separator
+#                    ^ source.fidl meta.const.fidl
+#                     ^^^^ source.fidl meta.const.fidl storage.type.operand.fidl constant.language
+#                         ^ source.fidl meta.const.fidl punctuation.terminator
+>const IS_FALSE bool = false;
+#^^^^^ source.fidl meta.const.fidl keyword.control
+#     ^ source.fidl meta.const.fidl
+#      ^^^^^^^^ source.fidl meta.const.fidl variable.constant
+#              ^ source.fidl meta.const.fidl
+#               ^^^^ source.fidl meta.const.fidl storage.type
+#                   ^ source.fidl meta.const.fidl
+#                    ^ source.fidl meta.const.fidl punctuation.separator
+#                     ^ source.fidl meta.const.fidl
+#                      ^^^^^ source.fidl meta.const.fidl storage.type.operand.fidl constant.language
+#                           ^ source.fidl meta.const.fidl punctuation.terminator
+>const PAIR int8 = 2;
+#^^^^^ source.fidl meta.const.fidl keyword.control
+#     ^ source.fidl meta.const.fidl
+#      ^^^^ source.fidl meta.const.fidl variable.constant
+#          ^ source.fidl meta.const.fidl
+#           ^^^^ source.fidl meta.const.fidl storage.type
+#               ^ source.fidl meta.const.fidl
+#                ^ source.fidl meta.const.fidl punctuation.separator
+#                 ^ source.fidl meta.const.fidl
+#                  ^ source.fidl meta.const.fidl storage.type.operand.fidl constant.numeric
+#                   ^ source.fidl meta.const.fidl punctuation.terminator
+>const NEGATIVE int8 =
+#^^^^^ source.fidl meta.const.fidl keyword.control
+#     ^ source.fidl meta.const.fidl
+#      ^^^^^^^^ source.fidl meta.const.fidl variable.constant
+#              ^ source.fidl meta.const.fidl
+#               ^^^^ source.fidl meta.const.fidl storage.type
+#                   ^ source.fidl meta.const.fidl
+#                    ^ source.fidl meta.const.fidl punctuation.separator
+>-21;
+#^^^ source.fidl meta.const.fidl storage.type.operand.fidl constant.numeric
+#   ^ source.fidl meta.const.fidl punctuation.terminator
+>const MAX_UINT16 uint16 = 65535;
+#^^^^^ source.fidl meta.const.fidl keyword.control
+#     ^ source.fidl meta.const.fidl
+#      ^^^^^^^^^^ source.fidl meta.const.fidl variable.constant
+#                ^ source.fidl meta.const.fidl
+#                 ^^^^^^ source.fidl meta.const.fidl storage.type
+#                       ^ source.fidl meta.const.fidl
+#                        ^ source.fidl meta.const.fidl punctuation.separator
+#                         ^ source.fidl meta.const.fidl
+#                          ^^^^^ source.fidl meta.const.fidl storage.type.operand.fidl constant.numeric
+#                               ^ source.fidl meta.const.fidl punctuation.terminator
+>const ANSWER_IN_BINARY uint16 = 0b101010;
+#^^^^^ source.fidl meta.const.fidl keyword.control
+#     ^ source.fidl meta.const.fidl
+#      ^^^^^^^^^^^^^^^^ source.fidl meta.const.fidl variable.constant
+#                      ^ source.fidl meta.const.fidl
+#                       ^^^^^^ source.fidl meta.const.fidl storage.type
+#                             ^ source.fidl meta.const.fidl
+#                              ^ source.fidl meta.const.fidl punctuation.separator
+#                               ^ source.fidl meta.const.fidl
+#                                ^^^^^^^^ source.fidl meta.const.fidl storage.type.operand.fidl constant.numeric
+#                                        ^ source.fidl meta.const.fidl punctuation.terminator
+>const MAX_UINT32_HEX uint32 = 0xFFFFFFFF;
+#^^^^^ source.fidl meta.const.fidl keyword.control
+#     ^ source.fidl meta.const.fidl
+#      ^^^^^^^^^^^^^^ source.fidl meta.const.fidl variable.constant
+#                    ^ source.fidl meta.const.fidl
+#                     ^^^^^^ source.fidl meta.const.fidl storage.type
+#                           ^ source.fidl meta.const.fidl
+#                            ^ source.fidl meta.const.fidl punctuation.separator
+#                             ^ source.fidl meta.const.fidl
+#                              ^^^^^^^^^^ source.fidl meta.const.fidl storage.type.operand.fidl constant.numeric
+#                                        ^ source.fidl meta.const.fidl punctuation.terminator
+>const ZERO uint64 = 0;
+#^^^^^ source.fidl meta.const.fidl keyword.control
+#     ^ source.fidl meta.const.fidl
+#      ^^^^ source.fidl meta.const.fidl variable.constant
+#          ^ source.fidl meta.const.fidl
+#           ^^^^^^ source.fidl meta.const.fidl storage.type
+#                 ^ source.fidl meta.const.fidl
+#                  ^ source.fidl meta.const.fidl punctuation.separator
+#                   ^ source.fidl meta.const.fidl
+#                    ^ source.fidl meta.const.fidl storage.type.operand.fidl constant.numeric
+#                     ^ source.fidl meta.const.fidl punctuation.terminator
+>const NEGATIVE_ONE float32 = -1.0;
+#^^^^^ source.fidl meta.const.fidl keyword.control
+#     ^ source.fidl meta.const.fidl
+#      ^^^^^^^^^^^^ source.fidl meta.const.fidl variable.constant
+#                  ^ source.fidl meta.const.fidl
+#                   ^^^^^^^ source.fidl meta.const.fidl storage.type
+#                          ^ source.fidl meta.const.fidl
+#                           ^ source.fidl meta.const.fidl punctuation.separator
+#                            ^ source.fidl meta.const.fidl
+#                             ^^^^ source.fidl meta.const.fidl storage.type.operand.fidl constant.numeric
+#                                 ^ source.fidl meta.const.fidl punctuation.terminator
+>const PI float64 = 3.14159265359;
+#^^^^^ source.fidl meta.const.fidl keyword.control
+#     ^ source.fidl meta.const.fidl
+#      ^^ source.fidl meta.const.fidl variable.constant
+#        ^ source.fidl meta.const.fidl
+#         ^^^^^^^ source.fidl meta.const.fidl storage.type
+#                ^ source.fidl meta.const.fidl
+#                 ^ source.fidl meta.const.fidl punctuation.separator
+#                  ^ source.fidl meta.const.fidl
+#                   ^^^^^^^^^^^^^ source.fidl meta.const.fidl storage.type.operand.fidl constant.numeric
+#                                ^ source.fidl meta.const.fidl punctuation.terminator
+>const RED Color = Color.RED;
+#^^^^^ source.fidl meta.const.fidl keyword.control
+#     ^ source.fidl meta.const.fidl
+#      ^^^ source.fidl meta.const.fidl variable.constant
+#         ^ source.fidl meta.const.fidl
+#          ^^^^^ source.fidl meta.const.fidl storage.type
+#               ^ source.fidl meta.const.fidl
+#                ^ source.fidl meta.const.fidl punctuation.separator
+#                 ^ source.fidl meta.const.fidl
+#                  ^^^^^^^^^ source.fidl meta.const.fidl storage.type.operand.fidl
+#                           ^ source.fidl meta.const.fidl punctuation.terminator
+>

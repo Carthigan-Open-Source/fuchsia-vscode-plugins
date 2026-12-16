@@ -1,0 +1,8 @@
+
+type Arrays = struct {
+    // An array with 32 elements
+    vector array<string, 32>;
+
+    // A 640x480 byte matrix
+    matrix array<array<uint8, 640>, 480>;
+};

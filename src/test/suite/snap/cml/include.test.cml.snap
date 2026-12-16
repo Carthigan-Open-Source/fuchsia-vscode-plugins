@@ -1,0 +1,15 @@
+>{
+#^ source.cml meta.meta-dictionary-block.cml punctuation.definition.dictionary.begin
+>    include: [ "src/test.cml" ]
+#^^^^ source.cml meta.meta-dictionary-block.cml
+#    ^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-include-block.cml keyword.control
+#           ^ source.cml meta.meta-dictionary-block.cml meta.meta-include-block.cml
+#            ^ source.cml meta.meta-dictionary-block.cml meta.meta-include-block.cml
+#             ^ source.cml meta.meta-dictionary-block.cml meta.meta-include-block.cml meta.meta-array-block.cml punctuation.definition.array.begin
+#              ^ source.cml meta.meta-dictionary-block.cml meta.meta-include-block.cml meta.meta-array-block.cml
+#               ^^^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-include-block.cml meta.meta-array-block.cml string.quoted.double
+#                             ^ source.cml meta.meta-dictionary-block.cml meta.meta-include-block.cml meta.meta-array-block.cml
+#                              ^ source.cml meta.meta-dictionary-block.cml meta.meta-include-block.cml meta.meta-array-block.cml punctuation.definition.array.end
+>}
+#^ source.cml meta.meta-dictionary-block.cml punctuation.definition.dictionary.end
+>

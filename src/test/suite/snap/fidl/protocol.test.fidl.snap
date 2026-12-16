@@ -1,0 +1,43 @@
+>@discoverable
+#^^^^^^^^^^^^^ source.fidl meta.attribute.no-args.fidl entity.other.attribute-name
+>protocol CrashReporter {
+#^^^^^^^^ source.fidl meta.protocol-block.fidl keyword.control
+#        ^ source.fidl meta.protocol-block.fidl
+#         ^^^^^^^^^^^^^ source.fidl meta.protocol-block.fidl entity.name.type
+#                      ^^ source.fidl meta.protocol-block.fidl
+>    /// Files a crash `report`.
+#^^^^ source.fidl meta.protocol-block.fidl
+#    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.fidl meta.protocol-block.fidl comment.line.documentation.fidl
+>    File(resource struct {
+#^^^^ source.fidl meta.protocol-block.fidl
+#    ^^^^ source.fidl meta.protocol-block.fidl meta.method.fidl entity.name.function
+#        ^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl
+#         ^^^^^^^^^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl meta.type-constructor-inline.fidl storage.type.modifier
+#                  ^^^^^^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl meta.type-constructor-inline.fidl keyword.control
+#                        ^^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl meta.type-constructor-inline.fidl
+>        report CrashReport;
+#^^^^^^^^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl meta.type-constructor-inline.fidl
+#        ^^^^^^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl variable
+#              ^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl
+#               ^^^^^^^^^^^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl meta.type-constructor-reference.fidl entity.name.type
+#                          ^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl meta.type-constructor-inline.fidl meta.layout.struct-struct-member.fidl punctuation.terminator
+>    }) -> (struct {}) error zx.status;
+#^^^^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl meta.type-constructor-inline.fidl
+#    ^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl meta.type-constructor-inline.fidl
+#     ^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl
+#      ^ source.fidl meta.protocol-block.fidl meta.method.fidl
+#       ^^ source.fidl meta.protocol-block.fidl meta.method.fidl punctuation.separator
+#         ^ source.fidl meta.protocol-block.fidl meta.method.fidl
+#          ^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl
+#           ^^^^^^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl meta.type-constructor-inline.fidl keyword.control
+#                 ^^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl meta.type-constructor-inline.fidl
+#                   ^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl meta.type-constructor-inline.fidl
+#                    ^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.method.arguments.fidl
+#                     ^ source.fidl meta.protocol-block.fidl meta.method.fidl
+#                      ^^^^^ source.fidl meta.protocol-block.fidl meta.method.fidl keyword.control
+#                           ^ source.fidl meta.protocol-block.fidl meta.method.fidl
+#                            ^^^^^^^^^ source.fidl meta.protocol-block.fidl meta.method.fidl meta.type-constructor-reference.fidl entity.name.type
+#                                     ^ source.fidl meta.protocol-block.fidl meta.method.fidl punctuation.terminator
+>};
+#^ source.fidl meta.protocol-block.fidl
+# ^^ source.fidl

@@ -1,0 +1,13 @@
+# License Notices
+
+## @vscode/debugadapter
+
+Code under `node_modules/@vscode/debugadapter` is Copyright (c) Microsoft Corportation under the MIT License.
+
+See `node_modules/@vscode/debugadapter/License.txt` for the full terms.
+
+## jsonparse
+
+Code under `node_modules/jsonparse` is Copyright (c) 2012 Tim Caswell under the MIT License.
+
+See `node_modules/jsonparse/LICENSE` for the full terms.

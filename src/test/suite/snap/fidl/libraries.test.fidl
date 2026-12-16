@@ -1,0 +1,3 @@
+library fuchsia.test;
+using fuchsia.mem as mem;
+using zx;

@@ -1,0 +1,104 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+import * as esbuild from 'esbuild';
+import * as fs from 'fs/promises';
+
+import {
+  syntaxPlugin,
+  testsPlugin,
+  allSyntax,
+  formatMachineOutput,
+  resultsToXML,
+} from './build-helpers.mjs';
+
+/// determines if we generate sourcemaps & such
+const IS_DEV = process.env.NODE_ENV !== 'production';
+if (process.argv.length > 3 || (process.argv.length === 3 && process.argv[2] !== 'watch')) {
+  console.error('usage: node build.mjs [watch]');
+  console.error(`(saw "${process.argv}")`);
+}
+const IS_MACHINE = process.env.MACHINE === 'true';
+
+const logLevel = IS_MACHINE ? 'silent' : undefined;
+
+// our configs
+//
+// notice that we catch errors -- we don't want to bail the entire script if
+// we fail, since we want to be able to convert to test xml
+
+let syntaxFiles = await allSyntax();
+const hostCfg = esbuild.build({
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  entryPoints: ['./src/extension.ts'],
+  outfile: 'dist/extension.js',
+  external: ['vscode'],
+  sourcemap: IS_DEV ? 'linked' : '',
+  minify: !IS_DEV,
+  logLevel,
+}).catch(res => res);
+
+const resCfg = esbuild.build({
+  entryPoints: syntaxFiles,
+  entryNames: 'resources/[dir]/[name]',
+  plugins: [syntaxPlugin],
+  outbase: '.',
+  outdir: 'dist',
+  logLevel,
+}).catch(res => res);
+
+const testCfg = esbuild.build({
+  bundle: true,
+  platform: 'node',
+  external: [
+    'vscode',
+    'canvas' /* conditional import, not in use */,
+    'mocha' /* does funky things */,
+    'vscode-oniguruma', /* we import files from it via require.resolve */
+  ],
+  entryPoints: ['./src/test/run_test.ts', './src/test/suite/index.ts', 'all-tests'],
+  outdir: 'test-dist',
+  sourcemap: true,
+  plugins: [testsPlugin('./src/**/*.test.ts')],
+  logLevel,
+}).catch(res => res);
+
+// awaiting will print the results, but we want the results as objects (mapped
+// to their names) in case we need to write test xml for CI
+let mainPromises = [
+  ['host', hostCfg],
+  ['resources', resCfg],
+  ['test', testCfg],
+];
+let resultsWithoutName = await Promise.all(mainPromises.map(([, prom]) => prom));
+
+// write the results as test XML if on CI
+let results = mainPromises.map(([name], i) => [name, resultsWithoutName[i]]);
+
+if (process.env.BUILD_XML_OUTPUT) {
+  console.debug('writing build results to test XML');
+  await fs.writeFile(process.env.BUILD_XML_OUTPUT, resultsToXML(results));
+}
+if (IS_MACHINE) {
+  for (const [name, res] of results) {
+    const out = formatMachineOutput(res, name);
+    if (!out) {
+      continue;
+    }
+
+    if (res instanceof Error) {
+      console.error(out);
+    } else {
+      console.log(out);
+    }
+  }
+}
+
+// finally, check if we need to exit as unsuccesful
+// (since swallow exceptions above)
+if (results.some(([, res]) => res instanceof Error)) {
+  process.exit(1);
+}

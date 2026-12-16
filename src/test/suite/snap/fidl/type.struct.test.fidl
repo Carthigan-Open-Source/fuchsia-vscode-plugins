@@ -1,0 +1,5 @@
+type Sprite = struct {
+    position Pos2d;
+    index uint32;
+    visible bool;
+};

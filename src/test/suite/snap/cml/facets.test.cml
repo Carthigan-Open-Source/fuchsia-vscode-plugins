@@ -1,0 +1,18 @@
+//Test of facets
+{
+    facets : {
+        //Key-value pairs
+        a: "a",
+        "b": "b",
+        c: [ "c" ],
+        d: [
+            {
+                f: "f",
+                a: [
+                    "a",
+                    "b"
+                ]
+            }
+        ]
+    }
+}

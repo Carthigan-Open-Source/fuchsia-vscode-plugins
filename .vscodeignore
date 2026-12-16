@@ -1,0 +1,30 @@
+.gitignore
+src/
+docs/
+syntax/
+.vscode/
+test-dist
+
+tsconfig.json
+.eslintrc.json
+build.mjs
+build-helpers.mjs
+**/*.map
+**/*.ts
+*.vsix
+.*
+third_party/.*
+*.tsbuildinfo
+
+.ci/
+.kokoro/
+prebuilt/
+.vscode-test/
+
+testdata/
+
+# NOTE: THIRD_PARTY_NOTICES.txt MUST NOT APPEAR HERE
+# IT MUST BE IN THE FINAL EXTENSION BUNDLE
+
+# NOTE: ALL LICENSE FILES MUST APPEAR IN THE FINAL BUILD
+# -- BE CAREFUL MODIFYING RULES AROUND node_modules OR third_party/

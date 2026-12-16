@@ -1,0 +1,82 @@
+>//Test of facets
+#^^^^^^^^^^^^^^^^^ source.cml comment.line.double-slash.cml
+>{
+#^ source.cml meta.meta-dictionary-block.cml punctuation.definition.dictionary.begin
+>    facets : {
+#^^^^ source.cml meta.meta-dictionary-block.cml
+#    ^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml keyword.control
+#          ^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml
+#            ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml
+#             ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml punctuation.definition.dictionary.begin
+>        //Key-value pairs
+#^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml
+#        ^^^^^^^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml comment.line.double-slash.cml
+>        a: "a",
+#^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml
+#        ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml keyword.control
+#         ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml
+#          ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml
+#           ^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml string.quoted.double
+#              ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml punctuation.separator
+>        "b": "b",
+#^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml
+#        ^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml keyword.control
+#           ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml
+#            ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml
+#             ^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml string.quoted.double
+#                ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml punctuation.separator
+>        c: [ "c" ],
+#^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml
+#        ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml keyword.control
+#         ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml
+#          ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml
+#           ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml punctuation.definition.array.begin
+#            ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml
+#             ^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml string.quoted.double
+#                ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml
+#                 ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml punctuation.definition.array.end
+#                  ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml punctuation.separator
+>        d: [
+#^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml
+#        ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml keyword.control
+#         ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml
+#          ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml
+#           ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml punctuation.definition.array.begin
+>            {
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml
+#            ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml punctuation.definition.dictionary.begin
+>                f: "f",
+#^^^^^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#                ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml keyword.control
+#                 ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml
+#                  ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml
+#                   ^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml string.quoted.double
+#                      ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml punctuation.separator
+>                a: [
+#^^^^^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml
+#                ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml keyword.control
+#                 ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml
+#                  ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml
+#                   ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml punctuation.definition.array.begin
+>                    "a",
+#^^^^^^^^^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml
+#                    ^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml string.quoted.double
+#                       ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml punctuation.separator
+>                    "b"
+#^^^^^^^^^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml
+#                    ^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml string.quoted.double
+>                ]
+#^^^^^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml
+#                ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml punctuation.definition.array.end
+>            }
+#^^^^^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml
+#            ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml meta.meta-dictionary-block.cml punctuation.definition.dictionary.end
+>        ]
+#^^^^^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml
+#        ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml meta.meta-array-block.cml punctuation.definition.array.end
+>    }
+#^^^^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml meta.meta-any-key-value-block.cml
+#    ^ source.cml meta.meta-dictionary-block.cml meta.meta-facets-block.cml meta.meta-dictionary-block.cml punctuation.definition.dictionary.end
+>}
+#^ source.cml meta.meta-dictionary-block.cml punctuation.definition.dictionary.end
+>

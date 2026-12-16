@@ -1,0 +1,19 @@
+{
+    children: [
+        {
+            name: "valid",
+            name: "Invalid",
+            name: "invalid$",
+            url: "pkg://t#test.cm",
+        },
+        {
+            startup: "eager",
+            startup: "lazy",
+            startup: "invalid",
+            on_terminate: "none",
+            on_terminate: "reboot",
+            on_terminate: "invalid",
+            environment: "str"
+        }
+    ]
+}

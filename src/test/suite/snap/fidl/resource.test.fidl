@@ -1,0 +1,9 @@
+
+type Handles = resource struct {
+    handle zx.handle;
+};
+
+type Event = resource table {
+    1: time zx.duration;
+    2: event zx.handle:<CHANNEL, optional>;
+};

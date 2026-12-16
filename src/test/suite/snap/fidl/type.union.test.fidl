@@ -1,0 +1,4 @@
+type Direction = strict union {
+    1: left Left;
+    2: right Right;
+};

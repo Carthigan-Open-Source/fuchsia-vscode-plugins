@@ -1,0 +1,116 @@
+>
+>type OneElement = enum { ONE = 1; };
+#^^^^ source.fidl meta.type.fidl keyword.control
+#    ^ source.fidl meta.type.fidl
+#     ^^^^^^^^^^ source.fidl meta.type.fidl entity.name.type
+#               ^ source.fidl meta.type.fidl
+#                ^ source.fidl meta.type.fidl punctuation.separator
+#                 ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#                  ^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl keyword.control
+#                      ^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#                        ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#                         ^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl variable
+#                            ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#                             ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.separator
+#                              ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#                               ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl storage.type.operand.fidl constant.numeric
+#                                ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.terminator
+#                                 ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#                                  ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#                                   ^ source.fidl meta.type.fidl punctuation.terminator
+>
+>type Colors = flexible enum : uint8 {
+#^^^^ source.fidl meta.type.fidl keyword.control
+#    ^ source.fidl meta.type.fidl
+#     ^^^^^^ source.fidl meta.type.fidl entity.name.type
+#           ^ source.fidl meta.type.fidl
+#            ^ source.fidl meta.type.fidl punctuation.separator
+#             ^ source.fidl meta.type.fidl
+#              ^^^^^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl storage.type.modifier
+#                       ^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl keyword.control
+#                           ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#                            ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl punctuation.separator
+#                             ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#                              ^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl entity.name.type
+#                                   ^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+>    RED = 0;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl variable
+#       ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#        ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.separator
+#         ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#          ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl storage.type.operand.fidl constant.numeric
+#           ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.terminator
+>    GREEN = 1;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl variable
+#         ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#          ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.separator
+#           ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#            ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl storage.type.operand.fidl constant.numeric
+#             ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.terminator
+>    BLUE = 2;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl variable
+#        ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#         ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.separator
+#          ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#           ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl storage.type.operand.fidl constant.numeric
+#            ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.terminator
+>    YELLOW = 3;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl variable
+#          ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#           ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.separator
+#            ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#             ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl storage.type.operand.fidl constant.numeric
+#              ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.terminator
+>};
+#^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+# ^ source.fidl meta.type.fidl punctuation.terminator
+>
+>type Vessel = strict enum {
+#^^^^ source.fidl meta.type.fidl keyword.control
+#    ^ source.fidl meta.type.fidl
+#     ^^^^^^ source.fidl meta.type.fidl entity.name.type
+#           ^ source.fidl meta.type.fidl
+#            ^ source.fidl meta.type.fidl punctuation.separator
+#             ^ source.fidl meta.type.fidl
+#              ^^^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl storage.type.modifier
+#                     ^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl keyword.control
+#                         ^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+>    CUP = 0;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl variable
+#       ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#        ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.separator
+#         ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#          ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl storage.type.operand.fidl constant.numeric
+#           ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.terminator
+>    BOWL = 1;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl variable
+#        ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#         ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.separator
+#          ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#           ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl storage.type.operand.fidl constant.numeric
+#            ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.terminator
+>    TUREEN = 2;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl variable
+#          ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#           ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.separator
+#            ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#             ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl storage.type.operand.fidl constant.numeric
+#              ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.terminator
+>    JUG = 3;
+#^^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+#    ^^^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl variable
+#       ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#        ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.separator
+#         ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl
+#          ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl storage.type.operand.fidl constant.numeric
+#           ^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl meta.layout.value-member.fidl punctuation.terminator
+>};
+#^ source.fidl meta.type.fidl meta.type-constructor-inline.fidl
+# ^ source.fidl meta.type.fidl punctuation.terminator

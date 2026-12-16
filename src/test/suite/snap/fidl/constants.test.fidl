@@ -1,0 +1,15 @@
+
+// Test constant types, values.
+const ANSWER string = "42"; // The answer to the question.
+const IS_TRUE bool = true;
+const IS_FALSE bool = false;
+const PAIR int8 = 2;
+const NEGATIVE int8 =
+-21;
+const MAX_UINT16 uint16 = 65535;
+const ANSWER_IN_BINARY uint16 = 0b101010;
+const MAX_UINT32_HEX uint32 = 0xFFFFFFFF;
+const ZERO uint64 = 0;
+const NEGATIVE_ONE float32 = -1.0;
+const PI float64 = 3.14159265359;
+const RED Color = Color.RED;

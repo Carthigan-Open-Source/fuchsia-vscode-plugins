@@ -1,0 +1,23 @@
+{
+    config: {
+        tags: {
+            type: "vector",
+            max_count: 20,
+            element: {
+                type: "string",
+                max_size: 50,
+            }
+        },
+        //Accept any key-value pair
+        a: true,
+        b: "str",
+        c: [ "str" ],
+        d: [
+            {
+                a: "b",
+                b: invalidValue,
+                c: "str",
+            }
+        ]
+    }
+}
